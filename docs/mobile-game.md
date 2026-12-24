@@ -370,7 +370,7 @@ One pull request each, in this order, each playable alone in the browser. Rules 
 3. **New regulars are certain, not lucky:** two fair bags, one new number a week at most, six in all.
 4. **Decided by the developer, 23 December 2026: plants share a lamp,** by real light rules, and the game is about buying equipment and growing bigger ([the light rule](to-review/open-choices.md#lighting-more-than-one-plant)). The days and money above were measured as if a kit doubled the harvest. [Lamps, pots and buying gear](proposals/lamps-and-gear.md) measured them again.
 5. **The card is a bookmark.** The hard way, where a lost flat in week six means day 1 again, is how the first fortnight plays and stays so.
-6. **Moving up at $4,000,** up from $1,000. It's the price of a sticker now and no longer the end of the game. With the gear on sale from day 1 and bigger bags from day 15, a careful player has $1,000 by day 27 to 33, and passes $4,000 between the cards of day 42 and day 56 ([the ledger](proposals/lamps-and-gear.md#does-it-pay-computed)). The number is set when that gear is built.
+6. **Moving up at $4,000,** up from $1,000, paid out of the jar as the deposit on the next place (the developer's pick, 24 December 2026). It's no longer the end of the game. With the gear on sale from day 1 and bigger bags from day 15, a careful player has $1,000 by day 27 to 33, and passes $4,000 between the cards of day 42 and day 56 ([the ledger](proposals/lamps-and-gear.md#does-it-pay-computed)). The number is set when that gear is built.
 7. **Two game days per real day** is the pace everything above is spread over.
 
 ### Ways not taken

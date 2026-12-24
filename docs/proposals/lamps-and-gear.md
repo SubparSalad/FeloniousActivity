@@ -7,7 +7,7 @@
 1. **One rule for light, no new guesswork.** A plant as far to the side as the lamp hangs above it gets half the middle's light. That one line fits the light maps of five real lamps.
 2. **The room grows from one plant to seven.** Three pots stand in the closet, then four more in a tent. It stays one room.
 3. **Nothing is locked.** Every piece is on sale from the first morning, and money is the only gate. Two pots and a second lamp cost $55 of the $60 you start with, and give four times the harvest.
-4. **Bigger only pays if somebody buys the bud.** So regulars ask for halves and ounces as they come to trust your bags, at a lower price per gram. [Val](cheap-buyer-and-offers.md) keeps her 28 grams a week.
+4. **Bigger only pays if somebody buys the bud.** So regulars ask for halves and ounces as they come to trust your bags, at a lower price per gram that still follows how fine the bud is. [Val](cheap-buyer-and-offers.md) keeps her 28 grams a week.
 5. **Twelve small steps to build it,** smallest first, rules and page apart.
 
 ## What the player does, feels and risks
@@ -98,20 +98,37 @@ One of each, with four tent pots, comes to $464. After that a pair of SP-100s in
 - **Who:** from the morning after the first result card (day 15), a regular who has had **two fair bags in a row** from you asks for the next size by text: an eighth, a quarter, a half, an ounce. *"Two mates want in. Can you do a half?"* It's the same count that brings [new numbers](../mobile-game.md#after-the-fortnight).
 - **A thin bag they notice sets them back one size.** So fair weight is what grows a business.
 - **How far:** Lenny and Kai go up to an ounce, Nadia to a half. The six new regulars are the same three kinds.
-- **What they pay per gram** falls with size as the street prices in `DT_PackageSizes` already do: $10.00 a gram for an eighth, $9.29 for a quarter, $8.57 for a half, $7.86 for an ounce. No new price numbers.
-- **A half or an ounce never fetches more than that,** however fine the bud, and poor bud fetches less. It gets shared out among friends who don't ask what it is. Fine bud still earns its extra in eighths and quarters.
-- **Their week's money grows with the bag,** since the friends chip in: enough for two bags of the new size.
+- **What they pay per gram** falls with size. An eighth and a quarter stay as they are: $10.00 and $9.29 a gram for Good bud. A half and an ounce start from **60 percent of the street price** in `DT_PackageSizes`, because whoever takes that much expects a deal.
+- **The price follows the bud in every size,** by the grades already in `DT_GradePrices`. So finishing the bud well pays as much in an ounce as in an eighth:
 
-**Why the last two rules are there.** Without them a careful player's bud is so dear that the regulars' money runs out while the jars are still full, and a bigger grow never pays.
+| Bud | Half, 14 g | Ounce, 28 g |
+| --- | --- | --- |
+| Mids | $50 | $92 |
+| Good | $72 | $132 |
+| Loud | $108 | $198 |
+| What the careful player sells, between Loud and Exotic | $120 | $220 |
+| Exotic | $158 | $290 |
+
+- **Their week's money grows with the bag,** since the friends chip in: enough for two bags of the new size at what your bud fetches, and never less than two bags of Good bud.
+
+**Why the last rule is there.** Without it a careful player's bud is so dear that the regulars' money runs out while the jars are still full, and a bigger grow never pays.
+
+**Why the price follows the bud.** The first draft of this page capped a half and an ounce at the street price. The job that hunts for money exploits found the hole: from week 7 nearly everything goes in big bags, so drying and jarring stopped mattering. Measured in weeks 9 to 12 with the tent full, in dollars a gram:
+
+| Player | With the cap | As it is now |
+| --- | --- | --- |
+| Careful | $8.06 | $8.07 |
+| Careful, but never jars | $7.40 | $4.46 |
+| Careful until the harvest, then dries by the lamp and never jars | $6.27 | $3.81 |
 
 **In a week the nine regulars then take,** in the middle of 60 runs:
 
 | Week | 1 | 3 | 5 | 6 | 7 | 9 | 12 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Careful: grams | 28 | 21 | 101 | 126 | 241 | 329 | 322 |
-| Careful: money | $390 | $360 | $1,085 | $1,246 | $2,060 | $2,686 | $2,572 |
+| Careful: money | $390 | $360 | $1,109 | $1,279 | $2,134 | $2,794 | $2,680 |
 | Careless: grams | 27 | 34 | 69 | 95 | 120 | 165 | 194 |
-| Careless: money | $215 | $211 | $409 | $547 | $651 | $906 | $1,031 |
+| Careless: money | $215 | $208 | $379 | $453 | $517 | $686 | $747 |
 
 The new numbers come on days 17 to 52, one a week. A careful player's Lenny asks for a half on day 26 and an ounce on day 33. A careless one's bags are often thin, and their Lenny stays at a half.
 
@@ -134,28 +151,29 @@ Two simulated players, a careful one and a careless one, played twelve weeks of 
 | Piece | Careful | Careless |
 | --- | --- | --- |
 | Two pots and the second GC-75, $55 | Ahead for good from day 27. Before that the regulars buy too little to notice | From day 6. Without it they miss the rent on day 21 |
-| Tent, SP-100, timer, four pots, $219 | Best bought around day 57, ahead for good from day 68. The jars saved up in the closet run empty on day 67 | Best bought around day 36 to 43, ahead from day 56. Jars empty on day 51 |
-| SP-200, $190 | Not with Northern Lights Auto, which can't use the light. It's for Maui Wowie | The same |
+| Tent, SP-100, timer, four pots, $219 | Best bought around day 57, ahead for good from day 69. The jars saved up in the closet run empty on day 67 | Best bought around day 32 to 37, ahead for good from day 62. Jars empty on day 51 |
+| SP-200, $190 | Hardly, with Northern Lights Auto: $138 to the good by day 84, after its price. It's for Maui Wowie | Never, with Northern Lights Auto |
 
-**The tent is never worth it before somebody asks for a half.** Buying early costs little, though: a careful player who gets it on day 8 has $14,972 on day 84, against $16,062 with the best day and $12,932 without a tent. The difference is seed and soil for bud nobody wants yet.
+**The tent is never worth it before somebody asks for a half.** Buying early costs little, though: a careful player who gets it on day 8 has $15,005 on day 84, against $16,333 with the best day and $13,160 without a tent. The difference is seed and soil for bud nobody wants yet.
 
 **In the jar after rent,** by the ledger. Val comes on Saturdays, the day before rent:
 
 | Player | Closet full, two lamps | Tent and SP-100 | Day 7 | Day 14 | Day 28 | Day 42 | Day 56 | Day 84 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Careful, buys as soon as the rent warning allows | day 1 | day 8 | $295 | $169 | $498 | $2,157 | $5,650 | $14,972 |
-| Careful, fills the closet and stops | day 1 | | $295 | $367 | $1,031 | $3,025 | $6,846 | $12,932 |
-| Careful, never buys | | | $252 | $483 | $932 | $1,435 | $1,824 | $2,533 |
-| Careless, buys as soon as the rent warning allows | day 1 | day 25 | $124 | $110 | $5 | $452 | $1,381 | $4,188 |
-| Careless, fills the closet and stops | day 1 | | $124 | $110 | $224 | $841 | $1,602 | $2,917 |
+| Careful, buys as soon as the rent warning allows | day 1 | day 8 | $295 | $169 | $498 | $2,160 | $5,660 | $15,005 |
+| Careful, fills the closet and stops | day 1 | | $295 | $367 | $1,036 | $3,080 | $7,029 | $13,160 |
+| Careful, never buys | | | $252 | $483 | $911 | $1,365 | $1,633 | $2,033 |
+| Careless, buys as soon as the rent warning allows | day 1 | day 25 | $124 | $110 | $3 | $330 | $970 | $2,757 |
+| Careless, fills the closet and stops | day 1 | | $124 | $110 | $222 | $725 | $1,245 | $2,005 |
 | Careless, spends the rent money | day 1 | day 7 | **$95 short** | | | | | |
 | Careless, never buys | | | $34 | $4 | **short on day 21** | | | |
 
 - **Day 1 has a real choice in it:** $55 fills the closet and plants all three seeds, and leaves $5 until the first sale. Or keep the money and grow one.
 - **Gear is what saves a careless player.** Their one pot brings in less than the rent from week three on. A full closet pays it every week.
 - **The tent is what sinks one,** bought with the rent money. Nobody who fills the closet and listens to the warning misses a rent, in the middle run or the lowest.
-- **Moving up has to cost more.** The plan wants the sticker on day 56. A careful player has $1,000 by day 27 to 33. **$4,000** is passed between the cards of day 42 ($2,157 to $3,025) and day 56 ($5,650 to $6,846).
-- **The money gets big.** From week 9 a careful player takes about $2,600 a week, and nothing in one room costs that. After this the pull has to come from better bud, your own cross and the next place.
+- **Moving up costs $4,000, paid out of the jar** as the deposit on the next place ([picked by the developer on a card](../to-review/open-choices.md#picked-on-the-cards), 24 December 2026). The table is for a player who hasn't paid it. A careful player has $1,000 by day 27 to 33, and passes $4,000 between the cards of day 42 ($2,160 to $3,080) and day 56 ($5,660 to $7,029). Paying on day 56 leaves them $1,660 to $3,029.
+- **A careless player can't pay it in twelve weeks.** They have $2,757 at best on day 84. Better bud is their way there, which is the point of the price following it.
+- **The money gets big.** From week 9 a careful player takes about $2,700 a week, and nothing else in one room costs that. The deposit takes most of the jar once. After it the pull has to come from better bud, your own cross and the next place.
 
 **The whole game, eleven months.** The long game gives every plant its own $190 lamp today. With one SP-200 for four plants in a tent (the average light stays 0.80), a plant's gear falls from $235 to $72.50. Played 40 times for each kind of player, on the same seeds:
 
@@ -186,8 +204,8 @@ Nothing breaks. The one to watch is the Grower, 240 plants and few customers, wh
 - **New table, `DT_GrowSpots`:** one row for each place a pot stands or a lamp hangs: `Name`, `Version`, `Slice`, `Space` (the closet or the tent), `Kind` (`Pot` or `Hook`), `SideCm`, `LampsHung` (whether the hook is for one lamp or a pair).
 - **`DT_Equipment`:** a new column, `LightSpreadPercent`, 100 for all three lamps, so each lamp can be made wider or narrower. `Lamp_SP200` goes from 0.80 "per plant" to **1.05 in the middle,** which gives the two tent plants of today's plan the same 0.80 and four in a row 0.80 on average. The tent's `PlantSlots` goes from 2 to 4 and the closet's from 1 to 3.
 - **`DT_Customers`:** a new column, `TopOrder`, the biggest bag each regular asks for. **`DT_PackageSizes`:** the half and the ounce, there already for later versions, are let into the phone game's presets by their `Slice`.
-- **Bigger bags in `DT_GameRules`:** four new columns, `BiggerBagsFromDay` 15, `BagsToStepUp` 2, `StreetPriceFromGrams` 14 and `BagsAWeekCovered` 2.
-- **`DT_GameRules`:** `MovingUpSavingsUSD` is 4000 on `Phone`.
+- **Bigger bags in `DT_GameRules`:** five new columns, `BiggerBagsFromDay` 15, `BagsToStepUp` 2, `BigBagFromGrams` 14, `BigBagPriceShare` 0.6 and `BagsAWeekCovered` 2. The share is the number to turn if big bags bring too much or too little.
+- **`DT_GameRules`:** `MovingUpSavingsUSD` is 4000 on `Phone`. It is paid, no longer only checked.
 - **What is on sale:** `SoldBy` and `AvailableFromDay` in `DT_Equipment` already say it. The tent and the SP-200 go from day 6 to day 1. No unlock rows.
 - **Version one doesn't change.** Its closet has one place and one lamp, and its phone has no shop.
 
@@ -219,7 +237,7 @@ Smallest first, each one playable or testable alone. **R** is rules, **P** is pa
 | --- | --- | --- | --- |
 | 1 R | **Light by place.** One new function; nobody calls it yet | `Plugins/FeloniousSim`: new `Growing/GrowLights.h` and `.cpp`, `Tests/GrowLightsTests.cpp`. `Tools/speed/models.csv` | The table of shares above comes out of a test. Under the lamp it equals today's rule exactly |
 | 2 R | **The places and the numbers** | a new table `DT_GrowSpots` in `Data/Growing`, with its row struct, `DT_Equipment.csv` and `EquipmentRow.h`, `Tools/check-data.py`, `Tools/check-structs.py`, `Data/README.md`, `Data/row-structs.md`, `Tools/balance/LongGame.cpp` and `LongGameWorld.h` | The checks refuse a place that isn't in the closet or the tent. The long game is played again with shared lamps |
-| 3 R | **Regulars order bigger bags** ([the rule](#regulars-order-bigger-bags)). [Val](cheap-buyer-and-offers.md#building-it-small-pull-requests-smallest-first) comes on her own steps | `Economy/EconomyModel` and `EconomyDataRows`, their tests, the save's part for each regular, `DT_Customers.csv`, `DT_PackageSizes.csv`, `DT_GameRules.csv`. Then the text and the bigger bag on the page: `Tools/prototype/core`, `web/phone.js`, as a second pull request | Two fair bags in a row bring a text for the next size, a noticed thin one goes back a size, and the weeks in the table above come out within a tenth. Before day 15 nothing changes |
+| 3 R | **Regulars order bigger bags** ([the rule](#regulars-order-bigger-bags)). [Val](cheap-buyer-and-offers.md#building-it-small-pull-requests-smallest-first) comes on her own steps | `Economy/EconomyModel` and `EconomyDataRows`, their tests, the save's part for each regular, `DT_Customers.csv`, `DT_PackageSizes.csv`, `DT_GameRules.csv`. Then the text and the bigger bag on the page: `Tools/prototype/core`, `web/phone.js`, as a second pull request | Two fair bags in a row bring a text for the next size, a noticed thin one goes back a size, and the weeks in the table above come out within a tenth. An ounce of Loud bud fetches half as much again as an ounce of Good. Before day 15 nothing changes |
 | 4 R | **A list of pots, with one in it.** Nothing looks different | `Tools/prototype/core`: `Game.h`, `World.h`, `Game.cpp`, `GameView.cpp`, `GameSave.cpp`; `interface.md`; `build/robot.mjs`; a game in `build/old-saves` | Every old save opens, and 100 robot runs give the same money as before |
 | 5 R | **Three pots, two lamps, owned gear.** Commands say which pot and which lamp | The same core files, `Day/DayModel` for the morning's words about more than one plant, `Saving/SaveSections` for the lamps, a new example in `Tests/Fixtures/SaveRanges` | The robot grows three pots, saves and loads mid-grow, and the harvests match the table above within a tenth |
 | 6 P | **The closet with room for three** | `Tools/browser-art/closet.py`, `closet_things.py`; `web/pictures`; `web/light.js` (it draws six lights at most and two lamps need seven) | The new pictures look right with one pot too, at every hour |
@@ -228,7 +246,7 @@ Smallest first, each one playable or testable alone. **R** is rules, **P** is pa
 | 9 | **The shop,** the first part of step B2: rules first, then the page | R: a small shop model in `Plugins/FeloniousSim`, the core. P: `web/phone.js`, `door.js`, `goals.js` | Pots and the lamp can be ordered from day 1, arrive in the morning, and the rent warning shows |
 | 10 P | **The tent's and the lamps' pictures** | `Tools/browser-art`: a new script for the tent, and `closet_things.py`; `web/pictures`; the scene's own script and style | Tent open and shut, SP-100 and SP-200 at three heights |
 | 11 | **The tent in play,** with its own timer: core first, then the page | R: the core files. P: the tent's scene, `room.js`, `stage.js` | Four pots grow in it, and a save from step 9 opens |
-| 12 R | **Play the month again** | `Tools/prototype/build/robot.mjs`, `Tools/balance`, the bigger bags' four numbers, `MovingUpSavingsUSD`, this page | The ledger's days above hold within three days, the careless player with a full closet pays every rent, the busiest day is under 130 taps, and moving up first passes on day 56 |
+| 12 R | **Play the month again** | `Tools/prototype/build/robot.mjs`, `Tools/balance`, the bigger bags' five numbers, `MovingUpSavingsUSD`, this page | The ledger's days above hold within three days, the careless player with a full closet pays every rent, the busiest day is under 130 taps, and moving up first passes on day 56 |
 
 **Until step 9 the gear can only be switched on in the Sandbox,** so an unfinished half never reaches a normal run.
 

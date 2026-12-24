@@ -14,21 +14,22 @@ Choices made in [the design for growing bigger](../proposals/lamps-and-gear.md).
 | What do the pieces cost? | **What the tables say now:** $5 a pot, $45 to $190 a lamp, $80 the tent | They sit inside what real shops ask, or a little under | Real prices to the dollar |
 | When does a regular ask for a bigger bag? | **After two fair bags in a row,** from day 15 on. A thin bag they notice sets them back one size | It's the same count that brings new regulars. The first two weeks are balanced already and stay as they are | Three fair bags: about two weeks slower |
 | How big do bags get? | **An ounce for Lenny, Kai and people like them, a half for Nadia's kind** | Nine regulars then take about 330 g a week from a careful player, which is what the full room grows | A half for Kai and a quarter for Nadia. Then the closet is nearly enough and the tent hardly pays |
-| What does a big bag cost? | **The street prices already in the tables:** $8.57 a gram for a half, $7.86 for an ounce, and never more, however fine the bud | No new numbers. If fine bud raised the price of an ounce, the regulars' money would run out while your jars are full | Fine bud costs more in every size |
-| Where does the money for it come from? | **Friends chip in:** their week's money covers two bags of the new size | With today's budgets nobody could pay for an ounce | Smaller budgets, slower money |
+| What does a big bag cost? | **60 percent of the street price for Good bud, and more for finer bud:** an ounce is $132 for Good, $198 for Loud | Drying and jarring keep paying when everything goes in ounces. A careful player earns what they did under the first draft | One price for any bud, the street price. That was the first draft, and it made jars nearly worthless from week 7 |
+| Where does the money for it come from? | **Friends chip in:** their week's money covers two bags of the new size, at what your bud fetches | With today's budgets nobody could pay for an ounce | Smaller budgets, slower money |
 | When does the bigger grow go in? | **After bigger bags,** which come before the pots | The regulars of today can't take a bigger harvest. With three of them more pots even earn a careful player less | The other way round, and let the jars fill up |
 | When does the shop warn about rent? | **Two days before, once, and you can still buy** | In the ledger nobody who fills the closet and listens to it misses a rent | Block the order |
 | When does a bigger grow bring trouble? | **Not before the first result card,** however early you buy | Damp air and a nosy neighbor in week one would be too much at once | From the day the parcel comes |
-| What does moving up cost? | **$4,000,** up from $1,000 | A careful player has $1,000 by day 27 to 33. The plan wants the sticker on day 56, and that's the first card on which $4,000 is there | Keep $1,000 as an early sticker |
+| What does moving up cost? | **$4,000,** up from $1,000 | A careful player has $1,000 by day 27 to 33. The plan wants it on day 56, and that's the first card on which $4,000 is there. You picked that it's paid out of the jar | A smaller deposit, paid earlier |
 | How strong is the 200-watt lamp? | **1.05 in the middle,** where the table says 0.80 for each plant | The table's number was meant for two plants. Both numbers give those two the same light | Keep 0.80 |
 | How many timers? | **One for the closet, one for the tent** | A lamp left on breaks the night for every flowering plant beside it, by the rules you already have. So the tent is the place for the second packet | One for each lamp, which would spoil Maui Wowie |
 | Does the lamp's height rule change? | **No** | In real maps light fades more slowly with height than in the game. Changing it would change version one's week, which is measured already | A small job of its own, later |
 | Do plants shade each other? | **No, and shiny walls add nothing** | I found no measured number for either | Guess one |
 | How are chores done? | **Along the row.** Hold the can and draw it from pot to pot. Cutting stays one plant at a time | Seven plants, and the busiest day has to stay under 130 taps | One pot at a time |
 
-**Two things to know about your picks.**
+**Three things to know about your picks.**
 
-- **The tent isn't worth it before somebody asks for a half.** It starts to pay around day 36 to 43 for a careless player and day 57 for a careful one. Buying it on day 8 costs a careful player about $1,100 by day 84 against the best day, which is a mistake the run survives.
-- **Bigger bags bring big money.** From week 9 a careful player takes about $2,600 a week, and nothing in one room costs that. If it feels like too much, the price per gram of the half and the ounce is the number to turn down.
+- **The tent isn't worth it before somebody asks for a half.** It starts to pay around day 32 to 37 for a careless player and day 57 for a careful one. Buying it on day 8 costs a careful player about $1,300 by day 84 against the best day, which is a mistake the run survives.
+- **Bigger bags bring big money.** From week 9 a careful player takes about $2,700 a week. Moving up takes $4,000 of it once. If it still feels like too much, the 60 percent is the number to turn down.
+- **A careless player can't move up in twelve weeks** at $4,000: they have $2,757 at best. If that feels too hard, the $4,000 is the number to turn down.
 
 **Found on the way, not fixed here:** the saved results in `docs/balance/long-game.json` don't match a fresh run of today's rules. The Hustler keeps $43,140 in the file and $56,601 in the fresh run. Step 2 of the build plays the long game again anyway, and brings the file up to date.
