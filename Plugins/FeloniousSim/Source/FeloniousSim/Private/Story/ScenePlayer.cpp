@@ -3,6 +3,8 @@
 #include "Story/ScenePlayer.h"
 
 #include <algorithm>
+#include <iterator>
+#include <utility>
 
 namespace StorySim
 {
