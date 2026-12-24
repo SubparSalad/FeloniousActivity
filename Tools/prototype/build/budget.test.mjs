@@ -37,7 +37,8 @@ function withoutChrome() {
 }
 
 // Makes a page and runs the check on it. `files` gives each file's size in bytes: they are
-// filled with noise, which doesn't zip, so a file weighs what it says. `early` names the ones the
+// filled with noise, which doesn't zip, so a file weighs what it says. A file given as words
+// holds those words instead. `early` names the ones the
 // page asks for by itself, before anybody touches it. A page can also get more lines in its head,
 // or another script than the one that puts the title up at once. `blind` runs the check with no
 // browser to find.
@@ -47,7 +48,7 @@ function checked(files, early = [], { head = '', script = 'window.fa = {};', bli
   const folder = join(scratch, `page-${pages}`);
   for (const [name, bytes] of Object.entries(files)) {
     mkdirSync(dirname(join(folder, name)), { recursive: true });
-    writeFileSync(join(folder, name), randomBytes(bytes));
+    writeFileSync(join(folder, name), typeof bytes === 'string' ? bytes : randomBytes(bytes));
   }
   const asks = early.map((name) => `<link rel="preload" as="fetch" crossorigin href="${name}">`).join('');
   mkdirSync(folder, { recursive: true });
@@ -66,6 +67,8 @@ const check = (true_, what) => { if (!true_) throw new Error(what); };
 const told = (said) => `The check said:\n${said.trim().split('\n').map((line) => `        ${line}`).join('\n')}`;
 // What a test answers when the check had no browser and the test is about what only one can see.
 const NO_BROWSER = 'no Chrome was found, and only a browser can see this';
+// What Git LFS leaves in a file's place where the file was never downloaded, as in GitHub's checks.
+const lfsPointer = (bytes) => `version https://git-lfs.github.com/spec/v1\noid sha256:${'a'.repeat(64)}\nsize ${bytes}\n`;
 
 const tests = {
   'pictures, sounds, fonts and music have no limit: a page with 5 MB of pictures and 6 MB of music passes'() {
@@ -86,6 +89,40 @@ const tests = {
     check(code === 1, `the check ended with ${code}, and a start of 500 KB is over the 450. ${told(said)}`);
     check(/^OVER  Files before the title screen, zipped/m.test(said), `it doesn't say the start is over. ${told(said)}`);
     check(/^FAILED: .*files before the title screen/m.test(said), `its last line doesn't name the start. ${told(said)}`);
+  },
+
+  'a page whose title is up before its pictures have arrived is still timed'() {
+    // The title of this page comes up at once, and 80 KB arrive in the quiet second after it.
+    const { code, said, guessed } = checked({ 'title.js': 2 * KB, 'late.webp': 80 * KB }, ['title.js', 'late.webp']);
+    if (guessed && !/didn't take hold/.test(said)) return NO_BROWSER;
+    check(!/didn't take hold/.test(said), `what arrived after the title was held against the time to the title. ${told(said)}`);
+    check(code === 0 && /^OK    Time to the title screen on a slow phone: \d\.\d\d s\./m.test(said), `the check ended with ${code}, and it should have timed this page and passed it. ${told(said)}`);
+    return undefined;
+  },
+
+  'a file that is only its place in Git LFS, as on GitHub, weighs what the real file does'() {
+    const { code, said } = checked({ 'title.js': 2 * KB, 'title/room.webp': lfsPointer(80 * KB) }, ['title.js', 'title/room.webp']);
+    const line = said.match(/^ {6}All of them: (.*)$/m)?.[1] ?? '';
+    check(code === 0, `the check failed (it ended with ${code}), and 82 KB is within the start. ${told(said)}`);
+    check(/title\/room\.webp 80\.\d KB/.test(line), `the picture should be listed at the 80 KB its place in Git LFS states, and the line is "${line}". ${told(said)}`);
+    const over = checked({ 'title/room.webp': lfsPointer(500 * KB) }, ['title/room.webp']);
+    check(over.code === 1 && /^OVER  Files before the title screen, zipped/m.test(over.said), `a picture of 500 KB that was never downloaded should put the start over, and the check ended with ${over.code}. ${told(over.said)}`);
+  },
+
+  'a font waits for the screen that shows it, unless the list of fonts says it comes with the title'() {
+    const list = JSON.stringify({ fonts: { 'game.woff2': { with_the_title: true }, 'hand.woff2': { with_the_title: false } } });
+    const files = { 'fonts/fonts.json': list, 'fonts/game.woff2': 20 * KB, 'fonts/hand.woff2': 40 * KB };
+    const fine = checked(files, ['fonts/game.woff2']);
+    check(fine.code === 0, `the check failed (it ended with ${fine.code}), and the page asks only for the font that comes with the title. ${told(fine.said)}`);
+    const { code, said } = checked(files, ['fonts/game.woff2', 'fonts/hand.woff2']);
+    check(code === 1, `the check ended with ${code}, and a font that should wait was asked for before the title. ${told(said)}`);
+    check(/^OVER  Fonts asked for before the title screen that fonts\/fonts\.json doesn't put with the title: fonts\/hand\.woff2\./m.test(said), `it doesn't name the font. ${told(said)}`);
+    check(/^FAILED: .*fonts the title doesn't need/m.test(said), `its last line doesn't name the fonts. ${told(said)}`);
+  },
+
+  'a font asked for before the title fails in a page that has no list of fonts'() {
+    const { code, said } = checked({ 'fonts/game.woff2': 20 * KB }, ['fonts/game.woff2']);
+    check(code === 1 && /^OVER  Fonts asked for before the title screen that fonts\/fonts\.json doesn't put with the title: fonts\/game\.woff2\./m.test(said), `the check ended with ${code}, and no list says this font comes with the title. ${told(said)}`);
   },
 
   'music waits for the first touch: a page that asks for a music file by itself fails, however small the file'() {

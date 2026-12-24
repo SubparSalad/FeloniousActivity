@@ -53,7 +53,7 @@ Why these numbers, what was measured and what to watch for when you play: [the p
 
 ## Kept quick on old phones
 
-`bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails for three things only, all about the start: when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (1.6 Mbps with 150 ms waits, a processor four times slower, as headless Chrome plays it), and when a file that has to wait for the first touch is asked for before the title. Those files are the `music/` folder, the `closeups/` folder and the rendered places listed in [first-touch.mjs](build/first-touch.mjs). What loads after the first touch has no limit: the check only prints it, on lines that start with `SIZE`. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
+`bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails for four things only, all about the start: when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (1.6 Mbps with 150 ms waits, a processor four times slower, as headless Chrome plays it), when a file that has to wait for the first touch is asked for before the title, and when a [font](#the-fonts) is asked for before the title that the title doesn't need. The files that wait are the `music/` folder, the `closeups/` folder and the rendered places listed in [first-touch.mjs](build/first-touch.mjs). What loads after the first touch has no limit: the check only prints it, on lines that start with `SIZE`. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
 
 ## The fonts
 
@@ -71,7 +71,7 @@ The page brings the [style guide's three fonts](../../docs/visual-style.md#fonts
 
 **A new sign in the game's words,** such as another arrow: add it to `GAME_MARKS` at the top of the script, run the script and commit what it wrote. A letter with an accent is in the "more" files already. A sign that no file holds is drawn in the phone's own font, which looks out of place.
 
-**The title's two fonts stay small,** because every player waits for them: 118 letters and signs, 28.6 KB together. `build/fonts.test.mjs` fails when the two pass 32 KB.
+**The title's two fonts stay small,** because every player waits for them: 118 letters and signs, 28.6 KB together. The size check fails when the page asks for any other font before the title, and `build/fonts.test.mjs` fails when the two pass 32 KB.
 
 ## Friends in one room (two windows so far)
 
