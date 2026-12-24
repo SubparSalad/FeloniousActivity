@@ -8,7 +8,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { open } from './robot.mjs';
+import { open, ordinaryHour } from './robot.mjs';
 import { find, read } from './save-sections.mjs';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
@@ -22,7 +22,7 @@ const rules = JSON.parse((await open(folder, 'sim.mjs'))('rules'));
 
 // Rent that can be paid from the first jar, so that nothing but the grow decides how long it lasts.
 async function game() {
-  const call = await open(folder, 'sim.mjs', { Rent: 1 });
+  const call = await open(folder, 'sim.mjs', { Rent: 1 }, ordinaryHour); // the design's weights are for an ordinary seed
   const view = {};
   const cues = [];
   const send = (line) => {
@@ -117,7 +117,7 @@ function cut(g) {
   return g.truth().trays.at(-1).grams;
 }
 
-const ripe = (g) => g.pot(1).harvest === 'ready';
+const ripe = (g) => { const pot = g.pot(1); return pot.loupe ? pot.cloudyShare >= 0.99 || pot.amberShare > 0 : pot.harvest === 'ready'; }; // by the loupe, not the hairs
 const flowering = (g) => g.pot(2).joint !== undefined;
 const seeded = (g) => g.pot(1).seeded !== undefined;
 const lots = (g) => find(read(g.save()), CROSS_BOOK, '');

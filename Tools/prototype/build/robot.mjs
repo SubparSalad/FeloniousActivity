@@ -102,14 +102,25 @@ async function changeTables(folder, { FS }, changes) {
   for (const [path, text] of numbers.tables(changes)) FS.writeFile(`/${path}`, text);
 }
 
-// A fresh copy of the game, as a page that was just opened. changes is null, or a run's own numbers.
-export async function open(folder, file, changes = null) {
+// Every seed given the same, ordinary hour to ripen at, for a test whose numbers aren't about that luck.
+export function ordinaryHour(FS) {
+  const path = '/Data/Growing/DT_PlantRules.csv';
+  const [head, ...rows] = FS.readFile(path, { encoding: 'utf8' }).split('\n');
+  const at = head.split(',').indexOf('RipeningSpreadGameHours');
+  if (at < 0) throw new Error('the plant rules have no ripening spread');
+  FS.writeFile(path, [head, ...rows.map((row) => row.split(',').map((value, i) => (i === at && value ? '0' : value)).join(','))].join('\n'));
+}
+
+// A fresh copy of the game, as a page that was just opened. changes is null, or a run's own numbers;
+// edit may rewrite the copy's own tables first.
+export async function open(folder, file, changes = null, edit = null) {
   const { default: create } = await load(folder, file);
   const module = await create();
   const call = (line) => module.ccall('proto_call', 'string', ['string'], [line]);
-  if (changes) {
+  if (changes || edit) {
     call('rules'); // it has read the game's own numbers by the time a run changes some
-    await changeTables(folder, module, changes);
+    if (changes) await changeTables(folder, module, changes);
+    if (edit) edit(module.FS);
     call('tables');
   }
   return call;

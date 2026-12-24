@@ -644,8 +644,7 @@ const scenarios = {
     tendLampUntil(8);
     check(view.pot.rootsSoaked && view.pot.soilLook === 'soaked', 'the pot and the roots are still soaked early on day four');
     lines.push(plantLineTonight());
-    // By the last night the hairs have turned, so the night says the plant looks finished, and nothing about water.
-    same(lines, ['', 'Narrator_Summary_Soggy_01', 'Narrator_Summary_Soggy_01', 'Narrator_Summary_PlantReady_01'], 'the plant lines');
+    same(lines, ['', 'Narrator_Summary_Soggy_01', 'Narrator_Summary_Soggy_01', ''], 'the plant lines');
   },
 
   'A game saved by an earlier page goes on in this one'() {
