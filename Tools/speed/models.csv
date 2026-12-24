@@ -19,6 +19,7 @@ Economy/RegularsModel,Town TownCrowd,
 Fronts/FrontModel,Shops,
 Gear/GearModel,,A few sums an hour for each lamp or fan
 Growing/ClosetPollen,,"Looks over the few pots of one closet, once an in-game hour"
+Growing/GrowLights,,"Adds up a few lamps over the few pots of one space, once an in-game hour"
 Growing/GrowProblems,Warehouse WarehouseCrowd,
 Growing/GrowRoom,Warehouse WarehouseCrowd,
 Growing/PlantModel,Warehouse WarehouseCrowd,
