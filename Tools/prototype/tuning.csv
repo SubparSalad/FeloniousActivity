@@ -38,5 +38,7 @@ GapMs,2000,real milliseconds,"In a shared room, an answer slower than this is a 
 PingsToJudge,60,count,"In a shared room, how many answers it takes before a connection is called steady or not."
 SteadierForSeconds,60,real seconds,"In a shared room, how long somebody has to be clearly steadier before the hosting moves to them."
 MoveAgainMinutes,15,real minutes,"In a shared room, how long the hosting stays put after a move, so two connections as bad as each other don't take turns."
+KnocksAllowed,3,count,"In a shared room, how often a newcomer may be told no before they can't ask again."
+SeatKeptMinutes,10,real minutes,"In a shared room, how long the seat waits for somebody who dropped out."
 ClearlyFewerGaps,2,count,"In a shared room, this many gaps fewer than the host's, and at most half as many, is clearly steadier."
 ClearlySlowerMs,150,real milliseconds,"In a shared room, the host's slow answers being this much slower, and twice as slow, is clearly worse."

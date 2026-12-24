@@ -63,6 +63,7 @@ export function connect(code, { program, hello, onMessage, leaving }) {
   let heard = performance.now();
   let knocked = -KNOCK_MS;
   let replaced = false;
+  let turned = false; // told no, or taken out: knocks again only when asked to
   let held = null; // while dropped: { out: [], in: [] }
   let over = 0;    // the timer that ends a drop
 
@@ -72,7 +73,7 @@ export function connect(code, { program, hello, onMessage, leaving }) {
     else line.post(msg);
   };
   function knock() {
-    if (performance.now() - knocked < KNOCK_MS) return;
+    if (turned || performance.now() - knocked < KNOCK_MS) return;
     knocked = performance.now();
     post({ t: 'hello', ...hello() });
   }
@@ -81,6 +82,7 @@ export function connect(code, { program, hello, onMessage, leaving }) {
     if (msg.t === 'unknown') { knock(); return; }
     // Another window took this seat: stop, or the two would take it from each other for ever.
     if (msg.t === 'replaced') { replaced = true; line.stop(); }
+    if (msg.t === 'notin' || msg.t === 'removed') turned = true;
     if (msg.t === 'full' || msg.t === 'oldbuild') setTimeout(knock, FULL_MS);
     onMessage(msg);
   }
@@ -102,6 +104,7 @@ export function connect(code, { program, hello, onMessage, leaving }) {
 
   return {
     send: post,
+    knock() { turned = false; opened(); },
     quiet: () => performance.now() - heard, // ms since the room was last heard
     // For testing only: a bad link for this long. Everything both ways arrives late, in
     // order, and none of it is lost.

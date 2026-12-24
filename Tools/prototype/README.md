@@ -81,7 +81,7 @@ The first steps of [friends in the demo](../../docs/multiplayer.md#friends-in-th
 
 1. Build and serve the page as in [Play it](#play-it).
 2. Open `http://localhost:8000/friends.html` and press **New run**.
-3. Press **Copy invite link**, open a new window, and paste the link into its address bar. Put the two windows side by side.
+3. Press **Copy invite link**, open a new window, and paste the link into its address bar. Put the two windows side by side. In the new one, type a name and press **Ask to come in**. In the first, press **Let in**.
 4. What one window does, the other shows. The pause menu of the first window no longer stops the clock while somebody else is in the room.
 
 The first window is the host. The room itself runs apart from it, in a shared browser worker, so closing the host's window doesn't end the game: the other window takes over after a few seconds, exactly where the room was. Keep at least one window open. A room's run is kept apart from your solo run. It is all in [`web/friends/`](web/friends), and `build/friends.test.mjs` and `build/handover.test.mjs` check it.
@@ -172,7 +172,7 @@ A few numbers have no column in the game's tables, because they belong to this p
 | --- | --- | --- |
 | The game core | `core/` | A one-player server in C++ around the simulation: the clock, the pot and the lamp, the trays, the scale and the bags, the phone, the door, the jar, sleep, saves and the session log. `core/core.js` is the thin JavaScript side of it: it finishes the sentences and keeps the save and the logs in the browser. |
 | The screens | `web/` | The touch page: plain HTML, CSS and JavaScript, drawn in code, with [its own fonts](#the-fonts). It shows what the core says and sends what the player does. It never changes a number itself. [`web/closeups/`](web/closeups/README.md) holds the close-up drawings for the coming slices, not in the game yet. |
-| The build and its test | `build/` | The scripts behind `Tools/build-prototype.sh` and `Tools/test-prototype.sh`. `page-tables.py` picks the tables a phone downloads: those the code names, without the story lines and achievements of later versions. |
+| The build and its test | `build/` | The scripts behind `Tools/build-prototype.sh` and `Tools/test-prototype.sh`. `page-tables.py` picks the tables a phone downloads: those the code names, without the rows of later versions, except in the few tables a loader reads whole. |
 
 **Which rules a run plays by.** `Presets` in `core/World.h` lists the rows of `DT_GameRules` the page can play, and `NewRunPreset` the one a new run gets. A save keeps the row it was started with, so changing what new runs play never changes a run somebody is in the middle of. What a bud tells about itself is worked out in the simulation (`Day/BudStory.h`), put into words in `core/BudTalk.cpp`, and drawn by `web/bud.js` (the close look) and `web/receipt.js` (the door).
 

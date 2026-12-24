@@ -58,7 +58,7 @@ const clock = { now: () => time, every: () => {} };
 const load = () => loadCore();
 
 async function friendsRoom() {
-  const room = createRoom({ now: () => time });
+  const room = createRoom({ anyone: true, now: () => time });
   let host;
   const hostPage = screen(() => host.core);
   host = createMember(await load(), () => hostPage, { hosting: true, clock });
@@ -312,10 +312,13 @@ await check('a window that reloads, or that the room gave up on, gets its seat b
   };
   const welcome = (msg) => msg.t === 'welcome';
   const first = [];
-  open('h', first);
+  const host = open('h', first);
   await until(first, welcome);
   const old = [];
   const friend = open('f', old);
+  const { knocks } = await until(first, (msg) => msg.t === 'who' && msg.knocks.length);
+  assert.ok(!old.some((msg) => msg.t === 'welcome' || msg.t === 'who'), 'the friend was told something before being let in');
+  host.send({ t: 'letin', who: knocks[0].who, ok: true });
   assert.equal((await until(old, welcome)).seat, 2);
   old.length = 0;
   await new Promise((done) => setTimeout(done, 1100)); // no window knocks twice in a second

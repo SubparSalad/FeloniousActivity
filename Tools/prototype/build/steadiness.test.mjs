@@ -57,7 +57,7 @@ function cutsEvery(seed, every, low, high) {
 
 function world({ times, opened = true } = {}) {
   const w = { time: 0, pages: [], asks: [], moves: [], alive: null };
-  const room = createRoom({ now: () => w.time });
+  const room = createRoom({ anyone: true, now: () => w.time });
   w.room = room;
   let count = 0;
   let nextBeat = BEAT;
@@ -104,7 +104,7 @@ function world({ times, opened = true } = {}) {
 
   function arrive(page, msg) {
     if (msg.t === 'hello') room.join(page.id, msg, toPage(page));
-    else if (msg.t === 'bye') room.leave(page.id);
+    else if (msg.t === 'bye') room.leave(page.id, true);
     else if (!room.has(page.id)) toPage(page)({ t: 'unknown' });
     else room.receive(page.id, msg);
     watch();

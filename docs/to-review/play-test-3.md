@@ -26,7 +26,7 @@ These change how the game plays, so they are left as they were.
 
 | What the tester found | Suggestion | What it would change |
 | --- | --- | --- |
-| After day one the strip never says water or cut, so a player who follows only the strip loses the plant on day 5 | Say it once the leaves hang, not before | Being worked on with the lesson about better bud, so it isn't touched here |
+| After day one the strip never says water or cut, so a player who follows only the strip loses the plant on day 5 | Say it once the leaves hang, not before. *Done 24 December, as [the two rescue lines](../mobile-game.md#the-two-rescue-lines)* | A player who never reads the plant keeps it alive, with a smaller harvest |
 | Saying yes doesn't fix the price. The best plan was to raise every order to the customer's limit just before the knock ($23.70 a day against $2) | Keep the price from the moment of the yes. *Done 24 December, as [step 1 of the price at the door](../mechanics/16-the-price-at-the-door.md#build-it-small)* | How money is made in week one, so it needs a balance run |
 | Cutting is offered as soon as flowering starts, and eight snips can leave 0.04 g | Offer it once there is about a gram | A rule about the plant; you lose the freedom to make the mistake |
 | Holding your price: 3 of 9 walked away | None, only a number to know | |

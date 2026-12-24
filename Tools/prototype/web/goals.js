@@ -6,7 +6,8 @@
 // The strip only reads what the game already reports. It keeps nothing of its own,
 // so a saved run, an old save and a run that started without it all get the right
 // line. It never reads the plant for you: after the first watering it has nothing
-// to say about water, light or when to cut.
+// to say about water, light or when to cut until the harm is done and anybody can
+// see it. Then it says how to save what is left (the rescue lines, below).
 import { bookCount, bookOpen } from './book.js';
 import { capital } from './words.js';
 import { countAt } from './juice.js';
@@ -106,6 +107,20 @@ function lessonGoal(view) {
   return { ...LESSONS[up.name], spot: 'table', thing: up.tray ? `look-${up.tray}` : 'phone', lesson: up };
 }
 
+// The plant's two rescue lines, for a player who only follows the strip. They come late on purpose:
+// leaves only hang once the plant has suffered, and buds past their best are worth less already, so
+// somebody who reads the plant is always ahead of the strip.
+const HANGS = 0.3; // of the leaves' whole way down: from here on anybody can see it
+function rescueGoal({ pot }, page, goal) {
+  if (!pot.planted || pot.stage === 'Dead') return null;
+  // Only over pale soil. Leaves hang from too much water as well, and then there is only waiting.
+  if (pot.soilLook === 'pale' && pot.droop >= HANGS) {
+    if (page.held === 'can') return goal('wilt', 'Pour until the soil turns dark', 'closet', 'pot');
+    return goal('wilt', 'The leaves hang. Fetch the watering can', page.canAt, 'can');
+  }
+  return pot.harvest === 'late' ? goal('late', 'The buds are past their best. Harvest', 'closet', 'pot') : null;
+}
+
 // What to do next: { key, text, spot, thing }. `spot` is where it happens and
 // `thing` the id of what to touch there, both empty when there is only waiting.
 export function nextGoal(ui) {
@@ -170,6 +185,10 @@ export function nextGoal(ui) {
   if (toBag && ways.get(toBag.id).tray.where === 'closet') return carry();
   if (toBag) return goal('bag', `Bag ${sizeOf(ui, toBag.package)} for ${nameOf(ui, toBag.customer)} by ${core.clockText(toBag.visitMinute)}`, 'table', 'scale');
 
+  // A plant that hangs lives for hours yet, so it comes after whatever has a time on it.
+  const rescue = rescueGoal(view, page, goal);
+  if (rescue) return rescue;
+
   // The bud after the phone and the scale, which have a time on them.
   const lesson = lessonGoal(view);
   if (lesson) return lesson;
@@ -202,10 +221,10 @@ export function nextGoal(ui) {
 }
 
 // Whether the line going from one step to another means the player finished the
-// first. A knock, a text or a dead plant is something that came up, not something
+// first. A knock, a text or a hanging plant is something that came up, not something
 // done, and a line that only waits (the rent, a caller's time) is never "done".
 // `turnedAway` says that the caller at the door went without buying anything.
-const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'clear', 'short'];
+const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'wilt', 'late', 'clear', 'short'];
 const ONLY_WAITS = ['wait', 'listen', 'noseeds', 'rent'];
 // What a lesson can push aside. The first day's chores go before lessons, so then they are done.
 const LATER = ['soil', 'seed', 'clear', 'stash', 'closet', 'bed'];
