@@ -257,7 +257,7 @@ if (mode === 'values') {
   const { files, total } = check(target, zipped === '1');
   const biggest = files.reduce((most, file) => (file.bytes > most.bytes ? file : most));
   const folder = join(target, 'parts');
-  const parts = existsSync(folder) ? readdirSync(folder).map((name) => join(folder, name)) : [];
+  const parts = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.js')).map((name) => join(folder, name)) : [];
   const wiring = [join(target, 'main.js'), ...parts].map((file) => readFileSync(file, 'utf8')).join('\n');
   const asleep = on.filter((name) => PIECES[name] && !new RegExp(`['"]\\.\\.?/${PIECES[name]}['"]`).test(wiring));
   writeFileSync(summaryFile, [

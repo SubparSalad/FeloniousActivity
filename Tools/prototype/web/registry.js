@@ -11,14 +11,19 @@
 //   acts        { name(button) {} }          what a data-act button in that bar does
 //   nudges      { Step: 'place' }            where one of the game's nudges points
 //   cues        { Name(cue) {} }             what to do when the game says this happened
+//   cutGoes()       a place's name           where freshly cut buds go, the table if nobody says
 //   view(before, after)                      every answer from the game
 //   wants(view)     a screen's name          a screen that opens by itself
 //   front()         a screen's name          what comes before the title
 //   beforeWake(view) a screen's name         a screen to show before the morning
-//   welcomed(days)  harvested()  runStarted()  opened(name)  closed(name)
+//   welcomed(days)  harvested(budOpens)  runStarted()  opened(name)  closed(name)
+//
+// Where only one answer can count (hand, wants, front, beforeWake, cutGoes), the first part
+// by file name with an answer gives it.
 //
 // Nothing here is loaded for its own sake: a heavy screen is still fetched with import() at
-// the tap that opens it (parts/drying.js shows how). Two parts can't claim one name.
+// the tap that opens it. Two parts can't claim one name. A screen's own looks go in a .css file
+// of its own, which it adds itself, so no two jobs write at the end of style.css.
 //
 // A screen says how it behaves about itself: region ('room' or 'full'), pauses, escapes (Escape
 // goes back), putDown (a sound when closed), opening() (as it comes up), forced (opens by

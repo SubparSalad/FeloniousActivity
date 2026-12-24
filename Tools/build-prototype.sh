@@ -66,6 +66,7 @@ done
 
 # Only now touch the folder, so a build that failed leaves the last good one alone.
 mkdir -p "$OUT"
+rm -rf "$OUT/parts" # a part that was renamed or removed must not stay in the list
 if [[ -d "$REPO_ROOT/Tools/prototype/web" ]]; then
   cp -r "$REPO_ROOT/Tools/prototype/web/." "$OUT/"
 else

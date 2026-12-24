@@ -73,6 +73,7 @@ const page = {
 let screens = {};
 let parts = null;    // the screens and features that plug themselves in (registry.js)
 let drawHand = null;
+let nudges = {};     // the parts' own nudges
 let receipt = null;  // what the door says about the sale just made
 let open = '';         // the screen that is up
 let under = [];        // and the ones it was opened from (pause, then settings)
@@ -110,11 +111,11 @@ function refuse(why) {
 }
 
 let toastTimer = 0;
-function toast(text) {
+function toast(text, ms = 2200) {
   $('toast').textContent = text;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2200);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, ms);
 }
 
 // Sets something on the page for a moment, such as a rattle, then takes it off.
@@ -247,7 +248,7 @@ function speak() {
 }
 
 function nudge(step) {
-  const at = NUDGES[step] || parts.claimed('nudges', Object.keys(NUDGES))[step];
+  const at = NUDGES[step] || nudges[step];
   const place = at === 'can' ? page.canAt : at;
   if (place === 'bed') {
     sound.play('Yawn');
@@ -721,6 +722,7 @@ async function boot() {
   rules = core.rules;
   parts = createParts(partMakers, app);
   Object.assign(game, parts.claimed('game', Object.keys(game)));
+  nudges = parts.claimed('nudges', Object.keys(NUDGES));
   room = createRoom({
     host: $('spots'),
     strip: $('spotstrip'),
