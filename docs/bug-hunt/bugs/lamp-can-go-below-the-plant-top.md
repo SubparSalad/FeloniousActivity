@@ -5,6 +5,7 @@ up into it reads a gap of 0 cm.
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/feloniousactivity/pull/426
 Commit: 3bee33eb51a8
 Title: The grow lamp could be pushed down inside the plant
 Page: browser-controls
