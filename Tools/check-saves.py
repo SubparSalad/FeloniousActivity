@@ -24,7 +24,8 @@ the save. Together they mean a new system can't be built and its saving left for
 
 What this can't see: anything kept in a Blueprint, and whether a component really calls the save. Two writes of one
 number are missed when only one of them follows an `if` without braces or is inside a `switch`, when the number is worked
-out while the game runs, or when the two are in different functions. An old save holding a kind doesn't show that it
+out while the game runs or sits inside a cast, or when the two are in different functions. A name that stands for
+different numbers in two lists is left alone. An old save holding a kind doesn't show that it
 holds every value of that kind.
 
 Usage: python3 Tools/check-saves.py
@@ -636,6 +637,18 @@ def kinds_in_use(root):
     return plugin, browser
 
 
+def kinds_not_written_out(root):
+    """The names in `namespace Section` whose number is worked out (A + 68, 0x44) and not written as a plain number."""
+    header = root / SECTION_NUMBERS
+    text = without_comments(header.read_text(encoding="utf-8")) if header.exists() else ""
+    inside = re.search(r"\bnamespace\s+Section\s*\{([^}]*)\}", text)
+    if not inside:
+        return []
+    every = re.findall(r"\bconstexpr\s+std::uint16_t\s+(\w+)\s*=", inside[1])
+    plain = {name for name, _ in SECTION.findall(inside[1])}
+    return [name for name in every if name not in plain]
+
+
 def kinds_in_the_plan(plan):
     """(numbers handed out, numbers never to be used) from the table under "### Section kinds". ValueError if it can't
     be read."""
@@ -667,6 +680,9 @@ def problems_with_new_kinds(root):
         return [f"The table of section kinds in {SAVE_PLAN} can't be read, so new kinds can't be checked: {error}."]
     plugin, browser = kinds_in_use(root)
     problems = [] if browser else [f"No kinds of section of the browser game were found in {BROWSER_CODE}."]
+    for name in kinds_not_written_out(root):
+        problems.append(f"Section kind {name} isn't written as a plain number in {SECTION_NUMBERS}, so none of the checks on "
+                        f"kinds can see it. Write the number out, such as 1068 and not FirstMustKnowSection + 68.")
     in_use = {**plugin, **browser}
 
     def allowed(number):

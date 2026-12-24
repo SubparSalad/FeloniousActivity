@@ -169,6 +169,34 @@ namespace
 			|| Kind == Section::Crew || Kind == Section::Road);
 	}
 
+	// Holds what a frozen save loads with (Got: for each section, its values in words) against the
+	// list written the day it was frozen. Values.txt has a line "Crew: Workers[0].Loyalty = 55.5"
+	// for each value. A value a later version adds has no line there, and starts as it would in a
+	// new game. Returns how many lines were checked.
+	int CheckAgainstValues(const std::string& Folder, std::map<std::string, std::vector<std::string>>& Got)
+	{
+		std::ifstream Expected(Folder + "Values.txt");
+		std::map<std::string, std::set<std::string>> Lines;
+		std::string Line;
+		int Checked = 0;
+		while (std::getline(Expected, Line))
+		{
+			const std::size_t Colon = Line.find(": ");
+			if (Line.empty() || Colon == std::string::npos)
+			{
+				continue;
+			}
+			const std::string Name = Line.substr(0, Colon);
+			const std::string Value = Line.substr(Colon + 2);
+			Lines[Name].insert(Value);
+			const std::vector<std::string>& Now = Got[Name];
+			EXPECT_TRUE(std::find(Now.begin(), Now.end(), Value) != Now.end(), Name + " was saved with " + Value + ", and loads differently now");
+			++Checked;
+		}
+		EXPECT_TRUE(Lines.size() == Got.size(), "Values.txt lists every section: " + std::to_string(Lines.size()) + " of " + std::to_string(Got.size()));
+		return Checked;
+	}
+
 	// Every folder in Tests/Fixtures that holds a frozen save, so a new one needs no line in a test.
 	// The other folders there, such as SaveRanges, hold lists and tables and have no Run.fasave.hex.
 	std::vector<std::string> FrozenSaves()
@@ -317,27 +345,8 @@ SIM_TEST("save fixtures: the save in LaterVersion1 loads with every value it was
 	Take("Crew", Section::Crew, "", CrewSim::FCrew(), [&Hires](const FSection& In, CrewSim::FCrew& Out, std::string& Problem) { return ReadCrew(In, Hires, Out, Problem); });
 	Take("Road", Section::Road, "", RoadSim::FRoad(), [&Road](const FSection& In, RoadSim::FRoad& Out, std::string& Problem) { return ReadRoad(In, Road, Out, Problem); });
 
-	// Values.txt has a line "Crew: Workers[0].Loyalty = 55.5" for each value. A value a later
-	// version adds has no line there, and starts as it would in a new game.
-	std::ifstream Expected(Folder + "Values.txt");
-	std::map<std::string, std::set<std::string>> Lines;
-	std::string Line;
-	int Checked = 0;
-	while (std::getline(Expected, Line))
-	{
-		const std::size_t Colon = Line.find(": ");
-		if (Line.empty() || Colon == std::string::npos)
-		{
-			continue;
-		}
-		const std::string Name = Line.substr(0, Colon);
-		const std::string Value = Line.substr(Colon + 2);
-		Lines[Name].insert(Value);
-		const std::vector<std::string>& Now = Got[Name];
-		EXPECT_TRUE(std::find(Now.begin(), Now.end(), Value) != Now.end(), Name + " was saved with " + Value + ", and loads differently now");
-		++Checked;
-	}
-	EXPECT_TRUE(Checked > 300 && Lines.size() == Got.size(), "Values.txt lists every section's values: " + std::to_string(Checked));
+	const int Checked = CheckAgainstValues(Folder, Got);
+	EXPECT_TRUE(Checked > 300, "Values.txt lists every section's values: " + std::to_string(Checked));
 }
 
 SIM_TEST("save fixtures: the save in LaterSystemsVersion1 loads with the values it was made with")
@@ -493,4 +502,18 @@ SIM_TEST("save fixtures: the save in LaterSystemsVersion1 loads with the values 
 			&& Hour.bFound[static_cast<int>(DeputySim::EFind::Cash)] && Hour.Ending == DeputySim::EEnding::LetGo && Hour.Random.State == 3415345430u,
 			"what was looked into, what was found and how it ended");
 	}
+
+	// And every value, not only the ones named above, against the list frozen with the save.
+	std::map<std::string, std::vector<std::string>> Got;
+	Got["PreRolls"] = SimTest::InWords(Pile);
+	Got["Regulars"] = SimTest::InWords(Regulars);
+	Got["Custody"] = SimTest::InWords(Custody);
+	Got["Rivals"] = SimTest::InWords(Rivals);
+	Got["Property"] = SimTest::InWords(Property);
+	Got["Fronts"] = SimTest::InWords(Fronts);
+	Got["Investigator"] = SimTest::InWords(File);
+	Got["Deputy"] = SimTest::InWords(Hour);
+	SimTest::MakeFrozenValues(Fixtures() + "LaterSystemsVersion1/", Got); // only with SAVE_FIXTURE=add and no list there yet
+	const int Checked = CheckAgainstValues(Fixtures() + "LaterSystemsVersion1/", Got);
+	EXPECT_TRUE(Checked > 150, "Values.txt lists every section's values: " + std::to_string(Checked));
 }

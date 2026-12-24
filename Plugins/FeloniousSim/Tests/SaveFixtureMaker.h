@@ -14,7 +14,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <map>
 #include <string>
+#include <vector>
 
 namespace SimTest
 {
@@ -64,5 +66,38 @@ namespace SimTest
 		}
 		std::fclose(File);
 		std::printf("    Froze a new save: %s\n", Path.c_str());
+	}
+
+	// Writes Folder/Values.txt beside a frozen save: every value it loads with, in words, one line
+	// each ("Custody: PriorArrests = 2"), from SimTest::InWords. Under the same two conditions as
+	// the save itself, so the list is as frozen as the save. The test that loads the save holds it
+	// against this list, and so notices what a byte-for-byte check can't: two values that swapped
+	// numbers in the reader and the writer alike.
+	inline void MakeFrozenValues(const std::string& Folder, const std::map<std::string, std::vector<std::string>>& Values)
+	{
+		const char* Asked = std::getenv("SAVE_FIXTURE");
+		if (Asked == nullptr || std::string(Asked) != "add")
+		{
+			return;
+		}
+		const std::string Path = Folder + "Values.txt";
+		if (std::filesystem::exists(Path))
+		{
+			return;
+		}
+		std::FILE* File = std::fopen(Path.c_str(), "wx");
+		if (File == nullptr)
+		{
+			return;
+		}
+		for (const auto& [Name, Lines] : Values)
+		{
+			for (const std::string& Line : Lines)
+			{
+				std::fprintf(File, "%s: %s\n", Name.c_str(), Line.c_str());
+			}
+		}
+		std::fclose(File);
+		std::printf("    Froze the values of a new save: %s\n", Path.c_str());
 	}
 }

@@ -400,6 +400,12 @@ class NewKinds(AMadeUpProject):
             self.assertIn(f"Section kind {kind} (Odd) is not one the save plan handed out. Take a number from the table", problems[0])
         self.assertIn("Section kind 60002 (SkinType)", self.problems(browser={"SkinType": 60002})[0])
 
+    def test_a_kind_that_is_not_a_plain_number_is_named(self):
+        for value in ("FirstMustKnowSection + 68", "0x44", "Heat + 1"):
+            problems = self.problems({"Away": value})
+            self.assertEqual(len(problems), 1, value)
+            self.assertIn("Section kind Away isn't written as a plain number", problems[0])
+
     def test_a_kind_on_a_never_row_is_named(self):
         for kind in (200, 777, 1250):
             self.assertIn(f"Section kind {kind} (Odd)", self.problems({"Odd": kind})[0])
