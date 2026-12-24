@@ -151,7 +151,7 @@ const tests = {
     check(/contains\('open'\)/.test(motion) && /class="order \$\{[^}]*'open'/.test(code('phone.js')), 'an order that waits for an answer is no longer marked "open"');
     check(motion.includes('.caller-neck') && code('callerstage.js').includes("'caller-neck'"), 'the people at the door have no ".caller-neck" to shake their head with');
     check(code('phone.js').includes('data-at="title"'), "the phone's title has no data-at=\"title\"");
-    check(code('cards.js').includes('data-act="tab"'), 'the settings tabs have no data-act="tab"');
+    check(code('menus.js').includes('data-act="tab"'), 'the settings tabs have no data-act="tab"');
   },
 
   'panels leave in the time motion.js waits for them'() {

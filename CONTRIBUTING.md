@@ -122,7 +122,7 @@ Two pull requests that change the same line stop each other: the second can't me
 | A saved number | Run `SAVE_RANGES=add bash Tools/test-sim.sh` once. It writes the line to the right file in [Fixtures/SaveRanges](Plugins/FeloniousSim/Tests/Fixtures/SaveRanges/README.md). |
 | A simulation test | A `.cpp` file in `Plugins/FeloniousSim/Tests/`. The scripts find it. |
 | A browser game test | A file named `<part>.test.mjs` in `Tools/prototype/build/`. `Tools/test-prototype.sh` finds it. |
-| A browser game screen or feature | A file in [Tools/prototype/web/parts](Tools/prototype/web/parts/), with no line in `main.js`. [registry.js](Tools/prototype/web/registry.js) lists what it can hook into. Its looks go in a `.css` file of its own, which it adds itself, not at the end of `style.css`. Fetch a heavy screen with `import()` at the tap that opens it, so the game starts as fast. |
+| A browser game screen or feature | A file in [Tools/prototype/web/parts](Tools/prototype/web/parts/), with no line in `main.js`. [registry.js](Tools/prototype/web/registry.js) lists what it can hook into. Its looks go in a `.css` file of its own, which it adds itself, not at the end of `style.css`. **A new screen stays out of the start:** show it with `later()` from [later.js](Tools/prototype/web/later.js), which fetches it at the tap that opens it. A screen of the page's own uses `laterScreen()` there, which fetches at the first touch, and lists its files in [first-touch.mjs](Tools/prototype/build/first-touch.mjs). |
 | A tool's test | A file named `test_<tool>.py` in `Tools/tests/`. |
 | A line in a list or table | Its place by the alphabet or beside its relatives, not the end, where everybody else's goes. |
 
