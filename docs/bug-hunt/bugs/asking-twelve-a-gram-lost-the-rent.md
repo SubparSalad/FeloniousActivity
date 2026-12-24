@@ -5,6 +5,7 @@ and names a price of their own, to take or leave.
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: game rules
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/447
 Commit: 2a588f38872d, 0f4076d3a2fd
 Title: A price one dollar too high lost every sale to the biggest buyer
 Page: money
