@@ -1297,6 +1297,13 @@ input[type="range"]::-moz-range-thumb {
   line-height: 1.38;
 }
 
+/* Your own texts sit on the right. */
+.bubble.mine {
+  margin-left: auto;
+  border-radius: 16px 4px 16px 16px;
+  background: #26382e;
+}
+
 .order {
   margin: 0 0 12px;
   padding: 10px 12px 12px;
@@ -1327,6 +1334,39 @@ input[type="range"]::-moz-range-thumb {
 .order .status {
   margin-top: 6px;
   font-weight: 700;
+}
+
+.order .less {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Three dots while they think about a smaller bag. */
+.order .thinking-dots i {
+  font-style: normal;
+  animation: think 1.2s infinite;
+}
+
+.order .thinking-dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.order .thinking-dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes think {
+  0%, 60%, 100% { opacity: 0.25; }
+  30% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order .thinking-dots i { animation: none; }
+}
+
+:root.calm .order .thinking-dots i {
+  animation: none;
 }
 
 .price-big {

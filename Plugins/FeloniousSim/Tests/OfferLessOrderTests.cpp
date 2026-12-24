@@ -2,7 +2,7 @@
 // the save. The rule by itself is tested in OfferLessTests.cpp, and random players offer less in
 // FuzzSellTests.cpp and PhonePlays.h.
 //
-// No preset has the button yet, so these tests switch bCanOfferLess on.
+// Not every preset has the button, so these tests switch bCanOfferLess on.
 
 #include "EconomyData.h"
 #include "SaveCoverageLists.h"

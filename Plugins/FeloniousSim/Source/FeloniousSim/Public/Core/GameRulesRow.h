@@ -54,7 +54,7 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
 	bool bDiscountTries = false;
 
-	/** Whether you can text back a smaller bag than a customer asked for (Economy/OfferLess.h). Off in every preset until a screen has the button. */
+	/** Whether you can text back a smaller bag than a customer asked for (Economy/OfferLess.h). On where a screen has the button: the browser game's presets. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
 	bool bCanOfferLess = false;
 

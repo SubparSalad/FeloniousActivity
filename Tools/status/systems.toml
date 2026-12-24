@@ -717,8 +717,8 @@ design = ["docs/proposals/cheap-buyer-and-offers.md#part-1-offering-less-by-text
 numbers = ["Data/Economy/DT_Customers.csv"]
 code = ["Economy"]
 tests = ["OfferLessTests.cpp", "OfferLessOrderTests.cpp"]
-next = "The button in the browser game"
-short = "The rule, the lines and the save are built, behind a switch that is off"
+next = "The button on the PC game's phone"
+short = "Played in the browser game: a button on the phone when you're short"
 
 [[system]]
 name = "Regulars order bigger bags"
