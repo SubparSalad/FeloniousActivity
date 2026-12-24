@@ -340,7 +340,7 @@ namespace SimTest::PlayPhone
 					Bag.Safety = Dice.OneIn(bLiked ? 9 : 6) ? 20.f : 100.f;
 					EOfferResult Result = EOfferResult::NotAtDoor;
 					Do(false, [&](FEvents& Events) { Result = OfferBag(Economy, Setup, Order.Id, Bag, Events); },
-						[&](const FOrder& Gone, const FEconomy&) -> FEnds { return { Result == EOfferResult::Sold ? EEnding::Sold : EEnding::WalkedAway, Gone.AskPrice }; }); // the price they were told at the knock
+						[&](const FOrder& Gone, const FEconomy&) -> FEnds { return { Result == EOfferResult::Sold ? EEnding::Sold : EEnding::WalkedAway, Gone.AskPrice }; }); // the price from the yes
 				}
 			}
 			else if (Order.Status == EOrderStatus::Haggling && (bLiked || !Dice.OneIn(4)))

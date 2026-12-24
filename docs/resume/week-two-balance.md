@@ -10,6 +10,6 @@
 - **Next 0:** the hairs' own roll is a job of its own (handed to the coordinator): a new `DT_PlantRules` value, switched off in the table and 3 in `WithFeedingAndLoupe`, no new saved value. Done when `count=12` trails the loupe in `Tools/cut-sweep.sh --rows on`.
 - **Next 1:** when a page half switches a rule on, copy its values from the note's table "The values that switch on", then run `bash Tools/cut-sweep.sh`.
 - **Next 2:** when the dial's screen is built, check on the page that a seed planted at lights-out looks healthy the next morning.
-- **Next 3:** when "Offer less" and the Saturday buyer are built, teach the two-week player both and measure the careless player again.
+- **Done (24 December):** the PC demo's test against this page: both right, different rows of `DT_GameRules`. The accounts are in the note; the measured repair for the PC demo's second rent (Plumber owed $110, good ending $180) waits in `docs/bug-hunt/bugs/plain-player-short-on-day-14.md`.
 - **Risk:** the page halves, not the tables, decide the careless player's fate: the price before the knock, the hungry look, the pot lasting the dark, the dial, and raising the lamp as Maui Wowie grows. The note lists them.
 - **Risk:** `Tools/cut-sweep.sh` reads the loupe's values from `WithFeedingAndLoupe` in `PlantData.h`. When they move into the table that function goes, and the script then uses the row as it is.

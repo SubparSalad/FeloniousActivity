@@ -93,7 +93,7 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 - Plants under one lamp share its timer. An autoflower [still flowers on 12 hours of light but gives less](https://ilovegrowingmarijuana.com/growing/best-light-schedule-for-autoflowers), so growing both kinds well is a reason to buy the tent, which has its own timer. (Two lamps in the closet share one: a lamp left on breaks the night for the plant beside it.)
 - The tent, the pot and the lamp are sold one by one, so each is its own step up.
 
-**The design is written:** [lamps, pots and buying gear](../proposals/lamps-and-gear.md), with twelve small steps to build it and [its own list of picks](lamps-and-gear.md). Nothing is built yet. Today's game has one pot, and works out light from the lamp's height alone. The note on the 200-watt lamp's row in `DT_Equipment.csv`, "Lights both plants in the tent. LightOutput is per plant", has to change with it.
+**The design is written:** [lamps, pots and buying gear](../proposals/lamps-and-gear.md), with twelve small steps to build it and [its own list of picks](lamps-and-gear.md). Being built; nothing you can play has it yet. Today's game has one pot, and works out light from the lamp's height alone. The note on the 200-watt lamp's row in `DT_Equipment.csv`, "Lights both plants in the tent. LightOutput is per plant", has to change with it.
 
 ## Naming your product
 

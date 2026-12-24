@@ -2,7 +2,9 @@
 // it, and the notices of the software the page is built with.
 
 import { ONLINE } from './online.js';
+import { countingPage } from './privacy.js';
 import { escapeHtml } from './words.js';
+import { ABOUT_THIS_GAME } from './notice.js';
 
 // Asked for by the licenses. Where the words come from: docs/legal/credits.md, "The people's pictures" and "The browser version".
 const NOTICE = [
@@ -15,6 +17,8 @@ const NOTICE = [
 
 const KEPT = [
   'Your run, with any name you gave a strain',
+  'Your sticker book, with every name you gave a strain, also from earlier runs',
+  'What you were in the middle of, such as a half-typed name',
   'What happened in your latest sittings, for the playtest report',
   'Your settings, and the numbers you set in the Sandbox',
   'When a regular last wrote because you were away, and how many days you have dropped in',
@@ -28,5 +32,7 @@ export function aboutPage(asking, switches = ONLINE) {
       ${asking ? `<div class="card ask"><p>Delete everything? Your run can't be brought back.</p>
         <div class="pair"><button class="btn" data-act="forget">Delete everything</button><button class="btn primary" data-act="keep">Keep it</button></div></div>`
     : '<button class="btn wide" data-act="ask">Delete everything</button>'}</div>
+    ${countingPage(switches)}
+    <div class="set-row about-game"><p><strong>About this game</strong></p>${ABOUT_THIS_GAME.map(([what, line]) => `<p class="dim small"><strong>${escapeHtml(what)}</strong> ${escapeHtml(line)}</p>`).join('')}</div>
     <div class="set-row credits"><p><strong>Credits</strong></p>${NOTICE.map((text) => `<p class="dim small">${escapeHtml(text)}</p>`).join('')}</div>`;
 }

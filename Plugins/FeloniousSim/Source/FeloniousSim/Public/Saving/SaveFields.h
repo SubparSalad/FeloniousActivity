@@ -68,7 +68,8 @@ namespace SaveSim
 		FBytes TakeBytes() { return std::move(Data); }
 
 	private:
-		void BeginField(std::uint16_t Tag, EFieldType Type, std::size_t Size);
+		// Adds a field's header and Size bytes for its value, and says where the value goes.
+		std::uint8_t* BeginField(std::uint16_t Tag, EFieldType Type, std::size_t Size);
 		std::size_t BeginObject(std::uint16_t Tag); // where the object's own bytes start
 		void EndObject(std::size_t Start);          // fills in its size, now that it is known
 		FBytes Data;

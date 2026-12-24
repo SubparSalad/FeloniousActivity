@@ -1,6 +1,6 @@
 # Week two's balance, with every waiting rule switched on
 
-**Version 4, 24 December 2026.** Brown hairs now only hint: each seed's hairs run up to 9 game hours early or late, and [cutting without the loupe](#cutting-without-the-loupe) is measured again. Version 3 added [two findings of the exploit hunt, checked](#two-findings-of-the-exploit-hunt-checked): one capful too many, and cutting without the loupe. Version 2 measured everything again after [a seed planted at dusk](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md) was fixed; only the rows with the lamp's dial moved, which are the Maui Wowie rows. Several rules of [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) are built and wait, switched off, for their screens: drying, the safety line at the door, hunger, and ripeness with the loupe. The second seed packet and the night rules are already in the table. This page plays the demo's first two weeks with all of them on together, for careful, casual and careless players, and says which table values should move.
+**Version 5, 24 December 2026.** Brown hairs now only hint: each seed's hairs run up to 9 game hours early or late, and [cutting without the loupe](#cutting-without-the-loupe) is measured again. Version 4 added [why the PC demo's two weeks look poorer](#why-the-pc-demos-two-weeks-look-poorer) than these. Version 3 added [two findings of the exploit hunt, checked](#two-findings-of-the-exploit-hunt-checked): one capful too many, and cutting without the loupe. Version 2 measured everything again after [a seed planted at dusk](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md) was fixed; only the rows with the lamp's dial moved, which are the Maui Wowie rows. Several rules of [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) are built and wait, switched off, for their screens: drying, the safety line at the door, hunger, and ripeness with the loupe. The second seed packet and the night rules are already in the table. This page plays the demo's first two weeks with all of them on together, for careful, casual and careless players, and says which table values should move.
 
 **Nothing is switched on by this page and no table changed.** Every number below was played, 100 runs for each player, by the week playthrough test's own code. To play them again:
 
@@ -215,7 +215,7 @@ The last two columns are with 9 hours of spread. Money is for both weeks, 100 ru
 
 Found while teaching the simulated players the new rules. Each one changed a result by more than any table value.
 
-1. **The price is fixed when the buyer knocks.** A player who prices by the bud has to set it before the knock, not at the door. The simulated players set it at the door and lost a third of a week's money to buyers walking away. The page should show the next bag's bud beside the price.
+1. **The price is fixed when the buyer knocks.** A player who prices by the bud has to set it before the knock, not at the door. The simulated players set it at the door and lost a third of a week's money to buyers walking away. The page should show the next bag's bud beside the price. *Note, 24 December 2026: the price is now fixed at your yes to the text, so it has to be set before the yes, and the simulated players now set it there. The numbers on this page haven't been changed for it.*
 2. **Pale leaves have two causes,** hunger and poor health. A player who feeds whenever the plant looks pale overfeeds a sick plant and burns it. The hungry look has to be told apart from the sick one.
 3. **The pot has to last the dark.** A casual player who keeps the closet shut all night lost Maui Wowie to thirst in 30 of 100 runs until they topped the pot up at the last look before the lamp went off. A word from the game at that look would do it.
 4. **Cut in the evening.** Buds cut in the morning are dry too late to sell that day.
@@ -223,11 +223,38 @@ Found while teaching the simulated players the new rules. Each one changed a res
 6. **The lamp has to go up with the plant.** Maui Wowie passes a metre in three days of flowering. The careless player never raises the lamp, the plant grows into it and burns, and that costs them the second rent (above, under the first Maui Wowie sale).
 7. **Never feed a seedling.** Overfeeding stays deadly by the director's choice: two capfuls on a seedling kill it, and one for luck on a grown plant costs nearly a quarter of the money. The bottle has to say how much, and the leaf tips have to show it early.
 
+## Why the PC demo's two weeks look poorer
+
+The PC demo has a two-week test of its own, `Plugins/FeloniousSim/Tests/DemoPlaythroughTests.cpp`. Until 24 December it stopped one step before day 14's rent. With the rent counted, its careful player ends with about $190 and its ordinary player can't pay the second rent in 3 runs of 10. On this page a careful player has $541 before that rent, so $381 after it, and everybody but the careless player pays both in 100 of 100. **Both are right: they play different games.** This page plays the `GrowersCut` row of `DT_GameRules`, which is the browser game. That test plays the `FullDemo` row, the PC demo as it will be once versions 2 to 6 are built, which nobody can play yet.
+
+An ordinary player's two weeks, on today's tables (100 runs here, 500 there):
+
+| | Browser game (`GrowersCut`), casual player | PC demo (`FullDemo`), normal player, Northern Lights Auto twice |
+|---|---|---|
+| In the jar at the start | $60 | $60 |
+| Handed over at the start | 8 g, free, and three seeds | Plumber's ounce, 28 g, with $150 owed on day 10, and one seed |
+| Harvests | three, 63 g in all | two of 14 g, and the second is dry too late to sell all of it |
+| Sold | 47 g for $574, which is $12.20 a gram | 52 g for $489, which is $9.35 a gram |
+| Both rents | $320 | $320 |
+| Plumber's debt | | $150 |
+| The second seed, a drying line and jars | | $40 |
+| The electric bill | | $27 |
+| Left after day 14's rent | **$314** | **about $35** in the 343 runs of 500 that pay it; the others are about $33 short |
+
+- **The same customers buy about 50 g in both.** What differs is the price and the bills.
+- **$85 more from the regulars, for 5 g less,** is the grower's cut: in the browser game a regular pays by the harvest's score (`bPriceFollowsScore`). In the `FullDemo` row that is switched off, so decent bud sells at the plain $10 or under.
+- **$217 of bills** exist only in the PC demo: Plumber, the gear and the electricity. The fronted ounce pays for them once, and then there are only two small harvests to live on.
+- **This page's own tool does take day 14's rent.** Checked run by run: the jar after the last night is the jar at bedtime less $160 in every run that paid, and no run that failed had more than $159 at bedtime. The tool only plays rows where a missed rent means eviction at once, which is all three of the browser game's.
+
+**The good ending's bar of $140 is the right repair.** It was $300 while the test still counted the $160 of rent, so every player sits where they sat before. Over 500 runs each: a careful player with the stronger lamp, Maui Wowie for the second grow and the leftovers sold to Plumber ends with $152 to $289 and reaches it in 500; the same player without the lamp ends with $120 to $168 and reaches it in 201; an ordinary player never does. The lamp costs $110 and brings $165: $44 more at the door for better bud, and $121 for the 30 g more that Plumber takes at $4, because the second harvest comes too late for the regulars to buy more than 13 g of it.
+
+**The ordinary player's second rent** is a real fault of the `FullDemo` row, and it's [written down](../bug-hunt/bugs/plain-player-short-on-day-14.md). Their account comes out $12 over the line on average, so three runs in ten fall under it. The smallest repair measured: Plumber is owed $110, not $150. Then the ordinary player and the careful one with no upgrades both pay both rents in 100 of 100, and the good ending's bar has to go up by the same $40, to $180, to stay as hard. It isn't made here. Before anybody plays that row, pay by score, bigger bags and gear are likely to reach it (an assumption: none is decided for it yet), and each moves this money more than $40 does.
+
 ## How the simulated players changed
 
 `Tools/balance/CutSweep.cpp` plays the weeks with `Plugins/FeloniousSim/Tests/WeekPlaythroughTests.cpp`. That player learned the second packet, the dial and the closet door, capfuls, cutting by the hairs or the next morning, and the lesson's cut on the night of day 4. All of it is off unless a player is given the habit, so version one's weeks play as before.
 
-One habit changed for everybody who prices by the bud: they now set the price before the knock (point 1 above). That moved today's numbers in [the grower's cut sweep](grower-cut.md): careful $619 to $641, casual $553 to $574.
+One habit changed for everybody who prices by the bud: they now set the price before the knock (point 1 above). That moved today's numbers in [the grower's cut sweep](grower-cut.md): careful $619 to $641, casual $553 to $574. *Note, 24 December 2026: since the price is fixed at the yes, they set it before the yes. That moved the casual player from $574 to $572 and nobody else on today's tables. The tables on this page are from before that.*
 
 ## What this leaves out
 

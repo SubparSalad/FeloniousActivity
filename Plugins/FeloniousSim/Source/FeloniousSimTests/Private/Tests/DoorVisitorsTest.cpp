@@ -71,43 +71,31 @@ namespace
 		return Order.Status == EEconomyOrderStatus::AtDoor || Order.Status == EEconomyOrderStatus::Haggling;
 	}
 
-	void AcceptEveryOrder(UEconomyComponent& Economy)
-	{
-		const FEconomyView View = Economy.GetView();
-		for (const FEconomyOrderView& Order : View.Orders)
-		{
-			if (Order.Status == EEconomyOrderStatus::Texted)
-			{
-				Economy.AnswerOrder(Order.OrderId, true);
-			}
-		}
-	}
-
 	// Whether this visitor should haggle. The weeks below decide it by the order's number.
 	bool ShouldHaggle(int32 OrderId)
 	{
 		return OrderId % 3 == 1;
 	}
 
-	// The price is fixed when somebody knocks, so it's set on the phone for whoever is due next:
+	// Says yes to every text. The yes fixes the price, so the phone's price is set just before each one:
 	// the lowest there is, which everybody pays, or half way from what they usually pay to the
 	// most they would, so that they haggle.
 	template <typename ToHaggleType>
-	void SetPriceForNextKnock(UEconomyComponent& Economy, const FDoorTables& Tables, ToHaggleType ToHaggle)
+	void AcceptEveryOrderAtItsPrice(UEconomyComponent& Economy, const FDoorTables& Tables, ToHaggleType ToHaggle)
 	{
 		const FEconomyView View = Economy.GetView();
-		const FEconomyOrderView* Next = nullptr;
 		for (const FEconomyOrderView& Order : View.Orders)
 		{
-			if (!IsAtDoor(Order) && (Next == nullptr || Order.VisitMinute < Next->VisitMinute))
+			if (Order.Status != EEconomyOrderStatus::Texted)
 			{
-				Next = &Order;
+				continue;
 			}
-		}
-		const FCustomerRow* Customer = Next == nullptr ? nullptr : Tables.Money.Customers->FindRow<FCustomerRow>(Next->Customer, TEXT("DoorVisitorsTest"));
-		if (Customer != nullptr)
-		{
-			Economy.SetPricePerGram(ToHaggle(Next->OrderId) ? (Customer->PaysPerGramUSD + Customer->HaggleLimitPerGramUSD) / 2.f : 0.f);
+			const FCustomerRow* Customer = Tables.Money.Customers->FindRow<FCustomerRow>(Order.Customer, TEXT("DoorVisitorsTest"));
+			if (Customer != nullptr)
+			{
+				Economy.SetPricePerGram(ToHaggle(Order.OrderId) ? (Customer->PaysPerGramUSD + Customer->HaggleLimitPerGramUSD) / 2.f : 0.f);
+			}
+			Economy.AnswerOrder(Order.OrderId, true);
 		}
 	}
 
@@ -163,8 +151,7 @@ bool FDoorQuitAndPlayAgainTest::RunTest(const FString& Parameters)
 				}
 				for (int32 Hour = 0; Hour < 14 * 24 && Hallway->Figures.IsEmpty(); ++Hour)
 				{
-					AcceptEveryOrder(*Hallway->Economy);
-					SetPriceForNextKnock(*Hallway->Economy, Tables, [Moment](int32) { return Moment == EDoorMoment::Haggling; });
+					AcceptEveryOrderAtItsPrice(*Hallway->Economy, Tables, [Moment](int32) { return Moment == EDoorMoment::Haggling; });
 					Hallway->Economy->AdvanceGameMinutes(60);
 				}
 				if (!TestTrue(Case + TEXT("One customer walked in and knocked once"), Hallway->Figures.Num() == 1 && Hallway->Figures[0].bWalkedIn
@@ -395,9 +382,8 @@ namespace
 
 			while (Minute < DoorWeeksDays * DoorDay && !IsMomentToQuit(*Hallway, static_cast<EDoorMoment>(Quits % 3), Minute - Started))
 			{
-				AcceptEveryOrder(Economy);
+				AcceptEveryOrderAtItsPrice(Economy, Tables, ShouldHaggle);
 				WelcomeVisitors(*Hallway, Tables);
-				SetPriceForNextKnock(Economy, Tables, ShouldHaggle);
 				if (!Check(TEXT("a welcome")))
 				{
 					return false;

@@ -41,7 +41,7 @@ Open `WBP_PhonePrice`, or [make it](widget-editor-basics.md#make-a-widget) in `U
 | 17 | WBP_InfoRow | `Middle` | `BagsHeading` | **Padding** Bottom 8<br>**Label** `A bag at this price`<br>**Value** `You`<br>**Extra** `Street` |
 | 18 | Vertical Box | `Middle` | `BagRows` ★ | Leave it empty. Claude's code adds a `WBP_InfoRow` for each bag size |
 | 19 | WBP_Button | `Page` | `SetPrice` ★ | **Padding** Top 12, Bottom 6<br>**Label** `Set price` |
-| 20 | WBP_Text | `Page` | `AppliesNote` | **Line** `Applies to the next knock`<br>**Role** Small<br>**Color** Faint<br>tick **Wrap**<br>**Align** Center |
+| 20 | WBP_Text | `Page` | `AppliesNote` | **Line** `Counts from your next yes`<br>**Role** Small<br>**Color** Faint<br>tick **Wrap**<br>**Align** Center |
 
 For `Minus`, copy the sign from the table: `−` is a true minus, as wide as the plus. A hyphen looks thin beside it.
 
