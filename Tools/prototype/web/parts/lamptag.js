@@ -8,6 +8,8 @@ const SOIL = { x: 190, y: 424 };   // the middle of the soil, as in closet.js
 export const TAG = { wide: 112, high: 48 };
 const OVER = 76;                   // from the lamp up to the tag's top edge, when the tag hangs over it
 const HIGHEST = 102;               // above this a small phone's goal strip covers it, at its tallest
+const LEFT = SOIL.x - TAG.wide / 2 - 4; // a touch left of the pot's middle, clear of the soil bag's "Pick up"
+const OVER_TIMER = 228;            // where a timer hangs on the wall, the tag's top stays above its "Set" (nights/dial.js)
 const BESIDE = 230;                 // a lamp hung high has its tag to the right of it, above the shelf
 
 // What the tag says and where it goes, or nothing while the closet is shut. pictured is where the
@@ -17,11 +19,12 @@ export function lampTag(view, rules, pictured = Infinity) {
   const { lamp, pot } = view;
   const lampY = Math.min(SOIL.y - lamp.heightCm * PX_PER_CM, pictured);
   const over = lampY - OVER >= HIGHEST;
+  const hung = view.dial ? Math.min(lampY - OVER, OVER_TIMER) : lampY - OVER;
   const burning = Boolean(pot.planted && pot.stage !== 'Dead' && lamp.on !== false && lamp.harsh);
   const burnCm = Math.round(rules.lamp.burnGapCm);
   return {
-    x: over ? SOIL.x - TAG.wide / 2 : BESIDE,
-    y: Math.round(over ? lampY - OVER : Math.max(HIGHEST, lampY - TAG.high / 2)),
+    x: over ? LEFT : BESIDE,
+    y: Math.round(over ? hung : Math.max(HIGHEST, lampY - TAG.high / 2)),
     // Rounded down, so it never reads as far enough while it still burns.
     gap: `${Math.floor(lamp.gapCm)} cm above ${pot.planted ? 'plant' : 'soil'}`,
     best: `best ${Math.round(rules.lamp.bestGapCm)} cm`,

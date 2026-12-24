@@ -1,0 +1,28 @@
+/* The welcome back (parts/comeback.js). */
+.comeback .screen-body {
+  padding-top: 20px;
+}
+
+.comeback h1 small {
+  display: block;
+  color: var(--dim);
+  font-size: var(--fs-small);
+}
+
+.comeback .lead {
+  margin: 12px 0;
+}
+
+.comeback ul {
+  margin: 0;
+  list-style: none;
+}
+
+.comeback li + li {
+  margin-top: 10px;
+}
+
+.comeback li span {
+  display: block;
+  font-size: var(--fs-small);
+}
