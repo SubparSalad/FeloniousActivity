@@ -100,6 +100,8 @@ Plumber_Strains_04,Plumber_Strains,Text,Plumber,none of them. afghan kush is the
 Plumber_Strains_05,Plumber_Strains,Text,Plumber,"rule 9. grow what the room can hide, not what the jar wants",,,,,,,,,,,,4,
 Plumber_Seeds_01,Plumber_Seeds,Text,Plumber,you planted the ones from the bottom of my jar? those aren't seeds. those are rumors,Plumber_Seeds_02,,,,,,,,,Grow.Planted.Bagseed,,4,The player planted the free seeds found in the ounce.
 Plumber_Seeds_02,Plumber_Seeds,Text,Plumber,half of them come out male. i'll explain when it comes up. it comes up,,,,,,,,,,,,4,
+Plumber_JarSeeds_01,Plumber_JarSeeds,Text,Plumber,"found some seeds at the bottom of a jar. don't ask which jar",Plumber_JarSeeds_02,,,,,,,,,,,4,The loose seeds (your-own-cross.md step P1); the Sandbox gives them for now.
+Plumber_JarSeeds_02,Plumber_JarSeeds,Text,Plumber,"threw in a couple of regular afghan too. half are male. that's biology, not me",,,,,,,,,,,,4,
 Plumber_Topping_01,Plumber_Topping,Text,Plumber,"it's tall enough now. if you want it wide, cut the top off",,You want me to cut it?,Plumber_Topping_02,What if I don't?,Plumber_Topping_03,,,,,Grow.Plant.ReadyToTop,,4,"Topping (idea #291). Sent for strains that flower on a timer. An auto is too quick for it, so it never sends this."
 Plumber_Topping_02,Plumber_Topping,Text,Plumber,"one snip, up top. it sulks for a bit and then it grows two tops, out of spite",Plumber_Topping_04,,,,,,,,,,,4,
 Plumber_Topping_03,Plumber_Topping,Text,Plumber,"then you get one big bud on a stick, and a lot of light on your floor. nobody buys floor",Plumber_Topping_04,,,,,,,,,,,4,
