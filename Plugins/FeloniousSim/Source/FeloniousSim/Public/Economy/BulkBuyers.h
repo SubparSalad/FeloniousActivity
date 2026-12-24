@@ -101,7 +101,7 @@ namespace BulkBuyerSim
 		Texted,  // her Saturday text
 		Knocked, // the trolley bumps the door
 		Paid,    // the tin closed: Amount for Grams
-		Left     // she went with nothing
+		Left     // she went with nothing, or never got past the regulars at your door
 	};
 
 	struct FEvent

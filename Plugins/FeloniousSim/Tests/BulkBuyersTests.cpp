@@ -365,14 +365,15 @@ SIM_TEST("bulk buyer: her knock is never within half an hour of a regular's, whe
 		// Some regulars are expected before she is told yes, and some are told yes after.
 		for (int Count = Below(3); Count > 0; --Count)
 		{
-			Room.Regular(At(6, 18) + 15 * Below(17));
+			Room.Regular(At(6, 18 + Below(4))); // regulars come on the hour, 6 to 9 in the evening
 		}
 		EXPECT_TRUE(Room.Say(true), "told yes");
 		for (FMinute Now = Room.Economy.Minute + 15; Room.Buyer.Phase == EPhase::ToldYes && Now < At(7, 0); Now += 15)
 		{
-			if (Below(20) == 0 && Room.Economy.Orders.size() < 5)
+			const FMinute OnTheHour = (Now / 60 + 1 + Below(3)) * 60;
+			if (Below(20) == 0 && OnTheHour < At(6, 22))
 			{
-				Room.Regular(Now + 15 * (1 + Below(12)));
+				Room.Regular(OnTheHour);
 			}
 			Room.Advance(Now - Now % 15);
 		}
@@ -384,9 +385,23 @@ SIM_TEST("bulk buyer: her knock is never within half an hour of a regular's, whe
 			EXPECT_TRUE(std::abs(Order.VisitMinute - Room.Buyer.VisitMinute) > 30, "seed " + std::to_string(Seed) + ": her knock at "
 				+ std::to_string(Room.Buyer.VisitMinute) + " beside one at " + std::to_string(Order.VisitMinute));
 		}
-		EXPECT_TRUE(Room.Buyer.VisitMinute % 15 == 0 && Room.Buyer.VisitMinute >= At(6, 19), "still a quarter hour of that evening");
+		EXPECT_TRUE(Room.Buyer.VisitMinute % 15 == 0 && Room.Buyer.VisitMinute >= At(6, 19) && Room.Buyer.VisitMinute < At(6, 22),
+			"still a quarter hour of that evening, before the night");
 	}
 	EXPECT_TRUE(Knocks == 2000 && Moved > 200, "regulars were in her way often enough to mean something: " + std::to_string(Moved));
+
+	// A door with somebody at it all evening: she says so and goes, and is back next Saturday.
+	FRoom Full(3);
+	Full.Advance(Full.Buyer.TextMinute);
+	EXPECT_TRUE(Full.Say(true), "told yes");
+	for (int Half = 0; Half < 10; ++Half)
+	{
+		Full.Regular(At(6, 18) + 30 * Half);
+	}
+	Full.Events.clear();
+	Full.Advance(At(6, 17));
+	EXPECT_TRUE(Full.Buyer.Phase == EPhase::Idle && Full.Events.size() == 1 && Full.Events[0].Type == EEventType::Left && Full.Buyer.TextMinute > At(13, 0),
+		"no quarter hour was left for her");
 }
 
 SIM_TEST("bulk buyer: over weeks of real orders her knock keeps clear of the regulars'")

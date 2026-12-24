@@ -153,6 +153,7 @@ The folders in `Tests/Fixtures/` hold saves made by the first version of each pa
 | `LaterVersion1` | Every system that came after: a plant with genes, a scale that drifted, learned recipes, gear, the stash, cash bricks, the bank, the case file, the crew and the road |
 | `LaterSystemsVersion1` | Pre-rolls, what the regulars remember, an arrest, the rival crew, the places rented and owned, the shops behind the fronts, the investigator's file and the deputy's hour |
 | `CrossBookVersion1` | The cross book, a pot whose plant is a cross that pollen reached, and a tray of a cross |
+| `BulkBuyerVersion1` | Val, who buys the extra bud, at the door |
 
 All but the played week are checked value by value. Every folder with a `Run.fasave.hex` is also found by itself, read and written again, and has to come out **byte for byte the same**: a later system may add a section, or a field that is left out while it holds nothing, but it can't change what an older save holds. So a new frozen save needs no line in that test. The one exception is six sections of `LaterVersion1`, which are written differently since it was made; `Tests/SaveFixtureTests.cpp` names them and says why.
 

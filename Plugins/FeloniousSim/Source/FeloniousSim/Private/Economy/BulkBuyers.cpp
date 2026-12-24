@@ -96,15 +96,21 @@ namespace BulkBuyerSim
 			});
 		}
 
+		// The minute of that day nobody knocks after: NightStartHour, for her as for the regulars.
+		FMinute NightOn(const EconomySim::FRules& GameRules, int Day)
+		{
+			return StartOfDay(Day) + std::clamp(GameRules.NightStartHour > 0 ? GameRules.NightStartHour : 24, 0, 24) * MinutesPerHour;
+		}
+
 		// Another quarter hour for her knock, not before Earliest and clear of the regulars: later in
-		// her hours if there is one, else earlier in them, else after them that same evening. No dice.
+		// her hours if there is one, else earlier in them, else after them, before the night. No dice.
 		// False when the evening is full.
-		bool MoveKnock(FBuyer& Buyer, const FEconomy& Economy, const FData& Data, FMinute Earliest)
+		bool MoveKnock(FBuyer& Buyer, const FEconomy& Economy, const FData& Data, const EconomySim::FRules& GameRules, FMinute Earliest)
 		{
 			const int Day = DayOf(Buyer.VisitMinute);
 			const FMinute First = HourOn(Day, Data.Rules.VisitFirstHour);
 			const FMinute Last = HourOn(Day, Data.Rules.VisitLastHour);
-			const FMinute Midnight = StartOfDay(Day + 1);
+			const FMinute Night = NightOn(GameRules, Day);
 			const FMinute From = (std::max(First, Earliest) + KnockStepMinutes - 1) / KnockStepMinutes * KnockStepMinutes;
 			const auto Take = [&Buyer, &Economy](FMinute Start, FMinute End)
 			{
@@ -119,7 +125,7 @@ namespace BulkBuyerSim
 				return false;
 			};
 			return Take(std::max(From, Buyer.VisitMinute), Last + 1) || Take(From, std::min(Buyer.VisitMinute, Last + 1))
-				|| Take(std::max(From, Last + KnockStepMinutes), Midnight);
+				|| Take(std::max(From, Last + KnockStepMinutes), Night);
 		}
 
 		void Say(FEvents& OutEvents, EEventType Type, FMinute Minute, FCents Amount = 0, float Grams = 0.f)
@@ -249,14 +255,15 @@ namespace BulkBuyerSim
 		if (Buyer.Phase == EPhase::ToldYes)
 		{
 			// A regular you've said yes to since then has the door.
-			if (Clashes(Economy, Buyer.VisitMinute) && !MoveKnock(Buyer, Economy, Data, Now))
+			if (Clashes(Economy, Buyer.VisitMinute) && !MoveKnock(Buyer, Economy, Data, Setup.Rules, Now))
 			{
+				Say(OutEvents, EEventType::Left, Now); // she can't get near your door tonight
 				NextWeek(Buyer, Data, Setup.Rules, Now);
 			}
 			else if (Now >= Buyer.VisitMinute)
 			{
 				Buyer.Phase = EPhase::AtDoor;
-				Buyer.LeaveMinute = Buyer.VisitMinute + std::max(1, Setup.Rules.DoorWaitMinutes);
+				Buyer.LeaveMinute = Buyer.VisitMinute + std::max(1, Setup.Rules.DoorWaitMinutes); // as long as a regular
 				Say(OutEvents, EEventType::Knocked, Buyer.VisitMinute);
 			}
 		}
@@ -282,7 +289,7 @@ namespace BulkBuyerSim
 		}
 		Buyer.Phase = EPhase::ToldYes;
 		// A late yes, after the minute she had in mind, gets the next free quarter hour.
-		if ((Buyer.VisitMinute < Now || Clashes(Economy, Buyer.VisitMinute)) && !MoveKnock(Buyer, Economy, Data, Now))
+		if ((Buyer.VisitMinute < Now || Clashes(Economy, Buyer.VisitMinute)) && !MoveKnock(Buyer, Economy, Data, Setup.Rules, Now))
 		{
 			NextWeek(Buyer, Data, Setup.Rules, Now);
 		}

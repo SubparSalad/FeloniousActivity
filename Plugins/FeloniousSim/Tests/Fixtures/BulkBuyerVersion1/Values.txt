@@ -1,0 +1,7 @@
+Buyer: Phase = 3
+Buyer: TextMinute = 12345
+Buyer: VisitMinute = 19680
+Buyer: LeaveMinute = 19800
+Buyer: LastGrams = 7.5
+Buyer: LastDay = 6
+Buyer: RandomState = 81985529216486895

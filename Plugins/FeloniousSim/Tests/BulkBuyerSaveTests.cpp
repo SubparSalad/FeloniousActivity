@@ -6,9 +6,11 @@
 //   - months of her Saturdays end the same with the game closed at every state she can be in;
 //   - a save from before her has her due on the next Saturday, the same every time it's opened;
 //   - switched off, the save is as it was before her;
-//   - numbers that would break her are refused.
+//   - numbers that would break her are refused;
+//   - the frozen save in Fixtures/BulkBuyerVersion1 loads with the values it was made with.
 
 #include "SaveCoverageLists.h"
+#include "SaveFixtureMaker.h"
 #include "SavePlays.h"
 #include "SaveSystems/BulkBuyers.h"
 #include "SaveTestStorage.h"
@@ -17,10 +19,14 @@
 #include "Saving/BulkBuyerSaveSections.h"
 #include "Saving/SaveSections.h"
 
+#include <algorithm>
 #include <cstdlib>
+#include <fstream>
 #include <limits>
+#include <map>
 #include <set>
 #include <string>
+#include <vector>
 
 using namespace SaveSim;
 using BulkBuyerSim::EPhase;
@@ -176,4 +182,46 @@ SIM_TEST("bulk buyer save: numbers that would break her are refused, and what wa
 	FSection Newer = WriteBulkBuyer(Play::Example());
 	Newer.Version = BulkBuyerVersion + 1;
 	Refused("a newer version of the game", Newer);
+}
+
+SIM_TEST("bulk buyer save: the save in BulkBuyerVersion1 loads with the values it was made with")
+{
+	const char* Root = std::getenv("SIM_REPO_ROOT");
+	const std::string Folder = std::string(Root != nullptr ? Root : ".") + "/Plugins/FeloniousSim/Tests/Fixtures/BulkBuyerVersion1/";
+	SimTest::MakeFrozenSave(Folder, [] // only with SAVE_FIXTURE=add and no file there yet
+	{
+		FSections Sections;
+		Sections[{ Section::BulkBuyer, "" }] = WriteBulkBuyer(Play::Example());
+		return Sections;
+	});
+
+	SimTest::FMemoryStorage Disk;
+	bool bFound = false;
+	Disk.Files["Run.fasave"] = SimTest::ReadHexFile(Folder + "Run.fasave.hex", bFound);
+	FLoadReport Report;
+	const FSections Loaded = SimTest::Reopen(Disk, &Report);
+	EXPECT_TRUE(bFound && Report.bLoaded && Report.Problem.empty() && Report.Notes.empty() && Loaded.size() == 1, "it loads cleanly: " + Report.Problem);
+	if (Loaded.size() != 1)
+	{
+		return;
+	}
+	FBuyer Her;
+	std::string Problem;
+	EXPECT_TRUE(ReadBulkBuyer(Loaded.at({ Section::BulkBuyer, "" }), Her, Problem), "her section loads: " + Problem);
+	EXPECT_TRUE(Her.Phase == EPhase::AtDoor && Her.TextMinute == 12345 && Her.VisitMinute == 19680 && Her.LeaveMinute == 19800 && Her.LastDay == 6,
+		"she is at the door, and bought on day 6");
+
+	// And every value, against the list frozen with the save. A value added later has no line there.
+	const std::map<std::string, std::vector<std::string>> Got = { { "Buyer", SimTest::InWords(Her) } };
+	SimTest::MakeFrozenValues(Folder, Got);
+	std::ifstream Frozen(Folder + "Values.txt");
+	int Checked = 0;
+	for (std::string Line; std::getline(Frozen, Line); ++Checked)
+	{
+		const std::size_t Colon = Line.find(": ");
+		const auto Now = Got.find(Line.substr(0, Colon));
+		EXPECT_TRUE(Colon != std::string::npos && Now != Got.end() && std::find(Now->second.begin(), Now->second.end(), Line.substr(Colon + 2)) != Now->second.end(),
+			"it was saved with " + Line + ", and loads differently now");
+	}
+	EXPECT_TRUE(Checked == 7, "Values.txt still has all of its 7 lines (the list is frozen with the save): " + std::to_string(Checked));
 }
