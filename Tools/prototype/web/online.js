@@ -2,7 +2,7 @@
 // off, and here they stay off: the page then talks to nobody but the server it came from.
 // What each is for, and what has to happen first: docs/research/ads-and-visitor-counts.md,
 // "When we're ready". The counter (count.js), the ad spot (adspot.js) and the age question
-// (age.js) read them, and still have to be put into the game in main.js.
+// (age.js) read them. parts/website.js puts all three into the game.
 //
 // Don't turn one on in this file. Tools/prototype/build/online.test.mjs fails if one is.
 
