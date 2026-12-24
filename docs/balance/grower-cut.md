@@ -5,7 +5,7 @@ Made by `bash Tools/cut-sweep.sh`, which plays the preset **GrowersCut** for 14 
 Two scenarios, each on its own copy of `Data/`, so the real tables are never changed:
 
 - **As the slice ships:** the grower's cut as the tables are today. Buds come off the plant already dry.
-- **All eight on:** the grower's cut with its must-haves switched on, as far as the tables can: buds come off wet (`WetMoisture` 0.75), the plant needs feeding (`FeedUseMultiplier` 1.8), and the night rules are the `Demo` row's.
+- **All eight on:** the grower's cut with every rule that waits for its screen switched on: buds come off wet (`WetMoisture` 0.75) and the door turns away a bag that isn't safe (`RefuseBelowSafety` 70), the plant gets hungry (`FeedUseMultiplier` 4.5), each seed ripens at its own hour and goes amber past its peak (`RipeningSpreadGameHours` 6, `AmberPotencyLoss` 0.35), and the night rules are the `Demo` row's. [Week two's balance](week-two.md) has the same two weeks with the second seed packet planted.
 
 ## The two targets
 
@@ -13,8 +13,8 @@ From [the perfect weed simulator](../proposals/perfect-weed-simulator.md), "The 
 
 | Target | As the slice ships | All eight on |
 |---|---|---|
-| The careful player takes at least 25% more money than the shortcut player | **met:** +60% ($654 against $407) | **met:** +69% ($672 against $397) |
-| The same, if the shortcut player takes the buds down once dry | **met:** +26% ($654 against $515) | **met:** +50% ($672 against $447) |
+| The careful player takes at least 25% more money than the shortcut player | **met:** +60% ($641 against $399) | **met:** +56% ($614 against $392) |
+| The same, if the shortcut player takes the buds down once dry | **met:** +55% ($641 against $411) | **met:** +53% ($614 against $399) |
 | A careless first week, at the phone's own price, pays the rent in at least 95 of 100 | **met:** 100 of 100 | **met:** 100 of 100 |
 
 ## The players
@@ -33,45 +33,45 @@ All of them plant the next seed on the same visit as the cut. Buds left on the l
 
 | Player | Rent 1 paid | In the jar after rent 1: typical / lowest | Money from sales: week 1 | week 2 | both | Rent 2 paid |
 |---|---|---|---|---|---|---|
-| careful | 100 of 100 | $243 / $232 | $343 | $311 | $654 | 100 of 100 |
-| casual | 100 of 100 | $210 / $195 | $310 | $283 | $589 | 100 of 100 |
-| careless | 100 of 100 | $45 / $24 | $145 | $156 | $297 | 99 of 100 |
-| slow | 100 of 100 | $240 / $228 | $340 | $311 | $651 | 100 of 100 |
-| shortcut | 100 of 100 | $150 / $142 | $250 | $157 | $407 | 100 of 100 |
-| careless, takes them down | 100 of 100 | $45 / $24 | $145 | $155 | $297 | 100 of 100 |
-| shortcut, takes them down | 100 of 100 | $191 / $191 | $291 | $224 | $515 | 100 of 100 |
+| careful | 100 of 100 | $238 / $229 | $338 | $303 | $641 | 100 of 100 |
+| casual | 100 of 100 | $205 / $191 | $305 | $272 | $574 | 100 of 100 |
+| careless | 100 of 100 | $32 / $8 | $132 | $133 | $265 | 65 of 100 |
+| slow | 100 of 100 | $235 / $225 | $335 | $303 | $638 | 100 of 100 |
+| shortcut | 100 of 100 | $129 / $127 | $229 | $171 | $399 | 100 of 100 |
+| careless, takes them down | 100 of 100 | $32 / $8 | $132 | $134 | $268 | 67 of 100 |
+| shortcut, takes them down | 100 of 100 | $139 / $139 | $239 | $172 | $411 | 100 of 100 |
 
 | Player | Harvests | Bud cut, dry (g) | Typical score of bud sold | Money per gram sold | Left over (g) |
 |---|---|---|---|---|---|
-| careful | 3 | 70.1 | 72.8 | $14.03 | 28.3 |
-| casual | 3 | 62.8 | 70.0 | $12.89 | 21.8 |
-| careless | 3 | 33.2 | 52.0 | $7.73 | 2.2 |
-| slow | 3 | 70.1 | 72.8 | $13.95 | 28.3 |
-| shortcut | 3 | 70.1 | 54.2 | $8.13 | 26.0 |
-| careless, takes them down | 3 | 33.2 | 52.2 | $7.86 | 2.6 |
-| shortcut, takes them down | 3 | 70.1 | 65.6 | $10.72 | 28.3 |
+| careful | 3 | 70.1 | 71.8 | $13.74 | 28.3 |
+| casual | 3 | 62.8 | 69.1 | $12.53 | 21.8 |
+| careless | 3 | 33.2 | 48.0 | $6.68 | 2.3 |
+| slow | 3 | 70.1 | 71.8 | $13.66 | 28.3 |
+| shortcut | 3 | 70.1 | 51.3 | $7.38 | 22.6 |
+| careless, takes them down | 3 | 33.2 | 48.1 | $6.80 | 2.3 |
+| shortcut, takes them down | 3 | 70.1 | 57.0 | $8.23 | 28.3 |
 
 ## All eight on
 
 | Player | Rent 1 paid | In the jar after rent 1: typical / lowest | Money from sales: week 1 | week 2 | both | Rent 2 paid |
 |---|---|---|---|---|---|---|
-| careful | 100 of 100 | $163 / $158 | $263 | $409 | $672 | 100 of 100 |
-| casual | 100 of 100 | $105 / $98 | $205 | $239 | $444 | 100 of 100 |
-| careless | 100 of 100 | $39 / $18 | $139 | $148 | $284 | 89 of 100 |
-| slow | 100 of 100 | $163 / $158 | $263 | $409 | $672 | 100 of 100 |
-| shortcut | 100 of 100 | $140 / $81 | $240 | $158 | $397 | 100 of 100 |
-| careless, takes them down | 100 of 100 | $39 / $24 | $139 | $152 | $291 | 98 of 100 |
-| shortcut, takes them down | 100 of 100 | $157 / $95 | $257 | $190 | $447 | 100 of 100 |
+| careful | 100 of 100 | $139 / $123 | $239 | $376 | $614 | 100 of 100 |
+| casual | 100 of 100 | $114 / $97 | $214 | $238 | $452 | 100 of 100 |
+| careless | 100 of 100 | $25 / $4 | $125 | $120 | $237 | 1 of 100 |
+| slow | 100 of 100 | $139 / $123 | $239 | $376 | $614 | 100 of 100 |
+| shortcut | 100 of 100 | $74 / $61 | $174 | $217 | $392 | 100 of 100 |
+| careless, takes them down | 100 of 100 | $25 / $4 | $125 | $121 | $247 | 5 of 100 |
+| shortcut, takes them down | 100 of 100 | $80 / $76 | $180 | $220 | $399 | 100 of 100 |
 
 | Player | Harvests | Bud cut, dry (g) | Typical score of bud sold | Money per gram sold | Left over (g) |
 |---|---|---|---|---|---|
-| careful | 3 | 70.1 | 72.6 | $14.48 | 28.1 |
-| casual | 3 | 62.8 | 64.8 | $11.23 | 27.0 |
-| careless | 3 | 33.2 | 51.4 | $7.27 | 1.8 |
-| slow | 3 | 70.1 | 72.6 | $14.48 | 28.1 |
-| shortcut | 3 | 70.1 | 54.2 | $7.90 | 25.8 |
-| careless, takes them down | 3 | 33.2 | 51.8 | $7.58 | 2.1 |
-| shortcut, takes them down | 3 | 70.1 | 60.8 | $9.10 | 28.2 |
+| careful | 3 | 58.7 | 69.5 | $13.08 | 17.0 |
+| casual | 3 | 53.3 | 66.0 | $11.38 | 18.0 |
+| careless | 3 | 33.2 | 44.8 | $5.93 | 2.0 |
+| slow | 3 | 58.7 | 69.5 | $13.08 | 17.0 |
+| shortcut | 3 | 58.7 | 50.3 | $7.20 | 11.3 |
+| careless, takes them down | 3 | 33.2 | 45.4 | $6.13 | 2.0 |
+| shortcut, takes them down | 3 | 58.7 | 55.4 | $7.97 | 16.1 |
 
 ## The price points
 

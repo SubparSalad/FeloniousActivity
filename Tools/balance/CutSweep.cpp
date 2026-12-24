@@ -256,9 +256,14 @@ namespace
 		std::printf("- **%s:** the grower's cut as the tables are today. Buds come off the plant %s.\n", Scenarios[0].Name,
 			CutsWet(*Ships.PlantRules) ? "wet" : "already dry");
 		const PlantSim::FRules& AllOn = *Scenarios[1].World.PlantRules;
-		std::printf("- **%s:** the grower's cut with its must-haves switched on, as far as the tables can: buds come off wet "
-			"(`WetMoisture` %s), the plant needs feeding (`FeedUseMultiplier` %s), and the night rules are the `Demo` row's.\n\n",
-			Scenarios[1].Name, SimTest::Num(AllOn.WetMoisture).c_str(), SimTest::Num(AllOn.FeedUseMultiplier).c_str());
+		std::printf("- **%s:** the grower's cut with every rule that waits for its screen switched on: buds come off wet "
+			"(`WetMoisture` %s) and the door turns away a bag that isn't safe (`RefuseBelowSafety` %s), the plant gets hungry "
+			"(`FeedUseMultiplier` %s), each seed ripens at its own hour and goes amber past its peak (`RipeningSpreadGameHours` %s, "
+			"`AmberPotencyLoss` %s), and the night rules are the `Demo` row's. [Week two's balance](week-two.md) has the same "
+			"two weeks with the second seed packet planted.\n\n",
+			Scenarios[1].Name, SimTest::Num(AllOn.WetMoisture).c_str(),
+			SimTest::Num(Scenarios[1].World.Selling->Rules.RefuseBelowSafety).c_str(), SimTest::Num(AllOn.FeedUseMultiplier).c_str(),
+			SimTest::Num(AllOn.RipeningSpreadGameHours).c_str(), SimTest::Num(AllOn.AmberPotencyLoss).c_str());
 
 		std::printf("## The two targets\n\nFrom [the perfect weed simulator](../proposals/perfect-weed-simulator.md), "
 			"\"The price follows the bud\". \"Money\" is what the sales brought in over both weeks, in the typical (middle) run.\n\n");
@@ -295,8 +300,186 @@ namespace
 	}
 }
 
+// ---------------------------------------------------------------------------
+// Rows: every run of chosen players as a line of JSON, for looking closer than the report does
+// (bash Tools/cut-sweep.sh --rows ...).
+namespace
+{
+	// A player from words: one of CutPlayers() by name, then habits joined with "+".
+	//   careful+second+dial=planting+capful+best
+	bool PlayerFrom(const std::string& Spec, FStyle& Out, std::string& Why)
+	{
+		std::vector<std::string> Words;
+		size_t From = 0;
+		while (From <= Spec.size())
+		{
+			const size_t Plus = std::min(Spec.find('+', From), Spec.size());
+			Words.push_back(Spec.substr(From, Plus - From));
+			From = Plus + 1;
+		}
+		bool bFound = false;
+		for (const FStyle& Player : CutPlayers())
+		{
+			if (Words[0] == Player.Name)
+			{
+				Out = Player;
+				bFound = true;
+			}
+		}
+		if (!bFound)
+		{
+			Why = "no player called " + Words[0] + " (careful, casual, careless, slow or shortcut)";
+			return false;
+		}
+		for (size_t Index = 1; Index < Words.size(); ++Index)
+		{
+			const std::string& Word = Words[Index];
+			const size_t Equals = Word.find('=');
+			const std::string Key = Word.substr(0, Equals);
+			const std::string Value = Equals == std::string::npos ? "" : Word.substr(Equals + 1);
+			if (Key == "second")
+			{
+				Out.SecondSeeds = Value.empty() ? 1 : std::atoi(Value.c_str());
+				Out.bWatersBeforeDark = Out.Lamp != ELampHabit::LeavesIt; // everybody but the careless player thinks of the dark
+			}
+			else if (Key == "dial" && Value == "planting") { Out.Dial = EDial::AtPlanting; }
+			else if (Key == "dial" && Value == "hairs") { Out.Dial = EDial::AtWhiteHairs; }
+			else if (Key == "dial" && Value == "never") { Out.Dial = EDial::Never; }
+			else if (Key == "on") { Out.DialOnHour = std::atoi(Value.c_str()); }
+			else if (Key == "off") { Out.DialOffHour = std::atoi(Value.c_str()); }
+			else if (Key == "cut" && Value == "resin") { Out.CutBy = ECutBy::Resin; }
+			else if (Key == "cut" && Value == "hairs") { Out.CutBy = ECutBy::BrownHairs; }
+			else if (Key == "cut" && Value == "morning") { Out.CutBy = ECutBy::NextMorning; }
+			else if (Key == "tonight") { Out.FirstCutByDay = Value.empty() ? 4 : std::atoi(Value.c_str()); }
+			else if (Key == "capful") { Out.bFeeds = true; Out.bFeedsByCapful = true; }
+			else if (Key == "nofood") { Out.bFeeds = false; }
+			else if (Key == "best") { Out.bSellsBestFirst = true; }
+			else if (Key == "opensatnight") { Out.bKeepsNights = false; }
+			else if (Key == "picks") { Out.bPicksMaleFlowers = true; }
+			else if (Key == "takesdown") { Out.bTakesDownWhenDry = true; }
+			else if (Key == "lamp") { Out.DryingSpeed = 2.5f; }
+			else if (Key == "line") { Out.DryingSpeed = 1.f; }
+			else if (Key == "jars") { Out.Jarring = EJarring::AirsWhenDamp; }
+			else if (Key == "nojars") { Out.Jarring = EJarring::Never; Out.bSellsFromJarOnly = false; }
+			else if (Key == "anybud") { Out.bSellsFromJarOnly = false; }
+			else if (Key == "check") { Out.CheckEveryHours = std::atoi(Value.c_str()); }
+			else if (Key == "price") { Out.PricePerGramUSD = std::atof(Value.c_str()); }
+			else if (Key == "bybud") { Out.bPricesByBud = true; }
+			else
+			{
+				Why = "no habit called " + Word;
+				return false;
+			}
+		}
+		return true;
+	}
+
+	int PrintRows(int ArgCount, char** Args)
+	{
+		if (ArgCount < 7)
+		{
+			std::fprintf(stderr, "Usage: cut-sweep rows <preset> <days> <runs> <folder with Data/> <player>...\n");
+			return 2;
+		}
+		const std::string Preset = Args[2];
+		const int Days = std::atoi(Args[3]);
+		const int Runs = std::atoi(Args[4]);
+		const std::string Folder = Args[5];
+		const SimTest::FPlantData Plant = SimTest::LoadPlantData(Folder + "/Data/Growing");
+		const SimTest::FCraftData Craft = SimTest::LoadCraftData(Folder + "/Data");
+		const SimTest::FEconomyData Economy = SimTest::LoadEconomyData(Folder + "/Data", Preset);
+		const SimTest::FGeneticsData Genetics = SimTest::LoadGeneticsData(Folder + "/Data", Plant);
+		bool bBroken = false;
+		for (const std::vector<std::string>* List : { &Plant.Problems, &Craft.Problems, &Economy.Problems, &Genetics.Problems })
+		{
+			for (const std::string& Problem : *List)
+			{
+				std::fprintf(stderr, "cut-sweep: %s\n", Problem.c_str());
+				bBroken = true;
+			}
+		}
+		if (bBroken || Days < 1 || Runs < 1)
+		{
+			return 3;
+		}
+		FWorld World = WorldOf(Preset, Plant, Craft, Economy.Setup);
+		GiveGenetics(World, Genetics);
+		FRunOptions Options;
+		Options.LastDay = Days;
+		Options.bDryBudsKeepDrying = true;
+		// CUT_DIARY=3 prints the diary of run 3 of every player asked for, to read one fortnight closely.
+		const char* const DiaryRun = std::getenv("CUT_DIARY");
+		int Bad = 0;
+		for (int Index = 6; Index < ArgCount; ++Index)
+		{
+			FStyle Style;
+			std::string Why;
+			if (!PlayerFrom(Args[Index], Style, Why))
+			{
+				std::fprintf(stderr, "cut-sweep: %s\n", Why.c_str());
+				return 2;
+			}
+			for (int Run = 1; Run <= Runs; ++Run)
+			{
+				Options.bDiary = DiaryRun != nullptr && std::atoi(DiaryRun) == Run;
+				const FWeekResult Week = PlayWeek(Style, static_cast<std::uint64_t>(Run), Options, World);
+				for (const std::string& Line : Week.Diary)
+				{
+					std::fprintf(stderr, "%s\n", Line.c_str());
+				}
+				for (const std::string& Problem : Week.Problems)
+				{
+					std::fprintf(stderr, "cut-sweep: %s run %d: %s\n", Args[Index], Run, Problem.c_str());
+					++Bad;
+				}
+				std::printf("{\"player\":\"%s\",\"run\":%d,\"rent1\":%d,\"rent2\":%d,\"week1\":%lld,\"week2\":%lld,\"cash\":%lld",
+					Args[Index], Run, Week.bPaidFirstRent ? 1 : 0, Week.bPaidRent ? 1 : 0, static_cast<long long>(Week.Takings[0]),
+					static_cast<long long>(Week.Takings[1]), static_cast<long long>(Week.FinalEconomy.Cash));
+				std::printf(",\"first_sale\":%lld,\"first_own\":%lld,\"first_second\":%lld,\"second_planted\":%lld,\"second_flower\":%lld,\"second_cut\":%lld",
+					static_cast<long long>(Week.FirstSaleMinute), static_cast<long long>(Week.FirstOwnSaleMinute),
+					static_cast<long long>(Week.FirstSecondSaleMinute), static_cast<long long>(Week.SecondPlantedMinute),
+					static_cast<long long>(Week.SecondFloweringMinute), static_cast<long long>(Week.SecondHarvestMinute));
+				std::printf(",\"first_cut\":%lld,\"harvests\":%d,\"sales\":%d,\"sold_g\":%.2f,\"own_sold_g\":%.2f,\"unsold_g\":%.2f,\"second_money\":%lld,\"second_g\":%.2f",
+					static_cast<long long>(Week.HarvestMinute), Week.Harvests, Week.Sales, static_cast<double>(Week.GramsSold),
+					static_cast<double>(Week.OwnGramsSold), static_cast<double>(Week.OwnUnsoldGrams), static_cast<long long>(Week.SecondTakings),
+					static_cast<double>(Week.SecondGramsSold));
+				std::printf(",\"capfuls\":%d,\"broken_nights\":%d,\"male\":%d,\"seeded\":%d,\"moldy\":%d,\"died\":%d,\"turned_away\":%d,\"missed_asleep\":%d,\"walked\":%d",
+					Week.Capfuls, Week.BrokenNights, Week.PlantsWithMaleFlowers, Week.SeededPlants, Week.MoldyRefused, Week.bPlantDied ? 1 : 0,
+					Week.TextsTurnedAway, Week.TextsMissedAsleep + Week.KnocksMissedAsleep, Week.WalkedAway);
+				std::printf(",\"cuts\":[");
+				for (size_t Cut = 0; Cut < Week.CutDryGrams.size(); ++Cut)
+				{
+					std::printf("%s[%.2f,%d,%.1f]", Cut > 0 ? "," : "", static_cast<double>(Week.CutDryGrams[Cut]), Week.CutSecond[Cut],
+						Cut < Week.Cuts.size() ? static_cast<double>(Week.Cuts[Cut].Overall) : 0.0);
+				}
+				std::printf("],\"scores\":[");
+				for (size_t Bag = 0; Bag < Week.OwnScores.size(); ++Bag)
+				{
+					std::printf("%s%.1f", Bag > 0 ? "," : "", static_cast<double>(Week.OwnScores[Bag]));
+				}
+				std::printf("],\"bed\":[");
+				for (int Day = 1; Day <= Days && Day < FWeekResult::MostDays; ++Day)
+				{
+					std::printf("%s%lld", Day > 1 ? "," : "", static_cast<long long>(Week.CashAtBed[Day]));
+				}
+				std::printf("],\"day\":[");
+				for (int Day = 1; Day <= Days && Day < FWeekResult::MostDays; ++Day)
+				{
+					std::printf("%s%lld", Day > 1 ? "," : "", static_cast<long long>(Week.TakingsByDay[Day]));
+				}
+				std::printf("]}\n");
+			}
+		}
+		return Bad > 0 ? 1 : 0;
+	}
+}
+
 int main(int ArgCount, char** Args)
 {
+	if (ArgCount > 1 && std::string(Args[1]) == "rows")
+	{
+		return PrintRows(ArgCount, Args);
+	}
 	const int Runs = ArgCount > 1 ? std::atoi(Args[1]) : 0;
 	if (ArgCount != 4 || Runs < 1)
 	{
