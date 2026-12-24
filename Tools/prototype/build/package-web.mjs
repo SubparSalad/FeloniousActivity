@@ -237,14 +237,14 @@ function check(folder, zipped) {
       }
     }
   }
-  if (pointers.length) wrong.push(`${pointers.length} sounds or pictures were never downloaded, such as ${pointers[0]}. Run: git lfs pull   then build again.`);
+  if (pointers.length) wrong.push(`${pointers.length} sounds, pictures or fonts were never downloaded, such as ${pointers[0]}. Run: git lfs pull   then build again.`);
   if (wrong.length) stop('This folder is not ready to upload, and nothing was changed:', ...wrong.map((what) => `  ${what}`));
   return { files, total };
 }
 
 const [mode, target, valuesFile, summaryFile, zipped, page, notice] = process.argv.slice(2);
 const values = readValues(valuesFile);
-// The piece each switch turns on. main.js puts them into the game.
+// The piece each switch turns on. main.js or a file in parts/ puts them into the game.
 const PIECES = { counter: 'count.js', adSpot: 'adspot.js', ageQuestion: 'age.js' };
 
 if (mode === 'values') {
@@ -256,8 +256,10 @@ if (mode === 'values') {
   const privacy = privacyPage(target, values, notice);
   const { files, total } = check(target, zipped === '1');
   const biggest = files.reduce((most, file) => (file.bytes > most.bytes ? file : most));
-  const main = readFileSync(join(target, 'main.js'), 'utf8');
-  const asleep = on.filter((name) => PIECES[name] && !main.includes(`'./${PIECES[name]}'`));
+  const folder = join(target, 'parts');
+  const parts = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.js')).map((name) => join(folder, name)) : [];
+  const wiring = [join(target, 'main.js'), ...parts].map((file) => readFileSync(file, 'utf8')).join('\n');
+  const asleep = on.filter((name) => PIECES[name] && !new RegExp(`['"]\\.\\.?/${PIECES[name]}['"]`).test(wiring));
   writeFileSync(summaryFile, [
     `Files: ${files.length}`,
     `Total size: ${size(total)}`,

@@ -348,8 +348,8 @@ const steps = {
     check(rent.text.startsWith(core.moneyText(view.jar.cents).replace(/\.00$/, '')), `the bar says "${rent.text}" with ${view.jar.cents} cents in the jar`);
     check(rent.part > 0 && rent.part <= 1, `the bar is ${rent.part} full`);
   },
-  'after the first day it never reads the plant for you'() {
-    const allowed = ['answer', 'read', 'bag', 'wait', 'bed', 'rent', 'knock', 'fetch', 'rush', 'hand', 'haggle', 'soil', 'seed', 'clear', 'stash', 'look'];
+  'after the first day it leaves reading the plant to you, until anybody can see that it hangs'() {
+    const allowed = ['wilt', 'late', 'answer', 'read', 'bag', 'wait', 'bed', 'rent', 'knock', 'fetch', 'rush', 'hand', 'haggle', 'soil', 'seed', 'clear', 'stash', 'look'];
     const seen = new Set();
     while (view.phase === 'awake' && view.clock.day < 6) {
       send('sleep');
@@ -362,6 +362,11 @@ const steps = {
         for (const order of view.orders.filter((o) => o.status === 'Texted')) send(`decline ${order.id}`);
         const goal = nextGoal(ui());
         seen.add(goal.key);
+        // The rescue lines come after the harm, never before: until then the plant is yours to read.
+        const { pot } = view;
+        const hangs = pot.planted && pot.stage !== 'Dead' && pot.soilLook === 'pale' && pot.droop >= 0.3;
+        if (goal.key === 'wilt') check(hangs, `day ${view.clock.day}: it says "${goal.text}" with the leaves at ${pot.droop} over ${pot.soilLook} soil`);
+        if (goal.key === 'late') check(pot.harvest === 'late', `day ${view.clock.day}: it says "${goal.text}" of a plant that is ${pot.harvest}`);
         // A lesson is followed as a player would: the line is read, then the bud looked at.
         if (goal.lesson) { send(`saw line ${goal.lesson.name}`); send('saw bud stash'); }
         check(allowed.includes(goal.key), `day ${view.clock.day}: the strip says "${goal.text}" (${goal.key})`);
@@ -369,7 +374,38 @@ const steps = {
       }
     }
     check(view.clock.day >= 5, `the week stopped on day ${view.clock.day}`);
-    for (const key of ['rent', 'bed', 'clear']) check(seen.has(key), `a week with a dying plant never showed the "${key}" line`);
+    for (const key of ['wilt', 'clear']) check(seen.has(key), `a week with a dying plant never showed the "${key}" line`);
+  },
+  'a player who does only what it says keeps the plant alive all week, cuts it and plants again'() {
+    for (const [seed, phone] of [[1, true], [7, true], [42, true], [7, false]]) {
+      const run = `seed ${seed}${phone ? '' : ' at the slow pace'}`;
+      take(core.newGame({ seed, tester: 'P1', phone, numbers: { Rent: 20 } }));
+      page.held = '';
+      page.canAt = 'table';
+      const said = [];
+      for (let i = 0; i < 40000 && view.clock.day <= 7 && view.phase !== 'evicted'; i += 1) {
+        if (view.phase === 'summary') { send('wake'); continue; }
+        if (view.trim?.open) { for (let n = 0; n < 12; n += 1) take(core.tick(250)); send('trim 8 8'); continue; }
+        if (view.naming?.open) { send('name Test Batch'); continue; }
+        const { key, lesson } = nextGoal(ui());
+        if (said.at(-1) !== key) said.push(key);
+        check(view.pot.stage !== 'Dead', `${run}: the plant is dead on day ${view.clock.day}, after ${said.slice(-6).join(', ')}`);
+        if (['closet', 'soil', 'seed', 'stash'].includes(key)) send(key);
+        else if (['water', 'wilt'].includes(key)) {
+          for (let n = 0; n < 40 && view.pot.soilLook === 'pale'; n += 1) send('pour 250');
+          send('pour end');
+        } else if (key === 'late') send('cut');
+        else if (['answer', 'read'].includes(key)) {
+          readAll();
+          for (const order of view.orders.filter((o) => o.status === 'Texted')) send(`decline ${order.id}`);
+        } else if (lesson) { send(`saw line ${lesson.name}`); send(lesson.name === 'Look' ? 'saw bud stash' : 'saw prices'); take(core.tick(250)); }
+        else if (key === 'bed') send('sleep');
+        else take(core.tick(1000));
+      }
+      check(view.clock.day >= 7, `${run}: the week stopped on day ${view.clock.day}`);
+      for (const key of ['wilt', 'rent', 'bed']) check(said.includes(key), `${run}: a week never showed the "${key}" line`);
+      check(said.lastIndexOf('seed') > said.indexOf('late') && said.includes('late'), `${run}: it never got as far as a second seed: ${said.join(', ')}`);
+    }
   },
   'an order that can\'t be filled is known before it is accepted'() {
     const { packages } = core.rules;
@@ -485,11 +521,11 @@ const steps = {
   },
   'a tick is for a step you finished, never for something that came up'() {
     for (const [from, to] of [['closet', 'soil'], ['soil', 'seed'], ['seed', 'stash'], ['stash', 'listen'], ['answer', 'bag'], ['bag', 'wait'],
-      ['knock', 'fetch'], ['knock', 'rush'], ['rush', 'fetch'], ['fetch', 'hand'], ['hand', 'rent'], ['hand', 'bed'], ['water', 'listen'], ['read', 'bag']]) {
+      ['knock', 'fetch'], ['knock', 'rush'], ['rush', 'fetch'], ['fetch', 'hand'], ['hand', 'rent'], ['hand', 'bed'], ['water', 'listen'], ['read', 'bag'], ['wilt', 'rent'], ['late', 'soil']]) {
       check(stepDone(from, to), `${from} to ${to} should be ticked off`);
     }
     for (const [from, to] of [['bag', 'knock'], ['wait', 'knock'], ['listen', 'answer'], ['rent', 'read'], ['fetch', 'haggle'], ['rent', 'clear'],
-      ['wait', 'bed'], ['rent', 'bed'], ['listen', 'rent'], ['bag', 'rush'], ['wait', 'fetch'], ['bag', 'bag'], ['', 'closet'], ['bed', '']]) {
+      ['wait', 'bed'], ['rent', 'bed'], ['rent', 'wilt'], ['bed', 'wilt'], ['bed', 'late'], ['listen', 'rent'], ['bag', 'rush'], ['wait', 'fetch'], ['bag', 'bag'], ['', 'closet'], ['bed', '']]) {
       check(!stepDone(from, to), `${from || 'nothing'} to ${to || 'nothing'} is not a finished step`);
     }
     // Shutting the door on somebody, or losing them over the price, finishes nothing.

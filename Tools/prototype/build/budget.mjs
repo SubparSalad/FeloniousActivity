@@ -1,5 +1,5 @@
 // Keeps the browser prototype quick to start on a phone. It fails (exit 1) when the built
-// page breaks one of three rules about its start, and prints every number whether it fails or not.
+// page breaks one of four rules about its start, and prints every number whether it fails or not.
 //
 //   node budget.mjs <built web folder>        (without one, Saved/Prototype/web)
 //
@@ -9,6 +9,8 @@
 //    processor. The middle time counts.
 // 3. What waits for the first touch: music, the close-up drawings and the rendered places
 //    (first-touch.mjs lists those). The page may not ask for any of it before the title screen.
+// 4. Fonts: a browser fetches a whole font for the first letter drawn in it. Only the fonts that
+//    fonts/fonts.json puts with the title may be asked for before the title screen.
 //
 // What comes after the first touch has no limit: the owner lifted it on 23 December 2026. The
 // check still prints how much there is, pictures, sounds and fonts on one line and music on
@@ -241,6 +243,7 @@ async function visit(browser, origin) {
   const urls = new Map(); // what the page asked for, by the request's number
   const wrong = []; // what went wrong in the page
   let received = 0; // bytes that had fully arrived
+  let byTheTitle = 0; // and how many of them when the title came up
   let hear;
   let timer;
   let worker = null;
@@ -258,6 +261,7 @@ async function visit(browser, origin) {
       if (method === 'Network.responseReceived' && params.response.status >= 400 && !params.response.url.endsWith('/favicon.ico')) wrong.push(`${params.response.status} for ${params.response.url}`);
       if (method === 'Runtime.exceptionThrown') wrong.push((params.exceptionDetails.exception?.description ?? params.exceptionDetails.text).split('\n')[0]);
       if (method === 'Runtime.bindingCalled' && params.name === 'titleIsUp') {
+        byTheTitle = received;
         done({ titleAt: Number(params.payload) });
       }
     };
@@ -277,8 +281,9 @@ async function visit(browser, origin) {
     const page = tally([...urls.values()].filter((url) => url.startsWith(`${origin}/`)).map((url) => fileName(url.slice(origin.length))));
     const files = [...new Set([...server.keys(), ...page.keys()])].flatMap((name) => Array(Math.max(server.get(name) ?? 0, page.get(name) ?? 0)).fill(name));
     const elsewhere = [...urls.values()].filter((url) => /^(https?|wss?):/.test(url) && !url.startsWith(`${origin}/`));
-    const result = { ms: titleAt - started, files, elsewhere, received, wrong };
-    // Chrome does the slowing down. If more arrived than the slow connection can carry, it didn't.
+    const result = { ms: titleAt - started, files, elsewhere, received: byTheTitle, wrong };
+    // Chrome does the slowing down. If more had arrived by the title than the slow connection can
+    // carry, it didn't. What arrives in the quiet second after the title is no part of that sum.
     if (result.ms < (result.received / DOWN_BYTES_PER_S) * 1000 * 0.9) throw new Error(`The slow network didn't take hold: ${kb(result.received)} arrived in ${seconds(result.ms)}, so the time means nothing.`);
     await browser.send('Target.disposeBrowserContext', { browserContextId });
     return result;
@@ -383,6 +388,24 @@ const early = [...new Set((results ? results.flatMap((result) => result.files) :
 if (early.length) {
   console.log(`OVER  Asked for before the title screen, where it has to wait for the first touch: ${early.slice(0, 6).join(', ')}${early.length > 6 ? ` and ${early.length - 6} more` : ''}`);
   failures.push('files that have to wait for the first touch');
+}
+
+// 4. Fonts. One letter in another font on the title screen costs that font's whole file, and
+// nobody would see why the start grew. The list beside the fonts (Tools/prototype/build/
+// make-fonts.py writes it) says which ones the title needs. A page with no such list has none.
+const FONT_FILES = new Set(['.woff2', '.woff', '.ttf', '.otf']);
+const withTheTitle = (() => {
+  try {
+    const listed = JSON.parse(readFileSync(join(folder, 'fonts', 'fonts.json'), 'utf8')).fonts;
+    return new Set(Object.keys(listed).filter((name) => listed[name].with_the_title === true).map((name) => `fonts/${name}`));
+  } catch {
+    return new Set();
+  }
+})();
+const earlyFonts = [...new Set((results ? results.flatMap((result) => result.files) : before).filter((name) => FONT_FILES.has(extname(name).toLowerCase()) && !withTheTitle.has(name)))];
+if (earlyFonts.length) {
+  console.log(`OVER  Fonts asked for before the title screen that fonts/fonts.json doesn't put with the title: ${earlyFonts.join(', ')}.`);
+  failures.push("fonts the title doesn't need");
 }
 
 // What comes after the first touch: printed, and never a failure.

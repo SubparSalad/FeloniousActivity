@@ -50,7 +50,7 @@ export function fingerprint(view) {
 export function createMember(real, page, {
   hosting: first = false,
   clock = { now: () => performance.now(), every: (fn, ms) => setInterval(fn, ms) },
-  keep = null, // { read(), write(copy), aside(copy), erase() }: this device's copy of the list
+  keep = null, // { read(), write(copy), aside(copy), erase(), saved(), save(run) }: this device's copy of the list, and whose save it holds
   returning = () => false, // the page is being come back to just now
 } = {}) {
   let wire = null;
@@ -58,7 +58,8 @@ export function createMember(real, page, {
   let term = 0;
   let hosting = false;
   let gone = false;          // another window took this seat: this one does no more
-  let seated = false;        // has a seat in the room, so the copy on this device is this window's to write
+  let inRoom = false;        // the room answers to this window
+  let seated = false;        // and what this device keeps of the run is this window's to write
   let hostSeat = 0;
   let paused = 0;            // the seat that paused the room, or 0
   let shared = false;        // has had company: from then on the rules are told who is who
@@ -78,6 +79,7 @@ export function createMember(real, page, {
   let last = clock.now();
   let owed = 0;              // real time not yet a whole clock step
   let lastCheck = -CHECK_EVERY_MS;
+  const status = { hidden: false, phone: false, willing: true, keep: false }; // what the room picks a host by
   let yieldTo = '';          // the room asked for the hosting back: give it at a calm moment
   const jug = new Map();     // seat → { ms, at }: how much pouring a friend may still claim
 
@@ -99,11 +101,24 @@ export function createMember(real, page, {
   function store() {
     kept = clock.now();
     if (!entries.length || !seated) return;
+    keepSave();
     // A copy that got further than the room's (it started again from somebody behind) is
     // set aside, not written over.
     const had = keep?.read();
     if (had && had.run === run && had.num > num) keep.aside?.(had);
     keep?.write({ run, num, term: listTerm, entries });
+  }
+
+  // The host's game writes the run's save on its own device. A device that had the hosting
+  // goes on keeping that save when it moves on, or the player who opened the run would be left
+  // with an old one. A save of another run is never written over.
+  function keepSave() {
+    if (!keep || !run || catching) return;
+    if (!hosting) {
+      if (keep.saved() !== run && real.hasSave()) return;
+      real.follow.keepSave();
+    }
+    if (real.hasSave() && keep.saved() !== run) keep.save(run);
   }
 
   // ---- The list
@@ -295,11 +310,20 @@ export function createMember(real, page, {
     events.push({ what: 'hosting', term, num });
   }
 
+  // Tells the room what has changed about this window: see statusOf in room.js.
+  function say(part) {
+    Object.assign(status, part);
+    if (status.keep || part.willing) yieldTo = '';
+    if (inRoom) wire.send({ t: 'status', ...status });
+  }
+
   // ---- Following
 
   // Stops being the host. `rebuild`: this game may have played lines the room never
   // numbered, so it is played again from the room's list.
   function follow(rebuild) {
+    if (status.keep) say({ keep: false }); // it was for as long as this window hosted
+    if (hosting && seated) keepSave();     // the save here is of this run
     hosting = false;
     yieldTo = '';
     pending = [];
@@ -372,7 +396,9 @@ export function createMember(real, page, {
 
   function onMessage(msg) {
     if (msg.t === 'welcome') {
+      inRoom = true;
       seated = true;
+      wire.send({ t: 'status', ...status }); // it may have changed since the hello
       seat = msg.seat;
       waiting.clear();
       catching = false;
@@ -402,7 +428,7 @@ export function createMember(real, page, {
       hostSeat = 0;
       waiting.clear(); // what wasn't answered didn't happen
     } else if (msg.t === 'host') takeOver(msg);
-    else if (msg.t === 'ask') { if (hosting && msg.term === term) yieldTo = msg.to; }
+    else if (msg.t === 'ask') { if (hosting && msg.term === term && !status.keep) yieldTo = msg.to; }
     else if (msg.t === 'give') {
       // A room that started again wants this copy. Play it afresh, so this game is it.
       follow(false);
@@ -416,9 +442,17 @@ export function createMember(real, page, {
       const line = waiting.get(msg.n) || '';
       waiting.delete(msg.n);
       if (!line.startsWith('saw ')) refused(line, msg.why); // the player asked for nothing
-    } else if (msg.t === 'replaced') { gone = true; seated = false; follow(false); } // another window has this seat
-    else if (msg.t === 'full' || msg.t === 'oldbuild') seated = false;
-    else if (msg.t === 'alive') wire.send({ t: 'here' }); // a hidden window still answers
+    } else if (msg.t === 'knocking' || msg.t === 'notin' || msg.t === 'removed') { // outside: not this window's run
+      inRoom = false;
+      seated = false;
+      if (hosting) follow(false);
+    } else if (msg.t === 'replaced') { gone = true; inRoom = false; seated = false; follow(false); } // another window has this seat
+    else if (msg.t === 'full' || msg.t === 'oldbuild') {
+      inRoom = false;
+      seated = false;
+      if (hosting) follow(false);
+    }
+    else if (msg.t === 'alive') wire.send({ t: 'here', ping: msg.ping }); // a hidden window still answers
     for (const hear of listeners) hear(msg);
   }
 
@@ -527,7 +561,14 @@ export function createMember(real, page, {
     // What this window says when it knocks: what it holds of the run.
     holds: () => (entries.length ? { run, num, term: listTerm } : null),
     keep: store,
+    status: () => ({ ...status }),
+    say,
     takeover: () => wire.send({ t: 'takeover' }),
+    // False when this window is still outside, and says its name as it knocks.
+    rename: (name) => {
+      if (inRoom) wire.send({ t: 'name', name });
+      return inRoom;
+    },
     seat: () => seat,
     paused: () => paused,
     hosting: () => hosting,

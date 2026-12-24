@@ -60,7 +60,7 @@ let acceptedNums; // the num of every line this room took → how many times
 const clone = (msg) => structuredClone(msg);
 
 function openRoom() {
-  room = createRoom({ now: () => time });
+  room = createRoom({ anyone: true, now: () => time });
   forwarded = new Map();
   lastTerm = 0;
   hostOfTerm = new Map();
@@ -106,7 +106,7 @@ async function open(device, hosting = false) {
   member = createMember(real, () => page.screen, {
     hosting,
     clock,
-    keep: { read: () => clone(device.copy), write: (copy) => { device.copy = clone(copy); } },
+    keep: { read: () => clone(device.copy), write: (copy) => { device.copy = clone(copy); }, saved: () => device.saved, save: (run) => { device.saved = run; } },
   });
   page.member = member;
   const { GoneMs, HostSilentMs, ReadyMs, GatherMs } = real.rules.tuning;
@@ -309,9 +309,11 @@ async function settle() {
   // The clock stops, so that nothing is left on the way.
   host.screen.take(host.member.core.send('unpause'));
   run(1000);
-  // (A host that hasn't heard the room for a moment takes no command: ask until it does.)
-  for (let tries = 0; tries < 50 && hostPage() && !hostPage().member.paused(); tries += 1) {
-    hostPage().screen.take(hostPage().member.core.send('pause'));
+  // (A host that hasn't heard the room for a moment takes no command, and in the middle of a
+  // hand-over there is none: ask until one does.)
+  for (let tries = 0; tries < 100 && !hostPage()?.member.paused(); tries += 1) {
+    const now = hostPage();
+    if (now) now.screen.take(now.member.core.send('pause'));
     step();
   }
   run(5000);

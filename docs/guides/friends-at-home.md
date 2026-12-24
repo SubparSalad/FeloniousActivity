@@ -63,7 +63,14 @@ Your friend, on the Windows PC:
 1. Connects to the same Wi-Fi as you.
 2. Opens **Edge**, **Chrome** or **Firefox**.
 3. Clicks the link, or copies it, clicks the address bar, presses **Ctrl+V** and then **Enter**.
-4. Answers the age question if it asks. If a title screen shows, clicks **New run** or **Continue**. It joins your game.
+4. Answers the age question if it asks.
+5. Types a name under **What should they call you?** and clicks **Ask to come in**.
+
+You, on your PC: the line near the top now says that your friend wants to come in. Click **Let in**.
+
+Your friend, again: if a title screen shows, clicks **New run** or **Continue**. It joins your game.
+
+Your friend has to ask only once. The room remembers them in that browser. Nobody else gets in with just the link, not even into an empty room.
 
 When you stop playing, both of you close the game's tab, then you press **Ctrl+C**. Another day, start it again and press **Continue**. If you started it less than ten minutes after stopping, your run may open by itself.
 
@@ -78,8 +85,17 @@ The buttons hide while the title screen or a menu is open. Close it to get them 
 | **Copy invite link** | Copies the link for a friend |
 | **Pause for everyone** | Stops the clock for all of you. It appears when somebody else is in the room |
 | **Carry on** | Starts the clock again. Anybody can press it |
+| **Players** | Opens the list: who is here, who hosts and how steady each connection is. Two ticks are under it. **I can host**: untick it if you would rather not. **Keep me as host**: only the host sees it, and the hosting then stays with you until you drop |
 | **Make me host** | Asks to move the hosting to your window. You see it when somebody else hosts, and it happens once nothing is held and nobody is at the door |
 | **Drop me for 10 s** | A test: cuts you off for ten seconds, so you can watch the other player take over |
+
+The game moves the hosting by itself too. When the host drops, the steadiest of the others takes over. When somebody else's connection has been clearly better for a while, it moves to them at a calm moment. A phone, or a window you can't see, gives the hosting back after about a minute when somebody at a computer can take it.
+
+## Names, and taking somebody out
+
+1. Click **Players**.
+2. To change your own name, click **Change name**, type it and click **Save**.
+3. To take somebody out, click **Remove** next to their name, then **Really remove?**. Only the player who opened the room first sees this button. They have to ask again to come back.
 
 ## Stop
 
@@ -87,6 +103,16 @@ The buttons hide while the title screen or a menu is open. Close it to get them 
 2. Press **Ctrl+C**.
 
 ## If it doesn't work
+
+### Your friend is asked for a name again, or you are locked out of your own room
+
+The room knows each of you by something kept in the browser. Another browser, a private window, or pressing **Delete everything** makes you a stranger. Let the friend in again. If you are the one outside and nobody is in to answer, stop the game, then make the room forget everybody:
+
+```fish
+mv ~/Dev/FeloniousActivity/Saved/Friends/rooms.json ~/Dev/FeloniousActivity/Saved/Friends/rooms-old.json
+```
+
+Start it again. The first to open the room owns it, so open it yourself before you send the link.
 
 ### Your friend's browser can't reach the page
 

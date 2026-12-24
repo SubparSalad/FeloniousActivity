@@ -501,6 +501,16 @@ code = ["Economy"]
 tests = ["PreRollTests.cpp", "PreRollSaveTests.cpp"]
 
 [[system]]
+name = "Val, who buys the extra"
+about = "Somebody takes the bud nobody ordered, at one low price, on Saturdays: her rule and her save, with no text or door yet and switched off everywhere."
+stage = "1"
+version = 2
+design = ["docs/proposals/cheap-buyer-and-offers.md#part-2-val-who-buys-the-extra"]
+numbers = ["Data/Economy/DT_BulkBuyers.csv"]
+code = ["Economy", "Saving"]
+tests = ["BulkBuyersTests.cpp", "BulkBuyerSaveTests.cpp"]
+
+[[system]]
 name = "Skills that grow by doing"
 about = "Eleven skills that tell you more instead of making you stronger."
 stage = "3"
@@ -698,6 +708,28 @@ code = ["Economy"]
 tests = ["HaggleTests.cpp"]
 next = "The steps that put the rules in the game, starting with the bag saying its weight and pushes in the selling model"
 short = "The rules and the lines are built. Nothing in the game uses them yet"
+
+[[system]]
+name = "Offering less by text"
+about = "Short of bud, you offer a smaller bag, and they take it or wait for the whole one."
+stage = "1"
+design = ["docs/proposals/cheap-buyer-and-offers.md#part-1-offering-less-by-text"]
+code = ["Economy"]
+tests = ["OfferLessTests.cpp"]
+coming = ["numbers"]
+next = "The columns in the tables, the selling model, the save and the button"
+short = "The rule is built. Nothing in the game uses it yet"
+
+[[system]]
+name = "Regulars order bigger bags"
+about = "Fair weight brings a regular back for a bigger bag, at less a gram, and a thin one they notice sends them back a size."
+stage = "1"
+design = ["docs/proposals/lamps-and-gear.md#regulars-order-bigger-bags"]
+code = ["Economy"]
+tests = ["BiggerBagsTests.cpp"]
+coming = ["numbers"]
+next = "The columns in the tables, the selling model, the save and the text"
+short = "The rule is built. Nothing in the game uses it yet"
 
 [[system]]
 name = "The last tenant was you"

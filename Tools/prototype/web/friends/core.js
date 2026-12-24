@@ -3,8 +3,10 @@
 // what it did. The rest of the page is the same as the solo game.
 
 import { loadCore as loadGame } from '../core.js';
+import { cleanName } from './door.js';
 import { createMember, fingerprint } from './member.js';
 import { createPanel } from './panel.js';
+import { ROOM_ROWS } from './room.js';
 import { walkedOff } from './seen.js';
 import { canConnect, connect } from './wire.js';
 
@@ -13,6 +15,7 @@ const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ'; // no look-alikes
 // at a friend's never writes over your crew's run.
 const JOINED = new URLSearchParams(location.search).has('join');
 const HISTORY = JOINED ? 'crew/friends.guest.history' : 'crew/friends.history';
+const NAME = 'crew/friends.name';
 const DROP_MS = 10000;
 
 const pick = (count) => Array.from(crypto.getRandomValues(new Uint8Array(count)), (byte) => LETTERS[byte % LETTERS.length]).join('');
@@ -25,10 +28,12 @@ function kept(name, make) {
   return value;
 }
 
-function crewCode() {
-  let code = localStorage.getItem('crew/friends.code');
-  if (!code) localStorage.setItem('crew/friends.code', code = pick(5));
-  return code;
+// Kept for this device: tomorrow's window is the same member.
+function lasting(name, make) {
+  const key = `crew/friends.${name}`;
+  let value = localStorage.getItem(key);
+  if (!value) localStorage.setItem(key, value = make());
+  return value;
 }
 
 // The copy is of one room's run: another room's is left alone. It is only good while the run
@@ -55,10 +60,22 @@ const copyOf = (code, build, heard, lasts) => ({
       localStorage.setItem(`${HISTORY}.aside`, JSON.stringify(copy));
     } catch (error) { /* full */ }
   },
+  // Which run the save on this device is of.
+  saved() {
+    try {
+      return localStorage.getItem(`${HISTORY}.saved`);
+    } catch (error) {
+      return null;
+    }
+  },
+  save(run) {
+    try {
+      localStorage.setItem(`${HISTORY}.saved`, run);
+    } catch (error) { /* full */ }
+  },
   erase() {
     for (const key of ['crew/friends.history', 'crew/friends.guest.history']) {
-      localStorage.removeItem(key);
-      localStorage.removeItem(`${key}.aside`);
+      for (const part of ['', '.aside', '.saved']) localStorage.removeItem(key + part);
     }
   },
 });
@@ -74,6 +91,25 @@ async function stamp(rules) {
     return '';
   }
 }
+
+// "I can host", as this device last had it.
+const WILLING = 'crew/friends.willing';
+function isWilling() {
+  try {
+    return localStorage.getItem(WILLING) !== 'no';
+  } catch (error) {
+    return true;
+  }
+}
+function keepWilling(willing) {
+  try {
+    localStorage.setItem(WILLING, willing ? 'yes' : 'no');
+  } catch (error) { /* it lasts until the page closes */ }
+}
+
+// A phone puts a page to sleep as soon as it is put away, so it hosts only when nobody else
+// can. (An iPad says it is a Mac, but a Mac has no touch screen.)
+const isPhone = () => /Android|iPhone|iPad|iPod|Mobile/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 // Whether the page is being come back to just now. This listener is added before the
 // screens' own, which may then send a line by itself.
@@ -105,8 +141,15 @@ export async function loadCore(options) {
   }
   const asked = (new URLSearchParams(location.search).get('join') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
   // In the room program the crew's code stays, so yesterday's link and run still work.
-  const code = asked || (home ? crewCode() : kept('code', () => pick(5)));
-  const key = kept('member', () => pick(20));
+  const code = asked || (home ? lasting('code', () => pick(5)) : kept('code', () => pick(5)));
+  // What this device is known by in this room. Another room gets another key, so nobody can use
+  // it there. In one browser's own room every window is a player of its own.
+  const newKey = () => pick(20);
+  const key = home ? lasting(`${JOINED ? 'guest.' : ''}member.${code}`, newKey) : kept('member', newKey);
+  let name = '';
+  try {
+    name = localStorage.getItem(NAME) || '';
+  } catch (error) { /* they're asked */ }
   // The host opens the page as "localhost", which means nothing on another PC.
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const link = `${(local && home?.[0]) || location.origin}${location.pathname}?join=${code}`;
@@ -120,9 +163,34 @@ export async function loadCore(options) {
     code,
     link,
     onPause: () => member.core.send(member.paused() ? 'unpause' : 'pause'),
-    onTakeover: () => member.takeover(),
+    onTakeover: () => {
+      keepWilling(true);
+      member.say({ willing: true });
+      member.takeover();
+    },
+    onWilling: (willing) => {
+      keepWilling(willing);
+      member.say({ willing, ...(willing ? {} : { keep: false }) });
+    },
+    onKeep: (keep) => {
+      if (keep) keepWilling(true);
+      member.say({ keep, ...(keep ? { willing: true } : {}) });
+    },
+    named: name,
+    onName: (typed) => {
+      name = cleanName(typed);
+      try {
+        localStorage.setItem(NAME, name);
+      } catch (error) { /* full: it lasts until the page closes */ }
+      if (!member.rename(name)) wire.knock();
+    },
+    onAgain: () => wire.knock(),
+    onAnswer: (who, ok) => wire.send({ t: 'letin', who, ok }),
+    onRemove: (seat) => wire.send({ t: 'remove', seat }),
     onDrop: () => wire.drop(DROP_MS),
   });
+  member.say({ hidden: document.hidden, phone: isPhone(), willing: isWilling() });
+  document.addEventListener('visibilitychange', () => member.say({ hidden: document.hidden }));
   member.listen(panel);
   // Back after a long sleep: what this window holds is old, and would be played over what
   // the others have. It starts fresh, as a new window does.
@@ -136,8 +204,7 @@ export async function loadCore(options) {
   wire = connect(code, {
     program: Boolean(home),
     hello: () => {
-      const { GoneMs, HostSilentMs, ReadyMs, GatherMs } = real.rules.tuning;
-      return { name: '', key, seat: member.seat(), build, holds: member.holds(), times: { GoneMs, HostSilentMs, ReadyMs, GatherMs } };
+      return { name, key, seat: member.seat(), build, holds: member.holds(), status: member.status(), times: Object.fromEntries(ROOM_ROWS.map((row) => [row, real.rules.tuning[row]])) };
     },
     onMessage: member.onMessage,
     leaving: () => member.keep(),
@@ -152,6 +219,7 @@ export async function loadCore(options) {
       host: member.hostSeat(),
       hosting: member.hosting(),
       paused: member.paused(),
+      status: member.status(),
       lost: wire.quiet() > real.rules.tuning.HostSilentMs,
     });
     if (!at) return;
