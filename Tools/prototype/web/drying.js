@@ -89,7 +89,7 @@ export function createDrying(game, { screens, free, failed }) {
   return {
     open,
     table: (scene) => add(scene, roomShelf, (d) => d.jars.map((j) => [j.id, Math.round(j.grams), j.lidOff]), (list, drying) => [...list, {
-      id: 'jars', name: 'Cure jars', box: [136, 146, 214, 56], chipAt: [242, 146], verb: 'Open the jars', mode: 'tap', onTap: () => open('jars'),
+      id: 'jars', name: 'Curing jars', box: [136, 146, 214, 56], chipAt: [242, 146], verb: 'Open the jars', mode: 'tap', onTap: () => open('jars'),
       reason: drying.tray.grams > 0 || drying.jars.some((j) => j.grams > 0) ? '' : 'Nothing to jar yet',
     }]),
     bed: (scene) => add(scene, roomLine, (d) => d.line.branches.map((b) => [b.id, b.place, b.at, Math.round(b.dryness * 12), b.moldy]), (list, drying) => {
