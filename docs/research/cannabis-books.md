@@ -92,18 +92,18 @@ The developer asked on 23 December 2026 whether the strains make sense for linea
 
 The row names in the tables stay, so saves and other work don't break. What the player reads is the real name.
 
-The developer picked the demo's two seeds, both old classics: Northern Lights and Maui Wowie. Neither one flowers by age, so the quick first plant is Northern Lights **Auto**, a real seed that many shops sell. The third strain, for later, is Claude's pick.
+The developer picked the demo's two seeds, both old classics: Northern Lights and Maui Wowie. Neither one flowers by age, so the quick first plant is Northern Lights **Auto**, a real seed that many shops sell. The third strain, for later, is Afghan Kush. It was Master Kush first. The developer changed it, because Master Kush is [registered for seeds](strain-name-trademarks.md).
 
 | Row | Real strain | Parents on record | Smells | People report |
 | --- | --- | --- | --- | --- |
 | `ShortNotice` | **Northern Lights Auto** | [Northern Lights and a wild autoflower](https://seedfinder.eu/en/strain-info/northern-light-automatic/royal-queen-seeds) | Pine and earth, a little fruit and lemon ([one seller](https://royalqueenseeds.es/semillas-autoflorecientes/125-northern-light-automatic.html), [another](https://sensiseeds.com/en/autoflowering/northern-lights-autoflowering?page=7)) | [Sleepy, relaxed, hungry](https://www.leafly.com/strains/northern-lights) |
 | `RentParty` | **Maui Wowie** | [Hawaiian and unknown](https://www.leafly.com/strains/maui-wowie) | Pineapple, tropical fruit, citrus, with some pine and earth under it | Energetic, uplifted, happy |
-| `QuietNeighbor` | **Master Kush** | [Two strains from the Hindu Kush mountains](https://www.leafly.com/strains/master-kush) | Earth, citrus, incense and hash, with pepper and pine | Relaxed, sleepy, tingly |
+| `QuietNeighbor` | **Afghan Kush** | [Plants from the Hindu Kush mountains](https://weedmaps.com/strains/afghan-kush), [Afghani](https://www.leafly.com/strains/afghan-kush) | Earth and wood, with pine, pepper and a little citrus ([Leafly](https://www.leafly.com/strains/afghan-kush), [Weedmaps](https://weedmaps.com/strains/afghan-kush)) | Relaxed, sleepy, hungry |
 | `Bagseed` | None, which is the fact | Unknown, by definition (Horticulture p. 883) | Anything | Anything |
 
 ```text
 Afghani ──── with Thai ──── Northern Lights ──── with a wild autoflower ──── Northern Lights Auto
-Two Hindu Kush strains, from the same mountains as Afghani ──── Master Kush
+Afghani, from the Hindu Kush mountains ──── Afghan Kush
 Hawaiian, before that unknown ──── Maui Wowie
 ```
 
@@ -114,8 +114,8 @@ The Handbook names Maui Wowie among the real strains (p. 29 to 30). Botany descr
 - **Northern Lights:** Afghani only, or with some Thai. [Weedmaps](https://weedmaps.com/strains/northern-lights) calls the early breeding partly undocumented.
 - **Northern Lights Auto:** the seller says Northern Lights and an autoflower. [One shop](https://www.zamnesia.com/122-royal-queen-seeds-northern-light-automatic.html) lists quite different parents for the very same packet.
 - **Maui Wowie:** nobody wrote its parents down. Leafly says Hawaiian and unknown, [Weedmaps](https://weedmaps.com/strains/maui-wowie) lists a Jamaican plant and says the starting point is lost. It comes from growers on Maui in the 1970s.
-- **Master Kush:** both parents from the Hindu Kush, or one from India and one from Afghanistan by [its own seller](https://sensiseeds.com/en/feminized-seeds/whitelabel/master-kush).
-- **How strong they smell:** two shops put Northern Lights on their lists of quiet strains, and one adds Master Kush, "many users report very little smell". A grower elsewhere calls Master Kush the smelliest they have grown.
+- **Afghan Kush:** every page read puts it in the Hindu Kush. [Weedmaps](https://weedmaps.com/strains/afghan-kush) calls it a landrace, a local plant that growers there selected for generations, and [Seedfinder](https://seedfinder.eu/en/strain-info/afghan-kush/white-label) lists an original strain from Afghanistan. The seed [one seller](https://sensiseeds.com/en/regular/afghan-kush) offers is "almost pure indica (90%)", so no packet is sure to be the pure landrace. [Leafly](https://www.leafly.com/strains/afghan-kush) gives Afghani as its parent. It is sold as [regular seed](https://sensiseeds.com/en/regular/afghan-kush), and [its sheet](https://seedfinder.eu/en/strain-info/afghan-kush/white-label) says that maker never offered it feminized.
+- **How strong they smell:** two shops put Northern Lights on their lists of quiet strains. No page read says Afghan Kush smells little, and one buyer at [a seller](https://sensiseeds.com/en/regular/afghan-kush) calls it strong and sharp. Its low smell in the game is a game choice.
 
 ### Do the numbers fit?
 
@@ -130,10 +130,10 @@ The Handbook names Maui Wowie among the real strains (p. 29 to 30). Botany descr
 | Best harvest | 95 g | [300 to 400 g](https://www.msnlseeds.com/maui-wowie-feminized-seeds) per square meter | 15 to 210 g across 121 kinds | Fits |
 | Strength | 20% | [18](https://www.msnlseeds.com/maui-wowie-feminized-seeds), [19](https://www.leafly.com/strains/maui-wowie), [20](https://ilovegrowingmarijuana.com/strains/maui-wowie), and [16 to 24%](https://weedmaps.com/strains/maui-wowie) | None found | Fits |
 | How easy it is | Hardiness 45, and 75 once the cut's packet is built | "Easy" at two sellers, one adds high resistance to disease | None found | The cut's number fits better |
-| Master Kush, flowering | 56 days | [50 to 55](https://sensiseeds.com/en/feminized-seeds/whitelabel/master-kush) | 38 to 123 across 176 kinds ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10648736/)) | Fits |
-| Height | 80 cm | "Compact", no number | None found | Fits |
-| Best harvest | 75 g | [400 to 500 g](https://www.leafly.com/strains/master-kush) per square meter | 6 to 177 g across 176 kinds | Fits |
-| Strength | 17% | 17% | Skunk and Northern Lights indoors, 10 to 20% (Science p. 235) | Fits exactly |
+| Afghan Kush, flowering | 56 days | [45 to 55](https://sensiseeds.com/en/regular/afghan-kush), and [47 to 55](https://seedfinder.eu/en/strain-info/afghan-kush/white-label) | [50 to 60](https://weedmaps.com/strains/afghan-kush), and [5 to 7 weeks](https://www.leafly.com/news/growing/how-to-grow-afghan-kush-marijuana) | At the long end of the record |
+| Height | 80 cm | [About 1 m](https://sensiseeds.com/en/regular/afghan-kush) | [100 to 140 cm](https://seedfinder.eu/en/strain-info/afghan-kush/white-label) | **Shorter than life,** though short for its kind ([Weedmaps](https://weedmaps.com/strains/afghan-kush)) |
+| Best harvest | 75 g | [Over 500 g](https://sensiseeds.com/en/regular/afghan-kush) per square meter, and [up to 110 g](https://seedfinder.eu/en/strain-info/afghan-kush/white-label) | 6 to 177 g across 176 kinds | Fits |
+| Strength | 17% | About 15% ([seller](https://sensiseeds.com/en/regular/afghan-kush), [Leafly](https://www.leafly.com/strains/afghan-kush)) | [21 to 26%](https://weedmaps.com/strains/afghan-kush) | Fits, between the two |
 
 Smell strength, Stability, Hardiness, water and food have no number on record to match. They stay game choices, listed with the rest in [to review](../to-review/strain-lineage.md).
 
@@ -173,7 +173,7 @@ The developer asked on 23 December 2026 what regular, feminized, autoflower and 
 
 - **Does a triploid grow bigger?** The first study found more weight than in diploids from the same parents, and seed sellers wrote it. The second found no difference unless there was pollen about. Horticulture says both yes (p. 905) and no (p. 869). Neither study found stronger buds.
 - **Are regular plants tougher?** [Sellers say so](https://www.zamnesia.com/cannabis-grow-guide/227-what-are-regular-cannabis-seeds). No study found.
-- **Cost for each seed.** Prices read on 23 December 2026, so they move. Master Kush in packs of ten from one seller: [regular](https://sensiseeds.com/en/regular/master-kush-2) 1.84 euros, [feminized](https://sensiseeds.com/en/feminized-seeds/whitelabel/master-kush) 3.49, [autoflower](https://sensiseeds.com/en/feminized-seeds/whitelabel/master-kush-autoflowering) 3.86. Autoflowers in packs of three from one shop: [Northern Lights](https://www.zamnesia.com/us/122-royal-queen-seeds-northern-light-automatic.html) 7.67 euros, [an F1](https://www.zamnesia.com/us/9503-epsilon-f1-auto-royal-queen-seeds-feminized.html) 12.67, [a triploid](https://www.zamnesia.com/us/13697-humboldt-seed-company-og-triploid-auto.html) 23.33. So feminized costs about twice as much as regular, and half of the regular seeds are male: **a female plant costs the same either way.** An F1 is about 1.7 times an ordinary autoflower, a triploid three times.
+- **Cost for each seed.** Prices read on 23 December 2026, so they move. The ratios come from a strain one seller has all three ways, Master Kush, in packs of ten: [regular](https://sensiseeds.com/en/regular/master-kush-2) 1.84 euros, [feminized](https://sensiseeds.com/en/feminized-seeds/whitelabel/master-kush) 3.49, [autoflower](https://sensiseeds.com/en/feminized-seeds/whitelabel/master-kush-autoflowering) 3.86. The same seller has [regular Afghan Kush](https://sensiseeds.com/en/regular/afghan-kush) at 2.65 euros a seed at full price. Autoflowers in packs of three from one shop: [Northern Lights](https://www.zamnesia.com/us/122-royal-queen-seeds-northern-light-automatic.html) 7.67 euros, [an F1](https://www.zamnesia.com/us/9503-epsilon-f1-auto-royal-queen-seeds-feminized.html) 12.67, [a triploid](https://www.zamnesia.com/us/13697-humboldt-seed-company-og-triploid-auto.html) 23.33. So feminized costs about twice as much as regular, and half of the regular seeds are male: **a female plant costs the same either way.** An F1 is about 1.7 times an ordinary autoflower, a triploid three times.
 
 **What each means in the game**
 
@@ -182,7 +182,7 @@ The developer asked on 23 December 2026 what regular, feminized, autoflower and 
 | **Autoflower:** Northern Lights Auto | $12 | 1 in 100 | By age, under any light | 75 | The first cross with another strain always needs the timer. A quarter of the one after flowers by age again | Day 1 |
 | **Feminized:** Maui Wowie | $20 | 1 in 100 | When the nights turn long, so by your timer | 70 | You need pollen from another plant | The second packet, day 3 |
 | **Bag seed** | Free | Half | By your timer | 30 | Anything | After week two, [step B7](../mobile-game.md#the-slices) |
-| **Regular:** Master Kush | $8 | Half | By your timer | 85 | This is what it's for: a male of a strain you know | Step B7 |
+| **Regular:** Afghan Kush | $8 | Half | By your timer | 85 | This is what it's for: a male of a strain you know | Step B7 |
 | **F1:** Northern Lights x Maui Wowie | $20 | 1 in 100 | By your timer | 100 | They grow, but no two alike | Step B7b, once you've bred a cross of your own |
 | **Triploid:** the same F1 | $36 | 1 in 100 | By your timer | 100 | There are hardly any | Step B7b |
 
@@ -199,7 +199,7 @@ Each kind asks the player one new question, in an order where the last answer he
 | | Best harvest, average and usual spread | Lowest to highest |
 | --- | --- | --- |
 | Maui Wowie, bought | 95 g, give or take 13 | 49 to 146 |
-| Your first cross, Maui Wowie and a Master Kush male | 84 g, give or take 12 | 38 to 127 |
+| Your first cross, Maui Wowie and an Afghan Kush male | 84 g, give or take 12 | 38 to 127 |
 | Seeds from that cross | 84 g, give or take 19 | 13 to 149 |
 | The F1, Northern Lights x Maui Wowie | 62 g, give or take 2 | 56 to 67 |
 | Seeds saved from the F1 | 61 g, give or take 13, and a quarter of them flower by age | 19 to 104 |
@@ -209,11 +209,11 @@ That F1 is also 85 cm tall, 17% strong and grows about a fifth faster than its p
 **What has to be built**
 
 - **Before step B7: nothing new.** `FemaleChancePercent` and the strain's way of flowering already say what a packet is, so the packet can print "feminized" or "regular, half are male" from them.
-- **Step B7:** a second Master Kush row in `DT_Seeds` with 50% females at $8.
+- **Step B7:** a second Afghan Kush row in `DT_Seeds` with 50% females at $8, and what [its own spec](../proposals/your-own-cross.md) lists.
 - **Step B7b:** two parents on a seed's row, both treated as fully steady, and one number for how much seed a plant sets (1 for everything, 0.02 for the triploid).
 - **Making feminized seeds yourself** stays in Update 1 with the full breeding lab, where the simulation has it now.
 
-**Game choices, not facts:** which strain comes as which type, the dollar prices (real ratios on our own price for Northern Lights Auto and Master Kush), the order, and that a triploid weighs the same as its sister. "Northern Lights x Maui Wowie" isn't a packet anybody sells. Real F1 hybrids and triploids carry one company's product names, which we keep out, so ours is named the way breeders write a cross: by its two parents. Every choice is in [to review](../to-review/strain-lineage.md).
+**Game choices, not facts:** which strain comes as which type, the dollar prices (real ratios on our own price for Northern Lights Auto and Afghan Kush), the order, and that a triploid weighs the same as its sister. "Northern Lights x Maui Wowie" isn't a packet anybody sells. Real F1 hybrids and triploids carry one company's product names, which we keep out, so ours is named the way breeders write a cross: by its two parents. Every choice is in [to review](../to-review/strain-lineage.md).
 
 ## Ideas to pick from
 

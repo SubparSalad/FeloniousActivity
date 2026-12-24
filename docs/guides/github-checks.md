@@ -31,6 +31,8 @@ Main has no required checks. If one of these is ever made required in GitHub's s
 
 Most of the simulation hasn't changed since the last merge. `ccache` keeps the files main compiled, and gives one back only when the file, every header in it, the flags and the compiler are the same, letter for letter. Only main fills the store, and its first run each day compiles everything from scratch. The tests themselves always run.
 
+The Unreal check keeps the packages of its compiler the same way, because on a slow day they took four minutes to arrive.
+
 A change to a header that every file reads, such as `PlantModel.h`, still compiles nearly everything, and takes as long as it used to.
 
 ## Getting a pull request merged sooner

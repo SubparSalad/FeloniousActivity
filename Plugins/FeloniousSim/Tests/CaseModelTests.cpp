@@ -1287,10 +1287,11 @@ SIM_TEST("a refused warrant makes the detective wait RetryWarrantDays before ask
 {
 	FData Data = Exact(Stage2());
 	Data.Warrants[static_cast<int>(EWarrant::Arrest)].bActive = false; // only the search, which one source can't get
+	Data.Warrants[static_cast<int>(EWarrant::Search)].FreshDays = 60; // the buys stay fresh, so only the wait is tested
 	FCase Case = Start(Data);
 	BuildHomeCase(Case, Data, 4, false);
 	std::vector<int> Days;
-	for (int Hour = 0; Hour < 8 * HoursPerDay; ++Hour)
+	for (int Hour = 0; Hour < (2 * Data.Rules.RetryWarrantDays + 2) * HoursPerDay; ++Hour) // long enough for three asks
 	{
 		const FHourReport Report = AdvanceGameHour(Case, Data);
 		if (Report.RulingCount > 0)
@@ -1328,6 +1329,185 @@ SIM_TEST("the detective asks for a search of the place first, then, once it has 
 	EXPECT_TRUE(!Asked.empty() && std::all_of(Asked.begin(), Asked.end(), [](EWarrant Type) { return Type == EWarrant::Arrest; }),
 		"after the search, only arrest warrants");
 	EXPECT_TRUE(Case.Warrant.Type == EWarrant::Arrest || !Case.Warrant.bActive, "the arrest warrant");
+}
+
+namespace
+{
+	// Four kinds of witness, each saying something about the home.
+	void TalkAbout(FCase& Case)
+	{
+		Plant(Case, EEvidence::NeighborTip, 12.f);
+		Plant(Case, EEvidence::SmellComplaint, 15.f);
+		Plant(Case, EEvidence::WitnessStatement, 20.f);
+		Plant(Case, EEvidence::CustomerTalks, 16.f);
+	}
+
+	// Enough to hold anyone, from those witnesses, and no crime any of it proves.
+	FCase Witnesses(const FData& Data)
+	{
+		FCase Case = Start(Data);
+		TalkAbout(Case);
+		EXPECT_TRUE(Strength(Case, Data) >= Data.Rules.ProbableCauseAt, "probable cause");
+		return Case;
+	}
+}
+
+SIM_TEST("no charge, no arrest: police hold off until there is something to charge")
+{
+	FData Data = Exact(Stage2());
+	Data.Warrants[static_cast<int>(EWarrant::Search)].bActive = false; // so only arrests are asked for
+
+	FCase Case = Witnesses(Data);
+	const int Items = Case.ItemCount;
+	const FArrestReport Walked = Arrest(Case, Data);
+	EXPECT_TRUE(!Walked.bHeld && Walked.ChargeCount == 0 && Walked.Caught == ECaught::Warning, "nobody is held");
+	EXPECT_TRUE(Case.ItemCount == Items && Case.CaseNumber == 1 && Case.Arrests == 0, "and the file stays as it was");
+
+	FCase Waiting = Witnesses(Data);
+	for (const FHourReport& Report : RunHours(Waiting, Data, 2 * HoursPerDay))
+	{
+		EXPECT_TRUE(Report.RulingCount == 0, "the judge is never asked to sign an arrest that couldn't hold");
+	}
+
+	FCase Stopped = Witnesses(Data);
+	FSearch Scale;
+	Scale.Basis = EBasis::Consent;
+	Scale.Place = Home;
+	Scale.bPackagingFound = true;
+	EXPECT_TRUE(!ResolveSearch(Stopped, Data, Scale).bCanArrest, "a scale is no crime, however much else they have");
+
+	// A sale to the officer is one, and now there is somebody to take in.
+	RecordUndercoverBuy(Waiting, Data, 3.5f, 4000, Home);
+	bool bAsked = false;
+	for (const FHourReport& Report : RunHours(Waiting, Data, 2 * HoursPerDay))
+	{
+		bAsked = bAsked || (Report.RulingCount > 0 && Report.Rulings[0].Type == EWarrant::Arrest);
+	}
+	EXPECT_TRUE(bAsked, "the detective asks for the arrest");
+	const FArrestReport Held = Arrest(Waiting, Data);
+	EXPECT_TRUE(Held.bHeld && Held.ChargeCount > 0 && Waiting.CaseNumber == 2, "and this one holds");
+}
+
+namespace
+{
+	// A raid on what the witnesses said (and what an officer saw at the door) that turns up
+	// a scale and nothing else: no crime, so the police have nothing to charge.
+	FCase RaidedForNothing(const FData& Data)
+	{
+		FCase Case = Witnesses(Data);
+		RecordEvidence(Case, Data, EEvidence::PlainView, 1.f, Home, EBasis::PlainView, 0);
+		RunToServedSearch(Case, Data);
+		FSearch Search;
+		Search.Place = Home;
+		Search.bPackagingFound = true;
+		const FSearchResult Result = ResolveSearch(Case, Data, Search);
+		EXPECT_TRUE(Result.bUsedWarrant && !Result.bEmpty && !Result.bCanArrest, "the warrant found a scale, which is no crime");
+		return Case;
+	}
+
+	bool AsksFor(FCase& Case, const FData& Data, EWarrant Type, int Hours)
+	{
+		bool bAsked = false;
+		for (const FHourReport& Report : RunHours(Case, Data, Hours))
+		{
+			bAsked = bAsked || (Report.RulingCount > 0 && Report.Rulings[0].Type == Type);
+		}
+		return bAsked;
+	}
+}
+
+SIM_TEST("a search that turns up nothing to charge doesn't close the door: new talk gets another one after a wait")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = RaidedForNothing(Data);
+	const int Wait = Data.Rules.RetryWarrantDays * HoursPerDay;
+	RunHours(Case, Data, 1);
+	TalkAbout(Case); // the talk goes on the next hour
+	EXPECT_TRUE(!AsksFor(Case, Data, EWarrant::Search, Wait - HoursPerDay), "the detective waits RetryWarrantDays first");
+	TalkAbout(Case);
+	EXPECT_TRUE(AsksFor(Case, Data, EWarrant::Search, 3 * HoursPerDay), "then asks to search again");
+}
+
+SIM_TEST("with nothing new to go on, police don't come back after a search that found nothing to charge")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = RaidedForNothing(Data);
+	EXPECT_TRUE(!AsksFor(Case, Data, EWarrant::Search, 90 * HoursPerDay), "what they saw before the raid isn't asked about again");
+}
+
+SIM_TEST("the wait after a search that found nothing to charge doesn't hold back an arrest once there is a sale")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = RaidedForNothing(Data);
+	RunHours(Case, Data, 1);
+	RecordUndercoverBuy(Case, Data, 3.5f, 4200, Home);
+	EXPECT_TRUE(AsksFor(Case, Data, EWarrant::Arrest, 2 * HoursPerDay), "a sale to the officer is enough to ask for the arrest");
+}
+
+SIM_TEST("a second search can name another place, when that is what the new talk is about")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = RaidedForNothing(Data);
+	TieLink(Case, Stash);
+	RunHours(Case, Data, (Data.Rules.RetryWarrantDays - 1) * HoursPerDay);
+	const int Before = Case.ItemCount;
+	TalkAbout(Case);
+	for (int Index = Before; Index < Case.ItemCount; ++Index)
+	{
+		Case.Items[Index].Links[0] = Stash; // this time they talk about the stash house
+	}
+	bool bAsked = false;
+	for (const FHourReport& Report : RunHours(Case, Data, 3 * HoursPerDay))
+	{
+		bAsked = bAsked || (Report.RulingCount > 0 && Report.Rulings[0].Type == EWarrant::Search && SameLink(Report.Rulings[0].Place, Stash));
+	}
+	EXPECT_TRUE(bAsked, "the detective asks to search the stash house");
+}
+
+SIM_TEST("a full file keeps the record of a raid, so police can still come back")
+{
+	const FData Data = Exact(Stage2());
+	FCase Case = Witnesses(Data);
+	RunToServedSearch(Case, Data);
+	while (Case.ItemCount < MaxItems)
+	{
+		Plant(Case, EEvidence::NeighborTip, 1.f);
+	}
+	FSearch Search;
+	Search.Place = Home;
+	Search.bPackagingFound = true; // the record and the scale both need a place on the full file
+	ResolveSearch(Case, Data, Search);
+	bool bRecorded = false;
+	for (int Index = 0; Index < Case.ItemCount; ++Index)
+	{
+		bRecorded = bRecorded || (Case.Items[Index].Kind == EEvidence::SearchRecord && Case.Items[Index].Basis == EBasis::Warrant);
+	}
+	EXPECT_TRUE(bRecorded, "the record of the raid is still on file");
+}
+
+SIM_TEST("an arrest warrant is dropped, not served, once there is nothing left to charge")
+{
+	FData Data = Exact(Stage2());
+	Data.Warrants[static_cast<int>(EWarrant::Search)].bActive = false; // so only arrests are asked for
+	FCase Case = Start(Data);
+	BuildHomeCase(Case, Data, 4, false);
+	bool bSigned = false;
+	for (int Hour = 0; Hour < 2 * HoursPerDay && !bSigned; ++Hour)
+	{
+		const FHourReport Report = AdvanceGameHour(Case, Data);
+		bSigned = Report.RulingCount > 0 && Report.Rulings[0].Result == ERuling::Approved;
+	}
+	EXPECT_TRUE(bSigned && Case.Warrant.bActive && !Case.Warrant.bServed, "signed, not served yet");
+
+	for (int Index = 0; Index < Case.ItemCount; ++Index)
+	{
+		Case.Items[Index].Excluded = EExclusion::NoBasis; // the sales are thrown out before anybody knocks
+	}
+	for (const FHourReport& Report : RunHours(Case, Data, 2 * HoursPerDay))
+	{
+		EXPECT_TRUE(!Report.bServeWarrant, "nobody comes to the door");
+	}
+	EXPECT_TRUE(!Case.Warrant.bActive, "and the warrant is gone");
 }
 
 // ---------------------------------------------------------------------------

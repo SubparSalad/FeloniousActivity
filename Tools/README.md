@@ -27,6 +27,7 @@ This is what can be played today. The developer tests it in a private copy, and 
 | --- | --- |
 | `bash Tools/build-prototype.sh` | Builds the browser version as a web page you can play ([how it works](prototype/README.md)). |
 | `bash Tools/test-prototype.sh` | Checks that the browser build plays the same game as a build for a PC. |
+| `bash Tools/package-web.sh` | Makes the folder for a website of the game's own. [Nothing goes online by itself](prototype/README.md#putting-it-on-a-website). |
 | `bash Tools/replay-session.sh F1.log` | Turns a [session log](../docs/playtest/session-log.md) into a page of facts, or with `--walk` a step-through page. |
 
 To play a build on this PC, serve it, then open `http://localhost:8000`:

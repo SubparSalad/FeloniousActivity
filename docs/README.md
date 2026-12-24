@@ -18,6 +18,7 @@ The game is an early prototype with nothing public to play yet, and these pages 
 | [Browser version](../Tools/prototype/README.md) | What can be played today, and how does it differ from the planned game? |
 | [Content rules](content-rules.md) | Which rules must every feature and line of text pass? |
 | [Patch notes](patch-notes/README.md) | What's new, told without technical detail or story spoilers? |
+| [Choices to review](to-review/) | Which choices were made without asking, a page for each job, and what else could they be? |
 
 ## The one-room demo
 
@@ -44,10 +45,7 @@ It's the one thing playable today, but it's private: the developer tests it and 
 | [Browser prototype](../Tools/prototype/README.md) | How is it played, how do you try other prices and timings, and what gets checked? |
 | [As a mobile game](mobile-game.md) | How should it play like a phone game, what keeps a player after the two-week run, and how could it earn money? |
 | [Loupe and feeding try-out](../Tools/prototype/tryout-loupe-feed/README.md) | How do the two hand games for reading resin and feeding work, and how do they go into the game? |
-| [To review: loupe and feeding](to-review/loupe-and-feeding.md) | Which way of handling each was picked without you, and why? |
-| [To review: the third play test](to-review/play-test-3.md) | What was picked without you while fixing it, and which of its suggestions are yours to decide? |
-| [Answers from the cards](to-review/open-choices.md) | What did the developer pick on the cards, and how do discounts and fat bags work? |
-| [To review: the characters](to-review/characters.md) | Which pasts and secrets were picked for the characters, and what are the other options? |
+| [Selling the extra cheap, and offering less](proposals/cheap-buyer-and-offers.md) | Who buys bud nobody ordered, and what can you say when a customer wants more than you have? |
 
 ## Later in the game
 
@@ -65,7 +63,8 @@ These are mostly designs for after version one, some with rules written, tested 
 | [Invented products](products.md) | What do you sell after the first plant, and who buys each one? |
 | [Grow problems](proposals/grow-problems.md) | What can go wrong with a grow from demo version 4, and what fixes it? |
 | [Broken nights](proposals/broken-nights.md) | What happens when a flowering plant's dark hours are interrupted? |
-| [Mechanics in depth](mechanics/README.md) | Which deeper ideas are worked out, such as [the last tenant was you](mechanics/12-the-last-tenant-was-you.md)? |
+| [Your own cross](proposals/your-own-cross.md) | How do you find a male plant, breed your own strain and name it, after week two? |
+| [Mechanics in depth](mechanics/README.md) | Which deeper ideas are worked out, such as [the price at the door](mechanics/16-the-price-at-the-door.md) and [the last tenant was you](mechanics/12-the-last-tenant-was-you.md)? |
 | [Achievements](achievements.md) | What will the game remember about how you played, and which achievements follow? |
 | [Multiplayer](multiplayer.md) | How do friends join the demo in the browser game, who hosts, and what happens when the host drops? Then how will co-op work in Unreal: what lives on the server, and who owns a save? |
 | [Mods, cheats and security](mods-cheats-and-security.md) | How may players change the game, and what protects them from bad files? |
@@ -93,7 +92,6 @@ These pages say how the demo should look, move and sound.
 | Page | What it answers |
 | --- | --- |
 | [Visual style](visual-style.md) | Which colors and fonts are proposed for version one, shown on [one sheet](visual-style.svg)? |
-| [To review: the browser game's graphics](to-review/browser-graphics.md) | Which choices about the rendered closet and its light were made without you, and why? |
 | [Character sheets](../SourceArt/prompts/characters.md) | How do people stay recognizable across pictures, and what do they look like [side by side](../SourceArt/Characters/cast-lineup.svg)? |
 | [Movement and animation](animation/README.md) | What has to move in version one, and how can it be done free? |
 | [Lighting](level/room-lighting.md) | How should the studio be lit at each hour, setting by setting? |
@@ -116,7 +114,9 @@ The rules are written in C++, and the numbers and dialogue sit in tables.
 | [Phone tables](../Data/Phone/README.md) | How does each contact write, and what sends each message? |
 | [First-week balance](balance/week-one.md) | What does changing each main number do to version one's first week? |
 | [The grower's cut sweep](balance/grower-cut.md) | Does better bud earn clearly more over two weeks, while a careless first week still pays the rent? |
+| [Week two's balance](balance/week-two.md) | Do the first two weeks still work for careful, casual and careless players once every waiting rule is switched on together? |
 | [The long game](balance/long-game.md) | Where does the economy break over eleven months of simulated play? |
+| [To review: police balance](to-review/police-balance.md) | Which police numbers were picked without you, and what would the other choices do? |
 
 ## Testing and playtests
 
@@ -144,8 +144,9 @@ This is what was looked up, and what was proposed and decided.
 | [Similar games](research/similar-games.md) | Which gaps in crime games and hands-on sims can this game fill? |
 | [Age ratings and store rules](research/age-ratings-and-stores.md) | Where can a game about selling drugs be sold, and how is it rated? |
 | [Cannabis books](research/cannabis-books.md) | What do eight cannabis books say the game gets right and wrong? |
+| [Strain names and trademarks](research/strain-name-trademarks.md) | Which real strain names are safe to use, and which need a lawyer's look before the game is sold? |
 | [Free assets](research/free-assets.md) | Which free models, surfaces, icons and sounds match each other, under which licenses, and what would money buy? |
-| [To review: matching assets](to-review/matching-assets.md) | Which look, models, street and music were picked without you, and why? |
+| [Ads and visitor counts](research/ads-and-visitor-counts.md) | Which ad companies and game sites take a cannabis game, what would it earn, and how do we count players without ads? |
 | [Perfect weed simulator](proposals/perfect-weed-simulator.md) | What makes the one room a perfect weed simulator, and what was chosen? |
 | [Quiet opening days](proposals/opening-days.md) | Why were the first four days empty, and which fix was chosen? |
 | [Solo cop career](proposals/solo-cop-career.md) | Could somebody play the law alone, and which test of it was chosen? |
@@ -159,7 +160,6 @@ These are drafts, not legal or money advice: nothing here has been posted, submi
 | --- | --- |
 | [Marketing drafts](marketing/README.md) | Where are the trailer, devlog, press, calendar and community drafts? |
 | [Logo and store art](marketing/logo-and-capsules.md) | Which logo was picked, and what does the drafted store art look like? |
-| [The GitHub banner](to-review/github-banner.md) | Which drawing is on the front page, and what are the other two? |
 | [Steam store page](marketing/steam-store-page.md) | What would the store page say, and which stage delivers each claim? |
 | [Legal drafts](legal/README.md) | What would the privacy notice, player license and credits say? |
 | [Budget and timeline](business/budget-and-timeline.md) | What would reaching Early Access cost, and when is each payment due? |
@@ -182,8 +182,6 @@ These pages are for whoever builds the game.
 | [Making a build](guides/making-a-build.md) | How do you make a build that testers can run without Unreal? |
 | [Windows builds](guides/windows-builds.md) | How will the Windows version be made on a second drive? |
 | [Steam builds](guides/steam-builds.md) | How will a build get onto Steam and reach testers? |
-| [To review: seed packets and broken nights](to-review/seed-packets-and-nights.md) | Which choices in the rules for the second seed and its dark nights are waiting for your yes or no? |
-| [To review: hanging and jarring](to-review/hanging-and-jarring.md) | Which choices on the line and jar try-out are waiting for your yes or no? |
 
 ## Unreal, for later
 
@@ -239,6 +237,7 @@ Each guide is written when the system it covers works in the game, so guides mat
 
 <details><summary>Resume notes from earlier jobs</summary>
 
+- [Price haggling](resume/price-haggling.md): what was decided about discounts and fat bags, and which step is next.
 - [Unbroken nights](resume/unbroken-nights.md): what was done so flowering needs one unbroken night.
 - [Broken nights](resume/broken-nights.md): what was built so a flowering plant seeds itself after broken nights.
 - [The debug room](resume/debug-room.md): what was done to make the demo room the debug room.

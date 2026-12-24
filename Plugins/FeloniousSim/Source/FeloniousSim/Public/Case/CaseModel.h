@@ -365,7 +365,7 @@ namespace CaseSim
 		int ConfirmsPerDay = 0;           // items the detective confirms at each review
 		int ReviewHour = 9;               // the hour of the detective's daily review
 		float LabPendingShare = 1.f;      // share an item waiting for the lab counts for (a field test)
-		int RetryWarrantDays = 0;         // after a refused warrant or an empty search, days before asking again
+		int RetryWarrantDays = 0;         // days before asking again after a refused warrant or an empty search, and between a search with nothing to charge and the next
 		int ServeHour = 6;                // a warrant is served at this hour, the day after approval or later
 		float EmptySearchCutPercent = 0.f; // a search that finds nothing takes this percent off every item
 		float SkippedStepChance = 0.f;    // chance a seized item's paperwork skips a step
@@ -561,7 +561,7 @@ namespace CaseSim
 		bool bServeWarrant = false;  // police serve the warrant this hour: play the raid or the arrest
 		EWarrant ServeType = EWarrant::Search;
 		FLink ServePlace;
-		bool bWarrantExpired = false;
+		bool bWarrantExpired = false; // the warrant lapsed unused, or an arrest warrant was dropped with nothing left to charge
 		EWhisper Whisper = EWhisper::None; // a sign that reaches the player this hour
 		bool bWhisperTrue = false;   // for tests and debugging only: never shown
 	};
@@ -587,7 +587,7 @@ namespace CaseSim
 	enum class ECaught : std::uint8_t
 	{
 		None,
-		Warning, // picked up and let go: no probable cause, nothing filed
+		Warning, // picked up and let go: no probable cause or nothing to charge, nothing filed
 		Raid,    // a search: it takes what it found
 		Bail,    // booked, with bail set
 		Jail,    // booked and held: bail wasn't posted (AfterBailHearing)
@@ -606,7 +606,7 @@ namespace CaseSim
 		bool bUsedWarrant = false;   // it used up the active search warrant
 		bool bThrownOut = false;     // no legal basis: it and everything it found are excluded
 		bool bEmpty = false;         // found nothing: the case was cut
-		bool bCanArrest = false;     // the case now has probable cause: arrest on the spot
+		bool bCanArrest = false;     // probable cause and something to charge: arrest on the spot
 		ECaught Caught = ECaught::None; // Raid for every search, empty or thrown out too; None if the case file is off
 	};
 
@@ -636,7 +636,7 @@ namespace CaseSim
 	{
 		int CaseNumber = 0;
 		std::int64_t Minute = 0;
-		bool bHeld = false;          // false: no probable cause, so the suspect walks and nothing is filed
+		bool bHeld = false;          // false: no probable cause (or, in an arrest, nothing to charge), so the suspect walks and nothing is filed
 		float Strength = 0.f;
 		ELine Line = ELine::None;    // the plea offer follows it: harsh at BeyondReasonableDoubt
 		float TrackStrength[TrackCount] = {};
@@ -806,13 +806,16 @@ namespace CaseSim
 	// The best affidavit the evidence allows: of every choice of items that fits, the
 	// one that counts for most with the judge and that he would sign, or if he would
 	// sign none, the one that counts for most. Written strongest first. A search
-	// warrant's affidavit uses only evidence about the place it names. Returns how
+	// warrant's affidavit uses only evidence about the place it names. With
+	// NewerThanMinute, only what was last reported after that minute. Returns how
 	// many ids it wrote.
-	int BuildAffidavit(const FCase& Case, const FData& Data, EWarrant Type, FLink Place, int* OutItems, int MaxCount);
+	int BuildAffidavit(const FCase& Case, const FData& Data, EWarrant Type, FLink Place, int* OutItems, int MaxCount,
+		std::int64_t NewerThanMinute = -1);
 
 	// The place police would name in a search warrant: the tied place with the
-	// most evidence about it, or the suspect's home.
-	FLink BestPlace(const FCase& Case, const FData& Data);
+	// most evidence about it, or the suspect's home. With NewerThanMinute, only what
+	// was last reported after that minute counts.
+	FLink BestPlace(const FCase& Case, const FData& Data, std::int64_t NewerThanMinute = -1);
 
 	// What a judge would say, without asking. ItemIds are the affidavit. The judge reads the
 	// first MaxItems of them (DT_CaseWarrants), whoever sent the list.
@@ -825,7 +828,8 @@ namespace CaseSim
 	// A search is over. A Warrant basis uses up the active search warrant for that
 	// place; with none, it counts as no basis, and like any search with no basis it
 	// is thrown out with everything it found. A search that finds nothing cuts the
-	// case by EmptySearchCutPercent and makes the detective wait.
+	// case by EmptySearchCutPercent and makes the detective wait. After a warrant that
+	// turns up nothing to charge, another search takes RetryWarrantDays and new evidence.
 	FSearchResult ResolveSearch(FCase& Case, const FData& Data, const FSearch& Search);
 
 	// A defense lawyer challenges one item. A gap in its chain of custody throws it
@@ -833,10 +837,10 @@ namespace CaseSim
 	EChallenge ChallengeItem(FCase& Case, const FData& Data, int ItemId);
 
 	// Police arrest the suspect (on the spot after a search, or serving an arrest
-	// warrant). With probable cause, files the charges the evidence carries and
+	// warrant). With probable cause and something to charge, files those charges and
 	// sends the case to court: its items stop counting and a new case number starts.
-	// Without it, nothing is filed and the suspect walks. The report names the
-	// latest warrant the judge signed in the case, if any.
+	// Without either, nothing is filed, the file stays and the suspect walks. The
+	// report names the latest warrant the judge signed in the case, if any.
 	FArrestReport Arrest(FCase& Case, const FData& Data);
 
 	// After booking, the player posts bail or doesn't. Bail stays Bail when it

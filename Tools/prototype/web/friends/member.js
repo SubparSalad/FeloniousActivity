@@ -13,7 +13,7 @@ import { seen, touched } from './seen.js';
 // is the host's alone, so a friend can't start a run over or speed the clock up.
 export const PLAYER_VERBS = new Set(['closet', 'look', 'soil', 'seed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash',
   'phone', 'read', 'accept', 'decline', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door',
-  'offer', 'hold', 'middle', 'count', 'sleep', 'wake', 'letgo']);
+  'offer', 'hold', 'middle', 'count', 'sleep', 'wake', 'letgo', 'saw']);
 
 // The commands whose answer the view already knows, under `can`, so a friend's screens can
 // say no at once. The host's answer is the one that counts.
@@ -406,7 +406,7 @@ export function createMember(real, page, {
     else if (msg.t === 'refused') {
       const line = waiting.get(msg.n) || '';
       waiting.delete(msg.n);
-      refused(line, msg.why);
+      if (!line.startsWith('saw ')) refused(line, msg.why); // the player asked for nothing
     } else if (msg.t === 'replaced') { gone = true; follow(false); } // another window has this seat
     else if (msg.t === 'alive') wire.send({ t: 'here' }); // a hidden window still answers
     for (const hear of listeners) hear(msg);
@@ -428,7 +428,7 @@ export function createMember(real, page, {
     const no = !line.endsWith(' end') && CAN.has(verb) ? mine().can?.[verb] : '';
     if (no) return answer(false, no);
     // A screen that asks again on every redraw is asked once.
-    if ((verb === 'read' || verb === 'letgo') && [...waiting.values()].includes(line)) return answer(true);
+    if ((verb === 'read' || verb === 'letgo' || verb === 'saw') && [...waiting.values()].includes(line)) return answer(true);
     n += 1;
     waiting.set(n, line);
     wire.send({ t: 'cmd', n, line });

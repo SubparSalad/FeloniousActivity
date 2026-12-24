@@ -1,0 +1,1 @@
+The neighbor only knocks on the wall for noise louder than the night limit, which is when the noise adds heat. At exactly the limit she used to knock although nothing was added. This is in the hallway rules for the full demo, which isn't in the game yet.

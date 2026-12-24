@@ -1,6 +1,6 @@
 # Title screen
 
-The studio at night behind a dark panel, the name of the game, and four buttons. Plus a small question box that the settings use too.
+The studio at night behind a dark panel, the game's logo, and four buttons. Plus a small question box that the settings use too.
 
 ![Title screen](../../ui/wireframes/v1-09-title.svg)
 
@@ -32,7 +32,18 @@ In `UI/Common`, open the one Claude made, or [make it](widget-editor-basics.md#m
 
 The safe answer is on the right and has the amber ring when the box opens, so pressing Enter twice by accident never deletes a run.
 
-## Part 3: `WBP_TitleMenu`
+## Part 3: Bring in the logo
+
+The game's name on this screen is a picture: [the logo](../../marketing/logo-and-capsules.md), the blinds, in its one color version. Make the picture and bring it in first.
+
+1. In VS Code's terminal, in the project folder, run `python3 Tools/make-store-art.py --png`. It draws the logo and the store pictures. If it says something is missing, run `sudo pacman -S python-fonttools chromium` and try again.
+2. In the Content Drawer, open `Content/FeloniousActivity/UI`, right-click → **New Folder**, `Logo`.
+3. In your file manager, open `Saved/StoreArt/blinds` in the project folder and drag `logo-one-color.png` into `Logo`. Right-click it in Unreal → **Rename**, `T_Logo`.
+4. Double-click `T_Logo`. Set **Compression Settings** to UserInterface2D (RGBA) and **Texture Group** to UI, and tick **Never Stream**. **Save**.
+
+It's off-white letters with nothing behind them, so it can be hard to see on a light background.
+
+## Part 4: `WBP_TitleMenu`
 
 | # | Drag this | Onto | Name it | Then set |
 | --- | --- | --- | --- | --- |
@@ -40,17 +51,16 @@ The safe answer is on the right and has the amber ring when the box opens, so pr
 | 2 | Image | `Root` | `Shade` | **Anchors** down the left side<br>**Position** X 0<br>**Offset** Top 0, Bottom 0<br>**Size** X 820<br>flat color `#0d0e10`, **A** 0.88 |
 | 3 | Size Box | `Root` | `MenuWidth` | **Anchors** center left<br>**Alignment** X 0, Y 0.5<br>**Position** X 120, Y 0<br>tick **Size To Content**<br>tick **Width Override**, 600 |
 | 4 | Vertical Box | `MenuWidth` | `Menu` | Nothing |
-| 5 | WBP_Text | `Menu` | `Name1` | **Line** `FELONIOUS`<br>**Big** 96<br>tick **Bold** |
-| 6 | WBP_Text | `Menu` | `Name2` | **Line** `ACTIVITY`<br>**Big** 96<br>tick **Bold** |
-| 7 | WBP_Text | `Menu` | `Tagline` | **Padding** Top 8, Bottom 40<br>**Line** `Suspected of everything. Convicted of nothing.`<br>**Color** Quiet<br>tick **Slanted**<br>tick **Wrap** |
-| 8 | WBP_Button | `Menu` | `Continue` ★ | **Padding** Bottom 16<br>**Label** `Continue`<br>**Sub Label** `Day 4 · $161 in the jar` |
-| 9 | WBP_Button | `Menu` | `NewRun` ★ | **Padding** Bottom 16<br>**Label** `New run` |
-| 10 | WBP_Button | `Menu` | `Settings` ★<br>*works from week 23* | **Padding** Bottom 16<br>**Label** `Settings`<br>**Visibility** Collapsed |
-| 11 | WBP_Button | `Menu` | `Quit` ★ | **Label** `Quit` |
-| 12 | WBP_Text | `Menu` | `SaveTrouble` ★ | **Padding** Top 20<br>**Line** `The game can't save. The disk may be full, or another program has the save open.`<br>**Color** Bad<br>tick **Wrap**<br>**Visibility** Collapsed |
-| 13 | Border | `Root` | `BuildPanel` | **Anchors** bottom right<br>**Alignment** X 1, Y 1<br>**Position** X -40, Y -32<br>tick **Size To Content**<br>rounded box: color `#101215`, **A** 0.88, corners 10<br>content **Padding** Left 14, Top 6, Right 14, Bottom 6 |
-| 14 | WBP_Text | `BuildPanel` | `BuildNumber` ★ | **Line** `0.1.0 prototype`<br>**Role** Small<br>**Color** Quiet |
-| 15 | WBP_Confirm | `Root` | `Confirm` ★ | **Anchors** fill the screen<br>**Offset** Left, Top, Right and Bottom 0<br>**ZOrder** 10<br>**Visibility** Collapsed |
+| 5 | Image | `Menu` | `Logo` | **Horizontal Alignment** Left<br>**Brush → Image** `T_Logo`<br>**Image Size** X 600, Y 191 |
+| 6 | WBP_Text | `Menu` | `Tagline` | **Padding** Top 8, Bottom 40<br>**Line** `Suspected of everything. Convicted of nothing.`<br>**Color** Quiet<br>tick **Slanted**<br>tick **Wrap** |
+| 7 | WBP_Button | `Menu` | `Continue` ★ | **Padding** Bottom 16<br>**Label** `Continue`<br>**Sub Label** `Day 4 · $161 in the jar` |
+| 8 | WBP_Button | `Menu` | `NewRun` ★ | **Padding** Bottom 16<br>**Label** `New run` |
+| 9 | WBP_Button | `Menu` | `Settings` ★<br>*works from week 23* | **Padding** Bottom 16<br>**Label** `Settings`<br>**Visibility** Collapsed |
+| 10 | WBP_Button | `Menu` | `Quit` ★ | **Label** `Quit` |
+| 11 | WBP_Text | `Menu` | `SaveTrouble` ★ | **Padding** Top 20<br>**Line** `The game can't save. The disk may be full, or another program has the save open.`<br>**Color** Bad<br>tick **Wrap**<br>**Visibility** Collapsed |
+| 12 | Border | `Root` | `BuildPanel` | **Anchors** bottom right<br>**Alignment** X 1, Y 1<br>**Position** X -40, Y -32<br>tick **Size To Content**<br>rounded box: color `#101215`, **A** 0.88, corners 10<br>content **Padding** Left 14, Top 6, Right 14, Bottom 6 |
+| 13 | WBP_Text | `BuildPanel` | `BuildNumber` ★ | **Line** `0.1.0 prototype`<br>**Role** Small<br>**Color** Quiet |
+| 14 | WBP_Confirm | `Root` | `Confirm` ★ | **Anchors** fill the screen<br>**Offset** Left, Top, Right and Bottom 0<br>**ZOrder** 10<br>**Visibility** Collapsed |
 
 `Shade` holds on to the whole left side: click **Anchors**, then the tall mark at the left. `Confirm` is last and has **ZOrder** 10, so it covers everything when it shows. To see it in the Designer, set its **Visibility** to **Visible**, then back to **Collapsed**.
 
@@ -58,7 +68,7 @@ The safe answer is on the right and has the amber ring when the box opens, so pr
 
 **Compile**, **Save**.
 
-## Part 4: The room behind it
+## Part 5: The room behind it
 
 `L_Title` needs something to look at. Claude makes the level. You give it a view:
 
@@ -84,6 +94,8 @@ With [the icons](../../ui/icons.md#import-them) imported: an **Image** with `T_I
 | The menu is at the top, or half off the screen | `MenuWidth`: **Anchors** center left, **Alignment** X 0, Y 0.5 |
 | You see the menu over black | The camera isn't used. Check **Auto Activate for Player**, and that the level is lit |
 | Clicks go through the question box | It must be the last piece and fill the screen. `Dim` in `WBP_Confirm` should be **Visible**, not Not Hit-Testable |
+| The logo is a plain white box | The **Image** piece has no picture yet: set **Brush → Image** to `T_Logo` |
+| The logo looks squashed or stretched | **Image Size** X 600, Y 191, and **Horizontal Alignment** Left |
 | Continue shows on a first launch | Claude's code hides it. Tell Claude there's a save where there shouldn't be |
 
 **Done when** [the week's list](../build-weeks/weeks-19-22.md#weeks-20-and-21-end-the-day-summary-sleep-and-save) passes.

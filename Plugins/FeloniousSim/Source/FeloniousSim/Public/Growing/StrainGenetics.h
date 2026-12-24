@@ -146,6 +146,7 @@ namespace PlantSim
 		float SeededYieldLoss = 0.f;          // share of bud growth that goes into seeds once a plant is pollinated
 		float SeededPotencyLoss = 0.f;        // potency share lost if pollinated on the first day of flowering, less if later
 		float SeedsPerSeededGram = 0.f;       // seeds per gram of buds grown after pollination
+		float SeedRipeDays = 0.f;             // biological days from the pollen until her seeds can sprout; 0 means they always can
 
 		// Clones (#13). Days are biological days.
 		float CloneRootDays = 0.f;         // a cutting roots in this many days (it replaces sprouting)
@@ -289,6 +290,16 @@ namespace PlantSim
 	// How many seeds a seeded plant gives at harvest: at least 1 once seeds have slowed its
 	// buds, so a harvest called seeded always has one. 0 for a plant that isn't seeded.
 	int SeedCount(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules);
+
+	// How ripe the seeds in her buds are: 0 the hour the pollen came, 1 or more once they
+	// can sprout (SeedRipeDays), counted in her own biological days. 0 without seeds. It is
+	// what a close look goes by: pale seeds below 1, dark ones from there.
+	float SeedRipeness(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules);
+
+	// How many seeds can be planted if she is cut now: all she has (SeedCount) once they are
+	// ripe, and none before. Seeds a female made with her own or another female's pollen can't be
+	// planted until breeding on purpose is on (bPlayerBreeding): the game's choice, not life's.
+	int RipeSeedCount(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules);
 
 	// Sprays a female so she grows pollen sacs (Update 1). Only with breeding on, on
 	// a living female with genes that hasn't started flowering. Returns true if done.

@@ -34,9 +34,11 @@
 #include "Day/DayModel.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
+#include "Economy/Haggle.h"
 #include "Economy/PreRolls.h"
 #include "Economy/RegularsModel.h"
 #include "Gear/GearModel.h"
+#include "Growing/ClosetPollen.h"
 #include "Growing/GrowProblems.h"
 #include "Growing/GrowRoom.h"
 #include "Growing/PlantModel.h"
@@ -154,7 +156,7 @@ SAVE_FIELDS(EconomySim::FEconomy, Minute, Cash, PricePerGram, Customers, Orders,
 	RegularsRandomState, Regulars)
 SAVE_FIELDS(EconomySim::FCustomerState, Urge, BudgetLeft, bHasTexted, Visits)
 SAVE_FIELDS(EconomySim::FOrder, Id, Customer, Package, Status, bFirstOrder, TextMinute, VisitMinute, LeaveMinute, Bag, AskPrice, OfferPrice,
-	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, PreRolls)
+	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, bBringIt, PreRolls)
 SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety, Score)
 SAVE_FIELDS(EconomySim::FBillState, NextDueDay, DaysLate)
 SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold, OrdersTexted, CustomersLost, CashAtEnd, Tips, CreditGiven, CreditRepaid,
@@ -219,8 +221,10 @@ SAVE_FIELDS(CrewSim::FPlace, Post, QuietWorkers)
 SAVE_FIELDS(RoadSim::FRoad, Minute, RandomState, Vehicles, NextVehicle, Deliveries, Travelers)
 SAVE_FIELDS(RoadSim::FVehicle, Id, Row, Broken, Meters, BreaksAt, TagUntil, InNameOf)
 SAVE_FIELDS(RoadSim::FDelivery, Order, Customer, Place, From, Until, State)
-SAVE_FIELDS(RoadSim::FTraveler, bOut, LeftAt, Handed, Late, Stops, bDrove, Stop, NoStopBefore, NoKnownStopBefore)
-SAVE_FIELDS(RoadSim::FStop, Step, Reason, Reasons, OnTicket, Vehicle, Minutes, Suspicion, bSuspect, bNamedIt, bPattedDown)
+SAVE_FIELDS(RoadSim::FTraveler, bOut, LeftAt, Handed, Late, Stops, bDrove, Stop, NoStopBefore, NoKnownStopBefore, Ticketed)
+SAVE_FIELDS(RoadSim::FStop, Step, Reason, Reasons, OnTicket, Vehicle, Minutes, Suspicion, bSuspect, bNamedIt, bPattedDown, Load)
+SAVE_FIELDS(RoadSim::FHeld, Grams, ProofGrams, Cash, bTools)
+SAVE_FIELDS(RoadSim::FLoad, At)
 
 // An arrest: section 63
 SAVE_FIELDS(CustodySim::FCustody, Minute, RandomState, Phase, Convictions, bEverMissedCourt, Photo, Lawyer, Docket, Terms, Took, SlotsOnDay, SlotsUsed,
@@ -281,6 +285,7 @@ NOT_SAVED(PlantSim::FLamp, FromTables) // the last one a pot heard about is in F
 NOT_SAVED(PlantSim::FLampChain, FromTables)
 NOT_SAVED(PlantSim::FGeneticsRules, FromTables)
 NOT_SAVED(PlantSim::FStrainLine, FromTables)
+NOT_SAVED(PlantSim::FPotInAir, HandedOver, Pot, Air, Plant, Genes) // a view of a pot for one hour's pollen
 NOT_SAVED(PlantSim::FTraitColumns, FromTables)
 NOT_SAVED(PlantSim::FLight, WorkedOut, Intensity, Burn)
 NOT_SAVED(PlantSim::FLook, WorkedOut, Stage, Size, HeightCm, BudFill, Droop, Yellowing, TipBurn, Legginess, bMaleFlowers, MaleFlowersOpen, bNightLeaves, bWaitingForNight, WaterLevel, ClearShare, CloudyShare, AmberShare, BrownHairShare)
@@ -327,10 +332,21 @@ NOT_SAVED(EconomySim::FTrustEventRule, FromTables)
 NOT_SAVED(EconomySim::FTrustRules, FromTables)
 NOT_SAVED(EconomySim::FTrust, FromTables)
 NOT_SAVED(EconomySim::FEvent, HandedOver, Type, Minute, OrderId, Customer, Package, Bill, Amount, Grams, VisitMinute, bFirstVisit, Line, BagLine,
-	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count)
+	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway)
 NOT_SAVED(EconomySim::FCharm, WorkedOut, BetterPriceShare, ReferralBonus)
 NOT_SAVED(CashSim::FRules, FromTables)
 NOT_SAVED(CashSim::FData, FromTables)
+NOT_SAVED(HaggleSim::FReason, FromTables)
+NOT_SAVED_OTHER(HaggleSim::TWord, "it is a word of the haggling tables next to the value it stands for, fixed in the code")
+NOT_SAVED(HaggleSim::FRules, FromTables)
+NOT_SAVED(HaggleSim::FPerson, FromTables)
+NOT_SAVED(HaggleSim::FData, FromTables)
+NOT_SAVED(HaggleSim::FDice, WorkedOut, Push, Where, Bluff, Reason, Hold, Extra, Notice) // from the order's one number, which is saved once orders carry it
+NOT_SAVED(HaggleSim::FMoment, HandedOver, Ask, Usual, Limit, bByText, bFirstOrder, bOnCredit, bAlreadyPushed, bCouldPushByText, bByWeight, bFairBag, bRemembersThinBag,
+	bBoughtSincePayday, DaysToPayday, Visits, Grade, LastGrade, Score, LastScore)
+NOT_SAVED(HaggleSim::FPush, HandedOver, bPushes, Reason, bTrue, Offer, WalkPush)
+NOT_SAVED(HaggleSim::FHandover, HandedOver, OrderedGrams, ChargedGrams, TrueGrams, ToleranceGrams, bSawItWasThin, bPaidWhatItWeighs, bLetThemHaveIt, bReasonWasTrue)
+NOT_SAVED(HaggleSim::FAftermath, HandedOver, bFoundOutAtHome, Urge, ThinBag)
 NOT_SAVED(PreRollSim::FRules, FromTables)
 NOT_SAVED(PreRollSim::FData, FromTables)
 NOT_SAVED(LaunderingSim::FLaws, FromTables)
@@ -440,8 +456,6 @@ NOT_SAVED(RoadSim::FAnswerRow, FromTables)
 NOT_SAVED(RoadSim::FVehicleRow, FromTables)
 NOT_SAVED(RoadSim::FData, FromTables)
 NOT_SAVED(RoadSim::FEvent, HandedOver, Type, Minute, Order, Customer, Vehicle, Reason)
-NOT_SAVED(RoadSim::FHeld, WorkedOut, Grams, ProofGrams, Cash, bTools) // the server counts it from the items, which their own containers save
-NOT_SAVED(RoadSim::FLoad, WorkedOut, At)
 NOT_SAVED(RoadSim::FSeen, HandedOver, Vehicle, bLightsOn, bPhoneInHand, bSpeeding, bCheckpoint, bSuspect, bCarKnown)
 NOT_SAVED(RoadSim::FStopEnd, HandedOver, bOver, Reason, OnTicket, Ticket, bWarning, Vehicle, bPlateRun, bPattedDown, Search, FoundIn, Grams, Cash,
 	bTools, bLosesCar, bPassed, bClears, Minutes)

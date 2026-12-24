@@ -229,6 +229,7 @@ namespace Proto
 			{
 				Cues.clear(); // nobody hears what a game catching up went past
 				Play("tick", One, One[1]);
+				UpdateLessons(); // as after any line, so that this is the same as that many ticks
 			}
 			return Reply();
 		}
@@ -236,6 +237,7 @@ namespace Proto
 		Cues.clear();
 		const std::size_t Space = Said.find(' ');
 		Play(Verb, Words, Space == std::string::npos ? "" : Said.substr(Space + 1));
+		UpdateLessons();
 		return Reply();
 	}
 
@@ -364,6 +366,12 @@ namespace Proto
 			{
 				SeatSim::LetGo(R.Holds, EThing::Door);
 			}
+			return;
+		}
+		// What the page has just shown is no deed: it lets go of nothing and needs nothing free.
+		if (Verb == "saw")
+		{
+			Saw(WordAt(Words, 1), WordAt(Words, 2));
 			return;
 		}
 		if (R.bNaming && Mine(EThing::Scale) && Verb != "name" && Verb != "suggest")
@@ -761,6 +769,7 @@ namespace Proto
 			return;
 		}
 		Tray.HarvestGrams = PlantSim::WeightGrams(Tray.Batch);
+		Tray.Cut = TellsBuds() ? Now() : 0;
 		Log(SessionSim::Harvested(PotKey, Tray.Key, CleanShare, Done.Finish, Tray.HarvestGrams));
 		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, R.ProductName);
 		R.bPlanted = false;
@@ -909,6 +918,10 @@ namespace Proto
 		SeatSim::LetGo(R.Holds, SeatSim::EThing::Scale);
 		Log(SessionSim::BagSealed(ScaleKey, Tray->Key, Sealed.Number, Sealed.Bag));
 		R.Bags.push_back(Sealed);
+		if (!Sealed.bStash)
+		{
+			OwnBagSealed(Sealed.Number);
+		}
 		Cue(FJson().Object().Str("cue", "BagSealed").Int("number", Sealed.Number).Close().Text());
 		Saved();
 	}
@@ -955,11 +968,13 @@ namespace Proto
 		{
 			const std::string Contact = WordAt(Words, 1);
 			bool bFound = false;
+			bool bAboutBag = false;
 			for (FMessage& Text : R.Texts)
 			{
 				if (Text.Contact == Contact)
 				{
 					bFound = true;
+					bAboutBag = bAboutBag || (!Text.bRead && !Text.About.empty());
 					Text.bRead = true;
 				}
 			}
@@ -967,6 +982,10 @@ namespace Proto
 			{
 				Refuse("NoSuchThread");
 				return true;
+			}
+			if (bAboutBag)
+			{
+				BagTextRead();
 			}
 			DaySim::ThreadRead(R.Phone, Unread());
 			Saved();
@@ -1438,7 +1457,7 @@ namespace Proto
 			End("Declined", PriceOf(Event.Package));
 			if (const FBarkRow* Row = PickBark(Speaker, Situation))
 			{
-				Deliver({ Speaker, Now(), Fill(Row->Name, Row->Line, Mention), 0, false }, true); // the player is looking at this thread
+				Deliver({ Speaker, Now(), Fill(Row->Name, Row->Line, Mention), 0, false, "" }, true); // the player is looking at this thread
 			}
 			break;
 		case EEventType::OrderExpired:
@@ -1786,6 +1805,10 @@ namespace Proto
 				Value.Kind = FValue::EKind::Minute;
 				Value.Whole = Mention.Visit;
 			}
+			else if (Token == "OnDay")
+			{
+				Value.Text = std::to_string(EconomySim::DayOf(Mention.Visit));
+			}
 			else if (Token == "OfferPrice" || Token == "MiddlePrice" || Token == "Price")
 			{
 				Value.Kind = FValue::EKind::Cents;
@@ -1855,6 +1878,9 @@ namespace Proto
 		{
 			// They weigh it and try it at home, so what they think of it comes a little later.
 			Message.Minute += static_cast<FMinute>(W.Tune("BagTextDelayGameMinutes"));
+			const FShelfBag* Bag = TellsBuds() ? FindBag(R.OfferedBag) : nullptr;
+			const FTray* Tray = Bag == nullptr ? nullptr : TrayOf(*Bag);
+			Message.About = Tray == nullptr ? "" : Tray->Key;
 			R.OnTheWay.push_back(Message);
 			return;
 		}
@@ -2004,16 +2030,15 @@ namespace Proto
 		return Tray.Key == R.Tray ? CraftSim::GramsLeftOffPan(Tray.Batch, R.Pan) : PlantSim::WeightGrams(Tray.Batch);
 	}
 
+	const FShelfBag* FGame::FindBag(int Number) const
+	{
+		const auto Found = std::find_if(R.Bags.begin(), R.Bags.end(), [Number](const FShelfBag& Bag) { return Bag.Number == Number; });
+		return Found == R.Bags.end() ? nullptr : &*Found;
+	}
+
 	FShelfBag* FGame::FindBag(int Number)
 	{
-		for (FShelfBag& Bag : R.Bags)
-		{
-			if (Bag.Number == Number)
-			{
-				return &Bag;
-			}
-		}
-		return nullptr;
+		return const_cast<FShelfBag*>(static_cast<const FGame*>(this)->FindBag(Number));
 	}
 
 	FOrderCard* FGame::FindCard(int OrderId)

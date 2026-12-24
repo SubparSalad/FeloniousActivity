@@ -101,6 +101,37 @@ await check('a friend who joins sees the host\'s game, and each sees what the ot
   same(two.page.view, hostPlayer.core.view());
 });
 
+await check('a friend is taught the strip\'s lessons too, and what their screen has shown is never refused', async () => {
+  const { hostPlayer, guest, play, tick } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  const view = () => hostPlayer.core.view();
+  for (const line of ['closet', 'stash']) play(two, line);
+  for (let i = 0; i < 3000 && !view().phone.threads.some((t) => t.entries.some((e) => e.about)); i += 1) {
+    for (const order of view().orders.filter((o) => o.status === 'Texted')) play(hostPlayer, `accept ${order.id}`);
+    if (view().door.knocking) {
+      play(hostPlayer, 'door open');
+      play(hostPlayer, `size ${view().door.caller.package}`);
+      play(hostPlayer, 'tray Tray1');
+      for (let n = 0; n < 80 && !view().scale.exact; n += 1) {
+        const off = view().scale.reading - view().scale.targetGrams;
+        play(hostPlayer, `${off < 0 ? 'add' : 'take'} ${Math.abs(off) > 1.5 ? 'handful' : Math.abs(off) > 0.25 ? 'pinch' : 'crumb'}`);
+      }
+      play(hostPlayer, 'seal');
+      play(hostPlayer, `offer ${view().bags.at(-1).number}`);
+      if (view().door.caller?.status === 'Haggling') play(hostPlayer, 'middle');
+    }
+    tick(1000);
+  }
+  for (const thread of view().phone.threads) play(two, `read ${thread.contact}`);
+  same(two.page.view.lessons.up.map((l) => l.name), ['Look']);
+  two.page.refused.length = 0;
+  for (const line of ['saw line Look', 'saw bud own', 'saw prices', 'saw bud stash']) play(two, line);
+  same(two.page.refused, []);
+  same(two.page.view.lessons, { up: [], done: ['Look'] });
+  same(two.page.view, view());
+});
+
 await check('a friend who joins before the run starts is let in when it does', async () => {
   const { hostPlayer, guest } = await friendsRoom();
   const early = await guest('early');

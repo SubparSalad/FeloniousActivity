@@ -50,6 +50,7 @@ My suggestion is **no lawyer for stages 1 and 2**: a few adults you know, who ag
 4. **The privacy notice.** Which laws apply to a developer this small who sells worldwide? What is the legal reason for each thing we keep: the person's yes, or our own good reason? Do we need [a representative in the EU](https://www.legislation.gov.uk/eur/2016/679/article/27/2020-01-31/data.html), and one in the UK?
 5. **Buying or licensing.** California makes some sellers of digital goods say that you're buying a license. The first lawsuits [have reached games](https://advertisinglaw.fkks.com/post/102me0x/class-actions-under-californias-digital-goods-disclosure-law-reach-video-games). Does Steam's wording cover us?
 6. **Parts made with AI.** What can the license protect, if some of the code and dialogue may not count as ours to own?
+7. **Real strain names.** May the game call its plants Northern Lights, Maui Wowie and Afghan Kush? Afghan Kush replaced Master Kush, which is registered for seeds in the Benelux countries. Bring [what the registers say](../research/strain-name-trademarks.md), which also lists what wasn't searched.
 
 **Before something new starts collecting data,** whichever comes first: co-op over Steam (stage 3), a crash service or a public browser version (stage 4), or community servers with chat (Update 4). Ask about that one thing, with the [list of what would change](#what-would-change-these-pages) in hand.
 

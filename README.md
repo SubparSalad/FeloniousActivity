@@ -11,6 +11,8 @@
 
 A crime empire sim that starts with one room, one plant and rent due on Sunday.
 
+**[Patch notes](docs/patch-notes/README.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Changelog](CHANGELOG.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Progress](docs/status.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Roadmap](docs/roadmap.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Bug hunt](docs/bug-hunt/README.md) &nbsp;&nbsp;·&nbsp;&nbsp; [All docs](docs/README.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Contributing](CONTRIBUTING.md)**
+
 </div>
 
 <h2 align="center">The game</h2>
@@ -19,6 +21,16 @@ Grow the plant, weigh the bags and haggle through the door chain until the rent 
 
 <p align="center">
   <img src="docs/pictures/closet.webp" width="100%" alt="A flowering plant under a lamp in the closet of the browser version, with a bag of soil and a packet of seeds on the shelf beside it">
+</p>
+
+<h2 align="center">Who's at the door</h2>
+
+Lenny, Kai and Nadia text their orders, then knock when they said they would. Later on, others will knock too, and one of them wears a badge.
+
+<p align="center">
+  <img src="docs/pictures/at-the-door.webp" width="100%" alt="Six people side by side in a dark hallway: an old man with a bag of groceries, a tired young man in a hoodie, a neat woman in a long cardigan, a worn-out man in a beanie, a smiling man in a tan jacket and a sheriff's deputy">
+  <br>
+  <em>Their new looks, not in the game yet</em>
 </p>
 
 <h2 align="center">Where it stands</h2>
@@ -44,18 +56,10 @@ Groundwork is what a stage needs before it can be built in 3D: designs, numbers,
 
 The rules for later stages, such as the police case and a rival crew, are written and tested, and switched off until their turn.
 
-<h2 align="center">Look around</h2>
-
-- [Patch notes](docs/patch-notes/README.md): what's new
-- [Roadmap](docs/roadmap.md): what comes next
-- [Project status](docs/status.md): every part of the game, one by one
-- [Bug hunt](docs/bug-hunt/README.md): what broke, and how it was fixed
-- [All docs](docs/README.md): how the game is designed
-- [Contributing](CONTRIBUTING.md): how to build and test it, or report a bug
-
 <br>
 
 <div align="center">
-<sub>One developer designs, directs and tests it. The code is written with Claude, an AI, which also drafts the dialogue and these pages.<br>
+<sub>For adults. The story, the people and the places are made up, and none of it is advice.<br>
+One developer designs, directs and tests it. The code is written with Claude, an AI, which also drafts the dialogue and these pages.<br>
 Copyright © 2026 SubparSalad. All rights reserved: public to read, not open source. <a href="LICENSE">License</a></sub>
 </div>

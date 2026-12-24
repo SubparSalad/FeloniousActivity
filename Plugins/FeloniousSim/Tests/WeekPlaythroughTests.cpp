@@ -19,6 +19,7 @@
 #include "CraftData.h"
 #include "EconomyData.h"
 #include "GearData.h"
+#include "GeneticsData.h"
 #include "HeatData.h"
 #include "NerveData.h"
 #include "PlantData.h"
@@ -30,9 +31,11 @@
 
 #include "Crafting/CraftModel.h"
 #include "Crafting/RecipeNotebook.h"
+#include "Day/DayModel.h"
 #include "Economy/EconomyModel.h"
 #include "Gear/GearModel.h"
 #include "Growing/PlantModel.h"
+#include "Growing/StrainGenetics.h"
 #include "Heat/HeatModel.h"
 #include "Nerve/NerveModel.h"
 #include "Playtest/SessionLog.h"
@@ -169,6 +172,17 @@ namespace
 		// Ideas for the opening days that have no column yet. Off unless a variant turns them on.
 		int HeadStartGameHours = 0;       // the first seed goes in this many in-game hours along, as a sprout
 		bool bEveryoneSleepsWhenIdle = false;
+		// The grower's cut's later slices. The second seed packet of the preset (DT_GameRules' SecondStrain
+		// and the columns after it) and the window's hours, which decide the light in the closet. A preset
+		// without a packet has no SecondStrain, which is how version one plays.
+		DaySim::FSecondPacket SecondPacket;
+		const PlantSim::FStrain* SecondStrain = nullptr;
+		DaySim::FWindow Window;
+		// Seeds in the bud: the genetics rules and the two strains' lines, where a sweep gives the world
+		// them (GiveGenetics below). Null grows every plant on its strain's row alone.
+		const PlantSim::FGeneticsRules* Genetics = nullptr;
+		const PlantSim::FStrainLine* StarterLine = nullptr;
+		const PlantSim::FStrainLine* SecondLine = nullptr;
 
 		// A variant's own copies of the tables it changes, kept alive with the world.
 		std::shared_ptr<const PlantSim::FRules> OwnedPlantRules;
@@ -205,7 +219,31 @@ namespace
 		Out.Baggies = static_cast<int>(GearOf("Baggies_100", "Uses"));
 		Out.RealSecondsPerGameMinute = std::atof(RuleOf("RealMinutesPerGameDay").c_str()) * 60.0 / static_cast<double>(EconomySim::MinutesPerDay);
 		Out.StashGramsAtStart = static_cast<float>(std::atof(RuleOf("FrontedProductGrams").c_str()));
+		Out.Window = { std::atoi(RuleOf("SunriseHour").c_str()), std::atoi(RuleOf("SunsetHour").c_str()) };
+		const std::string Second = RuleOf("SecondStrain");
+		if (PlantData.Strains.count(Second) == 1)
+		{
+			Out.SecondPacket = { Second, std::atoi(RuleOf("SecondSeedCount").c_str()), std::atoi(RuleOf("SecondSeedsDay").c_str()),
+				std::atoi(RuleOf("SecondSeedsHour").c_str()), RuleOf("SecondSeedsGear") };
+			Out.SecondStrain = &PlantData.Strain(Second);
+		}
 		return Out;
+	}
+
+	// Gives a world its plants' genes, so that male flowers left to open put seeds in the bud
+	// (PlantSim::AdvancePlantHour). The rules are the DT_GeneticsRules row named as the world's plant
+	// rules are; a world whose row has genetics off is left as it was. The tables must outlive the world.
+	[[maybe_unused]] void GiveGenetics(FWorld& World, const SimTest::FGeneticsData& Genetics)
+	{
+		if (Genetics.Rules.count(World.PlantRulesRow) == 0 || !Genetics.RulesRow(World.PlantRulesRow).bStrainGenetics
+			|| Genetics.Lines.count(World.StrainRow) == 0)
+		{
+			return;
+		}
+		World.Genetics = &Genetics.RulesRow(World.PlantRulesRow);
+		World.StarterLine = &Genetics.Line(World.StrainRow);
+		World.SecondLine = World.SecondStrain != nullptr && Genetics.Lines.count(World.SecondPacket.Strain) == 1
+			? &Genetics.Line(World.SecondPacket.Strain) : nullptr;
 	}
 
 	const FWorld& World()
@@ -343,6 +381,22 @@ namespace
 	};
 
 	// What a player does with jars, in the grower's cut (Tools/cut-sweep.sh).
+	// How a grower's cut player decides the buds are ready (slice 5, the loupe).
+	enum class ECutBy
+	{
+		Resin,      // at the first look once the resin heads are all cloudy, which is what version one's players do
+		BrownHairs, // at the first look once every hair is brown, which is early
+		NextMorning // once ripe, at the first look before noon
+	};
+
+	// When a player who has the timer turns the lamp's dial to the flowering hours (slice 7).
+	enum class EDial
+	{
+		Never,
+		AtPlanting,  // the day a seed that needs the dark goes in
+		AtWhiteHairs // at the first look that shows the plant is old enough and only waits for a night
+	};
+
 	enum class EJarring
 	{
 		Never,          // no jars
@@ -377,6 +431,21 @@ namespace
 		bool bFeeds = false;                // a capful of plant food when the soil runs low
 		bool bReplantsAtOnce = false;       // the next seed goes in on the same visit as the cut
 		bool bPricesByBud = false;          // asks the phone's price times what the bud is worth
+
+		// Habits for the cut's later slices: the loupe, capfuls, the second packet and the dial. Left as
+		// they are, a player cuts by the resin, feeds as bFeeds says, and grows only the starter's seeds
+		// under a lamp that is always on.
+		ECutBy CutBy = ECutBy::Resin;
+		int FirstCutByDay = 0;              // cuts the first plant at the last look before bed on this day, ripe or nearly, as the first days' lessons ask; 0 doesn't
+		bool bFeedsByCapful = false;        // with bFeeds: a capful of the preset's size once the leaves pale with hunger
+		int SecondSeeds = 0;                // plants this many of the second packet's seeds, as soon as it has come and the pot is free
+		EDial Dial = EDial::Never;
+		int DialOnHour = 6;                 // the flowering hours they turn the dial to
+		int DialOffHour = 18;
+		bool bKeepsNights = true;           // leaves the closet shut while the dial has the lamp off
+		bool bWatersBeforeDark = false;     // at the last look before the lamp goes off, fills a pot that wouldn't last the dark
+		bool bPicksMaleFlowers = false;     // picks them off at the look that shows them
+		bool bSellsBestFirst = false;       // fills an order from the best bud that is ready, not the oldest
 	};
 
 	using EconomySim::EHaggleAnswer;
@@ -639,6 +708,23 @@ namespace
 		// The player's Nerve, when the run attaches it
 		NerveSim::FNerve Nerve;
 		float ShakiestHands = 1.f;
+		// The grower's cut's later slices
+		static constexpr int MostDays = 32;
+		FCents CashAtBed[MostDays] = {};    // in the jar going to bed, by day
+		FCents TakingsByDay[MostDays] = {}; // money from sales, by day
+		std::vector<float> CutDryGrams;     // every cut in order, at its dry weight
+		std::vector<int> CutSecond;         // 1 where that cut was the second packet's strain
+		FMinute SecondPlantedMinute = -1;
+		FMinute SecondFloweringMinute = -1;
+		FMinute SecondHarvestMinute = -1;
+		FMinute FirstSecondSaleMinute = -1; // the first bag of the second packet's bud sold
+		FCents SecondTakings = 0;
+		float SecondGramsSold = 0.f;
+		int Capfuls = 0;
+		int BrokenNights = 0;
+		int PlantsWithMaleFlowers = 0;
+		int SeededPlants = 0;
+		int MoldyRefused = 0;               // bags turned down at the door for mold
 	};
 
 	class FWeek
@@ -658,12 +744,17 @@ namespace
 			PlantSim::FBatch Batch;
 			float Promised = 0.f; // grams set aside for accepted orders not yet bagged
 			bool bTakenDown = false; // off the line, dry: nothing changes it any more (FStyle::bTakesDownWhenDry)
+			bool bSecond = false;    // cut from a plant of the second packet
+			bool bRefused = false;   // a bag from it was turned down for mold: the player stops offering it
 		};
 		struct FHeldBag
 		{
 			CraftSim::FBag Bag;
 			int OrderId = -1;    // the order it is set aside for, -1 for none
 			bool bStash = false; // weighed from the stash that was in the room on day 1, not grown here
+			bool bSecond = false; // weighed from the second packet's bud
+			int Tray = -1;       // the tray it was weighed from
+			bool bMoldy = false; // turned down at the door for mold: never offered again
 			int Number = 0;      // its place among the bags of the session log, from 1
 		};
 		struct FJob
@@ -690,6 +781,22 @@ namespace
 		bool bHasPlant = false;
 		float LampCm = 0.f;
 		int SeedsLeft = 0;
+		// The grower's cut's later slices: the second packet's seeds, which strain is in the pot and her
+		// genes where the world has them, the closet's door and dial, and when the last capful went in.
+		int SecondSeedsLeft = 0;
+		int SecondSeedsPlanted = 0;
+		std::map<std::string, std::int32_t> PacketSeeds;
+		std::map<std::string, std::int32_t> PacketItems;
+		bool bPotIsSecond = false;
+		bool bPotHasGenes = false;
+		bool bPotCountedMaleFlowers = false;
+		PlantSim::FPlantGenes PotGenes;
+		PlantSim::FStrain PotOwnStrain;
+		DaySim::FCloset Closet;
+		FMinute LastCapful = -1000000;
+		FMinute LookingAt = 0;
+		CraftSim::FRandom SeedRolls;
+		std::uint64_t SeedsPlanted = 0;
 		int BaggiesLeft = 0;
 		std::string ProductName; // typed the first time the player bags a harvest (feature 10)
 		std::vector<FTray> Trays;
@@ -848,9 +955,32 @@ namespace
 				&& CraftSim::CheckCanRepeat(R.Notebook, NotebookRules(), RecipeRow, Recipe, Context) == CraftSim::ECraftCheck::Ok;
 		}
 
+		// The numbers of the plant in the pot: its strain's row, or its own where the world gives plants genes.
+		const PlantSim::FStrain& StrainNow() const
+		{
+			return bPotHasGenes ? PotOwnStrain : bPotIsSecond ? *W.SecondStrain : *W.Strain;
+		}
+
+		const std::string& StrainRowNow() const
+		{
+			return bPotIsSecond ? W.SecondPacket.Strain : W.StrainRow;
+		}
+
+		// Whether this player's closet has a dial: the timer comes with the second packet.
+		bool UsesCloset() const
+		{
+			return W.SecondStrain != nullptr && Style.SecondSeeds > 0;
+		}
+
+		// Seeds this player would plant now: the starter's, and the second packet's while they still mean to plant one.
+		int SeedsInHand() const
+		{
+			return SeedsLeft + (SecondSeedsPlanted < Style.SecondSeeds ? SecondSeedsLeft : 0);
+		}
+
 		float PlantHeight() const
 		{
-			return bHasPlant ? PlantSim::HeightCm(Plant, *W.Strain, *W.PlantRules) : 0.f;
+			return bHasPlant ? PlantSim::HeightCm(Plant, StrainNow(), *W.PlantRules) : 0.f;
 		}
 
 		PlantSim::FLight LightNow() const
@@ -872,7 +1002,7 @@ namespace
 				return true;
 			}
 			const PlantSim::FBatch& Batch = Trays[Index].Batch;
-			if (Style.bSellsFromJarOnly && Batch.Stage != PlantSim::EBatchStage::Curing)
+			if (Trays[Index].bRefused || (Style.bSellsFromJarOnly && Batch.Stage != PlantSim::EBatchStage::Curing))
 			{
 				return false;
 			}
@@ -890,7 +1020,7 @@ namespace
 		{
 			SaveSim::FPlantSave Pot;
 			Pot.bHasPlant = bHasPlant;
-			Pot.StrainRow = W.StrainRow;
+			Pot.StrainRow = StrainRowNow();
 			Pot.RulesRow = W.PlantRulesRow;
 			Pot.Plant = Plant;
 			Pot.LampLightOutput = W.Lamp.LightOutput;
@@ -1213,13 +1343,47 @@ namespace
 		{
 			while (HourClock + MinutesPerHour <= Now)
 			{
-				const PlantSim::FLight Light = LightNow();
+				const FMinute Then = HourClock + MinutesPerHour;
+				PlantSim::FLight Light = LightNow();
+				PlantSim::FSurroundings Around;
+				if (UsesCloset())
+				{
+					// The dial and the door decide the light (DaySim::TakeHour, before the plant's hour).
+					const DaySim::FClosetHour Hour = DaySim::TakeHour(Closet, Then, W.Window);
+					Light = PlantSim::LightAtCanopy(W.Lamp, Hour.bLampOn, LampCm - PlantHeight());
+					Around.bRoomLight = Hour.bRoomLight;
+				}
 				float Smell = 0.f;
 				if (bHasPlant)
 				{
 					const PlantSim::FPlant Before = Plant;
-					const std::uint32_t Happened = PlantSim::AdvanceGameHour(Plant, *W.Strain, *W.PlantRules, Light);
-					const FMinute Then = HourClock + MinutesPerHour;
+					std::uint32_t Happened = 0;
+					if (bPotHasGenes)
+					{
+						Happened = PlantSim::AdvancePlantHour(Plant, PotGenes, *W.Genetics, *W.PlantRules, Light, Around);
+						if ((Happened & PlantSim::Event::SeededItself) != 0)
+						{
+							PotOwnStrain = PlantSim::Express(PotGenes, *W.Genetics);
+							R.SeededPlants += 1;
+							Note(Then, "her own pollen reached the buds: seeds");
+						}
+					}
+					else
+					{
+						Happened = PlantSim::AdvanceGameHour(Plant, StrainNow(), *W.PlantRules, Light, Around);
+					}
+					R.BrokenNights += (Happened & PlantSim::Event::NightBroken) != 0 ? 1 : 0;
+					if ((Happened & PlantSim::Event::GrewMaleFlowers) != 0 && !bPotCountedMaleFlowers)
+					{
+						bPotCountedMaleFlowers = true;
+						R.PlantsWithMaleFlowers += 1;
+						Note(Then, "male flowers among the buds");
+					}
+					if (bPotIsSecond && (Happened & PlantSim::Event::StageChanged) != 0 && Plant.Stage == PlantSim::EStage::Flowering
+						&& R.SecondFloweringMinute < 0)
+					{
+						R.SecondFloweringMinute = Then;
+					}
 					Log(SessionSim::PlantHours(PotKey, 1), Then, 0);
 					if ((Happened & PlantSim::Event::StageChanged) != 0)
 					{
@@ -1247,8 +1411,8 @@ namespace
 							Note(Then, std::string("the plant is ripe") + (bAsleep ? " (the player is asleep)" : ""));
 						}
 					}
-					const float Closet[] = { W.ClosetSmellCut };
-					Smell += HeatSim::SmellReachingHallway(PlantSim::SmellOf(Plant, *W.Strain, *W.PlantRules), Closet, 1);
+					const float ClosetCut[] = { W.ClosetSmellCut };
+					Smell += HeatSim::SmellReachingHallway(PlantSim::SmellOf(Plant, StrainNow(), *W.PlantRules), ClosetCut, 1);
 				}
 				for (size_t Index = 0; Index < Trays.size(); ++Index)
 				{
@@ -1306,7 +1470,7 @@ namespace
 		{
 			if (!bHasPlant)
 			{
-				return SeedsLeft > 0;
+				return SeedsInHand() > 0;
 			}
 			if (Plant.Stage == PlantSim::EStage::Dead)
 			{
@@ -1322,11 +1486,30 @@ namespace
 			{
 				return false;
 			}
-			if (Plant.Stage == PlantSim::EStage::Ripe || Plant.Stage == PlantSim::EStage::Overripe)
+			const bool bRipe = Plant.Stage == PlantSim::EStage::Ripe || Plant.Stage == PlantSim::EStage::Overripe;
+			// The lesson of the first harvest: cut tonight, so the buds dry overnight and the pot is free.
+			if (Style.FirstCutByDay > 0 && R.Harvests == 0 && Plant.Stage == PlantSim::EStage::Flowering
+				&& EconomySim::DayOf(LookingAt) >= Style.FirstCutByDay
+				&& LookingAt + Style.CheckEveryHours * MinutesPerHour >= At(EconomySim::DayOf(LookingAt), Setup().Rules.NightStartHour))
 			{
 				return true;
 			}
-			return Plant.Stage == PlantSim::EStage::Flowering && Plant.FlowerProgress >= Style.CutAtFlowerProgress;
+			if (Style.CutBy == ECutBy::BrownHairs && W.PlantRules->HairsBrownRipeness > 0.f)
+			{
+				return bRipe || (Plant.Stage == PlantSim::EStage::Flowering
+					&& PlantSim::LookOf(Plant, StrainNow(), *W.PlantRules).BrownHairShare >= 1.f);
+			}
+			if (Style.CutBy == ECutBy::NextMorning)
+			{
+				return bRipe && EconomySim::HourOf(LookingAt) < 12;
+			}
+			if (bRipe)
+			{
+				return true;
+			}
+			// By the seed's own ripeness, which is the flowering progress where seeds have no hour of their own.
+			return Plant.Stage == PlantSim::EStage::Flowering
+				&& PlantSim::Ripeness(Plant, StrainNow(), *W.PlantRules) >= Style.CutAtFlowerProgress;
 		}
 
 		FMinute HarvestAndTrim(FMinute Now)
@@ -1348,10 +1531,17 @@ namespace
 			Crafted("Trim_Hand", *W.Trim, Trim, Now);
 			Noted("Trim_Hand", Trim);
 			FTray Tray;
-			if (!PlantSim::Harvest(Plant, *W.Strain, *W.PlantRules, Trim.Finish, Tray.Batch))
+			if (!PlantSim::Harvest(Plant, StrainNow(), *W.PlantRules, Trim.Finish, Tray.Batch))
 			{
 				Problem("the plant model wouldn't cut a plant it said could be harvested");
 				return 0;
+			}
+			Tray.bSecond = bPotIsSecond;
+			R.CutDryGrams.push_back(Tray.Batch.DryGrams / (1.f - W.PlantRules->DryMoisture));
+			R.CutSecond.push_back(bPotIsSecond ? 1 : 0);
+			if (bPotIsSecond && R.SecondHarvestMinute < 0)
+			{
+				R.SecondHarvestMinute = Now;
 			}
 			const PlantSim::FQuality Quality = PlantSim::GradeBatch(Tray.Batch, *W.PlantRules);
 			if (!Quality.bReadyToSell && !CutsWet(*W.PlantRules))
@@ -1379,6 +1569,8 @@ namespace
 			Log(SessionSim::Harvested(PotKey, TrayKey(Trays.size() - 1), Clean, Trim.Finish, Quality.WeightGrams));
 			bHasPlant = false;
 			Plant = PlantSim::FPlant();
+			bPotIsSecond = false;
+			bPotHasGenes = false;
 			if (Store)
 			{
 				// A harvest changes two things at once: the pot empties and a tray fills.
@@ -1427,24 +1619,92 @@ namespace
 
 		FMinute PlantSeed(FMinute Now)
 		{
+			bPotIsSecond = SecondSeedsLeft > 0 && SecondSeedsPlanted < Style.SecondSeeds;
+			bPotCountedMaleFlowers = false;
 			Plant = PlantSim::NewPlant(*W.PlantRules);
-			for (int Hour = 0; SeedsLeft == W.Seeds && Hour < W.HeadStartGameHours; ++Hour)
+			// Each seed ripens a little early or late where the rules have a spread; without one this does nothing.
+			PlantSim::RollRipening(Plant, *W.PlantRules, CraftSim::NextUnit(SeedRolls));
+			const PlantSim::FStrainLine* const Line = bPotIsSecond ? W.SecondLine : W.StarterLine;
+			bPotHasGenes = W.Genetics != nullptr && Line != nullptr;
+			if (bPotHasGenes)
+			{
+				PotGenes = PlantSim::SeedFromStrain(*Line, *W.Genetics, Seed * 1000u + ++SeedsPlanted);
+				PotOwnStrain = PlantSim::Express(PotGenes, *W.Genetics);
+			}
+			for (int Hour = 0; !bPotIsSecond && SeedsLeft == W.Seeds && Hour < W.HeadStartGameHours; ++Hour)
 			{
 				TendCarefully(Plant, W); // the starter kit's sprout, grown before the player arrived
 			}
 			bHasPlant = true;
-			SeedsLeft -= 1;
+			(bPotIsSecond ? SecondSeedsLeft : SeedsLeft) -= 1;
+			SecondSeedsPlanted += bPotIsSecond ? 1 : 0;
 			LampCm = Style.Lamp == ELampHabit::FollowsPlant ? PlantHeight() + W.Lamp.BestDistanceCm : Style.LampStartCm;
-			Note(Now, "planted a seed (" + std::to_string(SeedsLeft) + " left)");
-			Log(SessionSim::SeedPlanted(PotKey, W.StrainRow, W.PlantRulesRow));
+			Note(Now, std::string("planted a seed") + (bPotIsSecond ? " of the second packet" : "") + " (" + std::to_string(SeedsLeft) + " of the starter's left)");
+			Log(SessionSim::SeedPlanted(PotKey, StrainRowNow(), W.PlantRulesRow));
 			LogLamp();
+			if (UsesCloset())
+			{
+				// The dial: flowering hours for a seed that needs the dark, if that is this player's habit, and
+				// back to always on for one that doesn't.
+				const bool bNeedsDark = StrainNow().FloweringType == PlantSim::EFloweringType::Photoperiod;
+				if (bNeedsDark && Style.Dial == EDial::AtPlanting)
+				{
+					DaySim::TurnDial(Closet, Style.DialOnHour, Style.DialOffHour, Now);
+				}
+				else if (!bNeedsDark && Closet.LampOnHour != Closet.LampOffHour)
+				{
+					DaySim::TurnDial(Closet, 0, 0, Now);
+				}
+				if (bPotIsSecond && R.SecondPlantedMinute < 0)
+				{
+					R.SecondPlantedMinute = Now;
+				}
+				// A seed planted as the lamp goes off sits in the dark until morning, with the door shut. A
+				// player who thinks ahead waters it in first, as they would fill any pot before the dark.
+				const bool bDarkComes = Closet.LampOnHour != Closet.LampOffHour
+					&& !DaySim::DialHasLampOn(Closet, EconomySim::HourOf(Now + Style.CheckEveryHours * MinutesPerHour));
+				if (Style.bWatersBeforeDark && Style.bKeepsNights && bDarkComes && Plant.Water < 0.6f)
+				{
+					const float Pour = W.PlantRules->WaterComfortMax - Plant.Water;
+					PlantSim::Water(Plant, *W.PlantRules, Pour);
+					Log(SessionSim::Watered(PotKey, Pour));
+					Did(SkillSim::GameEvent::PlantWatered, Now);
+				}
+			}
 			SavePot(true);
 			return 10;
 		}
 
 		FMinute CheckPlant(FMinute Now)
 		{
+			LookingAt = Now;
 			FMinute Work = JarChores();
+			if (UsesCloset() && DaySim::TakeSecondPacket(W.SecondPacket, Now, PacketSeeds, PacketItems))
+			{
+				SecondSeedsLeft = PacketSeeds[W.SecondPacket.Strain];
+				Note(Now, "took the second seed packet in");
+			}
+			// A player who keeps the nights leaves the closet shut while the dial has the lamp off.
+			if (UsesCloset() && bHasPlant && Style.bKeepsNights && !DaySim::DialHasLampOn(Closet, EconomySim::HourOf(Now)))
+			{
+				return Work;
+			}
+			if (UsesCloset())
+			{
+				DaySim::SetClosetDoor(Closet, true, Now, W.Window);
+			}
+			Work = TendPot(Now, Work);
+			if (UsesCloset())
+			{
+				DaySim::SetClosetDoor(Closet, false, Now, W.Window);
+			}
+			return Work;
+		}
+
+		// What the player does at the pot with the closet open. Returns the minutes of the whole look,
+		// which already took Work minutes at the jars.
+		FMinute TendPot(FMinute Now, FMinute Work)
+		{
 			if (bHasPlant)
 			{
 				Log(SessionSim::PlantChecked(PotKey));
@@ -1454,9 +1714,11 @@ namespace
 				Log(SessionSim::PotCleared(PotKey));
 				bHasPlant = false;
 				Plant = PlantSim::FPlant();
+				bPotIsSecond = false;
+				bPotHasGenes = false;
 				Work += 5;
 			}
-			if (!bHasPlant && SeedsLeft > 0)
+			if (!bHasPlant && SeedsInHand() > 0)
 			{
 				return Work + PlantSeed(Now);
 			}
@@ -1468,11 +1730,51 @@ namespace
 			if (WantsToCut())
 			{
 				Work += HarvestAndTrim(Now);
-				if (Style.bReplantsAtOnce && !bHasPlant && SeedsLeft > 0)
+				if (Style.bReplantsAtOnce && !bHasPlant && SeedsInHand() > 0)
 				{
 					Work += PlantSeed(Now);
 				}
 				return Work;
+			}
+			if (UsesCloset())
+			{
+				const PlantSim::FLook Look = PlantSim::LookOf(Plant, StrainNow(), *W.PlantRules);
+				if (Style.Dial == EDial::AtWhiteHairs && Look.bWaitingForNight && Closet.LampOnHour == Closet.LampOffHour)
+				{
+					DaySim::TurnDial(Closet, Style.DialOnHour, Style.DialOffHour, Now);
+					Work += 1;
+				}
+				if (Style.bPicksMaleFlowers && Look.bMaleFlowers && PlantSim::PickMaleFlowers(Plant))
+				{
+					Work += 5;
+				}
+			}
+			if (Style.bFeeds && Style.bFeedsByCapful)
+			{
+				// The bottle: a capful into the can once the leaves pale with hunger, which is soil food under the
+				// comfortable level, and no sooner than half a day after the last. Leaves pale from poor health
+				// too, and a player who feeds for that burns the plant; this one reads the day's summary.
+				if (W.PlantRules->FeedUseMultiplier > 0.f && Now - LastCapful >= 12 * MinutesPerHour
+					&& Plant.Stage != PlantSim::EStage::Seed && Plant.Feed < W.PlantRules->FeedComfortMin)
+				{
+					PlantSim::FeedCapfuls(Plant, *W.PlantRules, 1.f);
+					LastCapful = Now;
+					R.Capfuls += 1;
+					Work += 2;
+				}
+			}
+			// The pot has to last the dark: at the last look before the lamp goes off, a player who keeps
+			// the nights and thinks ahead fills a pot that is under half way, to the top of the comfortable level.
+			const FMinute NextLook = Now + Style.CheckEveryHours * MinutesPerHour;
+			const bool bLastLitLook = UsesCloset() && Style.bWatersBeforeDark && Style.bKeepsNights
+				&& Closet.LampOnHour != Closet.LampOffHour && !DaySim::DialHasLampOn(Closet, EconomySim::HourOf(NextLook));
+			if (bLastLitLook && Plant.Water >= Style.WaterBelow && Plant.Water < 0.6f)
+			{
+				const float Pour = W.PlantRules->WaterComfortMax - Plant.Water;
+				PlantSim::Water(Plant, *W.PlantRules, Pour);
+				Log(SessionSim::Watered(PotKey, Pour));
+				Did(SkillSim::GameEvent::PlantWatered, Now);
+				Work += 5;
 			}
 			if (Plant.Water < Style.WaterBelow)
 			{
@@ -1481,8 +1783,9 @@ namespace
 				Did(SkillSim::GameEvent::PlantWatered, Now);
 				Work += 5;
 			}
-			if (Style.bFeeds && FeedIfLow(Plant, *W.PlantRules))
+			if (Style.bFeeds && !Style.bFeedsByCapful && FeedIfLow(Plant, *W.PlantRules))
 			{
+				R.Capfuls += 1;
 				Work += 2;
 			}
 			const float Distance = LampCm - PlantHeight();
@@ -1629,6 +1932,8 @@ namespace
 			Tray.Promised = std::max(0.f, Tray.Promised - Job.Grams);
 			Held.OrderId = Job.OrderId;
 			Held.bStash = Job.Tray == StashTray;
+			Held.bSecond = Tray.bSecond;
+			Held.Tray = Job.Tray;
 			Held.Number = ++BagsNumbered;
 			Log(SessionSim::BagSealed(ScaleKey, TrayKey(static_cast<size_t>(Job.Tray)), Held.Number, Held.Bag));
 			SealedGrams += Held.Bag.TrueGrams;
@@ -1710,7 +2015,7 @@ namespace
 			}
 			for (const FHeldBag& Held : Bags)
 			{
-				if (Held.OrderId < 0)
+				if (Held.OrderId < 0 && !Held.bMoldy)
 				{
 					return true;
 				}
@@ -1763,20 +2068,32 @@ namespace
 					bool bAccept = false;
 					for (FHeldBag& Held : Bags)
 					{
-						if (!bAccept && Held.OrderId < 0 && std::fabs(Held.Bag.TargetGrams - Grams) < 0.001f)
+						if (!bAccept && Held.OrderId < 0 && !Held.bMoldy && std::fabs(Held.Bag.TargetGrams - Grams) < 0.001f)
 						{
 							Held.OrderId = Event.OrderId;
 							bAccept = true;
 						}
 					}
-					for (size_t Index = 0; !bAccept && Index < Trays.size(); ++Index)
+					// From the oldest buds that are ready, or from the best of them for a player who sells those first.
+					int From = -1;
+					float BestScore = -1.f;
+					for (size_t Index = 0; !bAccept && Index < Trays.size() && (From < 0 || Style.bSellsBestFirst); ++Index)
 					{
 						if (Sellable(Index) && TrayGrams(Trays[Index]) - Trays[Index].Promised >= Grams && BaggiesLeft > static_cast<int>(Jobs.size()))
 						{
-							Trays[Index].Promised += Grams;
-							Jobs.push_back({ Event.OrderId, Grams, static_cast<int>(Index) });
-							bAccept = true;
+							const float Score = Style.bSellsBestFirst ? PlantSim::GradeBatch(Trays[Index].Batch, *W.PlantRules).Overall : 0.f;
+							if (From < 0 || Score > BestScore)
+							{
+								From = static_cast<int>(Index);
+								BestScore = Score;
+							}
 						}
+					}
+					if (From >= 0)
+					{
+						Trays[static_cast<size_t>(From)].Promised += Grams;
+						Jobs.push_back({ Event.OrderId, Grams, From });
+						bAccept = true;
 					}
 					if (!bAccept)
 					{
@@ -1835,15 +2152,6 @@ namespace
 					{
 						Offer = EconomySim::BagForSale(Held->Bag); // with its score, which the price follows
 					}
-					if (Style.bPricesByBud)
-					{
-						// The phone's price, times what this bud is worth to a regular next to the usual.
-						const double Usual = Style.PricePerGramUSD > 0.0 ? Style.PricePerGramUSD * 100.0
-							: static_cast<double>(Setup().Rules.StartingPricePerGram);
-						const FCents Price = EconomySim::SetPricePerGram(Economy, Setup(), static_cast<FCents>(std::llround(
-							Usual * static_cast<double>(EconomySim::QualityPriceScale(Setup(), Offer)))));
-						Log(SessionSim::PriceSet(Price));
-					}
 					const EconomySim::FCharm Charm = Options.Skills != nullptr ? SkillSim::CharmFor(R.Skills, *Options.Skills) : EconomySim::FCharm();
 					Log(SessionSim::BagOffered(Event.OrderId, Held->Number));
 					EconomySim::EOfferResult Result = EconomySim::OfferBag(Economy, Setup(), Event.OrderId, Offer, More, Charm);
@@ -1858,6 +2166,19 @@ namespace
 					{
 						R.Refused += 1;
 						Held->OrderId = -1;
+						Log(SessionSim::SentAway(Event.OrderId));
+						EconomySim::SendAway(Economy, Setup(), Event.OrderId, More);
+					}
+					if (Result == EconomySim::EOfferResult::BagMoldy)
+					{
+						// Turned down for mold: the bag stays theirs, and they offer nothing more of those buds.
+						R.MoldyRefused += 1;
+						Held->OrderId = -1;
+						Held->bMoldy = true;
+						if (Held->Tray >= 0 && Held->Tray < static_cast<int>(Trays.size()))
+						{
+							Trays[static_cast<size_t>(Held->Tray)].bRefused = true;
+						}
 						Log(SessionSim::SentAway(Event.OrderId));
 						EconomySim::SendAway(Economy, Setup(), Event.OrderId, More);
 					}
@@ -1895,6 +2216,16 @@ namespace
 					SoldBagGrams += Found->Bag.TrueGrams;
 					const bool bFromStash = Found->bStash;
 					R.Takings[EconomySim::DayOf(Event.Minute) <= RentDay() ? 0 : 1] += Event.Amount;
+					if (EconomySim::DayOf(Event.Minute) < FWeekResult::MostDays)
+					{
+						R.TakingsByDay[EconomySim::DayOf(Event.Minute)] += Event.Amount;
+					}
+					if (Found->bSecond)
+					{
+						R.SecondTakings += Event.Amount;
+						R.SecondGramsSold += Event.Grams;
+						R.FirstSecondSaleMinute = R.FirstSecondSaleMinute < 0 ? Event.Minute : R.FirstSecondSaleMinute;
+					}
 					if (!bFromStash)
 					{
 						R.OwnScores.push_back(Found->Bag.Quality.Overall);
@@ -1976,6 +2307,42 @@ namespace
 		}
 
 		// ---- How a waking ten minutes went, for the idle numbers.
+
+		// A player who prices by the bud sets the phone's price for the bag that goes out next: the price is
+		// fixed when the buyer knocks, so it has to be right before then and not at the door. The phone's
+		// price, times what that bud is worth to a regular next to the usual.
+		void PriceTheNextBag()
+		{
+			const EconomySim::FOrder* Next = nullptr;
+			for (const EconomySim::FOrder& Order : Economy.Orders)
+			{
+				if (Order.Status == EconomySim::EOrderStatus::Accepted && (Next == nullptr || Order.VisitMinute < Next->VisitMinute))
+				{
+					Next = &Order;
+				}
+			}
+			const FHeldBag* const Held = Next != nullptr ? BagFor(Next->Id) : nullptr;
+			if (Held == nullptr)
+			{
+				return;
+			}
+			EconomySim::FBag Offer;
+			Offer.Grams = Held->Bag.TrueGrams;
+			Offer.Grade = Held->Bag.Quality.Grade;
+			if (Setup().Rules.bPriceFollowsScore)
+			{
+				Offer = EconomySim::BagForSale(Held->Bag); // with its score, which the price follows
+			}
+			const double Usual = Style.PricePerGramUSD > 0.0 ? Style.PricePerGramUSD * 100.0
+				: static_cast<double>(Setup().Rules.StartingPricePerGram);
+			const FCents Before = Economy.PricePerGram;
+			const FCents Price = EconomySim::SetPricePerGram(Economy, Setup(), static_cast<FCents>(std::llround(
+				Usual * static_cast<double>(EconomySim::QualityPriceScale(Setup(), Offer)))));
+			if (Price != Before)
+			{
+				Log(SessionSim::PriceSet(Price));
+			}
+		}
 
 		bool KnockComingToday() const
 		{
@@ -2127,6 +2494,11 @@ namespace
 		Hands = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 2654435761u));
 		TrimHands = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 40503u + 17u));
 		DoorEars = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 69069u + 5u));
+		SeedRolls = CraftSim::SeededRandom(static_cast<std::uint32_t>(Seed * 22695477u + 9u));
+		if (Options.bSaveAndReload && UsesCloset())
+		{
+			Problem("the second packet, the dial and the door aren't saved by this player yet: play them without saving");
+		}
 		EconomySim::FEvents Start;
 		Economy = EconomySim::NewEconomy(Setup(), At(1, Rules.WakeUpHour), Seed, Start);
 		if (Style.PricePerGramUSD > 0.0)
@@ -2213,6 +2585,10 @@ namespace
 				}
 				const FMinute Until = std::min(Bedtime, Now + StepMinutes);
 				Account(Now, Until);
+				if (Style.bPricesByBud)
+				{
+					PriceTheNextBag();
+				}
 				EconomySim::FEvents Events;
 				EconomySim::AdvanceTo(Economy, Setup(), Until, Events);
 				Handle(Events);
@@ -2224,6 +2600,31 @@ namespace
 			}
 			AwakeBeforeToday += Economy.Minute - WokeAt;
 			Note(Economy.Minute, "went to bed with " + Money(Economy.Cash) + " in the jar");
+			if (Today < FWeekResult::MostDays)
+			{
+				R.CashAtBed[Today] = Economy.Cash;
+			}
+			for (size_t Index = 0; Options.bDiary && Index < Trays.size(); ++Index)
+			{
+				const PlantSim::FBatch& Batch = Trays[Index].Batch;
+				if (static_cast<int>(Index) != StashTray && Batch.DryGrams > 0.01f)
+				{
+					Note(Economy.Minute, "buds " + std::to_string(Index) + " at bedtime: " + SimTest::Num(TrayGrams(Trays[Index])) + " g, "
+						+ (Batch.Stage == PlantSim::EBatchStage::Curing ? "in a jar" : "on the line") + ", moisture " + SimTest::Num(Batch.Moisture)
+						+ ", dried " + SimTest::Num(Batch.DryProgress) + ", score " + SimTest::Num(PlantSim::GradeBatch(Batch, *W.PlantRules).Overall)
+						+ " (strength " + SimTest::Num(PlantSim::GradeBatch(Batch, *W.PlantRules).Potency) + ", smell "
+						+ SimTest::Num(PlantSim::GradeBatch(Batch, *W.PlantRules).Aroma) + ", look " + SimTest::Num(PlantSim::GradeBatch(Batch, *W.PlantRules).Look)
+						+ ", smooth " + SimTest::Num(PlantSim::GradeBatch(Batch, *W.PlantRules).Smoothness) + ", safe "
+						+ SimTest::Num(PlantSim::GradeBatch(Batch, *W.PlantRules).Safety) + ", even " + SimTest::Num(PlantSim::GradeBatch(Batch, *W.PlantRules).Consistency)
+						+ ")" + (Sellable(Index) ? ", ready" : ", not ready"));
+				}
+			}
+			if (Options.bDiary && bHasPlant)
+			{
+				Note(Economy.Minute, "the plant at bedtime: " + SimTest::Num(PlantHeight()) + " cm, buds " + SimTest::Num(Plant.BudGrams) + " g, health "
+					+ SimTest::Num(Plant.Health) + ", stress " + SimTest::Num(Plant.Stress) + ", water " + SimTest::Num(Plant.Water) + ", food "
+					+ SimTest::Num(Plant.Feed) + ", frame " + SimTest::Num(Plant.Frame) + ", flower " + SimTest::Num(Plant.FlowerProgress));
+			}
 
 			// Sleep: the game saves, and the player may quit here and come back later.
 			bAsleep = true;

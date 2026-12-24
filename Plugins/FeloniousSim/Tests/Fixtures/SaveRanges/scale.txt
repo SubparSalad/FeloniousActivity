@@ -1,0 +1,6 @@
+scale: Gear.Condition = 0 to 1
+scale: Gear.Finish = 0 to 1
+scale: Gear.LastUsedDay = 0 to 2000000
+scale: Gear.LifeScale = 1.40129846e-45 to 1000
+scale: Pan.TrueGrams = 0 to 9.99999996e+11
+scale: Random.State = 0 to 4294967295

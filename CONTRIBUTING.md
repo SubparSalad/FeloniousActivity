@@ -106,21 +106,30 @@ A bad message, then a good one. The bad one has no type and talks about the code
 + fix: a tapped lamp stays put
 ```
 
-## Files that everybody changes
+## How not to clash
 
-Two pull requests that change the same line stop each other. A few files are touched by nearly all of them:
+Two pull requests that change the same line stop each other: the second can't merge until somebody brings `main` in and every check runs again. So a new thing gets a file of its own, and nobody edits a shared list for it:
 
-| File | What to do |
+| What's new | Where it goes |
 | --- | --- |
-| `CHANGELOG.md` | Leave it alone and add [a file in docs/changes](docs/changes/README.md) instead. |
-| `docs/status.md` | Leave it alone and don't commit it: the weekly bug checks update it on Tuesdays. |
-| The numbers between the markers in `README.md` | `python3 Tools/status.py` writes them, so never edit them by hand. |
-| `docs/bug-hunt/README.md` | Never edit it: the weekly bug checks make it from the bug files on Tuesdays. |
-| The test count in the [simulation's README](Plugins/FeloniousSim/README.md) | It isn't written there any more, so don't add it back. |
+| A change for the changelog | [A file in docs/changes](docs/changes/README.md), never a line in `CHANGELOG.md`. |
+| A bug | [A file in docs/bug-hunt/bugs](docs/bug-hunt/how-to.md). Leave `docs/bug-hunt/README.md` alone: the weekly bug checks make it on Tuesdays. |
+| Choices to review | A page in [docs/to-review](docs/to-review/). It needs no line in `docs/README.md`. |
+| Notes for picking a job up again | A page in `docs/resume/`. It needs no line either. |
+| A kind of save section | [A file in Tests/SaveSystems](Plugins/FeloniousSim/Tests/SaveSystems/README.md). |
+| A saved number | Run `SAVE_RANGES=add bash Tools/test-sim.sh` once. It writes the line to the right file in [Fixtures/SaveRanges](Plugins/FeloniousSim/Tests/Fixtures/SaveRanges/README.md). |
+| A simulation test | A `.cpp` file in `Plugins/FeloniousSim/Tests/`. The scripts find it. |
+| A browser game test | A file named `<part>.test.mjs` in `Tools/prototype/build/`. `Tools/test-prototype.sh` finds it. |
+| A tool's test | A file named `test_<tool>.py` in `Tools/tests/`. |
+| A line in a list or table | Its place by the alphabet or beside its relatives, not the end, where everybody else's goes. |
 
-`bash Tools/test-sim.sh` prints the test count.
+Some things look like shared lists and have to stay in one file, because the clash is real. Two branches that take the same save section or field number would break saves, so the second one takes the next free number. The same goes for the size checks of saved structs: change the number to what the compiler says after merging.
 
-Bring in `main` right before you merge:
+Leave these alone, because scripts write them: `docs/status.md`, the numbers between the markers in `README.md`, and the test count of the [simulation](Plugins/FeloniousSim/README.md) (`bash Tools/test-sim.sh` prints it).
+
+### When to bring `main` in
+
+Only when GitHub says "This branch has conflicts". Main asks for nothing else, and every push starts [all the checks](docs/guides/github-checks.md) over. When the checks are green, merge right away: the longer a finished pull request waits, the more likely it clashes.
 
 ```bash
 git fetch origin main

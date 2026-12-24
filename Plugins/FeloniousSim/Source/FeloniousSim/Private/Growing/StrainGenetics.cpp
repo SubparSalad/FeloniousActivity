@@ -536,6 +536,32 @@ namespace PlantSim
 		return static_cast<int>(std::max(Fewest, std::floor(Seeds + 0.5f)));
 	}
 
+	float SeedRipeness(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules)
+	{
+		if (!Genes.bSeeded)
+		{
+			return 0.f;
+		}
+		if (!(Rules.SeedRipeDays > 0.f))
+		{
+			return 1.f;
+		}
+		// Her progress is the share of her own flowering that is done, and it counts on past
+		// ripe. So what it gained since the pollen came, times her flowering days, is how long
+		// the seeds have had. Nothing new has to be remembered, or saved.
+		const float Days = (Plant.FlowerProgress - Genes.PollinatedAtProgress) * Express(Genes, Rules).FloweringDays;
+		return Days > 0.f ? Days / Rules.SeedRipeDays : 0.f;
+	}
+
+	int RipeSeedCount(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules)
+	{
+		if (Genes.bFatherSexReversed && !Rules.bPlayerBreeding)
+		{
+			return 0;
+		}
+		return SeedRipeness(Genes, Plant, Rules) >= 1.f ? SeedCount(Genes, Plant, Rules) : 0;
+	}
+
 	bool ReverseSex(FPlantGenes& Female, const FPlant& Plant, const FGeneticsRules& Rules)
 	{
 		if (!Rules.bPlayerBreeding || !Female.bHasGenome || Female.Genome.bMale || Female.bSexReversed)

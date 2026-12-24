@@ -30,15 +30,15 @@ namespace SimTest
 	{
 		// A field added to FEvent stops the build here until it is written down below too.
 		const auto& [Type, Minute, OrderId, Customer, Package, Bill, Amount, Grams, VisitMinute, bFirstVisit, Line, BagLine,
-			MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count] = Event;
+			MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway] = Event;
 		char Text[512];
 		std::snprintf(Text, sizeof(Text),
 			"type %d, minute %lld, order %d, customer %d, package %d, bill %d, amount %lld, grams %.9g, visit %lld, first visit %d, line %d, bag line %d, "
-			"memory line '%s', trust event %d, trust change %.17g, friend %d, on credit %d, trust level %d, memory detail %.9g, count %d",
+			"memory line '%s', trust event %d, trust change %.17g, friend %d, on credit %d, trust level %d, memory detail %.9g, count %d, away %d",
 			static_cast<int>(Type), static_cast<long long>(Minute), OrderId, Customer, Package, Bill, static_cast<long long>(Amount),
 			static_cast<double>(Grams), static_cast<long long>(VisitMinute), bFirstVisit ? 1 : 0, static_cast<int>(Line), static_cast<int>(BagLine),
 			MemoryLine.c_str(), static_cast<int>(TrustEvent), TrustChange, Friend, bOnCredit ? 1 : 0, static_cast<int>(TrustLevel),
-			static_cast<double>(MemoryDetail), Count);
+			static_cast<double>(MemoryDetail), Count, bAway ? 1 : 0);
 		return Text;
 	}
 

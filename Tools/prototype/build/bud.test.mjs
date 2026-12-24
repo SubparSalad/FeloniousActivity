@@ -16,12 +16,18 @@ const core = await loadCore();
 const { priceChips, priceStack } = await import(pathToFileURL(`${folder}/receipt.js`));
 // By the rules from before the price followed the bud: a harvest cut and named, and a haggle over a bag of it.
 const OLD_SAVE = readFileSync(new URL('./old-saves/2026-12-23-harvest.save', import.meta.url), 'utf8').trim();
+// By the rules that follow the bud, from the page before jars had labels: day 4, a harvest cut too early, Kai has
+// said it's weak, and a gram bag of it is on the table.
+const UNLABELED_SAVE = readFileSync(new URL('./old-saves/2026-12-23-before-labels.save', import.meta.url), 'utf8').trim();
+// The lines for the first time a run meets a fault or a finish, such as Kai_BudWeak_First.
+const PLAIN = new Set(readFileSync(new URL('../../../Data/Story/DT_Barks.csv', import.meta.url), 'utf8').match(/^\w+_Bud[A-Za-z]+_First(?=_\d+,)/gm));
 
 // ---- A pair of hands
 
 let view = null;
 let heard = []; // every cue since the run or the last forget()
 let spoken = []; // every line somebody said or thought since the run began
+let tape = null; // while sameFromSave() plays: everything the page was told, step by step
 
 const check = (isTrue, what) => { if (!isTrue) throw new Error(what); };
 const same = (got, wanted, what) => check(JSON.stringify(got) === JSON.stringify(wanted), `${what}: ${JSON.stringify(got)}, not ${JSON.stringify(wanted)}`);
@@ -29,8 +35,12 @@ const take = (reply) => {
   view = reply.view;
   heard.push(...reply.cues);
   spoken.push(...reply.cues.filter((cue) => cue.cue === 'Say').map((cue) => cue.line.row));
+  tape?.push(pageSees(reply.cues));
   return reply;
 };
+// All a page has to go by, but for three things that start over when a save opens: the numbers of the bags, the
+// count of saves, and the buzzing for a text nobody has read.
+const pageSees = (news = []) => JSON.stringify({ view, news: news.filter((cue) => cue.cue !== 'PhoneBuzz') }, (key, value) => (key === 'number' || key === 'saves' ? 0 : value));
 const forget = () => { heard = []; };
 const cues = (name) => heard.filter((cue) => cue.cue === name);
 const send = (command) => { const reply = take(core.send(command)); check(reply.ok, `"${command}" was refused: ${reply.why}`); };
@@ -43,28 +53,90 @@ function until(done, what, mostSeconds = 2400) {
 
 // The game's own pace, with enough of a purse to live on while the plant grows.
 const start = (seed = 3) => { forget(); spoken = []; take(core.newGame({ seed, tester: 'P1', numbers: { Rent: 100 } })); };
-const harvest = () => view.trays.find((tray) => tray.kind === 'harvest');
+const harvest = () => view.trays.findLast((tray) => tray.kind === 'harvest');
+const minuteOf = (day, onTheHour) => (day - 1) * 1440 + onTheHour * 60; // the game's minute at that hour
+const EARLY = minuteOf(4, 8); // too early to cut, and there is enough on the plant for three customers
 const lost = (story, cause) => story.price.steps.find((step) => step.cause === cause);
-// What customers said at the door and texted later about the bud, such as Kai_BudLeafy.
-const remarks = () => [...spoken, ...view.phone.threads.flatMap((thread) => thread.entries.map((entry) => entry.line.row))]
-  .filter((row) => /_Bud(Leafy|Loose|Burnt|Good|Weak|Sleepy|Great)_/.test(row)).map((row) => row.replace(/_\d+$/, ''));
+const bare = (row) => row.replace(/_\d+$/, '');
+// Every text on the phone, in the order they came: { who, minute, row, about, isOrder }.
+const texts = () => view.phone.threads.flatMap(({ contact, entries }) => entries.map(({ minute, line, about, order }) => ({ who: contact, minute, row: bare(line.row), about, isOrder: Boolean(order) })))
+  .sort((a, b) => a.minute - b.minute);
+// What customers said at the door and texted later about the bud, such as Kai_BudLeafy, or
+// Kai_BudWeak_First from the first one to meet it.
+const remarks = () => [...spoken.map(bare), ...texts().map((text) => text.row)].filter((row) => /_Bud(Leafy|Loose|Burnt|Good|Weak|Sleepy|Great)(_First)?$/.test(row));
 
-// Grows one plant and cuts it. care: how far under the lamp, how wet, when to cut, how clean.
+// Goes through a run's remarks in their order. The first to name a thing says it plainly, where they have
+// such a line, and nobody does after that.
+function plainOnlyOnce(rows) {
+  const met = new Set();
+  for (const row of rows) {
+    const [, who, thing, plain] = row.match(/^(\w+?)_(Bud[A-Za-z]+)(_First)?$/);
+    same(Boolean(plain), !met.has(thing) && PLAIN.has(`${who}_${thing}_First`), `${row}, ${met.has(thing) ? 'heard before' : 'the first time'}, among ${rows}: said plainly`);
+    met.add(thing);
+  }
+}
+
+// Closes the page and opens the run again from its save, in a page that had another run on.
+function reopen(save = core.exportSave()) {
+  start(9);
+  check(take(core.importSave(save)).ok, 'the save opens');
+}
+
+// Where two of anything first differ, in words.
+function unlike(one, other, path = '') {
+  if (one === null || other === null || typeof one !== 'object' || typeof other !== 'object') return one === other ? '' : `${path}: ${JSON.stringify(one)} became ${JSON.stringify(other)}`;
+  for (const key of new Set([...Object.keys(one), ...Object.keys(other)])) {
+    const found = unlike(one[key], other[key], path ? `${path}.${key}` : key);
+    if (found) return found;
+  }
+  return '';
+}
+
+// Plays on from here, and then once more from a save made here. The page has to be told the same at once and
+// at every step after it, so nothing that matters later is missing from the save either.
+function sameFromSave(what, playOn) {
+  const { minute } = view.clock;
+  while (view.clock.minute === minute) take(core.tick(10)); // a save keeps whole minutes, so one has just begun
+  const save = core.exportSave();
+  const [played, again] = [() => {}, () => reopen(save)].map((open) => {
+    open();
+    tape = [pageSees()];
+    try { take(core.tick(60)); playOn(); return tape; } finally { tape = null; }
+  });
+  check(played.length > 2, `${what}: something was played`);
+  const step = played.findIndex((line, index) => line !== again[index]);
+  check(step < 0 && played.length === again.length, `${what}, ${step === 0 ? 'as the save opens' : `${step} steps after the save opened`}: ${step < 0 ? 'more happened' : unlike(JSON.parse(played[step]), JSON.parse(again[step] ?? '{}'))}`);
+}
+
+// The lamp where it should hang, and water once the soil is this dry.
+function tend({ gap, waterBelow, waterTo, wet }) {
+  send(`lamp ${(view.pot.heightCm + gap).toFixed(1)}`);
+  send('lamp end');
+  if (view.pot.soilWater < waterBelow) {
+    for (let i = 0; i < 40 && (wet || view.pot.soilWater < waterTo); i += 1) { send('pour 250'); take(core.tick(250)); }
+    send('pour end');
+  }
+}
+
+// Grows one plant and cuts it. care: how far under the lamp, how wet, when to cut (a number is the game's
+// minute the last leaf comes off), how clean.
 function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.85, wet = false, cutAt = 'ready', trim = '8 8' } = {}) {
-  for (const command of ['closet', 'soil', 'seed']) send(command);
+  send('closet');
+  if (!view.can.soil) send('soil'); // the pot keeps it after a harvest
+  send('seed');
   let lateDays = 0;
-  const isTime = () => (cutAt === 'early' ? view.clock.day >= 3 && hour() > 14 : cutAt === 'late' ? lateDays > 1 : view.pot.harvest !== 'early');
+  const isTime = () => (cutAt === 'early' ? view.clock.day >= 3 && hour() > 14 : cutAt === 'late' ? lateDays > 1
+    : typeof cutAt === 'number' ? view.clock.minute >= cutAt - 100 : view.pot.harvest !== 'early');
   for (let days = 0; days < 12; days += 1) {
     while (hour() < 21) {
-      send(`lamp ${(view.pot.heightCm + gap).toFixed(1)}`);
-      send('lamp end');
-      if (view.pot.soilWater < waterBelow) {
-        for (let i = 0; i < 40 && (wet || view.pot.soilWater < waterTo); i += 1) { send('pour 250'); take(core.tick(250)); }
-        send('pour end');
-      }
+      tend({ gap, waterBelow, waterTo, wet });
       if (!view.can.cut && isTime()) {
         send('cut');
         wait(8);
+        if (typeof cutAt === 'number') {
+          while (view.clock.minute < cutAt) take(core.tick(100));
+          same(view.clock.minute, cutAt, 'the minute of the cut');
+        }
         send(`trim ${trim}`);
         return harvest();
       }
@@ -97,10 +169,10 @@ function addsUp(story, what) {
   check(!story.flawless || worthCents === bestCents, `${what}: flawless, and yet it cost money`);
 }
 
-// Fills the pan with this many grams of the harvest, and seals the bag.
-function bag(size) {
+// Fills the pan with this many grams of the harvest, or of another tray, and seals the bag.
+function bag(size, from = harvest().key) {
   send(`size ${size}`);
-  send(`tray ${harvest().key}`);
+  send(`tray ${from}`);
   for (let i = 0; i < 400; i += 1) {
     const short = view.scale.targetGrams - view.scale.reading;
     if (Math.abs(short) < core.rules.scale.stepGrams / 2) break;
@@ -148,15 +220,35 @@ function sell({ haggle = () => 'middle', visits = 1, days = 6 } = {}) {
 }
 
 // A bag that is short by more than they let pass: all the buds there are, or most of a gram under.
-function lightBag(size) {
+function lightBag(size, from = harvest().key) {
   send(`size ${size}`);
-  send(`tray ${harvest().key}`);
+  send(`tray ${from}`);
   for (let i = 0; i < 400; i += 1) {
     const short = view.scale.targetGrams - view.scale.reading;
     if (Math.abs(short - 0.7) < 0.1 || !take(core.send(`${short > 0.7 ? 'add' : 'take'} ${Math.abs(short - 0.7) > 2 ? 'handful' : Math.abs(short - 0.7) > 0.45 ? 'pinch' : 'crumb'}`)).ok) break;
   }
   return take(core.send('seal')).ok;
 }
+
+// Waits for this one customer, lets nobody else come, and sells them a bag from the harvest or another tray.
+// fill makes the bag. If it answers with one that is on the table already, they get that.
+function sellTo(who, { from = harvest().key, fill = bag } = {}) {
+  until(() => {
+    for (const order of view.orders) if (order.status === 'Texted' && order.customer === who) send(`accept ${order.id}`);
+    if (hour() >= 21) { send('sleep'); check(view.phase === 'summary', `waiting for ${who}, the run ended on day ${view.clock.day}`); send('wake'); }
+    return view.door.knocking;
+  }, `${who} to knock`, 8000);
+  send('door open');
+  same(view.door.caller.customer, who, 'who is at the door');
+  const given = fill(view.door.caller.package, from);
+  forget();
+  send(`offer ${given?.number ?? view.bags.at(-1).number}`);
+  if (view.door.caller?.status === 'Haggling') send('middle');
+  same(cues('Cash').length, 1, `${who} buys it`);
+  if (view.door.open) send('door close');
+}
+const night = () => { send('sleep'); send('wake'); };
+const later = () => wait(20); // what they found out at home comes as a text, 20 of the game's minutes later
 
 // Sells the whole harvest, cheap. The last buds, too few for a full bag, go in a light one or
 // are kept. Answers with every last line a night told, over two more nights. close closes the
@@ -286,8 +378,47 @@ const tests = {
       sell({ visits, days: 8 });
       wait(60); // what they found out comes as a text
       const rows = remarks();
-      check(rows.some((row) => wanted.test(row)) && !rows.some((row) => never.test(row)), `what they said: ${rows}`);
-      same(new Set(rows).size, rows.length, `nobody repeats themselves: ${rows}`);
+      const things = rows.map((row) => row.replace(/_First$/, ''));
+      check(things.some((row) => wanted.test(row)) && !things.some((row) => never.test(row)), `what they said: ${rows}`);
+      same(new Set(things).size, things.length, `nobody repeats themselves, in other words either: ${rows}`);
+      plainOnlyOnce(rows);
+    }
+  },
+
+  'The first to meet a fault says it plainly. After that, and at every later harvest, they only use their own words'() {
+    const cutAtWrongHour = () => remarks().filter((row) => /_Bud(Weak|Sleepy)/.test(row));
+    for (const [second, wanted] of [
+      [() => grow({ cutAt: minuteOf(view.clock.day + 3, 8) }), 'Kai_BudWeak'], // too early again
+      [() => grow({ cutAt: 'late' }), 'Kai_BudSleepy_First'], // a fault nobody has met yet
+    ]) {
+      start();
+      grow({ cutAt: EARLY });
+      sellTo('Nadia');
+      reopen(); // with Nadia's text still on its way: that it was said is in the save
+      sellTo('Kai');
+      sellTo('Lenny', { fill: lightBag }); // the last buds, and somebody else's complaint comes with it
+      later();
+      same(cutAtWrongHour(), ['Nadia_BudWeak_First', 'Kai_BudWeak', 'Lenny_BudWeak'], 'the first harvest');
+      send('sleep');
+      same(view.summary.harvests.map((lines) => lines.map((line) => bare(line.row))), [['Narrator_HarvestMade', 'Narrator_HeardWeak']], 'its last lines');
+      send('wake');
+      second();
+      sellTo('Kai');
+      later();
+      same(cutAtWrongHour().slice(3), [wanted], 'the second harvest');
+      plainOnlyOnce(remarks());
+    }
+  },
+
+  'The night counts a fault that was only ever said plainly'() {
+    for (const [trim, wanted] of [['8 8', ['HarvestMade', 'HeardWeak']], ['1 8', ['HarvestMade', 'HeardLeafy', 'HeardWeak']]]) {
+      start();
+      grow({ cutAt: 'early', trim }); // so little that one customer takes it all
+      sellTo('Lenny', { fill: lightBag });
+      later();
+      same(remarks().filter((row) => /Weak/.test(row)), ['Lenny_BudWeak_First'], 'all that was said about the cut');
+      send('sleep');
+      same(view.summary.harvests.map((lines) => lines.map((line) => bare(line.row))), [wanted.map((line) => `Narrator_${line}`)], 'the last lines');
     }
   },
 
@@ -361,7 +492,205 @@ const tests = {
     same(JSON.stringify([view.trays, view.bags, view.door]) === before, true, `the same story after opening the save: ${JSON.stringify(view.door)}`);
   },
 
+  // ---- The label on a jar
+
+  'The stash jar has a label in Plumber\'s hand, from the first minute'() {
+    start();
+    const { label } = view.trays[0].story;
+    same([label.hand, label.name, label.lines.map((line) => line.row)], ['Plumber', view.trays[0].product, ['Plumber_Label_Cut_01']], 'the label');
+    check(core.text(label.lines[0]).length > 10, 'it can be read');
+  },
+
+  'A harvest\'s label says in your hand when it was cut, and keeps saying it'() {
+    const says = ({ product, story: { label } }) => {
+      const { day, minute } = view.clock;
+      same([label.hand, label.name, label.lines.map((line) => line.row)], ['Player', product, ['Player_Label_Cut_01']], 'the label');
+      same([label.lines[0].values.OnDay.text, label.lines[0].values.Time.minute], [String(day), minute], 'the day and the time');
+      check(core.text(label.lines[0]).includes(`day ${day}`) && !/[{}]/.test(core.text(label.lines[0])), core.text(label.lines[0]));
+      return JSON.stringify(label);
+    };
+    start();
+    const first = grow({ cutAt: EARLY });
+    const label = says(first);
+    sellTo('Nadia');
+    same(cues('Priced').map((cue) => JSON.stringify(cue.story.label)), [label], 'at the door');
+    says(grow({ cutAt: minuteOf(view.clock.day + 3, 11) }));
+    same(JSON.stringify(view.trays.find((tray) => tray.key === first.key).story.label), label, 'the first one, with a second beside it');
+    // An hour after midnight, when the day has just changed and nobody has slept.
+    start();
+    for (const command of ['closet', 'soil', 'seed']) send(command);
+    while (view.clock.day < 4) {
+      tend({ gap: core.rules.lamp.bestGapCm, waterBelow: 0.5, waterTo: 0.85 });
+      if (view.clock.day < 3 && hour() >= 21) { send('sleep'); send('wake'); } else wait(30);
+    }
+    until(() => hour() >= 1, 'the small hours');
+    send('cut');
+    wait(8);
+    send('trim 8 8');
+    same([view.clock.day, view.clock.hour], [4, 1], 'the small hours of day 4');
+    says(harvest());
+  },
+
+  'A label never says how the bud turned out'() {
+    const cutAt = minuteOf(5, 10);
+    start();
+    const good = grow({ cutAt }).story;
+    start();
+    const bad = grow({ cutAt, waterBelow: 0.1, waterTo: 0.3, trim: '2 8' }).story;
+    check(bad.price.worthCents < good.price.worthCents && good.grade !== bad.grade, `${good.grade}, ${bad.grade}`);
+    same(good.price.steps.map((step) => step.kind), ['Fine', 'Fine', 'Fine'], 'the careful one');
+    same(bad.label, good.label, 'the label of a careless grow, cut at the same minute');
+  },
+
+  // ---- What a text is about
+
+  'A text about a bag knows the jar it was filled from, and no other text does'() {
+    const about = () => texts().filter((text) => text.about).map((text) => [text.row, text.about]);
+    const heavyBag = (size, from) => {
+      send(`size ${size}`);
+      send(`tray ${from}`);
+      while (view.scale.reading < view.scale.targetGrams + 1.2) send('add pinch');
+      send('seal');
+    };
+    start();
+    const { key } = grow({ cutAt: EARLY });
+    send('stash');
+    const jar = view.trays.find((tray) => tray.kind === 'stash').key;
+    check(key && jar && key !== jar, `two jars: ${key}, ${jar}`);
+    sellTo('Nadia', { fill: lightBag });
+    same(about(), [], 'nothing yet: Nadia is still on the way home');
+    later();
+    sellTo('Kai', { from: jar });
+    later();
+    sellTo('Kai');
+    later();
+    same(about(), [['Nadia_LightBag', key], ['Nadia_BudWeak_First', key], ['Kai_BudUsual', jar], ['Kai_BudWeak', key]], 'which jar');
+    check(texts().some((text) => text.isOrder) && texts().every((text) => Boolean(text.about) === /_(Bud|LightBag|HeavyBag)/.test(text.row)), `no other text: ${JSON.stringify(texts())}`);
+    careful();
+    sellTo('Kai', { fill: heavyBag });
+    later();
+    same(about(), [['Kai_HeavyBag', harvest().key], ['Kai_BudGreat', harvest().key]], 'a heavy bag');
+  },
+
+  'The usual: each of them says so once in a run, about a full bag from the stash jar'() {
+    const usual = () => texts().filter((text) => /_BudUsual/.test(text.row)).map((text) => text.row);
+    const jar = () => view.trays.find((tray) => tray.kind === 'stash').key;
+    start();
+    send('closet');
+    send('stash');
+    sellTo('Kai', { from: jar() });
+    check(!usual().length && !spoken.some((row) => /_BudUsual/.test(row)), 'not at the door');
+    later();
+    same(usual(), ['Kai_BudUsual'], 'once Kai is home');
+    reopen();
+    sellTo('Kai', { from: jar() });
+    later();
+    same(usual(), ['Kai_BudUsual'], 'the second bag, after the page was closed');
+
+    start();
+    send('closet');
+    send('stash');
+    sellTo('Kai', { from: jar(), fill: lightBag });
+    later();
+    same([usual().length, spoken.filter((row) => /_LightBag/.test(row)).length], [0, 1], 'a light bag gets the complaint alone');
+    sellTo('Kai', { from: jar() });
+    reopen(); // with the text still on its way
+    same(usual(), [], 'still on its way');
+    later();
+    same(usual(), ['Kai_BudUsual'], 'the next bag, a full one');
+
+    start();
+    send('closet');
+    send('stash');
+    sellTo('Nadia', { from: jar() });
+    sellTo('Kai', { from: jar() });
+    later();
+    same(usual(), ['Nadia_BudUsual', 'Kai_BudUsual'], 'each of them for themselves');
+  },
+
+  // ---- What a save keeps
+
+  'A run goes on from its save as if the page had never closed: after a harvest, with bags sealed, with a lesson half done'() {
+    const lessons = () => [view.lessons.up.map((lesson) => lesson.name), view.lessons.done];
+    start();
+    grow({ cutAt: EARLY });
+    sameFromSave('right after a harvest', () => { sellTo('Nadia'); later(); night(); sellTo('Kai'); later(); });
+
+    // A bag from the jar and one of your own, which is what the lesson about prices is about.
+    const twoBags = () => {
+      careful();
+      send('stash');
+      bag('Eighth', view.trays.find((tray) => tray.kind === 'stash').key);
+      bag('Gram');
+      same(lessons(), [['Price'], []], 'the lesson');
+    };
+    const firstBag = () => view.bags[0];
+    twoBags();
+    sameFromSave('two bags sealed', () => {
+      for (const what of ['line Price', 'bud own', 'prices']) send(`saw ${what}`);
+      same(lessons(), [[], ['Price']], 'learned');
+      sellTo('Kai', { fill: firstBag });
+      night();
+    });
+    twoBags();
+    sellTo('Kai', { fill: firstBag }); // what is left is the second bag that was made, and the first on the table
+    send('saw line Price');
+    sameFromSave('a lesson read', () => {
+      same(view.lessons.up, [{ name: 'Price', tray: harvest().key, shown: true }], 'the lesson is about your own bag');
+      night();
+      same(lessons(), [[], []], 'left alone, it goes in the morning');
+    });
+    twoBags();
+    send('saw line Price');
+    send('saw bud own');
+    sameFromSave('a lesson half done', () => {
+      send('saw prices');
+      same(lessons(), [[], ['Price']], 'learned');
+      night();
+    });
+  },
+
+  'A text about a bag still knows its jar after the page was closed, on its way and once it is read'() {
+    start();
+    const { key } = grow({ cutAt: EARLY });
+    send('stash');
+    sellTo('Nadia');
+    sameFromSave('a text on its way', () => {
+      later();
+      same(texts().filter((text) => /_Bud/.test(text.row)).map((text) => [text.row, text.about]), [['Nadia_BudWeak_First', key]], 'the text');
+    });
+    send('read Nadia');
+    same(view.lessons.up.map((lesson) => lesson.name), ['Look'], 'the text is read, so the strip says to look at the jar');
+    sameFromSave('a text read', () => {
+      send('saw line Look');
+      send('saw bud stash');
+      same(view.lessons.done, ['Look'], 'the lesson is learned');
+    });
+  },
+
   // ---- The rules a run is played by
+
+  'A harvest from before jars had labels has nothing written on its own, and the run goes on with everything new'() {
+    reopen(UNLABELED_SAVE);
+    same(core.rules.gameRules, 'GrowersCut', 'its rules');
+    const old = harvest().key;
+    const written = () => view.trays.map(({ story: { label } }) => [label.hand, label.lines.map((line) => bare(line.row))]);
+    same(written(), [['Plumber', ['Plumber_Label_Cut']], ['Player', []]], 'the labels');
+    same([view.bags.map((made) => made.from), view.lessons, texts().filter((text) => text.about).length], [[old], { up: [], done: [] }, 0], 'the bag on the table, no lesson yet, and old texts that are about nothing');
+    same(remarks().filter((row) => /Weak/.test(row)), ['Kai_BudWeak'], 'what was said by then');
+    sellTo('Nadia');
+    later();
+    same(texts().filter((text) => text.about).map((text) => [text.row, text.about]), [['Nadia_BudWeak', old]], 'the run has met this fault, so nobody says it plainly any more');
+    grow({ cutAt: 'late' });
+    same(written().slice(1), [['Player', []], ['Player', ['Player_Label_Cut']]], 'the next harvest has its label');
+    sellTo('Kai');
+    later();
+    same(remarks().filter((row) => /Sleepy/.test(row)), ['Kai_BudSleepy_First'], 'a fault the run had not met');
+    const before = JSON.parse(pageSees());
+    reopen();
+    const lostNow = unlike(before, JSON.parse(pageSees()));
+    check(!lostNow, `saved again, by this page: ${lostNow}`);
+  },
 
   'A save from before goes on by its own rules, and the next new run follows the bud'() {
     start();

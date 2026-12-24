@@ -1176,12 +1176,21 @@ namespace
 			CallBag = PickBag(Order);
 			EOfferResult Result = EOfferResult::NotAtDoor;
 			const FCharm Charm = PickCharm();
+			// Somebody else at the door is waiting on an answer to their offer: this one isn't even let in.
+			const bool bSomebodyHaggles = std::any_of(Economy.Orders.begin(), Economy.Orders.end(),
+				[Id](const FOrder& Other) { return Other.Id != Id && Other.Status == EOrderStatus::Haggling; });
 			Do(ECall::Offer, Id, "offering a bag", [&] { Result = OfferBag(Economy, Setup, Id, CallBag, Events, Charm); },
-				[&] { if (Tracks[Id].Stage != EStage::Ended) { Tracks[Id].bOpened = true; } });
+				[&] { if (!bSomebodyHaggles && Tracks[Id].Stage != EStage::Ended) { Tracks[Id].bOpened = true; } });
 			const auto Has = [this](EEventType Type) {
 				return std::any_of(Events.begin(), Events.end(), [Type](const FEvent& Event) { return Event.Type == Type; });
 			};
 			RULE(Result != EOfferResult::NotAtDoor, "a bag offered at the door was refused as if nobody was there");
+			RULE((Result == EOfferResult::AnswerFirst) == bSomebodyHaggles, "a bag was offered past somebody waiting on an answer, or refused with nobody waiting");
+			if (Result == EOfferResult::AnswerFirst)
+			{
+				RULE(Events.empty(), "an offer that has to wait still made something happen");
+				break;
+			}
 			RULE((Result == EOfferResult::Sold) == Has(EEventType::SaleCompleted) && (Result == EOfferResult::Haggling) == Has(EEventType::HaggleStarted)
 				&& (Result == EOfferResult::WalkedAway) == Has(EEventType::WalkedAway), "the answer to an offered bag doesn't agree with its events");
 			const bool bBroken = !std::isfinite(CallBag.Grams) || CallBag.Grams > MaxBagGrams || CallBag.Grams < SmallestAcceptable(Order.Package);
@@ -1607,7 +1616,7 @@ SIM_TEST("random play, regulars who remember (version 3): tips, credit and bad b
 	EXPECT_TRUE(ValidateSetup(WithMemory()).empty() && WithMemory().Trust.bEnabled, "version one's rules load with version 3's rows, memory on");
 	const FSetup Saved = WithSavings(WithMemory());
 	FTally Total;
-	for (const std::uint64_t Seed : Seeds({ 2, 8, 31, 58 }))
+	for (const std::uint64_t Seed : Seeds({ 2, 22, 24, 47 }))
 	{
 		Total.Add(PlayOne(Seed % 2 == 0 ? WithMemory() : Saved, Hallway("FullDemo"), Seed, OptionsFor(Seed), Seed % 2 == 0 || FUZZ_SELL_SEEDS > 0));
 	}
@@ -1781,13 +1790,18 @@ SIM_TEST("random days in the hallway: routines and visits stay inside their hour
 		}
 
 		// A visit: inside its window, never sooner than AfterMinutes after its cause, on the first day with room.
+		// Inspection papers are the one exception: after today's window they come that day, on the minute.
 		const int Visit = static_cast<int>(Dice.Between(0, static_cast<std::int64_t>(Hall.Visits.size()) - 1));
 		const FVisit& Row = Hall.Visits[static_cast<size_t>(Visit)];
 		const HallwaySim::FMinute Cause = Dice.Between(0, 400 * HallwaySim::MinutesPerDay);
 		const HallwaySim::FMinute Soonest = Cause + Row.AfterMinutes;
 		const HallwaySim::FMinute When = PlanVisit(Hall, Visit, Cause, Seed);
 		Rule(When == PlanVisit(Hall, Visit, Cause, Seed), "the same visit planned twice came at different times");
-		if (When == Never)
+		if (Row.Cause == ECause::InspectionNotice && Soonest > HallwaySim::StartOfDay(HallwaySim::DayOf(Cause)) + Row.ToMinute)
+		{
+			Rule(When == Soonest, "inspection papers ordered after their window didn't come that day");
+		}
+		else if (When == Never)
 		{
 			Rule(Row.bTodayOnly && Soonest > HallwaySim::StartOfDay(HallwaySim::DayOf(Cause)) + Row.ToMinute, "a visit that had room today didn't happen");
 		}

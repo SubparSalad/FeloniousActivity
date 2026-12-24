@@ -6,12 +6,13 @@ Everything for telling people about the game, written ahead of time. **Nothing h
 | --- | --- | --- |
 | [Devlogs](devlogs/README.md) | How the monthly post works, and the first six, drafted | **Post 1, yes,** once you've read it and it sounds like you. The others say what they wait for. |
 | [Calendar](calendar.md) | What to film, post and submit, from now to the public demo | Yes, it starts the week you open Unreal |
+| [Phone game page](phone-game-page.md) | The words and pictures for the browser game's own web page, and for an itch.io page | No. It waits until the game goes public. |
 | [Screenshots and clips](screenshots.md) | Four fixed spots to photograph every week, what else to take in each build week, the store's screenshots, and every file Steam asks for | Yes, from build week 2 |
 | [Trailer](trailer.md) | Three cuts, shot by shot, with a storyboard | No. The first needs build week 22. |
 | [Community](community.md) | Which places to post in and which to skip, when to open a Discord, its rules, and what to say when something goes wrong | The first half, yes. Your own Discord waits for the demo. |
 | [Wishlists and festivals](wishlists.md) | What to do from the store page to launch, which festivals to enter, what costs money | No. It waits for the Steam page. **Nothing to enter in 2027.** |
 | [Press and creator pitch](press-pitch.md) | Short descriptions, a fact sheet, three emails and answers to hard questions | No. It waits for something people can play. |
-| [Logo and store art](logo-and-capsules.md) | The logo (the blinds, picked 23 December 2026) and Steam's pictures, with the three ideas not chosen | No. Three sizes are still to draw. |
+| [Logo and store art](logo-and-capsules.md) | The logo (the blinds, picked 23 December 2026) and Steam's pictures, with the three ideas not chosen | No. Every size is drafted. |
 | [Steam store page](steam-store-page.md) | The page's text, tags, pictures and trailer brief | No. It waits for demo version 2, or stage 4. |
 
 The [marketing plan](https://claude.ai/artifact/8jtiKVuAzsFZWkBs9PPvs7) (private to the project's owner) has the reasons and the goals. Which communities to use is now on the [community page](community.md), with what each one says about AI.

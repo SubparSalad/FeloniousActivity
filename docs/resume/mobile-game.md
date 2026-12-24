@@ -11,4 +11,4 @@
 1. Step 6 needs numbers first: the first customer comes 7.5 minutes in (200 runs); find table values that bring the first sale inside 4.
 2. In a playtest, watch whether a hello is worth coming back for (rent no easier: 0 of 4,000 simulated weeks changed).
 3. Step 5 has not been tried on a real phone.
-**Risk:** the page is near its 1,200 KB budget; it's linked for size (-Os) and leaves table notes out.
+**Risk:** the page is near its 1,200 KB budget; it's linked for size (-Oz since 23 December) and leaves table notes out.
