@@ -1087,6 +1087,56 @@ class TheLadder(Workshop):
         self.assert_says("Row Boss: DT_Unlocks asks for $20,000 saved to get Block, but the rung before moves up at $45,000.", count=1)
 
 
+class PlacesToGrow(Workshop):
+    """DT_GrowSpots, where pots stand and lamps hang, and the lamp's spread in DT_Equipment."""
+
+    SPOTS, GEAR = "Growing/DT_GrowSpots.csv", "Growing/DT_Equipment.csv"
+
+    def test_a_place_is_in_the_closet_or_the_tent(self):
+        self.set_cell(self.SPOTS, "TentHook_One", "Space", "Lamp_GC75")
+        self.assert_says("Row TentHook_One, column Space", "Lamp_GC75 is a Light, not a place to grow in", count=1)
+
+    def test_a_place_is_for_a_pot_or_a_lamp(self):
+        self.set_cell(self.SPOTS, "TentHook_One", "Kind", "Shelf")
+        self.assert_says("Row TentHook_One, column Kind", "Pot or Hook", count=1)
+
+    def test_a_space_has_as_many_pots_as_its_slots(self):
+        self.set_cell(self.GEAR, "GrowTent_2x4", "PlantSlots", "3")
+        self.assert_says("Row GrowTent_2x4, column PlantSlots", "is 3, and DT_GrowSpots has 4 Pot rows for it", count=1)
+
+    def test_a_missing_pot_is_noticed(self):
+        self.replace(self.SPOTS, 'ClosetPot_Left,4,,ClosetSpot,Pot,-28,0,"One pot\'s width left of the middle."\n', "")
+        self.assert_says("Row ClosetSpot, column PlantSlots", "is 3, and DT_GrowSpots has 2 Pot rows for it", count=1)
+
+    def test_two_pots_cant_stand_in_one_place(self):
+        self.set_cell(self.SPOTS, "TentPot_EndLeft", "SideCm", "-14")
+        self.assert_says("Row TentPot_EndLeft, column SideCm", "TentPot_InnerLeft is a pot -14 cm along GrowTent_2x4 already", count=1)
+
+    def test_no_lamp_hangs_where_a_pot_stands(self):
+        self.set_cell(self.SPOTS, "ClosetPot_Left", "LampsHung", "1")
+        self.assert_says("Row ClosetPot_Left, column LampsHung", "Put 0.", count=1)
+
+    def test_a_hook_is_for_a_lamp(self):
+        self.set_cell(self.SPOTS, "ClosetHook_One", "LampsHung", "0")
+        self.assert_says("Row ClosetHook_One, column LampsHung", "a hook is there for a lamp", count=1)
+
+    def test_a_pair_of_lamps_has_two_hooks(self):
+        self.set_cell(self.SPOTS, "ClosetHook_PairLeft", "LampsHung", "1")
+        self.assert_says("ClosetSpot needs two hooks for a pair of lamps, and has 1.", count=1)
+
+    def test_a_pair_of_lamps_has_no_third_hook(self):
+        self.set_cell(self.SPOTS, "TentHook_One", "LampsHung", "2")
+        self.assert_says("GrowTent_2x4 needs two hooks for a pair of lamps, and has 3.", count=1)
+
+    def test_a_lamp_spreads_its_light(self):
+        self.set_cell(self.GEAR, "Lamp_SP100", "LightSpreadPercent", "0")
+        self.assert_says("Row Lamp_SP100, column LightSpreadPercent", "Put 100", count=1)
+
+    def test_only_a_lamp_spreads_light(self):
+        self.set_cell(self.GEAR, "Pot_11L", "LightSpreadPercent", "100")
+        self.assert_says("Row Pot_11L, column LightSpreadPercent", "only a Light spreads light", count=1)
+
+
 class GearThatWears(Workshop):
     """A home repair is cheaper than new and fails sooner, and nothing quits without a sign."""
 

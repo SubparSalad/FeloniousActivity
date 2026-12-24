@@ -110,6 +110,7 @@ bash Tools/package-web.sh
 
 - **The switches** for a counter and ads are in [website.json](website.json), all off. The script writes them into the folder's copy of `online.js`, never into the one in the repository. This repository is public, so whatever you commit in that file can be read by anybody.
 - **The title and the picture for shared links** go in by themselves once `site` in that file has an address. [What they say](../../docs/marketing/phone-game-page.md).
+- **The privacy page** goes in by itself when the counter is on: `privacy.html`, made from [the notice](../../docs/legal/privacy-notice.md#on-its-own-website-with-the-counter-on) with your name (`maker`) and `contact` filled in. Change its words there, and read the page before you upload it.
 - **If it stops,** it says why and what to do, and the folder from last time stays as it was.
 - **Don't add or change files in the upload folder.** The script only replaces a folder whose files are as it left them.
 - **Going public** is your own step: [the order to do it in](../../docs/research/ads-and-visitor-counts.md#your-own-website-the-picked-route).

@@ -1959,7 +1959,7 @@ namespace
 	}
 }
 
-SIM_TEST("the biggest lamp pays over the two plants it's sold for, and pays best for a player who deals with the mites it brings")
+SIM_TEST("the biggest lamp pays over two plants in the tent, and pays best for a player who deals with the mites it brings")
 {
 	for (const char* Name : { "ShortNotice", "QuietNeighbor", "RentParty", "Bagseed" })
 	{

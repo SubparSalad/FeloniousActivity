@@ -20,6 +20,7 @@ on:
       - Tools/package-web.sh
       - docs/marketing/phone-game-page.md
       - docs/marketing/phone-page/head.html
+      - docs/legal/privacy-notice.md
       - docs/mobile-quality.md
       - Tools/prototype/**
       - Tools/playtest/**
@@ -47,6 +48,7 @@ env:
     Tools/package-web.sh
     docs/marketing/phone-game-page.md
     docs/marketing/phone-page/head.html
+    docs/legal/privacy-notice.md
     docs/mobile-quality.md
     Tools/prototype/**
     Tools/playtest/**

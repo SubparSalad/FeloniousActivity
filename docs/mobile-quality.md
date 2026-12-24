@@ -43,7 +43,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | Area | Lines | Pass | Fail | Not measured | In a sentence |
 | --- | --- | --- | --- | --- | --- |
 | [Art and light](#art-and-light) | 8 | 0 | 8 | | Flat shapes. The closet's lamp is the only light |
-| [Movement](#movement) | 8 | 2 | 6 | | Cards slide in and out, and the people at the door breathe and blink. The empty rooms stand still |
+| [Movement](#movement) | 8 | 2 | 6 | | Everything you do moves something, and the people at the door breathe and blink. The empty rooms stand still |
 | [Touch](#touch) | 5 | 3 | 2 | | Fast, and everything gives way under your finger. Some buttons are too small |
 | [Sound and music](#sound-and-music) | 7 | 7 | 0 | | Real sounds, loud enough, each place has its own, and there is music. Nobody has judged it by ear on a phone yet |
 | [Interface and type](#interface-and-type) | 8 | 0 | 7 | 1 | Tidy, but a web form's look, and too many sizes |
@@ -253,7 +253,7 @@ Measured at 23:35 UTC on 23 December, on `main` (commit `b358271`) with the two 
 | | Job | Its files | Done when | Can start |
 | --- | --- | --- | --- | --- |
 | 1 | **Spread the new look, scene by scene.** Help for the graphics job, which holds up the most lines: ten | One scene and one new stylesheet each: `door.js`, `table.js` with `station.js`, `bed.js`, the title | A1 to A5, A7, A8, M1, M7 and M8 pass on that scene, inside the limits | When the closet's pull request has merged and its rules are in the style guide. Then up to four at once |
-| 2 | **Make everything answer a touch** | New: `motion.css`, `motion.js`. And `juice.js` | T1 and M4 pass: 40 of 40 look pressed, and no card, panel, page, toast or message pops. M3 for everything outside the scenes | **Done on 24 December,** but for the end-of-day card and the rent, which are part of the big moments |
+| 2 | **Make everything answer a touch** | New: `motion.css`, `motion.js`, `moments.js`. And `juice.js` | T1, M3 and M4 pass: 40 of 40 look pressed, 40 of 40 move something, and no card, panel, page, toast or message pops | **Done on 24 December.** The end-of-day card, the rent and the eviction move by `moments.js`; their pictures and sounds are job 6 |
 | 3 | **Give the game its sound** | `sound.js`, `samples.js`, `sound-picks.js`, `handsounds.js`, `sounds/`, `listen/`, and a new `music/` | S1 to S7 pass, measured by a script. The music is in `music/`, loads last, has its switch in Settings, and is skipped on a phone that says it's saving data | Running |
 | 4 | **One command that scores this page** | `build/quality.mjs` and the files in `build/quality/` | It prints pass or fail for every line a machine can judge, and the daily play runs it | Done on 24 December: [how to run it](#how-the-score-was-taken) |
 | 5 | **One interface kit** | New: `kit.css` and a `fonts/` folder. Then `settings.js`, `sliders.js`, `book.js`, `about.js` | U1 to U7, X1 and X5 pass at all three sizes | Now. Pull request 284 has merged |
