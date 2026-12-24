@@ -706,8 +706,8 @@ design = ["docs/mechanics/16-the-price-at-the-door.md"]
 numbers = ["Data/Economy/DT_HaggleReasons.csv", "Data/Economy/DT_HaggleRules.csv"]
 code = ["Economy"]
 tests = ["HaggleTests.cpp", "HagglePushTests.cpp", "HaggleSaveTests.cpp"]
-next = "Pushes on the browser game's screen with three answers"
-short = "The rules, the lines and the save are built, behind a switch that is off"
+next = "Two prices for a bag that is off, picked as you hand it over"
+short = "Customers push at the door in the browser game, with three ways to answer"
 
 [[system]]
 name = "Offering less by text"
