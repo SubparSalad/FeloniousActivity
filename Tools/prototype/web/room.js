@@ -264,7 +264,9 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       const holds = thing.mode === 'hold' && chip.kind === 'go';
       if (holds) width += size * 1.5;
       const wantX = Math.max(4, Math.min(SCENE_W - width - 4, cx - width / 2));
-      const wantY = Math.max(4, Math.min(cy, SCENE_H) - height); // the bar for what you hold has its own room below
+      // A chip stands on its spot and grows upward, or hangs under `chipUnder` and grows downward.
+      // The bar for what you hold has its own room below.
+      const wantY = Math.max(4, thing.chipUnder ? Math.min(thing.chipUnder, SCENE_H - height) : Math.min(cy, SCENE_H) - height);
       // A moved hint doesn't go further under the goal strip or the bar than its own spot is.
       const [left, top] = placeChip([wantX, wantY, width, height], hits, [...boxes.values()], {
         left: 4, right: SCENE_W - 4, top: Math.min(wantY, edges.top), bottom: Math.max(wantY + height, edges.bottom),
@@ -346,7 +348,8 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
         if (gapX >= gapY) padX = Math.min(padX, Math.max(0, gapX / 2));
         else padY = Math.min(padY, Math.max(0, gapY / 2));
       }
-      set(area, { x: x - padX, y: y - padY, width: w + padX * 2, height: h + padY * 2 });
+      const above = thing.chipUnder ? 0 : padY; // what hangs under a line takes no touch from above it
+      set(area, { x: x - padX, y: y - above, width: w + padX * 2, height: h + above + padY });
     }
   }
 
