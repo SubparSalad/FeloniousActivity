@@ -2,6 +2,10 @@
    over the whole screen for the rent and the first sale. Only translate, scale, rotate and opacity
    move. The classes start with "bm-" and no other stylesheet knows them. */
 
+:root {
+  --bigmoments: 1; /* how bigmoments.js knows that these styles have come */
+}
+
 .bm-art,
 .bm-moment {
   position: absolute;

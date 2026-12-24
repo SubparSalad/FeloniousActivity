@@ -34,6 +34,7 @@ export const soldOrders = (view) => (view?.phone?.threads || [])
 const OWN_SOLD = 'fa.ownSale'; // the moment for your own bud has been shown (about.js tells of it)
 const WIDE = 720;              // every picture's shape
 const HIGH = 1560;
+const SALE_BEAT_MS = 900;      // the cash lands inside a second of a sale, and the scene follows it
 
 const url = (file) => new URL(`./pictures/${file}`, import.meta.url).href;
 const place = ({ x, y, w, h }) => `left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
@@ -46,12 +47,14 @@ export function startBigMoments({ moves, later, watch, HEAVY }) {
   let lists = null;          // { room, hall }, once they and the stylesheet are here
   const here = new Set();    // the moments whose pictures have arrived
   let up = null;             // the moment over the screen right now: { close }
-  let afterTrim = false;     // a harvest was just trimmed: the close look that follows is its reveal
+  let beforeTrim = null;     // while a plant is trimmed: the harvests that were there already
   let sales = null;          // the sales counted so far
 
   async function fetchAll() {
     try {
       const [room, hall] = await Promise.all([import('./pictures/moments-room.js'), import('./pictures/moments-hall.js'), styles('bigmoments.css')]);
+      // A stylesheet that failed to come would leave the pictures lying in the page: play as before.
+      if (!getComputedStyle(document.documentElement).getPropertyValue('--bigmoments')) return;
       lists = { room: room.default, hall: hall.default };
     } catch { return; }
     const { room: { night, sale }, hall: { rent, evicted } } = lists;
@@ -62,7 +65,10 @@ export function startBigMoments({ moves, later, watch, HEAVY }) {
       evicted: [evicted.plate, evicted.off, evicted.open],
     };
     for (const [name, all] of Object.entries(files)) {
-      Promise.all(all.map((file) => Object.assign(new Image(), { src: url(file) }).decode())).then(() => here.add(name), () => {});
+      Promise.all(all.map((file) => Object.assign(new Image(), { src: url(file) }).decode())).then(() => {
+        here.add(name);
+        if (name === 'rent') document.documentElement.dataset.rentScene = 'here'; // soundscene.js times the rent by it
+      }, () => {});
     }
   }
   // Not at once: the closet's own pictures come first.
@@ -104,11 +110,13 @@ export function startBigMoments({ moves, later, watch, HEAVY }) {
     // The picture goes with its screen: when something else is in front, it fades out and goes.
     let gone = false;
     const leave = () => {
-      if (gone || (screen.isConnected && !screen.classList.contains('leaving'))) return;
+      // motion.js moves a screen that is on its way out into a wrapper, so it is no longer in its panel.
+      if (gone || screen.parentNode === host) return;
       gone = true;
+      behind.delete(screen); // a screen that comes straight back gets a picture of its own
       sized.disconnect();
       const fade = art.animate && !calm() ? art.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }) : null;
-      const remove = () => { art.remove(); behind.delete(screen); };
+      const remove = () => art.remove();
       if (fade) fade.finished.then(remove, remove); else remove();
     };
     watch(host, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }, leave);
@@ -212,20 +220,22 @@ export function startBigMoments({ moves, later, watch, HEAVY }) {
       sized.disconnect();
       if (up === handle) up = null;
       if (then) then(); // the card beneath is staged while this one fades
+      if (held?.isConnected) held.focus?.({ preventScroll: true });
       const remove = () => node.remove();
-      if (!node.animate || calm()) { remove(); return; }
-      node.style.pointerEvents = 'none';
+      // It goes on taking taps while it fades, so that a double tap does not press what is beneath.
+      if (!node.animate || calm()) { node.style.opacity = '0'; setTimeout(remove, 260); return; }
       node.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished.then(remove, remove);
     };
     const keys = (event) => {
       if (!['Escape', 'Enter', ' '].includes(event.key)) return;
       event.preventDefault();
       event.stopPropagation();
-      close();
+      if (!event.repeat) close(); // a key held since before the scene came up does not end it
     };
     const timer = setTimeout(close, holdMs);
     node.addEventListener('click', close);
     addEventListener('keydown', keys, true);
+    const held = document.activeElement; // "Wake up" or "Done": the keyboard goes back to it
     node.focus({ preventScroll: true });
     const handle = { close, node };
     up = handle;
@@ -318,7 +328,10 @@ export function startBigMoments({ moves, later, watch, HEAVY }) {
       });
       if (!kind || view()?.phase !== 'awake') return;
       const line = receipt.querySelector('strong')?.textContent || '';
-      if (sale(kind, line) && kind === 'own') store.write(OWN_SOLD, true);
+      // The receipt and the cash are seen to land first. Then the scene.
+      setTimeout(() => {
+        if (view()?.phase === 'awake' && sale(kind, line) && kind === 'own') store.write(OWN_SOLD, true);
+      }, SALE_BEAT_MS);
     });
   }
 
@@ -352,7 +365,7 @@ export function startBigMoments({ moves, later, watch, HEAVY }) {
   function harvest(screen) {
     const panel = screen.querySelector('.bud-panel');
     const drawing = panel?.querySelector('svg');
-    if (!drawing || view()?.book?.earned?.includes('FromScratch')) return;
+    if (!lists || !drawing || view()?.book?.earned?.includes('FromScratch')) return;
     const enter = () => {
       if (calm()) return;
       later(panel, [{ opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1 }], 600, 0, 'cubic-bezier(0.2, 0.7, 0.2, 1)');
@@ -371,12 +384,16 @@ export function startBigMoments({ moves, later, watch, HEAVY }) {
     rise(node.querySelector('.bm-sub'), 1050);
   }
 
-  // Every screen that comes up is told of here, so that a harvest can be told from a sale's close look.
+  const harvests = () => (view()?.trays || []).filter((tray) => tray.kind === 'harvest').map((tray) => tray.key);
+
+  // Every screen that comes up is told of here, so that a harvest can be told from any other close look.
   function screenUp(screen) {
-    if (screen.classList.contains('trim')) { afterTrim = true; return; }
-    if (screen.classList.contains('bud') && afterTrim) { harvest(screen); landing = true; }
-    else landing = false;
-    afterTrim = false;
+    if (screen.classList.contains('trim')) { beforeTrim = harvests(); return; }
+    // Only a harvest that is new: a trim that was stopped halfway leaves none.
+    const cut = screen.classList.contains('bud') && beforeTrim !== null && harvests().some((key) => !beforeTrim.includes(key));
+    if (cut) harvest(screen);
+    landing = cut;
+    if (screen.classList.contains('bud')) beforeTrim = null; // the naming card may come first
   }
 
   // The buds you cut go to the table, where they are weighed: they fly to its tab.
