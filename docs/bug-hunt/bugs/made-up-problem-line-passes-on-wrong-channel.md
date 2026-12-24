@@ -3,6 +3,7 @@ The dialogue check (`Tools/story.py`) passed a line about a plant problem that d
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: tools
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/417
 Commit: e0156a35ba82
 Title: A made-up plant problem passed the dialogue check on the wrong channel
 Page: checks-and-scripts
