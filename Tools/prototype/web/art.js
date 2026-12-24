@@ -98,8 +98,10 @@ export function baggies(left) {
 // whether it came out light is for the customer to find out.
 export function bag(product, sizeName, scale = 1, grade = '') {
   const lines = labelLines(product);
-  const fontSize = Math.min(lines.length > 1 ? 5.8 : 7.2, 64 / Math.max(1, ...lines.map((line) => line.length))).toFixed(1);
-  const baselines = lines.length > 1 ? [-17.8, -12] : [-15.5];
+  // The name is in Ash's hand (--hand, web/kit.css), whose letters are narrower and lower than the
+  // game's own, so it is written larger than the size below it.
+  const fontSize = Math.min(lines.length > 1 ? 7.6 : 10.4, 83 / Math.max(1, ...lines.map((line) => line.length))).toFixed(1);
+  const baselines = lines.length > 1 ? [-18, -12] : [-15.6];
   // Its grade, when the harvest has one, as a tag over the seal.
   const tag = grade ? `<rect x="-21" y="-60" width="42" height="13" rx="3" fill="#101215" stroke="#f3f1ec"/><text x="0" y="-50.2" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f3f1ec">${escapeHtml(grade.toUpperCase())}</text>` : '';
   return `<g transform="scale(${scale})">
@@ -107,8 +109,8 @@ export function bag(product, sizeName, scale = 1, grade = '') {
     <rect x="-22" y="-54" width="44" height="7" rx="1.5" fill="#c4ced9"/>
     <g transform="translate(0 -29)">${buds(7, 32, 11, 11, 5)}</g>
     <rect x="-19" y="-24" width="38" height="20" rx="1.5" fill="#eee7d8" stroke="#c9bfa7" stroke-width="0.8"/>
-    ${lines.map((line, i) => `<text x="0" y="${baselines[i]}" text-anchor="middle" font-size="${fontSize}" font-weight="700" fill="#26221c">${escapeHtml(line)}</text>`).join('')}
-    <text x="0" y="${lines.length > 1 ? -6 : -7.5}" text-anchor="middle" font-size="${lines.length > 1 ? 5.8 : 6.6}" fill="#5b5245">${escapeHtml(capital(sizeName))}</text>${tag}</g>`;
+    ${lines.map((line, i) => `<text x="0" y="${baselines[i]}" text-anchor="middle" font-size="${fontSize}" fill="#26221c" style="font-family: var(--hand)">${escapeHtml(line)}</text>`).join('')}
+    <text x="0" y="${lines.length > 1 ? -5.6 : -7.5}" text-anchor="middle" font-size="${lines.length > 1 ? 5.8 : 6.6}" fill="#5b5245">${escapeHtml(capital(sizeName))}</text>${tag}</g>`;
 }
 
 export function phone(lit, time = '') {

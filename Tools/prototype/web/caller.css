@@ -26,7 +26,7 @@
   top: 88px;
   width: 68px;
   text-align: center;
-  font: 700 12px/1 Georgia, serif;
+  font: 700 12px/1 var(--ui);
   letter-spacing: 1px;
   color: #a08c5c;
 }

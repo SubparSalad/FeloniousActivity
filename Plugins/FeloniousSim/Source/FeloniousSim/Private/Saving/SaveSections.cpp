@@ -12,6 +12,7 @@
 #include "Saving/AwaySaveSections.h"
 #include "Saving/BankSaveSections.h"
 #include "Saving/BrickSaveSections.h"
+#include "Saving/BulkBuyerSaveSections.h"
 #include "Saving/CaseSaveSections.h"
 #include "Saving/CrewSaveSections.h"
 #include "Saving/CrossBookSave.h"
@@ -789,6 +790,8 @@ namespace SaveSim
 			return BankVersion;
 		case Section::Bricks:
 			return BricksVersion;
+		case Section::BulkBuyer:
+			return BulkBuyerVersion;
 		case Section::Heat:
 			return HeatVersion;
 		case Section::Player:

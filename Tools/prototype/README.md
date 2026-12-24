@@ -53,7 +53,27 @@ Why these numbers, what was measured and what to watch for when you play: [the p
 
 ## Kept quick on old phones
 
-`bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails for three things only, all about the start: when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (1.6 Mbps with 150 ms waits, a processor four times slower, as headless Chrome plays it), and when a file that has to wait for the first touch is asked for before the title. Those files are the `music/` folder, the `closeups/` folder and the rendered places listed in [first-touch.mjs](build/first-touch.mjs). What loads after the first touch has no limit: the check only prints it, on lines that start with `SIZE`. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
+`bash Tools/test-prototype.sh` ends by weighing the built page, and GitHub runs it too. It fails for four things only, all about the start: when what a phone downloads before the title screen passes 450 KB zipped, when the title takes over 4 s on a slow phone (1.6 Mbps with 150 ms waits, a processor four times slower, as headless Chrome plays it), when a file that has to wait for the first touch is asked for before the title, and when a [font](#the-fonts) is asked for before the title that the title doesn't need. The files that wait are the `music/` folder, the `closeups/` folder and the rendered places listed in [first-touch.mjs](build/first-touch.mjs). What loads after the first touch has no limit: the check only prints it, on lines that start with `SIZE`. The budgets are at the top of [budget.mjs](build/budget.mjs). Recordings are fetched at the first touch, and a drawing that keeps moving should move with `transform` or `opacity`, not be rebuilt: rebuilding is what drains an old phone.
+
+## The fonts
+
+The page brings the [style guide's three fonts](../../docs/visual-style.md#fonts), so it looks the same on every phone. They are in [`web/fonts/`](web/fonts/), each with its license beside it, and the first lines of [`web/kit.css`](web/kit.css) tell the browser about them. A screen asks for one by its name in the style sheet: `var(--ui)` is Inter, the game's own voice; `var(--mono)` is JetBrains Mono, the landlord and the machines; `var(--hand)` is Caveat Brush, Ash's handwriting, which has one weight.
+
+| File | What is in it | When a phone fetches it |
+| --- | --- | --- |
+| `inter.woff2` | Inter in every weight from 400 to 900: the letters and signs of an English keyboard, and the game's own marks | With the start |
+| `inter-italic.woff2` | The slanted Inter, the same letters | With the start, for the title's tagline |
+| `inter-more.woff2`, `inter-italic-more.woff2` | Inter's letters with accents and its rarer signs, upright and slanted | When such a letter first shows, in a strain's name for one |
+| `jetbrains-mono-regular.woff2`, `jetbrains-mono-bold.woff2` | JetBrains Mono, all its Latin letters | When a text from the landlord or a readout first shows |
+| `caveat-brush.woff2`, `caveat-brush-more.woff2` | The handwriting, split the way Inter is | When a bag or a jar's label first shows |
+
+**They are made, not typed.** `python3 Tools/prototype/build/make-fonts.py` cuts them from the whole fonts in [`SourceArt/UI/Fonts/`](../../SourceArt/UI/Fonts/) and writes the list beside them, `fonts/fonts.json`, and the rules in `kit.css`. It needs the real fonts (`git lfs pull`) and fontTools (`sudo pacman -S python-fonttools python-brotli`), and two runs give the same bytes. `python3 Tools/prototype/build/make-fonts.py --check` needs neither: it says whether the folder still holds what the list describes, and the tests run it.
+
+**A build without `git lfs pull` has no fonts.** Git LFS leaves a few lines of text in each font's place. The page can't read those, and it writes in whatever font the phone has without a word, so the page looks right on a PC that has Inter installed. The build's last lines count the fonts, sounds and other files that were never downloaded: read them before a build goes anywhere.
+
+**A new sign in the game's words,** such as another arrow: add it to `GAME_MARKS` at the top of the script, run the script and commit what it wrote. A letter with an accent is in the "more" files already. A sign that no file holds is drawn in the phone's own font, which looks out of place.
+
+**The title's two fonts stay small,** because every player waits for them: 118 letters and signs, 28.6 KB together. The size check fails when the page asks for any other font before the title, and `build/fonts.test.mjs` fails when the two pass 32 KB.
 
 ## Friends in one room (two windows so far)
 
@@ -108,7 +128,7 @@ git lfs pull
 bash Tools/package-web.sh
 ```
 
-`git lfs pull` fetches the sounds and pictures, which the folder can't do without. The folder is `Saved/Prototype/upload`, and the script ends by saying what is in it and what to do next. To get a zip for itch.io as well, add `--zip`.
+`git lfs pull` fetches the sounds, pictures and fonts, which the folder can't do without. The folder is `Saved/Prototype/upload`, and the script ends by saying what is in it and what to do next. To get a zip for itch.io as well, add `--zip`.
 
 - **The switches** for a counter and ads are in [website.json](website.json), all off. The script writes them into the folder's copy of `online.js`, never into the one in the repository. This repository is public, so whatever you commit in that file can be read by anybody.
 - **The title and the picture for shared links** go in by themselves once `site` in that file has an address. [What they say](../../docs/marketing/phone-game-page.md).
@@ -151,7 +171,7 @@ A few numbers have no column in the game's tables, because they belong to this p
 | Part | Folder | What it is |
 | --- | --- | --- |
 | The game core | `core/` | A one-player server in C++ around the simulation: the clock, the pot and the lamp, the trays, the scale and the bags, the phone, the door, the jar, sleep, saves and the session log. `core/core.js` is the thin JavaScript side of it: it finishes the sentences and keeps the save and the logs in the browser. |
-| The screens | `web/` | The touch page: plain HTML, CSS and JavaScript, drawn in code. It shows what the core says and sends what the player does. It never changes a number itself. [`web/closeups/`](web/closeups/README.md) holds the close-up drawings for the coming slices, not in the game yet. |
+| The screens | `web/` | The touch page: plain HTML, CSS and JavaScript, drawn in code, with [its own fonts](#the-fonts). It shows what the core says and sends what the player does. It never changes a number itself. [`web/closeups/`](web/closeups/README.md) holds the close-up drawings for the coming slices, not in the game yet. |
 | The build and its test | `build/` | The scripts behind `Tools/build-prototype.sh` and `Tools/test-prototype.sh`. `page-tables.py` picks the tables a phone downloads: those the code names, without the story lines and achievements of later versions. |
 
 **Which rules a run plays by.** `Presets` in `core/World.h` lists the rows of `DT_GameRules` the page can play, and `NewRunPreset` the one a new run gets. A save keeps the row it was started with, so changing what new runs play never changes a run somebody is in the middle of. What a bud tells about itself is worked out in the simulation (`Day/BudStory.h`), put into words in `core/BudTalk.cpp`, and drawn by `web/bud.js` (the close look) and `web/receipt.js` (the door).

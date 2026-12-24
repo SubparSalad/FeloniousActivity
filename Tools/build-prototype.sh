@@ -66,6 +66,7 @@ done
 
 # Only now touch the folder, so a build that failed leaves the last good one alone.
 mkdir -p "$OUT"
+rm -rf "$OUT/parts" # a part that was renamed or removed must not stay in the list
 if [[ -d "$REPO_ROOT/Tools/prototype/web" ]]; then
   cp -r "$REPO_ROOT/Tools/prototype/web/." "$OUT/"
 else
@@ -77,6 +78,10 @@ rm -f "$OUT"/line.js "$OUT"/line.css "$OUT"/jars.js "$OUT"/jars.css "$OUT"/hands
 cp "$CORE"/*.js "$MADE"/*.mjs "$OUT/"
 # The page that walks through a playtest, which the PC's report uses too.
 cp "$REPO_ROOT/Tools/playtest/walk/walk.js" "$REPO_ROOT/Tools/playtest/walk/walk.css" "$OUT/"
+# The list of the screens and features that plug themselves in (web/registry.js).
+if [[ -d "$OUT/parts" ]]; then
+  python3 "$REPO_ROOT/Tools/prototype/build/parts.py" "$OUT"
+fi
 # A phone is told about every script at once, instead of finding each after the last.
 if [[ -f "$OUT/index.html" ]]; then
   python3 "$REPO_ROOT/Tools/prototype/build/preload.py" "$OUT"
@@ -85,20 +90,8 @@ echo
 echo "Built $OUT:"
 (cd "$OUT" && du -h --apparent-size -- *.mjs core.js numbers.js | sed 's/^/  /')
 
-# Sounds come through Git LFS. Where they weren't fetched, each is a small text file in place of
-# the sound, which no browser can play. Said last, where it is seen, and only as a warning:
-# GitHub's checks build without the sounds.
-POINTERS=0
-for Sound in "$OUT"/sounds/*; do
-  First=""
-  if [[ -f "$Sound" ]]; then
-    IFS= read -r -n 23 First < "$Sound" || true
-  fi
-  if [[ "$First" == "version https://git-lfs" ]]; then
-    POINTERS=$((POINTERS + 1))
-  fi
-done
-if ((POINTERS > 0)); then
-  echo >&2
-  echo "WARNING: $POINTERS of the sounds were never downloaded, so this page plays made-up tones in their place. To get them, run: git lfs pull  (then build again)" >&2
-fi
+# Sounds, pictures, music and fonts come through Git LFS. Where they weren't fetched, each is a
+# small text file in place of the real one: no browser can play it, and the page quietly writes in
+# the phone's own font. Said last, where it is seen, and only as a warning: GitHub's checks build
+# without them.
+python3 "$REPO_ROOT/Tools/prototype/build/never-downloaded.py" "$OUT"

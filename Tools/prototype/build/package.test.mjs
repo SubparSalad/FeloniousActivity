@@ -127,6 +127,10 @@ check(said.includes(`${NOT_YET}counter, adSpot, ageQuestion`), `It didn't say wh
 writeFileSync(mainFile, `import { createCounter } from './count.js';\n${readFileSync(mainFile, 'utf8')}`);
 said = works(['--from', unwired, '--values', valuesFile(FULL), asleep]);
 check(said.includes(`${NOT_YET}adSpot, ageQuestion`), `It still says the counter does nothing:\n${said}`);
+mkdirSync(join(unwired, 'parts'), { recursive: true });
+writeFileSync(join(unwired, 'parts', 'ads.js'), "import { createAdSpot } from '../adspot.js';\n");
+said = works(['--from', unwired, '--values', valuesFile(FULL), asleep]);
+check(said.includes(`${NOT_YET}ageQuestion`) && !said.includes(`${NOT_YET}adSpot`), `A file in parts/ didn't count as putting the ad spot in:\n${said}`);
 said = works(['--from', unwired, '--values', valuesFile(OFF), asleep]);
 check(!said.includes(NOT_YET), `It talks about switches that are off:\n${said}`);
 console.log('  ✓ It says which switches are on but not in the game yet');

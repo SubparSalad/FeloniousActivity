@@ -32,9 +32,11 @@
 #include "Custody/CustodyPast.h"
 #include "Day/BudStory.h"
 #include "Day/DayModel.h"
+#include "Economy/BiggerBags.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
 #include "Economy/Haggle.h"
+#include "Economy/OfferLess.h"
 #include "Economy/PreRolls.h"
 #include "Economy/RegularsModel.h"
 #include "Gear/GearModel.h"
@@ -355,6 +357,11 @@ NOT_SAVED(HaggleSim::FPush, HandedOver, bPushes, Reason, bTrue, Offer, WalkPush)
 NOT_SAVED(HaggleSim::FHandover, HandedOver, OrderedGrams, UsualGrams, ChargedGrams, TrueGrams, ToleranceGrams, bSawItWasThin, bPaidWhatItWeighs, bLetThemHaveIt, bReasonWasTrue,
 	bTurnedDownExtra)
 NOT_SAVED(HaggleSim::FAftermath, HandedOver, bFoundOutAtHome, Urge, ExtraWantUsed, ThinBag)
+NOT_SAVED(OfferLessSim::FPerson, FromTables)
+NOT_SAVED(BiggerBagSim::FRules, FromTables)
+NOT_SAVED(BiggerBagSim::FPerson, FromTables)
+NOT_SAVED(BiggerBagSim::FState, "nothing keeps one yet. Saved later, when the rule is hung onto the selling model: one on each regular, as step PC6 of the save plan has it", Package, FairBags)
+NOT_SAVED(BiggerBagSim::FStep, HandedOver, State, bSteppedUp)
 NOT_SAVED(PreRollSim::FRules, FromTables)
 NOT_SAVED(PreRollSim::FData, FromTables)
 NOT_SAVED(LaunderingSim::FLaws, FromTables)

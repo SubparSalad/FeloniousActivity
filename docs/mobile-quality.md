@@ -7,8 +7,8 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | | |
 | --- | --- |
 | **Fits** | The [browser prototype](../Tools/prototype/README.md) as a phone game. How it *plays* is on [its own page](mobile-game.md). This page is about how finished it is |
-| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **28 pass**. The plan. Nothing in the game changed with this page |
-| **What doesn't** | 46 lines fail, and 5 were never measured |
+| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **29 pass**. The plan. Nothing in the game changed with this page |
+| **What doesn't** | 45 lines fail, and 5 were never measured |
 | **Not here** | The Unreal demo, and the rules of the game |
 
 ## The short version
@@ -46,14 +46,14 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | [Movement](#movement) | 8 | 3 | 5 | | Everything you do moves something, and the people at the door breathe and blink. The empty rooms stand still |
 | [Touch](#touch) | 5 | 3 | 2 | | Fast, and everything gives way under your finger. Some buttons are too small |
 | [Sound and music](#sound-and-music) | 7 | 7 | 0 | | Real sounds, loud enough, each place has its own, and there is music. Nobody has judged it by ear on a phone yet |
-| [Interface and type](#interface-and-type) | 8 | 0 | 7 | 1 | Tidy, but a web form's look, and too many sizes |
+| [Interface and type](#interface-and-type) | 8 | 1 | 6 | 1 | Its own three fonts now. Still a web form's look, and too many sizes |
 | [The first minute](#the-first-minute) | 6 | 4 | 2 | | Starts at once, and the first sale comes in about three minutes. The quiet stretches are too long |
 | [Pacing and rewards](#pacing-and-rewards) | 7 | 2 | 5 | | Fair and clear. The big moments are small |
 | [Loading and speed](#loading-and-speed) | 8 | 4 | 3 | 1 | A quick start. Some moments still hold the page up |
 | [Saves and offline](#saves-and-offline) | 7 | 3 | 4 | | Safe on Android. An iPhone forgets |
 | [Access](#access) | 7 | 2 | 3 | 2 | Good settings. The largest text cuts things off, and two sounds have no words |
 | [No rough edges](#no-rough-edges) | 8 | 0 | 7 | 1 | Testers' words show, hints cover buttons, and the Back button isn't handled |
-| **All** | **79** | **28** | **46** | **5** | |
+| **All** | **79** | **29** | **45** | **5** | |
 
 ## The checklist
 
@@ -109,7 +109,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 
 | | Passes when | Today |
 | --- | --- | --- |
-| U1 | **The [style guide's three fonts](visual-style.md#fonts) come with the game,** not left to the phone | **Fail.** 0 of 3 fonts come with the game. Left to the phone: Inter, JetBrains Mono, Caveat Brush. |
+| U1 | **The [style guide's three fonts](visual-style.md#fonts) come with the game,** not left to the phone | **Pass** since 24 December. Inter, JetBrains Mono and Caveat Brush are in the page, cut down to the letters the game uses: 151 KB in eight files. A phone fetches two of them with the start, 28.6 KB, and the others when a screen first shows their letters. Played through 38 screens at three sizes and two text sizes, every letter was drawn by one of the three, and the name on a bag and the label off a jar are in Ash's hand. Seen in headless Chrome, not on a phone. The jars' close-ups and the door number asked for the phone's own fonts until a test was written that lets no screen name one |
 | U2 | **Few sizes, few shapes.** About five text sizes, four corner roundings and three kinds of button (*ours*) | **Fail.** 16 text sizes on cards and panels, 10 in drawings, 11 corner roundings and 13 looks of button, where about 5, 4 and 3 are wanted. |
 | U3 | **Nothing under 11 px,** body text 16 to 17, and **Text size** enlarges everything | **Fail.** 11 texts under 11 px ("Plumber's" 3.9, "Choice" 3.9 and more), Text size leaves 16 no bigger ("Plumber's", "Choice" and more). |
 | U4 | **Readable contrast.** Text is 4.5 to 1 against what's really behind it, or 3 to 1 when large | **Fail.** 2 texts too faint: "4A" 1.6 at a caller, a bag in hand, "BAGGIES" 3.7 at the table on day 1. |
@@ -212,22 +212,24 @@ Not found, so not claimed: what a sound designer charges for each sound, a licen
 
 ## The old-phone limits
 
-Only the start has limits. **There is no total limit:** at 21:15 UTC on 23 December 2026 the owner picked "No total limit, keep fast start", which replaces the "up to about 7 MB" from earlier that day. [The size check](../Tools/prototype/build/budget.mjs) fails for three things, all about the start, and GitHub runs it on every pull request. Two of them are these limits:
+Only the start has limits. **There is no total limit:** at 21:15 UTC on 23 December 2026 the owner picked "No total limit, keep fast start", which replaces the "up to about 7 MB" from earlier that day. [The size check](../Tools/prototype/build/budget.mjs) fails for four things, all about the start, and GitHub runs it on every pull request. Two of them are these limits:
 
 | Limit | Today | Left | Will the plan fit? |
 | --- | --- | --- | --- |
-| 450 KB before the title, zipped | 371 | 79 | **Yes for Inter (47 KB), and a lit picture behind the title fits with it only if it stays under 32 KB.** The start was 421 KB on `main` until two steps of [job 10](#new-jobs-most-noticeable-first) took 50 off. It grows with every script that `main.js` brings in at its top, whether the first minutes use it or not: by 36 KB in the hour and a half after the first score. So job 10 goes on |
-| The title in 4 seconds | 2.6 | 1.4 | **Yes** |
+| 450 KB before the title, zipped | 426 | 24 | **Only just.** The fonts are in and cost 28.6 KB, where the plan had kept 47 for Inter alone. But the start was 396 KB without them: it grew by 25 KB in two hours from 371, where two steps of [job 10](#new-jobs-most-noticeable-first) had brought it from 421. It grows with every script that `main.js` brings in at its top and every line the game's core carries, whether the first minutes use it or not. So job 10 goes on, and a job that adds to the start measures it first |
+| The title in 4 seconds | 2.8 | 1.2 | **Yes.** The fonts added 0.2 |
 
 The third is a rule, not a size: **what waits for the first touch may not be asked for before the title.** That is the `music/` folder, the `closeups/` folder and the rendered places listed in [`first-touch.mjs`](../Tools/prototype/build/first-touch.mjs), however little they weigh.
 
-**Pictures, sounds, fonts and music have no limit.** The check only prints their size and how long the slow phone takes to fetch them, on lines that start with `SIZE`. Today pictures, sounds and fonts are 1,373 KB, of which the sounds are 1,062, and that phone fetches them in about 7 seconds while you play. The music is 1,595 KB, which would take it 8 seconds more: four pieces of about 50 seconds, and a phone fetches only the ones it comes to.
+The fourth is a rule too: **only the title's fonts may be asked for before the title.** A browser fetches a whole font for the first letter drawn in it, so one word in the handwriting on the title screen would cost every player 44 KB. The list beside the fonts, [`fonts.json`](../Tools/prototype/web/fonts/fonts.json), says which ones the title needs, and the check fails for any other.
 
-Measured at 23:35 UTC on 23 December, on `main` (commit `b358271`) with the two changes to the start that came with this version: the bud's close-up drawing is fetched at the first touch, and the game's core is built smaller.
+**Pictures, sounds, fonts and music have no limit.** The check only prints their size and how long the slow phone takes to fetch them, on lines that start with `SIZE`. Today pictures, sounds and fonts are 3,461 KB, and that phone fetches them in about 18 seconds while you play: the pictures of the people at the door and of the places are 2,226 KB, the sounds 1,071 and the fonts 164 with their licenses. The music is 1,595 KB, which would take it 8 seconds more: four pieces of about 50 seconds, and a phone fetches only the ones it comes to.
+
+Measured at 01:30 UTC on 24 December, on `main` (commit `add7015`) with the fonts. The 371 KB before it was measured at 23:35 UTC on 23 December (commit `b358271`), with the two changes to the start that came with that version: the bud's close-up drawing is fetched at the first touch, and the game's core is built smaller.
 
 **"Before the title" means before the first touch.** The check counts every file the page asks for by itself, until it has been quiet for a second after the title is up. So a new file stays out of the start only when the page asks for it at a touch, as it does with the recordings. A script that `main.js` brings in at its top is in the start. So is anything fetched the moment the title is up. The bud's close-up drawing was, at 15.6 KB with its kit. It is now fetched at the first touch, which took 15 KB off the start. The check lists every file of the start on its line "All of them".
 
-**What it costs a slow phone.** The test phone downloads 200 KB a second. Nothing changes before the title. After it, the plan's estimate of about 2.5 MB of pictures, sounds and fonts takes 13 seconds to arrive while you already play, the first room first. That is rooms and things 1.1 MB and people 0.5 MB (the graphics job's own split), fonts 0.13 MB (measured) and sounds about 0.8 MB (an estimate: the 40 actions with their takes at today's average of 6.5 KB a clip, and five short room loops). The sounds have since come to 1.04 MB. The music came out smaller than the plan's 2.2 to 3.2 MB: it is 1.6 MB for four pieces of about 50 seconds. All four take 8 seconds more, and until a piece has arrived the game is simply without it.
+**What it costs a slow phone.** The test phone downloads 200 KB a second. Nothing changes before the title. After it, the plan's estimate of about 2.5 MB of pictures, sounds and fonts takes 13 seconds to arrive while you already play, the first room first. That is rooms and things 1.1 MB and people 0.5 MB (the graphics job's own split), fonts 0.13 MB (measured, and 0.15 as built) and sounds about 0.8 MB (an estimate: the 40 actions with their takes at today's average of 6.5 KB a clip, and five short room loops). The sounds have since come to 1.04 MB. The music came out smaller than the plan's 2.2 to 3.2 MB: it is 1.6 MB for four pieces of about 50 seconds. All four take 8 seconds more, and until a piece has arrived the game is simply without it.
 
 **Music loads last, and the check holds it to that.** Music is whatever lies in the page's `music` folder. A file from it that the page asks for before the title fails the check, whatever its size. After the title the room's pictures and sounds come first, and then the music, one piece at a time, the piece for the day being played first.
 
@@ -256,7 +258,7 @@ Measured at 23:35 UTC on 23 December, on `main` (commit `b358271`) with the two 
 | 2 | **Make everything answer a touch** | New: `motion.css`, `motion.js`, `moments.js`. And `juice.js` | T1, M3 and M4 pass: 40 of 40 look pressed, 40 of 40 move something, and no card, panel, page, toast or message pops | **Done on 24 December.** The end-of-day card, the rent and the eviction move by `moments.js`; their pictures and sounds are job 6 |
 | 3 | **Give the game its sound** | `sound.js`, `samples.js`, `sound-picks.js`, `handsounds.js`, `sounds/`, `listen/`, and a new `music/` | S1 to S7 pass, measured by a script. The music is in `music/`, loads last, has its switch in Settings, and is skipped on a phone that says it's saving data | Running |
 | 4 | **One command that scores this page** | `build/quality.mjs` and the files in `build/quality/` | It prints pass or fail for every line a machine can judge, and the daily play runs it | Done on 24 December: [how to run it](#how-the-score-was-taken) |
-| 5 | **One interface kit** | New: `kit.css` and a `fonts/` folder. Then `settings.js`, `sliders.js`, `book.js`, `about.js` | U1 to U7, X1 and X5 pass at all three sizes | Now. Pull request 284 has merged |
+| 5 | **One interface kit** | New: `kit.css` and a `fonts/` folder. Then `settings.js`, `sliders.js`, `book.js`, `about.js` | U1 to U7, X1 and X5 pass at all three sizes | **The fonts are in since 24 December,** and U1 passes: `fonts/`, the first lines of `kit.css`, and [the script that cuts them](../Tools/prototype/README.md#the-fonts). Next: U2's few sizes, corners and buttons into `kit.css`, then the four screens. About's first credit [runs off the screen](bug-hunt/bugs/about-credit-runs-off-the-screen.md) at every size, which belongs to this job too |
 | 6 | **Make the big moments big** | `cards.js`, `resultcard.js`, `morning.js`, `bed.js` | P3, P4, M6 and A4 pass | Now. Pull requests 284 and 291 have merged |
 | 7 | **Never lose a run, and say so** | `core/core.js`, `main.js`. A home-screen file, icons and an offline file, all switched off | V3 passes. V2, V4 and V5 are one switch away | Now. Pull requests 284 and 291 have merged. The switch needs the owner's yes |
 | 8 | **Read every word** | `words.js`, `captions.js`, `about.js`, `cover.js` | R1 to R5, R7, R8 and X4 pass | Now. Pull request 291, the play-test fixes, has merged |
