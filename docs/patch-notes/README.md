@@ -13,6 +13,7 @@ The first build will be **0.1.0**, a one-room prototype. Until then these notes 
 
 | When | Notes | Build |
 | --- | --- | --- |
+| 24 December 2026 | [The room comes alive](2026-12-24.md) | No build |
 | 22 December 2026 | [A first week, on a phone](2026-12-22.md): the whole first week can be played in the private browser version. | No build |
 | 21 December 2026 | [One room, on paper](2026-12-21.md): the room is measured, the plant has rules and simulated players found the dull parts. | No build |
 
