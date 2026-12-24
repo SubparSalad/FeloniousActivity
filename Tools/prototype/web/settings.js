@@ -56,7 +56,7 @@ export const store = {
   clear() {
     try {
       const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index));
-      for (const key of keys) if (key.startsWith(OURS) || key.startsWith(`crew/${OURS}`)) localStorage.removeItem(key); // crew/: the friends page's
+      for (const key of keys) if (key.startsWith(OURS) || key.startsWith('crew/')) localStorage.removeItem(key); // crew/: all the friends page keeps
     } catch (error) {
       // Nothing was kept.
     }
@@ -103,7 +103,8 @@ export function createSettings() {
     },
     // Whoever switched the counter off has to switch it on again themselves.
     reset() {
-      Object.assign(values, firstValues(), values.CountVisits === false && { CountVisits: false });
+      const off = [values, store.read(KEY)?.values].some((one) => one?.CountVisits === false); // also in another tab
+      Object.assign(values, firstValues(), off && { CountVisits: false });
       keep({ ...values });
       apply();
     },

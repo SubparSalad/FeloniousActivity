@@ -314,6 +314,7 @@ namespace SimTest
 		Rules.RipeningSpreadGameHours = 6.f;
 		Rules.HairsTurnRipeness = 0.3f;
 		Rules.HairsBrownRipeness = 0.7f;
+		Rules.HairsSpreadGameHours = 9.f;
 		return Rules;
 	}
 

@@ -337,8 +337,12 @@ SIM_TEST("on the grower's cut, cutting once every hair is brown loses about a th
 	for (const EPour Pour : { EPour::MostOfAPot, EPour::ToTheRim })
 	{
 		float LostOnAverage = 0.f;
-		for (const float Roll : { 0.f, 0.25f, 0.5f, 0.75f, 1.f })
+		float LeastLost = 1.f;
+		float MostLost = 0.f;
+		constexpr int Seeds = 21;
+		for (int N = 0; N < Seeds; ++N)
 		{
+			const float Roll = static_cast<float>(N) / (Seeds - 1);
 			const std::string Which = Seed(Roll, Pour);
 			FGrow Grow = PlantSeed(Roll);
 			// Cuts the first waking hour the plant shows no white hair.
@@ -352,14 +356,17 @@ SIM_TEST("on the grower's cut, cutting once every hair is brown loses about a th
 
 			const float Peak = CutNow(GrowToPeak(Roll, EFood::OneCapfulWhenPale, Pour).Plant).Grams;
 			const float Lost = 1.f - CutNow(Grow.Plant).Grams / Peak;
-			// An early seed's hairs turn in the night, so it gains a few hours' weight before anyone sees.
-			EXPECT_GE(Lost, 0.2f, "share of the weight lost by cutting on the hairs, " + Which);
-			EXPECT_LE(Lost, 0.43f, "share of the weight lost by cutting on the hairs, " + Which);
-			LostOnAverage += Lost / 5.f;
+			// The hairs run early or late of the resin, so what trusting them costs is the seed's luck.
+			EXPECT_GE(Lost, 0.1f, "share of the weight lost by cutting on the hairs, " + Which);
+			EXPECT_LE(Lost, 0.6f, "share of the weight lost by cutting on the hairs, " + Which);
+			LostOnAverage += Lost / Seeds;
+			LeastLost = std::min(LeastLost, Lost);
+			MostLost = std::max(MostLost, Lost);
 		}
 		const std::string Habit = Pour == EPour::MostOfAPot ? ", pouring most of a pot" : ", pouring to the rim";
 		EXPECT_GE(LostOnAverage, 0.26f, "about a third is lost on average" + Habit);
 		EXPECT_LE(LostOnAverage, 0.4f, "about a third is lost on average" + Habit);
+		EXPECT_GE(MostLost - LeastLost, 0.25f, "one seed's hairs say little about another's" + Habit);
 	}
 }
 

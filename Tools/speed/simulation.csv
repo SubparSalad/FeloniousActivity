@@ -7,10 +7,11 @@ Heat,Heat,19,28,331409283,886108,36176,g++ 15,"Every place there is to rent or b
 Police,Case,19,28,1758875694,4756691,504,g++ 15,"The case file hearing from all those places, the bank and the crew, with a search every week"
 PoliceQuiet,Case,1,56,32822903,122843,51,g++ 15,"The same for a seller with one place, whose file never fills up"
 Fronts,Fronts,8,56,4630587,24463,64,g++ 15,Eight businesses (docs/fronts.md) with customers at every till
+Shops,Shops,8,56,10479776,28185,32220,g++ 15,"Eight shops, one for each front in docs/fronts.md (all laundromats: only that one has rules), with DT_FrontTypes' most machines, every upgrade of this release, open day and night, DT_FrontWeeks' busiest week, every question answered"
 Places,Places,19,56,5478122,4995,115,g++ 15,"All of those places rented or bought, wired, and their bills paid every evening"
 Road,Road,48,28,2487823,79847,1344,g++ 15,"The most deliveries the road model holds, each evening, shared by four players"
 Warehouse,Plants,200,56,251542623,206521,400,g++ 15,"A warehouse full of plants (DT_Properties) in one room, grown, dried and cured"
 WarehouseCrowd,Plants,800,56,1005641991,812200,1600,g++ 15,Four warehouses' worth: shows what grows faster than the plants do
 Hallway,Hallway,600,14,28233423,145526,1662,g++ 15,"The town's callers outside the door, minute by minute"
-Save,Save,200,7,1941038643,12210443,5880,g++ 15,"That warehouse, the town and all the rest at the sizes above, two weeks old, saved every hour and tidied every night"
-Load,Load,200,7,395271383,57240724,5880,g++ 15,"That save opened again every morning, and everything in it read"
+Save,Save,200,7,2162057732,14305937,42819,g++ 15,"That warehouse, the town and all the rest at the sizes above, two weeks old, saved every hour and tidied every night. In stock: a batch in nearly every one of the 200 pots (DT_Properties), one harvest in 1 L jars (Jars_Cure, 170 g in six), one in eighths (DT_PackageSizes) with the floorboard stash full (4 L), the cash in $100 bricks, every seed and supply"
+Load,Load,200,7,543059779,78330628,42819,g++ 15,"That save opened again every morning, and everything in it read"

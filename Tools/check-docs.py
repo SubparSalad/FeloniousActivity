@@ -64,7 +64,6 @@ PROPOSED = {
     "DT_SmellRooms", "DT_SmellSources", "DT_TenantLessons", "DT_TenantRules", "DT_Wallets",
     "DT_WarmthEvents", "DT_Witnesses",
     # docs/proposals/lamps-and-gear.md
-    "DT_GrowSpots",
     # docs/guides/build-weeks/weeks-39-43.md
     "DT_StreetPeople",
     # docs/guides/build-weeks/weeks-44-47.md

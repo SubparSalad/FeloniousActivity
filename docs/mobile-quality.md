@@ -7,7 +7,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | | |
 | --- | --- |
 | **Fits** | The [browser prototype](../Tools/prototype/README.md) as a phone game. How it *plays* is on [its own page](mobile-game.md). This page is about how finished it is |
-| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **26 pass**. The plan. Nothing in the game changed with this page |
+| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **29 pass**. The plan. Nothing in the game changed with this page |
 | **What doesn't** | 47 lines fail, and 6 were never measured |
 | **Not here** | The Unreal demo, and the rules of the game |
 
@@ -35,7 +35,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | Area | Lines | Pass | Fail | Not measured | In a sentence |
 | --- | --- | --- | --- | --- | --- |
 | [Art and light](#art-and-light) | 8 | 0 | 8 | | Flat shapes. The closet's lamp is the only light |
-| [Movement](#movement) | 8 | 2 | 6 | | Cards, pages and messages slide in and out. Most things in the rooms still don't move |
+| [Movement](#movement) | 8 | 3 | 5 | | Everything you do moves something. The rooms themselves still stand still when you don't touch them |
 | [Touch](#touch) | 5 | 3 | 2 | | Fast, and everything gives way under your finger. Some buttons are too small |
 | [Sound and music](#sound-and-music) | 7 | 7 | 0 | | Real sounds, loud enough, each place has its own, and there is music. Nobody has judged it by ear on a phone yet |
 | [Interface and type](#interface-and-type) | 8 | 0 | 7 | 1 | Tidy, but a web form's look, and too many sizes |
@@ -45,7 +45,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | [Saves and offline](#saves-and-offline) | 7 | 3 | 4 | | Safe on Android. An iPhone forgets |
 | [Access](#access) | 7 | 2 | 2 | 3 | Good settings, mostly untested |
 | [No rough edges](#no-rough-edges) | 8 | 0 | 7 | 1 | Testers' tools and cut-off words show |
-| **All** | **79** | **28** | **45** | **6** | |
+| **All** | **79** | **29** | **44** | **6** | |
 
 ## The checklist
 
@@ -68,10 +68,10 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | --- | --- | --- |
 | M1 | **No room is ever still.** With nobody touching, each of the four places has something moving: leaves, dust in the lamp's light, a curtain, light from the window. Counted as 2,000 changed px or more, 2 seconds apart, clock and hints aside (*ours*) | **Fail.** Door: 0. Bed by day: 0. Table: 99 to 332, the phone's clock. Closet: 179 to 312 with a seedling, and 2,400 to 2,950 with a tall plant, the one case that passes |
 | M2 | **People are alive.** Anybody on screen breathes, blinks or shifts at least every 5 seconds (*ours*) | **Fail.** A caller in the doorway: 0 px change |
-| M3 | **Everything you do makes something move.** All 40 actions and events on the list | **Fail.** 17 of 40. Filling the pot and planting the seed, the first two things you do, move nothing. At the scale buds appear at once and the pan never dips |
+| M3 | **Everything you do makes something move.** All 40 actions and events on the list | **Pass** on 24 December 2026, with `moments.js`: 40 of 40, each filmed frame by frame. A plain cut, a change of color, a filling ring or a fade to black doesn't count as movement. It was 17 on 23 December, and 30 once the rendered closet and `motion.js` were in |
 | M4 | **Nothing pops in.** Cards, panels, the phone's pages and messages arrive in 200 to 300 ms and leave faster, easing, never over 400 | **Pass** on 24 December 2026, with `motion.js`: 26 of 26 arrivals and exits watched frame by frame. Cards, the phone's pages, texts, messages and captions take 200 to 300 ms to come and 150 to go. The cards of a new day still come up behind the black |
 | M5 | **Movement never makes you wait.** A tap during any movement lands within 100 ms | **Pass,** for turning between places: a second tap landed inside 50 ms. The cash flight and the stamps are built not to wait, and weren't timed |
-| M6 | **Rewards are staged.** Cash, a sealed bag, a harvest, a sticker, the rent and the end of the day each wind up, fly to where they're counted and land, inside one second | **Fail.** 2 of 6. Cash flies to the strip and counts up, and a sealed bag gets its stamp. A finished trim is one line of words. The day's money doesn't count up |
+| M6 | **Rewards are staged.** Cash, a sealed bag, a harvest, a sticker, the rent and the end of the day each wind up, fly to where they're counted and land, inside one second | **Fail.** 4 of 6. Cash flies to the strip and counts up, a sealed bag gets its stamp, the rent gets one too, and the day's money counts up on the card. A finished trim and a new sticker have a small movement and fly nowhere |
 | M7 | **Things have weight.** Pouring, sealing, weighing, cutting and planting each give a little before they go and settle after, within 150 ms (*ours*) | **Fail.** Nothing tips, drops or settles |
 | M8 | **You see the day pass.** Light from the window crosses the room from morning to night, and the closet changes with its lamp | **Fail.** The window has one picture for day and one for night |
 
@@ -245,7 +245,7 @@ Measured at 23:35 UTC on 23 December, on `main` (commit `b358271`) with the two 
 | | Job | Its files | Done when | Can start |
 | --- | --- | --- | --- | --- |
 | 1 | **Spread the new look, scene by scene.** Help for the graphics job, which holds up the most lines: ten | One scene and one new stylesheet each: `door.js`, `table.js` with `station.js`, `bed.js`, the title | A1 to A5, A7, A8, M1, M7 and M8 pass on that scene, inside the limits | When the closet's pull request has merged and its rules are in the style guide. Then up to four at once |
-| 2 | **Make everything answer a touch** | New: `motion.css`, `motion.js`. And `juice.js` | T1 and M4 pass: 40 of 40 look pressed, and no card, panel, page, toast or message pops. M3 for everything outside the scenes | **Done on 24 December,** but for the end-of-day card and the rent, which are part of the big moments |
+| 2 | **Make everything answer a touch** | New: `motion.css`, `motion.js`, `moments.js`. And `juice.js` | T1, M3 and M4 pass: 40 of 40 look pressed, 40 of 40 move something, and no card, panel, page, toast or message pops | **Done on 24 December.** The end-of-day card, the rent and the eviction move by `moments.js`; their pictures and sounds are job 6 |
 | 3 | **Give the game its sound** | `sound.js`, `samples.js`, `sound-picks.js`, `handsounds.js`, `sounds/`, `listen/`, and a new `music/` | S1 to S7 pass, measured by a script. The music is in `music/`, loads last, has its switch in Settings, and is skipped on a phone that says it's saving data | Running |
 | 4 | **One command that scores this page** | New: `build/quality.mjs`, made from the scripts in `aaa-polish/scripts/` | It prints pass or fail for every line a machine can judge, and the daily play runs it | Now. A new file |
 | 5 | **One interface kit** | New: `kit.css` and a `fonts/` folder. Then `settings.js`, `sliders.js`, `book.js`, `about.js` | U1 to U7, X1 and X5 pass at all three sizes | Now. Pull request 284 has merged |

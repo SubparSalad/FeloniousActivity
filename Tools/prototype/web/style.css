@@ -1970,6 +1970,14 @@ input[type="range"]::-moz-range-thumb {
   padding-left: 1.2em;
 }
 
+/* The link to the full privacy notice looks like the buttons around it. */
+.counting a.btn {
+  display: grid;
+  place-content: center;
+  margin-top: 10px;
+  text-decoration: none;
+}
+
 .credits {
   user-select: text;
   -webkit-user-select: text;
