@@ -75,6 +75,7 @@ namespace PlantSim
 		{ "FeedUsePerGameDaySpread", &FGeneticsRules::FeedUsePerGameDaySpread, 0.f, 1.f },
 		{ "PhenotypeNoise", &FGeneticsRules::PhenotypeNoise, 0.f, 0.5f },
 		{ "InbreedingVigorLoss", &FGeneticsRules::InbreedingVigorLoss, 0.f, 1.f },
+		{ "AutoflowerYieldShare", &FGeneticsRules::AutoflowerYieldShare, 0.f, 1.f },
 		{ "RegularFemaleChancePercent", &FGeneticsRules::RegularFemaleChancePercent, 0.f, 100.f },
 		{ "FeminizedFemaleChancePercent", &FGeneticsRules::FeminizedFemaleChancePercent, 0.f, 100.f },
 		{ "DominancePepperyCitrus", &FGeneticsRules::DominancePepperyCitrus, 0.f, 10.f },
@@ -114,6 +115,7 @@ namespace PlantSim
 		if (Rules.bStrainGenetics)
 		{
 			Require(Rules.PollenFromFlowerProgress < 1.f, "PollenFromFlowerProgress", "must be below 1, or males never shed pollen");
+			Require(Rules.AutoflowerYieldShare > 0.f, "AutoflowerYieldShare", "must be above 0 when genetics are on; 1 for no difference");
 			Require(Rules.CloneRootDays > 0.f, "CloneRootDays", "must be above 0 when genetics are on");
 			Require(Rules.CloneSeedlingShare > 0.f, "CloneSeedlingShare", "must be above 0 when genetics are on");
 			Require(Rules.RegularFemaleChancePercent > 0.f && Rules.RegularFemaleChancePercent < 100.f,

@@ -1,0 +1,168 @@
+/* The people at the door and the hallway they stand in (callerstage.js). What every rendered scene
+   shares is in stage.css. Lengths are scene units, as everywhere on a stage. */
+
+/* What can be seen through the gap the chain leaves. */
+.hallway {
+  left: 178px;
+  top: 86px;
+  width: 106px;
+  height: 414px;
+  overflow: hidden;
+  background: linear-gradient(#2e3432 0, #39403d 26%, #2b302e 63%, #1b1e1d 64%, #242826 65%, #202423 83%);
+}
+
+/* The neighbor's door across the hallway. */
+.hallway-door {
+  left: 14px;
+  top: 58px;
+  width: 68px;
+  height: 286px;
+  background: linear-gradient(100deg, #3a322b, #2c2622);
+  box-shadow: 0 0 0 4px #232725, 0 0 0 5px #3d4441;
+}
+
+.hallway-number {
+  left: 14px;
+  top: 88px;
+  width: 68px;
+  text-align: center;
+  font: 700 12px/1 Georgia, serif;
+  letter-spacing: 1px;
+  color: #a08c5c;
+}
+
+.hallway-floor {
+  top: 344px;
+  width: 106px;
+  height: 70px;
+  background: linear-gradient(#151716, #2b2723 14%, #37302a);
+}
+
+/* Between their feet, in the middle of the gap: everything about a person is placed from here. */
+.hallway-spot {
+  left: 53px;
+  top: 409px;
+}
+
+/* The door and its frame keep the light off the edges of the gap. */
+.hallway-dim {
+  width: 106px;
+  height: 414px;
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 86%, rgba(0, 0, 0, 0.45)),
+    linear-gradient(to top, rgba(8, 9, 10, 0.4), rgba(8, 9, 10, 0) 26%);
+}
+
+/* The tube in the hallway is on its last legs. */
+.hallway-flicker {
+  width: 106px;
+  height: 414px;
+  background: #070809;
+  opacity: 0;
+  animation: hallway-flicker 13s linear infinite;
+}
+
+@keyframes hallway-flicker {
+  0%, 61%, 63.2%, 65.4%, 100% { opacity: 0; }
+  61.8% { opacity: 0.26; }
+  64.2% { opacity: 0.14; }
+}
+
+/* ---------- A person ---------- */
+
+.caller-at {
+  transition: transform 0s linear;
+  will-change: transform;
+}
+
+.caller-at[hidden] {
+  display: none;
+}
+
+.caller-shadow {
+  left: -46px;
+  top: -9px;
+  width: 92px;
+  height: 18px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0) 70%);
+}
+
+/* Nobody stands quite still: the whole of them leans a little, from the feet, all the time. */
+.caller-stands {
+  animation: caller-sway 7.4s var(--heavy) infinite alternate;
+}
+
+@keyframes caller-sway {
+  from { transform: rotate(-0.32deg); }
+  to { transform: rotate(0.32deg); }
+}
+
+.caller-pic {
+  background-repeat: no-repeat;
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* One breath, over and over: rest fades into in1 and in1 into in2, and back. Each covers the last one
+   before that goes, so nothing shines through, and the head rises with them. */
+.caller-in1 {
+  opacity: 0;
+  animation: caller-in1 var(--breath) linear infinite;
+}
+
+.caller-in2 {
+  opacity: 0;
+  animation: caller-in2 var(--breath) linear infinite;
+}
+
+.caller-breath > .caller-rest {
+  animation: caller-out var(--breath) linear infinite;
+}
+
+.caller-bob {
+  animation: caller-bob var(--breath) linear infinite;
+}
+
+.caller-neck {
+  transition: transform 0s linear;
+}
+
+@keyframes caller-out {
+  0%, 20%, 72%, 100% { opacity: 1; }
+  26%, 66% { opacity: 0; }
+}
+
+@keyframes caller-in1 {
+  0%, 92%, 100% { opacity: 0; }
+  20%, 40%, 54%, 72% { opacity: 1; }
+  45%, 49% { opacity: 0; }
+}
+
+@keyframes caller-in2 {
+  0%, 20% { opacity: 0; }
+  40%, 54% { opacity: 1; }
+  72%, 100% { opacity: 0; }
+}
+
+@keyframes caller-bob {
+  0%, 92%, 100% { transform: translateY(0); }
+  20%, 72% { transform: translateY(var(--in1)); }
+  40%, 54% { transform: translateY(var(--in2)); }
+}
+
+/* Camera movement: Reduced. Nobody sways or breathes, and the pictures change at once. */
+:root.calm .caller-stands,
+:root.calm .caller-bob,
+:root.calm .caller-breath > *,
+:root.calm .hallway-flicker {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caller-stands,
+  .caller-bob,
+  .caller-breath > *,
+  .hallway-flicker {
+    animation: none !important;
+  }
+}

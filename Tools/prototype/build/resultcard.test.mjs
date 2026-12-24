@@ -6,32 +6,11 @@
 
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { pretendPage } from './pretend-page.mjs';
 
 const folder = resolve(process.argv[2] || fileURLToPath(new URL('../web', import.meta.url)));
 
-// Just enough of a page: a tree, attributes, listeners and focus. It has no innerHTML
-// on purpose, so a card that wrote markup would show nothing and fail below.
-class Node {
-  constructor(tag) { Object.assign(this, { tag, children: [], attributes: {}, listeners: {}, className: '', id: '', own: '' }); }
-  set textContent(text) { this.own = String(text); this.children = []; }
-  get textContent() { return this.own + this.children.map((c) => c.textContent).join(' '); }
-  append(...nodes) { this.children.push(...nodes); }
-  appendChild(node) { this.children.push(node); return node; }
-  replaceChildren(...nodes) { this.children = nodes; this.own = ''; }
-  setAttribute(name, value) { this.attributes[name] = String(value); if (name === 'class') this.className = String(value); }
-  addEventListener(type, run) { this.listeners[type] = run; }
-  focus() { document.activeElement = this; }
-  all(test) { return [...(test(this) ? [this] : []), ...this.children.flatMap((c) => c.all(test))]; }
-}
-const head = new Node('head');
-globalThis.document = {
-  head,
-  activeElement: null,
-  createElement: (tag) => new Node(tag),
-  createElementNS: (space, tag) => new Node(tag),
-  getElementById: (id) => head.all((n) => n.id === id)[0] || null,
-};
-
+const head = pretendPage();
 const { createResultCard, resultModel } = await import(pathToFileURL(`${folder}/resultcard.js`));
 const check = (true_, what) => { if (!true_) throw new Error(what); };
 

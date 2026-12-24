@@ -13,6 +13,9 @@ Everything here is in [Who everybody is](../story/characters.md) and can be chan
 | Somebody who really looks like a drug user | A new face, Dusty: a roofer who got hurt, got pills and never got all the way back. He is in the book, and in no table yet: a fourth regular changes the balance, so that waits for the next round | You asked for one. A story of his own keeps him a person instead of a joke, and nobody already in the game had to be made ill | Give that look to somebody who is already there |
 | Lenny's jacket | His old blue depot work jacket with a tan collar | It suits the man who fixed buses, and it reads from across a hallway | The thin windbreaker the older pages still describe |
 | How real the people look | Rendered 3D people in worn, tailored clothes, under dark hallway light | You liked the 3D direction and asked for darker | Flat drawings that weigh far less |
+| How long a goodbye takes | About 4 seconds for Lenny, 3 for Kai: take the bag, look at it, react, walk off. If somebody else is waiting they hurry, and shutting the door ends it at once | You get to see what they think of your bag | A quick nod and gone, for faster selling |
+| Two captions at the door | A person says one line at a time | Two of them covered the face that was talking | Both at once, lower on the screen, over the chips you tap |
+| The light bag, on their faces | Lenny and Kai notice at the door and look let down. Nadia shows nothing and texts later | That's how their lines already work: Nadia weighs it at home | Everybody shows it at the door, which gives it away sooner |
 | The scripts that make the people | Kept in the project's files, outside this repository | They call Blender and MPFB, whose license (GPL) may ask for the scripts to be shared under it too, and this repository says all rights reserved | Publish them here under the GPL. The pictures are yours either way |
 
 ## Waiting for rain

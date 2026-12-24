@@ -111,6 +111,10 @@ namespace
 		{
 			return Differ("HighestLevel");
 		}
+		if (A.LastLevel != B.LastLevel)
+		{
+			return Differ("LastLevel");
+		}
 		const HeatSim::FDayLog& DayA = A.Today;
 		const HeatSim::FDayLog& DayB = B.Today;
 		if (DayA.Day != DayB.Day || !SameBits(DayA.StartHeat, DayB.StartHeat) || DayA.Visitors != DayB.Visitors || DayA.ResponseCount != DayB.ResponseCount)
@@ -270,6 +274,7 @@ namespace
 		Heat.RandomState = 0xFEDCBA9876543210ull;
 		Heat.OnceFired = (1u << LevelNamed("Talked")) | (1u << LevelNamed("Raided"));
 		Heat.HighestLevel = LevelNamed("Knock");
+		Heat.LastLevel = LevelNamed("Talked");
 		Heat.Today.Day = 41;
 		Heat.Today.StartHeat = 63.3333321f;
 		Heat.Today.Visitors = 9;
@@ -495,6 +500,7 @@ SIM_TEST("levels are saved by name: new or reordered DT_HeatLevels rows keep the
 	HeatSim::FHeat Heat = HeatSim::NewHeat(Demo(), 1);
 	Heat.OnceFired = 1u << LevelNamed("Talked");
 	Heat.HighestLevel = LevelNamed("Watched");
+	Heat.LastLevel = LevelNamed("Talked");
 
 	// A designer adds a level between Noticed and Talked.
 	std::vector<std::string> Changed = LevelNames();
@@ -504,6 +510,7 @@ SIM_TEST("levels are saved by name: new or reordered DT_HeatLevels rows keep the
 	EXPECT_TRUE(RoundTrip(Heat, Back, Problem, LevelNames(), Changed), "loaded with the new level: " + Problem);
 	EXPECT_TRUE(Back.OnceFired == 1u << (LevelNamed("Talked") + 1), "the inspection notice is still marked as having happened, one place further down");
 	EXPECT_TRUE(Back.HighestLevel == LevelNamed("Watched") + 1, "the highest level is still Watched");
+	EXPECT_TRUE(Back.LastLevel == LevelNamed("Talked") + 1, "and the last report's is still Talked");
 
 	// A designer removes Watched and Talked.
 	std::vector<std::string> Fewer;
@@ -516,8 +523,10 @@ SIM_TEST("levels are saved by name: new or reordered DT_HeatLevels rows keep the
 	}
 	EXPECT_TRUE(RoundTrip(Heat, Back, Problem, LevelNames(), Fewer), "loaded without those levels: " + Problem);
 	EXPECT_TRUE(Back.OnceFired == 0 && Back.HighestLevel == -1, "a removed level is forgotten, and the highest level rises again from the next hour");
-	HeatSim::AdvanceGameHour(Back, Demo(), {});
+	EXPECT_TRUE(Back.LastLevel == -1, "so is the last report's");
+	const HeatSim::FHourReport Next = HeatSim::AdvanceGameHour(Back, Demo(), {});
 	EXPECT_TRUE(Back.HighestLevel >= 0, "one hour later the highest level is back");
+	EXPECT_TRUE(Next.PreviousLevel == Next.Level && Back.LastLevel == Next.Level, "and the hour's report invents no change of level");
 }
 
 SIM_TEST("levels are found again even when Unreal spells their names with other capitals")
@@ -734,6 +743,10 @@ SIM_TEST("the heat save in Tests/Fixtures/HeatVersion1 still loads (saves must n
 	EXPECT_TRUE(Heat.Marks[1].Event == EHeatEvent::UndercoverSale && Heat.Marks[1].Heat == 18.5f && Heat.Marks[1].AddedAtMinute == 12500, "the second: the undercover sale");
 	EXPECT_TRUE(Heat.Marks[2].Event == EHeatEvent::NoiseHour && Heat.Marks[2].Heat == 0.333333343f && Heat.Marks[2].AddedAtMinute == 12900, "the third: noise at night");
 	EXPECT_TRUE(Heat.OnceFired == 1u << LevelNamed("Talked") && Heat.HighestLevel == LevelNamed("Watched"), "the inspection notice happened, and heat reached Watched");
+	EXPECT_TRUE(Heat.LastLevel == -1, "no level of the last report: that save is from before heat remembered it");
+	HeatSim::FHeat Next = Heat;
+	const int Now = HeatSim::LevelFor(HeatSim::HeatNow(Heat, Demo()), Demo());
+	EXPECT_TRUE(HeatSim::AdvanceGameHour(Next, Demo(), {}).PreviousLevel == Now, "so its first hour goes by the heat it loaded with");
 	EXPECT_TRUE(Heat.Today.Day == 9 && Heat.Today.StartHeat == 41.75f && Heat.Today.Visitors == 4, "today's log: day 9, its starting heat and visitors");
 	EXPECT_TRUE(Heat.Today.ResponseCount == 1 && Heat.Today.Responses[0] == EResponse::PatrolSlowsDown, "today a patrol slowed down");
 	EXPECT_TRUE(Heat.Today.Added[static_cast<int>(EHeatEvent::UndercoverSale)] == 18.5f, "today's heat from the undercover sale");

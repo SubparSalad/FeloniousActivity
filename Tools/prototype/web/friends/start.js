@@ -2,13 +2,14 @@
 
 (() => {
   // A room plays a crew run of its own: nothing on this page touches the solo run, its
-  // Continue card or its logs. Settings are shared. A room joined by link has a place of its
-  // own, so it never writes over the run of your own crew.
+  // Continue card or its logs. Settings and the answer to the age question are shared. A room
+  // joined by link has a place of its own, so it never writes over the run of your own crew.
   const room = new URLSearchParams(location.search).has('join') ? 'crew/guest/' : 'crew/';
+  const SHARED = ['fa.settings', 'fa.adult'];
   const game = (name) => name.startsWith('felonious-prototype.') || name.startsWith('fa.');
   const mine = (key) => {
     const name = String(key);
-    return name !== 'fa.settings' && game(name) ? `${room}${name}` : name;
+    return !SHARED.includes(name) && game(name) ? `${room}${name}` : name;
   };
   try {
     const solo = window.localStorage;

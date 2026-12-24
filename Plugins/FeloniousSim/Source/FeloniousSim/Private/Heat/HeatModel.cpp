@@ -3,6 +3,7 @@
 #include "Heat/HeatModel.h"
 
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 
 namespace HeatSim
@@ -95,34 +96,56 @@ namespace HeatSim
 			Heat.MarkCount = Kept;
 		}
 
-		// Frees one place in a full mark list. The oldest mark merges into the next
-		// mark of the same event. Two marks fading at an even rate add up to one mark
-		// that starts at their heat-weighted time, so the merged mark gives exactly
-		// the same heat until the older one would have run out, and very nearly the
-		// same after. Only if no two marks share an event does the weakest go.
+		// Frees one place in a full mark list: the two marks of the same event that are
+		// closest in time become one. Two marks fading at an even rate add up to one mark
+		// that starts at their heat-weighted time, so the merged mark gives exactly the
+		// same heat until the older one would have run out, and very nearly the same
+		// after: the closer the two were, the nearer. Merging the oldest every time would
+		// pile weeks of heat onto one mark, which then runs out all at once. Only if no
+		// two marks share an event does the weakest go.
 		void MakeRoom(FHeat& Heat, const FData& Data)
 		{
-			for (int Older = 0; Older < Heat.MarkCount; ++Older)
+			int LastOf[EventCount]; // where each event's mark before this one is
+			for (int& Place : LastOf)
 			{
-				for (int Newer = Older + 1; Newer < Heat.MarkCount; ++Newer)
+				Place = -1;
+			}
+			int Older = -1;
+			int Newer = -1;
+			std::int64_t Closest = 0;
+			for (int Index = 0; Index < Heat.MarkCount; ++Index)
+			{
+				const int Event = static_cast<int>(Heat.Marks[Index].Event);
+				if (Event < 0 || Event >= EventCount)
 				{
-					FMark& Into = Heat.Marks[Newer];
-					const FMark& From = Heat.Marks[Older];
-					if (Into.Event != From.Event)
-					{
-						continue;
-					}
-					const double Total = static_cast<double>(From.Heat) + static_cast<double>(Into.Heat);
-					if (Total > 0.0)
-					{
-						const double Time = (static_cast<double>(From.Heat) * static_cast<double>(From.AddedAtMinute)
-							+ static_cast<double>(Into.Heat) * static_cast<double>(Into.AddedAtMinute)) / Total;
-						Into.AddedAtMinute = static_cast<std::int64_t>(std::llround(Time));
-						Into.Heat = static_cast<float>(Total);
-					}
-					RemoveMarkAt(Heat, Older);
-					return;
+					continue;
 				}
+				if (LastOf[Event] >= 0)
+				{
+					const std::int64_t Apart = std::abs(Heat.Marks[Index].AddedAtMinute - Heat.Marks[LastOf[Event]].AddedAtMinute);
+					if (Older < 0 || Apart < Closest)
+					{
+						Older = LastOf[Event];
+						Newer = Index;
+						Closest = Apart;
+					}
+				}
+				LastOf[Event] = Index;
+			}
+			if (Older >= 0)
+			{
+				const FMark& From = Heat.Marks[Older];
+				FMark& Into = Heat.Marks[Newer];
+				const double Total = static_cast<double>(From.Heat) + static_cast<double>(Into.Heat);
+				if (Total > 0.0)
+				{
+					const double Time = (static_cast<double>(From.Heat) * static_cast<double>(From.AddedAtMinute)
+						+ static_cast<double>(Into.Heat) * static_cast<double>(Into.AddedAtMinute)) / Total;
+					Into.AddedAtMinute = static_cast<std::int64_t>(std::llround(Time));
+					Into.Heat = static_cast<float>(Total);
+				}
+				RemoveMarkAt(Heat, Older);
+				return;
 			}
 			int Weakest = 0;
 			float WeakestHeat = MarkHeatNow(Heat.Marks[0], Data, Heat.Minute);
@@ -138,7 +161,9 @@ namespace HeatSim
 			RemoveMarkAt(Heat, Weakest);
 		}
 
-		// Puts a mark on the list. Returns the heat added.
+		// Puts a mark on the list. Returns the heat added. For what builds up during an hour:
+		// the hour's report shows it only after that hour's fading, so the highest level waits
+		// for the report too. What happens between two reports goes through RecordMark.
 		float AddMark(FHeat& Heat, const FData& Data, EHeatEvent Event, float Amount)
 		{
 			const FEventRow& Row = EventRowOf(Data, Event);
@@ -159,8 +184,19 @@ namespace HeatSim
 			Mark.Event = Event;
 			Mark.Heat = Amount;
 			Mark.AddedAtMinute = Heat.Minute;
-			UpdateHighestLevel(Heat, Data);
 			return Amount;
+		}
+
+		// The same for something that happens at one moment, such as a sale: the game shows
+		// the new heat at once, so a level it reaches counts even if it fades by the report.
+		float RecordMark(FHeat& Heat, const FData& Data, EHeatEvent Event, float Amount)
+		{
+			const float Added = AddMark(Heat, Data, Event, Amount);
+			if (Added > 0.f)
+			{
+				UpdateHighestLevel(Heat, Data);
+			}
+			return Added;
 		}
 
 		// The morning's half of the day's log starts over at the wake-up hour: which day it
@@ -329,6 +365,7 @@ namespace HeatSim
 		Heat.Minute = FloorDiv(Within, MinutesPerHour) * MinutesPerHour;
 		Heat.RandomState = Seed ^ HeatStream;
 		Heat.HighestLevel = LevelFor(0.f, Data);
+		Heat.LastLevel = Heat.HighestLevel;
 		// The day of the last wake-up, as AdvanceGameHour counts it: after midnight, still yesterday's.
 		StartDay(Heat, DayOf(Heat.Minute - Wake));
 		StartSummary(Heat, Data);
@@ -338,7 +375,10 @@ namespace HeatSim
 	FHourReport AdvanceGameHour(FHeat& Heat, const FData& Data, const FHourConditions& Conditions)
 	{
 		FHourReport Report;
-		Report.PreviousLevel = LevelFor(HeatNow(Heat, Data), Data);
+		// Not the level right now: a sale, a visitor or a knock since the last report has already
+		// changed that, and this report is where the game hears of it. A save from before heat
+		// remembered the level, or one whose level is gone from the table, goes by its heat.
+		Report.PreviousLevel = Heat.LastLevel >= 0 && Heat.LastLevel < LevelCountOf(Data) ? Heat.LastLevel : LevelFor(HeatNow(Heat, Data), Data);
 
 		const bool bNight = IsNight(HourOfDay(Heat.Minute), Data.Rules);
 		const float Smell = Clamp(Conditions.SmellInHallway, 0.f, 10.f);
@@ -406,6 +446,7 @@ namespace HeatSim
 
 		Report.Heat = HeatNow(Heat, Data);
 		Report.Level = LevelFor(Report.Heat, Data);
+		Heat.LastLevel = Report.Level;
 		UpdateHighestLevel(Heat, Data);
 		return Report;
 	}
@@ -416,26 +457,26 @@ namespace HeatSim
 		float Added = 0.f;
 		if (IsNight(HourOfDay(Heat.Minute), Data.Rules))
 		{
-			Added += AddMark(Heat, Data, EHeatEvent::VisitorAtNight, EventRowOf(Data, EHeatEvent::VisitorAtNight).HeatAdded);
+			Added += RecordMark(Heat, Data, EHeatEvent::VisitorAtNight, EventRowOf(Data, EHeatEvent::VisitorAtNight).HeatAdded);
 		}
 		if (bFirstVisit)
 		{
-			Added += AddMark(Heat, Data, EHeatEvent::NewFaceAtDoor, EventRowOf(Data, EHeatEvent::NewFaceAtDoor).HeatAdded);
+			Added += RecordMark(Heat, Data, EHeatEvent::NewFaceAtDoor, EventRowOf(Data, EHeatEvent::NewFaceAtDoor).HeatAdded);
 		}
 		const int Limit = Data.Rules.MaxVisitorsPerDay;
 		if (Limit > 0 && Heat.Today.Visitors > Limit)
 		{
-			Added += AddMark(Heat, Data, EHeatEvent::ExtraVisitor, EventRowOf(Data, EHeatEvent::ExtraVisitor).HeatAdded);
+			Added += RecordMark(Heat, Data, EHeatEvent::ExtraVisitor, EventRowOf(Data, EHeatEvent::ExtraVisitor).HeatAdded);
 		}
 		return Added;
 	}
 
 	float RecordSale(FHeat& Heat, const FData& Data, bool bUndercoverBuyer)
 	{
-		float Added = AddMark(Heat, Data, EHeatEvent::SaleAtDoor, EventRowOf(Data, EHeatEvent::SaleAtDoor).HeatAdded);
+		float Added = RecordMark(Heat, Data, EHeatEvent::SaleAtDoor, EventRowOf(Data, EHeatEvent::SaleAtDoor).HeatAdded);
 		if (bUndercoverBuyer)
 		{
-			Added += AddMark(Heat, Data, EHeatEvent::UndercoverSale, EventRowOf(Data, EHeatEvent::UndercoverSale).HeatAdded);
+			Added += RecordMark(Heat, Data, EHeatEvent::UndercoverSale, EventRowOf(Data, EHeatEvent::UndercoverSale).HeatAdded);
 		}
 		return Added;
 	}
@@ -449,8 +490,7 @@ namespace HeatSim
 		}
 		if (BilledKWh > NormalLivingKWh * (1.f + SpikePercent / 100.f))
 		{
-			AddMark(Heat, Data, EHeatEvent::PowerBillSpike, EventRowOf(Data, EHeatEvent::PowerBillSpike).HeatAdded);
-			return true;
+			return RecordMark(Heat, Data, EHeatEvent::PowerBillSpike, EventRowOf(Data, EHeatEvent::PowerBillSpike).HeatAdded) > 0.f;
 		}
 		return false;
 	}
@@ -458,7 +498,7 @@ namespace HeatSim
 	float RecordEvent(FHeat& Heat, const FData& Data, EHeatEvent Event, float Times)
 	{
 		const float Scale = Clamp(Times, 0.f, 1000.f);
-		return AddMark(Heat, Data, Event, EventRowOf(Data, Event).HeatAdded * Scale);
+		return RecordMark(Heat, Data, Event, EventRowOf(Data, Event).HeatAdded * Scale);
 	}
 
 	int InspectionDay(const FHeat& Heat)
@@ -468,8 +508,9 @@ namespace HeatSim
 
 	bool OrderInspection(FHeat& Heat, const FData& Data)
 	{
-		// With no DT_HeatRules row there is no inspector to send.
-		if (!(Data.Responses.InspectionOdorLimit > 0.f) || Heat.InspectionAtMinute != 0)
+		// With no DT_HeatRules row there is no inspector to send, and with heat switched off
+		// (version one) nothing the inspector could notice.
+		if (!(Data.Responses.InspectionOdorLimit > 0.f) || !EventRowOf(Data, EHeatEvent::LandlordSmellsGrow).bActive || Heat.InspectionAtMinute != 0)
 		{
 			return false;
 		}
@@ -489,7 +530,7 @@ namespace HeatSim
 		const float OneRow = EventRowOf(Data, EHeatEvent::LandlordSmellsGrow).HeatAdded;
 		if (bGrowInSight)
 		{
-			AddMark(Heat, Data, EHeatEvent::LandlordSmellsGrow, OneRow * Clamp(Rules.InspectionGrowSeenTimes, 0.f, 10.f));
+			RecordMark(Heat, Data, EHeatEvent::LandlordSmellsGrow, OneRow * Clamp(Rules.InspectionGrowSeenTimes, 0.f, 10.f));
 			return EInspectionResult::GrowSeen;
 		}
 		const float Limit = Rules.InspectionOdorLimit;
@@ -500,10 +541,10 @@ namespace HeatSim
 		const float Smell = Clamp(SmellInRoom, 0.f, 10.f);
 		if (Smell >= Limit)
 		{
-			AddMark(Heat, Data, EHeatEvent::LandlordSmellsGrow, OneRow);
+			RecordMark(Heat, Data, EHeatEvent::LandlordSmellsGrow, OneRow);
 			return EInspectionResult::Failed;
 		}
-		AddMark(Heat, Data, EHeatEvent::LandlordSmellsGrow, OneRow * Smell / Limit);
+		RecordMark(Heat, Data, EHeatEvent::LandlordSmellsGrow, OneRow * Smell / Limit);
 		return EInspectionResult::Passed;
 	}
 

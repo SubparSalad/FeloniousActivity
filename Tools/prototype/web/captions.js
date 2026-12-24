@@ -30,9 +30,12 @@ export function createCaptions(host, settings) {
     if (!item) return;
     const ms = readingMs(item.text);
     const who = item.who ? `<span class="who">${escapeHtml(item.who.toUpperCase())}</span>` : '';
-    // Someone still talking keeps their earlier lines up a little longer.
-    show(who + escapeHtml(item.text), item.who ? 'speech' : 'thought', ms * (waiting.length ? 1.25 : 1));
-    if (waiting.length) timer = setTimeout(next, ms * 0.75);
+    // Whoever is at the door moves their mouth to it (callerstage.js).
+    if (item.who && globalThis.CustomEvent) globalThis.dispatchEvent?.(new CustomEvent('speech', { detail: { text: item.text } }));
+    // A person says one line at a time, so two of them never cover the face that is saying it. A
+    // thought stays up a little longer while the next one comes.
+    show(who + escapeHtml(item.text), item.who ? 'speech' : 'thought', ms * (waiting.length && !item.who ? 1.25 : 1));
+    if (waiting.length) timer = setTimeout(next, item.who ? ms : ms * 0.75);
   }
 
   return {
