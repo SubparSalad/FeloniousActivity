@@ -164,7 +164,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
   // Hints keep off the goal strip and the bar, so they are placed again when either changes size.
   if (window.ResizeObserver) {
     const again = new ResizeObserver(() => { state.signatures.clear(); if (state.ui) update(state.ui); });
-    for (const id of ['goalstrip', 'handbar']) { const over = document.getElementById(id); if (over) again.observe(over); }
+    for (const id of ['goalstrip', 'handbar']) { const over = document.getElementById?.(id); if (over) again.observe(over); }
   }
 
   // ---- Drawing ----
@@ -550,17 +550,23 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
 
     if (thing.mode === 'drag') {
       event.preventDefault();
+      // No dragging needed: a tap above the thing's middle nudges it up, below it down.
+      // Not on its words, which lie across the middle.
+      const hit = found.part.hots.contains(event.target) ? found.node.querySelector('.hit')?.getBoundingClientRect() : null;
+      let wandered = 0; // the furthest the finger got: one that dragged and came back hasn't tapped
       const startX = event.clientX;
       const startY = event.clientY;
       state.dragging = thing.id;
       if (thing.onDragStart) thing.onDragStart();
       follow(event, {
-        move: (e) => { if (thing.onDrag) thing.onDrag((e.clientX - startX) / state.scale, (e.clientY - startY) / state.scale); },
-        end: (e, far) => {
-          if (far > 4) settings.countUse(thing.hintKey || thing.id);
+        move: (e) => { wandered = Math.max(wandered, Math.hypot(e.clientX - startX, e.clientY - startY)); if (thing.onDrag) thing.onDrag((e.clientX - startX) / state.scale, (e.clientY - startY) / state.scale); },
+        end: (e, far, cancelled) => {
+          const tapped = !cancelled && Math.max(wandered, far) <= 4 && hit && thing.onNudge; // 4: under it, nothing has been dragged
+          if (far > 4 || tapped) settings.countUse(thing.hintKey || thing.id);
           state.dragging = null;
           state.signatures.clear(); // its hint finds its place again
           if (thing.onDragEnd) thing.onDragEnd();
+          if (tapped) thing.onNudge(e.clientY < hit.top + hit.height / 2 ? -1 : 1);
           refresh();
         },
       });
