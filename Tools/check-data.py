@@ -2712,6 +2712,7 @@ TABLES.update({
         "SeededYieldLoss": SHARE,
         "SeededPotencyLoss": SHARE,
         "SeedsPerSeededGram": ("num", 0, 50),
+        "SeedRipeDays": ("num", 0, 60),
         "CloneRootDays": ("num", 0, 60),
         "CloneSeedlingShare": SHARE,
         "CloneFatiguePerCut": SHARE,
