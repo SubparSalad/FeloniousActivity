@@ -29,6 +29,7 @@ The C++ row structs that Unreal needs to read these files, with a one-line meani
 | [Economy/DT_TrustEvents.csv](Economy/DT_TrustEvents.csv) | What regulars remember: how each thing you do changes their trust and word of mouth, how fast the memory fades, and which lines it colors while it's vivid. Row names are the memory's name in the code. | none | 21 memories (v3), 3 of them for orders you bring to people (stage 3) |
 | [Economy/DT_TrustRules.csv](Economy/DT_TrustRules.csv) | How regulars remember, and what trust changes: how many memories they keep, when a memory colors a line, what counts as on time, how trust moves orders, prices, walk-outs, tips, referrals and credit, what counts as a free sample, and how far from a regular's starting trust their lines turn wary or loyal. One row, `Demo`. Memory is off until its version. | not used | `Demo` (v3) |
 | [Economy/DT_CashRules.csv](Economy/DT_CashRules.csv) | Cash banded into bricks: how much room a brick takes, and how long it takes to count cash by hand, loose and in bricks. How much goes into a brick is the `Band_Cash` recipe. One row, `Demo`. | not used | `Demo` (v3) |
+| [Economy/DT_BulkBuyers.csv](Economy/DT_BulkBuyers.csv) | Val, who buys the extra bud on Saturdays: her day and hours, how much you need to spare, what her tin takes, and the worst safety she accepts. Her price per gram is `ContactBuysPerGramUSD` in `Core/DT_GameRules`. One row, `Val`. No preset has her switched on yet. | not used | `Val` (v2) |
 | [Economy/DT_PreRollRules.csv](Economy/DT_PreRollRules.csv) | Pre-rolls from Shake: the fixed price of one, and the most a customer takes per visit. How many come out of how much Shake is the `Roll_PreRolls` recipe. One row, `Demo`. | not used | `Demo` (v4) |
 | [Economy/DT_HaggleReasons.csv](Economy/DT_HaggleReasons.csv) | Why a customer asks for less: when each reason is true, whether it can be a bluff, what they offer, how likely they leave if you hold and how often it's picked. Nothing in the game reads it yet. The design is [the price at the door](../docs/mechanics/16-the-price-at-the-door.md). | not used | 6 reasons, in the browser game first |
 | [Economy/DT_HaggleRules.csv](Economy/DT_HaggleRules.csv) | The rest of the haggling numbers: how many pushes come by text, what a bluff does to the walk-out chance, and when a bag counts as thin or fat. One row, `Demo`. Nothing in the game reads it yet. | not used | `Demo`, in the browser game first |
@@ -164,6 +165,7 @@ Do this once per table, after the plugin is switched on and the editor is built.
 | `DT_TrustEvents` | `TrustEventRow` |
 | `DT_TrustRules` | `TrustRulesRow` |
 | `DT_CashRules` | `CashRulesRow` |
+| `DT_BulkBuyers` | `BulkBuyerRow` |
 | `DT_PreRollRules` | `PreRollRulesRow` |
 | `DT_HaggleReasons` | `HaggleReasonRow` |
 | `DT_HaggleRules` | `HaggleRulesRow` |

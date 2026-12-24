@@ -12,6 +12,7 @@ Day/BudStory,,"A few sums when a harvest is looked at or sold. The best harvest 
 Day/DayModel,,"A few sums when a text arrives, once a game minute for the phone, and at bedtime and in the morning. The jar is grown once, when a run starts"
 Deputy/DeputyModel,,A one-hour playtest for after stage 2 and switched off everywhere. It moves only when the player does something; nothing runs every hour
 Economy/BiggerBags,,"Nothing calls it yet. A few sums for each bag sold and each payday"
+Economy/BulkBuyers,,"Nothing calls it yet. A few comparisons each time the clock moves"
 Economy/CashBricks,,Runs when a player bands or spends cash
 Economy/EconomyModel,Town TownCrowd,
 Economy/Haggle,,"Nothing calls it yet. A few additions for each visit"
@@ -50,6 +51,7 @@ Road/RoadSales,,"Runs when an order is accepted, brought or called off, over the
 Room/SeatModel,,"A look through four seats when a player does something, and once per clock step"
 Saving/BankSaveSections,Save Load,
 Saving/BrickSaveSections,Save Load,
+Saving/BulkBuyerSaveSections,,"Her few numbers, written only when she texts, knocks or leaves, once a week"
 Saving/CaseSaveSections,Save Load,
 Saving/CrewSaveSections,Save Load,
 Saving/CrossBookSave,,"Written only when a seed is made or planted, a few times a week at most"

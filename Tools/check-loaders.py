@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SIM = ROOT / "Plugins/FeloniousSim"
 
 PROGRAM = r"""
+#include "BulkBuyerData.h"
 #include "CaseData.h"
 #include "CashData.h"
 #include "CraftData.h"
@@ -142,6 +143,7 @@ int main(int, char** Arguments)
 		Say(Of("nerve"), LoadNerveData(Data, Preset).Problems);
 		Say(Of("cash"), LoadCashData(Data, Preset).Problems);
 		Say(Of("pre-rolls"), LoadPreRollData(Data, Preset).Problems);
+		Say(Of("bulk buyer"), LoadBulkBuyerData(Data, Preset).Problems);
 		Say(Of("haggling"), LoadHaggleData(Data, 1).Problems);
 	}
 	// Some rows of these are picked by no preset yet, and their own tests load them.

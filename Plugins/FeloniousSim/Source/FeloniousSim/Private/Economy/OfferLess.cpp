@@ -47,15 +47,7 @@ namespace OfferLessSim
 		{
 			return EAnswer::Waits;
 		}
-		const double Takes = TakeChance(Person, AskedGrams, OfferedGrams);
-		if (Roll < Takes)
-		{
-			return EAnswer::Takes;
-		}
-		// A broken WaitsIfNotChance counts as 1: waiting loses nothing. Measured from the top of
-		// the roll, so somebody who always waits can never be rounded into going elsewhere.
-		const double Waits = std::isfinite(Person.WaitsIfNotChance) ? Share(Person.WaitsIfNotChance) : 1.0;
-		return Roll < 1.0 - (1.0 - Takes) * (1.0 - Waits) ? EAnswer::Waits : EAnswer::Elsewhere;
+		return Roll < TakeChance(Person, AskedGrams, OfferedGrams) ? EAnswer::Takes : EAnswer::Waits;
 	}
 
 	std::vector<int> SizesToOffer(const std::vector<EconomySim::FPackageSize>& Sizes, int AskedPackage, float SpareGrams)
@@ -92,17 +84,18 @@ namespace OfferLessSim
 		return bInTime ? Now + ReplyMinutes : Now;
 	}
 
+	FCents OfferPrice(FCents AskedPrice, float AskedGrams, float OfferedGrams)
+	{
+		const double Cents = static_cast<double>(AskedPrice) * Offered(AskedGrams, OfferedGrams);
+		if (!(Cents > 0.0 && Cents <= EconomySim::MaxDollars * static_cast<double>(EconomySim::CentsPerDollar)))
+		{
+			return 0;
+		}
+		return EconomySim::BagPrice(static_cast<FCents>(std::llround(Cents)), 1.f); // to whole dollars
+	}
+
 	double UrgeUsed(EAnswer Answer, float AskedGrams, float OfferedGrams)
 	{
-		switch (Answer)
-		{
-			case EAnswer::Takes:
-				return Offered(AskedGrams, OfferedGrams);
-			case EAnswer::Waits:
-				return 0.0;
-			case EAnswer::Elsewhere:
-				return 1.0;
-		}
-		return 0.0;
+		return Answer == EAnswer::Takes ? Offered(AskedGrams, OfferedGrams) : 0.0;
 	}
 }
