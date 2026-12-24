@@ -15,6 +15,8 @@
 // A scene (closet.js, table.js, door.js, bed.js) draws its place and lists its
 // things. This file owns the gestures, the chips and the row of places.
 
+import { placeChip } from './chips.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 export const SCENE_W = 360;
 export const SCENE_H = 580;
@@ -48,11 +50,12 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     signatures: new Map(),
     reasons: new Map(),   // thing id -> time its reason chip goes away
     armed: null,          // press on and off: { id, until }
+    dragging: null,       // the id of the thing being dragged
     running: null,        // a long hold in progress: { thing, stop }
     textScale: 1,
     scale: 1,             // screen pixels to one scene unit
   };
-  const parts = new Map(); // scene id -> { scene, section, svg, art, hots, words, chips, glow, above }
+  const parts = new Map(); // scene id -> { scene, section, svg, art, hots, words, chips, glow, above, shifts }
 
   host.innerHTML = '';
   strip.innerHTML = '';
@@ -75,7 +78,7 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     // Chips drawn after the ringed one go over its ring, as they would in one picture.
     const above = el('svg', { viewBox: `0 0 ${SCENE_W} ${SCENE_H}`, preserveAspectRatio: 'xMidYMax meet', class: 'chips above', 'aria-hidden': 'true', 'pointer-events': 'none' }, section);
     host.appendChild(section);
-    parts.set(scene.id, { scene, section, svg, art, hots, words, chips, glow, above });
+    parts.set(scene.id, { scene, section, svg, art, hots, words, chips, glow, above, shifts: new Map() });
 
     const tab = document.createElement('button');
     tab.type = 'button';
@@ -155,6 +158,12 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
   if (window.ResizeObserver) new ResizeObserver(keep).observe(frame);
   else { window.addEventListener('resize', keep); keep(); }
 
+  // Hints keep off the goal strip and the bar, so they are placed again when either changes size.
+  if (window.ResizeObserver) {
+    const again = new ResizeObserver(() => { state.signatures.clear(); if (state.ui) update(state.ui); });
+    for (const id of ['goalstrip', 'handbar']) { const over = document.getElementById?.(id); if (over) again.observe(over); }
+  }
+
   // ---- Drawing ----
 
   function update(ui) {
@@ -208,8 +217,17 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     part.above.innerHTML = '';
     let layer = part.chips;
     const size = (CHIP_PX * state.textScale) / state.scale;
+    // A hit area at least a fingertip wide, unless its neighbours stand right beside it:
+    // then a wider one would take the taps meant for them.
+    const hits = things.map(({ box: [x, y, w, h], packed }) => {
+      const least = 44 / state.scale;
+      const padX = packed ? 0 : Math.max(0, (least - w) / 2);
+      const padY = Math.max(0, (least - h) / 2);
+      return [x - padX, y - padY, w + padX * 2, h + padY * 2];
+    });
+    const edges = room(part);
     things.forEach((thing, index) => {
-      const [x, y, w, h] = thing.box;
+      const [x, y, w] = thing.box;
       const usable = Boolean(thing.verb) && !thing.reason;
       let group = part.hots.querySelector(`[data-thing="${CSS.escape(thing.id)}"]`);
       if (!group) {
@@ -222,12 +240,8 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
         'aria-label': thing.reason ? `${thing.name}. ${thing.reason}` : `${thing.verb || ''} ${thing.name}`.trim(),
         'aria-disabled': Boolean(thing.reason),
       });
-      // A hit area at least a fingertip wide, unless its neighbours stand right beside it:
-      // then a wider one would take the taps meant for them.
-      const least = 44 / state.scale;
-      const padX = thing.packed ? 0 : Math.max(0, (least - w) / 2);
-      const padY = Math.max(0, (least - h) / 2);
-      set(group.firstChild, { x: x - padX, y: y - padY, width: w + padX * 2, height: h + padY * 2 });
+      const [hitX, hitY, hitW, hitH] = hits[index];
+      set(group.firstChild, { x: hitX, y: hitY, width: hitW, height: hitH });
 
       const chip = shown[index];
       const [cx, cy] = thing.chipAt || [x + w / 2, y - 8];
@@ -256,8 +270,18 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       }
       const holds = thing.mode === 'hold' && chip.kind === 'go';
       if (holds) width += size * 1.5;
-      const left = Math.max(4, Math.min(SCENE_W - width - 4, cx - width / 2));
-      const top = Math.max(4, Math.min(cy, SCENE_H) - height); // the bar for what you hold has its own room below
+      const wantX = Math.max(4, Math.min(SCENE_W - width - 4, cx - width / 2));
+      const wantY = Math.max(4, Math.min(cy, SCENE_H) - height); // the bar for what you hold has its own room below
+      // A hint under your finger, or waiting for the second press, keeps its place beside its
+      // spot: looked for again, it could jump away from the finger or against the drag.
+      const inHand = state.dragging === thing.id || state.running?.thing.id === thing.id || (state.armed?.id === thing.id && state.armed.until > performance.now());
+      const shift = inHand && part.shifts.get(thing.id);
+      // A moved hint doesn't go further under the goal strip or the bar than its own spot is.
+      const [left, top] = shift ? [Math.max(4, Math.min(SCENE_W - width - 4, wantX + shift[0])), wantY + shift[1]]
+        : placeChip([wantX, wantY, width, height], hits, [...boxes.values()], {
+          left: 4, right: SCENE_W - 4, top: Math.min(wantY, edges.top), bottom: Math.max(wantY + height, edges.bottom),
+        }, hits[index]);
+      part.shifts.set(thing.id, [left - wantX, top - wantY]);
       rect.setAttribute('x', left);
       rect.setAttribute('y', top);
       rect.setAttribute('width', width);
@@ -292,6 +316,19 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       }
     });
     drawWords(part, things, boxes);
+  }
+
+  // The part of the room that nothing lies over, from under the goal strip to the bar for what you hold.
+  function room(part) {
+    const edges = { top: 4, bottom: SCENE_H };
+    const matrix = part.chips.getScreenCTM?.();
+    if (!matrix?.d) return edges;
+    const inScene = (y) => (y - matrix.f) / matrix.d;
+    const strip = document.getElementById('goalstrip');
+    const bar = document.getElementById('handbar');
+    if (strip && !strip.hidden) edges.top = Math.max(edges.top, inScene(strip.getBoundingClientRect().bottom) + 2);
+    if (bar && !bar.hidden) edges.bottom = Math.min(edges.bottom, inScene(bar.getBoundingClientRect().top) - 2);
+    return edges;
   }
 
   // Each chip's touch area is a little wider than the chip, up to half way to the next one. Like a
@@ -513,12 +550,15 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
       let wandered = 0; // the furthest the finger got: one that dragged and came back hasn't tapped
       const startX = event.clientX;
       const startY = event.clientY;
+      state.dragging = thing.id;
       if (thing.onDragStart) thing.onDragStart();
       follow(event, {
         move: (e) => { wandered = Math.max(wandered, Math.hypot(e.clientX - startX, e.clientY - startY)); if (thing.onDrag) thing.onDrag((e.clientX - startX) / state.scale, (e.clientY - startY) / state.scale); },
         end: (e, far, cancelled) => {
           const tapped = !cancelled && Math.max(wandered, far) <= 4 && hit && thing.onNudge; // 4: under it, nothing has been dragged
           if (far > 4 || tapped) settings.countUse(thing.hintKey || thing.id);
+          state.dragging = null;
+          state.signatures.clear(); // its hint finds its place again
           if (thing.onDragEnd) thing.onDragEnd();
           if (tapped) thing.onNudge(e.clientY < hit.top + hit.height / 2 ? -1 : 1);
           refresh();
