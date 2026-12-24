@@ -194,7 +194,17 @@ So a new place starts with one question: does the player feel safe and proud her
 - **Coming and going.** A card, a page or a message slides in within 300 ms and leaves in 150. The phone comes up from below, a deeper page from the right and an earlier one from the left. Nobody waits for any of it: what comes in already works, and what leaves lets every tap through.
 - **With movement on Reduced** things light up under the finger, and nothing moves.
 
-A new rendered place gets the light for free. To let a picture in it sink under the finger too, put `data-touch="<the id of the thing>"` on the box that holds the picture. That box may have a `transform` of its own: `motion.js` only ever uses `translate`, `scale` and opacity.
+`moments.js` has the movements that belong to one thing alone. Whatever you do moves something, and never just swaps one picture for another:
+
+- **In the room, heavily.** The front door turns on its hinge and the chain is let out. The notes in the jar ripple for as long as you count them. The room sinks past you as you lie down, and settles around you when you get up. A bag you put on the table drops the last bit.
+- **What you handle has weight.** Buds fall on the pan and the scale gives when they land, not before. A snipped leaf drops, the blades close, and the bud feels it. A slip shakes the bud.
+- **No is a person's no.** Somebody who won't take a bag shakes their head, and the bag shakes in your hand.
+- **A choice slides.** The mark goes from the old size to the new one.
+- **The end of a day comes up out of the black** card by card. The money counts, first in and then out, with the jar rising and falling beside it. On rent day a stamp lands on it. The eviction is one word that falls, and then the reasons. A touch finishes all of it at once.
+
+These look for the parts of today's drawings. `moments.test.mjs` says which, and fails when a drawing no longer has them. A place that gets rendered pictures brings its own movements, as the closet does, and takes its old ones out of `moments.js`.
+
+A new rendered place gets the light for free. To let a picture in it sink under the finger too, put `data-touch="<the id of the thing>"` on the box that holds the picture. That box may have a `transform` of its own: `motion.js` and `moments.js` only ever use `translate`, `scale`, opacity and, for a falling leaf and closing blades, `rotate`.
 
 ### Chips, labels and dots on a picture
 
