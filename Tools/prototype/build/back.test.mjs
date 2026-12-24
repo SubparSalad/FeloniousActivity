@@ -40,6 +40,7 @@ function browser() {
     win,
     nodes,
     touch: () => emit('click', { isTrusted: true }),
+    key: (key) => emit('keydown', { isTrusted: true, key }),
     press: () => emit('click', { isTrusted: false }),
     back() { move(-1); settle(); },
     forward() { move(1); settle(); },
@@ -59,7 +60,7 @@ function screen(buttons = {}, traits = {}) {
 function game({ phase = 'awake' } = {}) {
   const page = browser();
   const did = [];
-  const app = { view: { phase }, open: '', screens: {} };
+  const app = { view: { phase }, core: { takenOver: false }, open: '', screens: {} };
   app.game = {
     open(name) { did.push(`open ${name}`); app.open = name; },
     back() { did.push('back'); app.open = ''; },
@@ -154,6 +155,21 @@ const tests = {
     assert.equal(page.at, 1);
   },
 
+  'a phone turned sideways stays in the game'() {
+    const { page, did } = game();
+    page.nodes.cover.hidden = false; // the card asking for it to be turned upright
+    page.touch();
+    page.back();
+    assert.deepEqual([did, page.left], [[], false]);
+  },
+
+  'a key on its own lays no spares, since Chrome would skip them'() {
+    const { page } = game();
+    page.key('Escape');
+    page.key('Alt');
+    assert.equal(page.at, 1);
+  },
+
   'going Forward does nothing'() {
     const { page, app, did } = game();
     app.screens.pause = screen({}, { escapes: true });
@@ -171,6 +187,7 @@ const tests = {
     assert.deepEqual([night.did, night.page.left], [[], false]);
     const lost = game();
     lost.page.nodes.cover.hidden = false;
+    lost.app.core.takenOver = true;
     lost.page.touch();
     lost.page.back();
     assert.deepEqual([lost.did, lost.page.left], [[], true]);

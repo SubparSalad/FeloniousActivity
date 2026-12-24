@@ -37,9 +37,12 @@ export default function back(app, { win = globalThis.window } = {}) {
 
   // True when this Back has been used up inside the game. False lets it leave the page.
   function use() {
-    if (document.getElementById('cover')?.hidden === false) return false; // another tab has the game
-    if (document.getElementById('fade')?.classList.contains('dark')) return true; // a night going by
     const running = Boolean(app.view.phase) && app.view.phase !== 'title';
+    if (document.getElementById('cover')?.hidden === false) {
+      // Another tab has the game: let it leave. The card for a phone held sideways stays.
+      return running && !app.core.takenOver;
+    }
+    if (document.getElementById('fade')?.classList.contains('dark')) return true; // a night going by
     const name = app.open;
     const screen = app.screens?.[name];
     if (!screen) {
@@ -77,7 +80,9 @@ export default function back(app, { win = globalThis.window } = {}) {
   });
   // A page brought back from the browser's memory may sit on another entry than it left.
   win.addEventListener('pageshow', () => { at = depth(); leaving = false; });
-  for (const kind of ['pointerup', 'click', 'keydown']) win.addEventListener(kind, arm, true);
+  // Not keydown: Chrome doesn't count Escape or Alt as a touch, and spares laid on one are skipped.
+  // Enter and Space on a button come as a click.
+  for (const kind of ['pointerup', 'click']) win.addEventListener(kind, arm, true);
 
   return {};
 }
