@@ -295,7 +295,13 @@ namespace Proto
 					{
 						Json.Bool("mine", true); // your own text, such as the offer of a smaller bag
 					}
-					if (const FOrderCard* Card = Text.Order != 0 ? FindCard(Text.Order) : nullptr)
+					// An order's card goes under the newest text about it, so it is never there twice.
+					bool bLater = false;
+					for (auto Other = R.Texts.rbegin(); Text.Order != 0 && Other != R.Texts.rend() && &*Other != &Text; ++Other)
+					{
+						bLater = bLater || Other->Order == Text.Order;
+					}
+					if (const FOrderCard* Card = Text.Order != 0 && !bLater ? FindCard(Text.Order) : nullptr)
 					{
 						Json.Object("order").Int("id", Card->Id);
 						CardJson(*Card, Json);

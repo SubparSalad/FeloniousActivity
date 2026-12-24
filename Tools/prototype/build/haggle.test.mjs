@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { Robot, open } from './robot.mjs';
 
 const folder = resolve(process.argv[2] || 'Tools/prototype/web');
-const { haggleCard, weighedCard } = await import(pathToFileURL(`${folder}/parts/haggle.js`));
+const { default: haggle, haggleCard, weighedCard } = await import(pathToFileURL(`${folder}/parts/haggle.js`));
 const { PLAYER_VERBS } = await import(pathToFileURL(`${folder}/friends/member.js`));
 const call = await open(folder, 'sim.mjs');
 let now = {}; // the whole view: a reply only brings the parts that changed
@@ -181,6 +181,20 @@ const tests = {
     };
     assert.ok(!complains('thin', 'theirs'), 'a second complaint after paying by weight');
     if (answer('thin', 'hold').reply.cues.find((cue) => cue.cue === 'CallerLeft').how === 'Sold') assert.ok(complains('thin', 'hold'), 'no complaint after paying in full');
+  },
+  'A second tap right after a card comes up answers nothing'() {
+    const sent = [];
+    const { view } = found.asks;
+    const app = { view, rules, core: { moneyText: String, text: (line) => line.row }, room: { spot: 'door' }, page: { heldBag: 0 }, game: {} };
+    const part = haggle(app);
+    app.game = { haggle: (choice) => sent.push(choice) };
+    assert.ok(part.hand(), 'the card is up');
+    part.acts.theirs();
+    assert.deepEqual(sent, [], 'the same tap, again');
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 450);
+    part.hand(); // drawn again, the same card
+    part.acts.theirs();
+    assert.deepEqual(sent, ['theirs'], 'a tap meant for it');
   },
   'A bag the scale calls off has two prices on it, and each takes what it says'() {
     for (const kind of ['thinBag', 'fatBag']) {

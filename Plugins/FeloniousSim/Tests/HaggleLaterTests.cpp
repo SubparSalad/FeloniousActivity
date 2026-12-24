@@ -383,3 +383,32 @@ SIM_TEST("push by the debug room: the reason asked for is used, whatever the dic
 	Offer(Other, Setup, BagOf(Size(Lenny)), Events);
 	EXPECT_TRUE(Find(Events, EEventType::HaggleStarted) == nullptr, "nobody else is told to");
 }
+
+SIM_TEST("a last offer saved with pushes on can still be ended with the haggling tables gone")
+{
+	const size_t Kai = Who("Kai");
+	FSetup Bare = Tables();
+	Bare.Rules.bDiscountTries = false;
+	Bare.Haggle = HaggleSim::FData();
+	for (const bool bHold : { true, false })
+	{
+		FEconomy Economy = AtDoor(Bare, Kai, Usual(Kai) + 500, 1);
+		FOrder& Order = Economy.Orders[0];
+		Order.Status = EOrderStatus::Haggling;
+		Order.Haggle.Open = EOpenOffer::Final;
+		Order.OfferPrice = Usual(Kai);
+		Order.MiddlePrice = Usual(Kai);
+		Order.Bag = BagOf(Size(Kai) - 1.f);
+		const int Id = Order.Id;
+		FEvents Events;
+		if (bHold)
+		{
+			EXPECT_TRUE(AnswerHaggle(Economy, Bare, Id, EHaggleAnswer::Hold, Events) == EOfferResult::WalkedAway, "holding loses them");
+		}
+		else
+		{
+			EXPECT_TRUE(SendAway(Economy, Bare, Id, Events), "the door closes");
+		}
+		EXPECT_TRUE(Economy.Orders.empty() && !Economy.Customers[Kai].Haggle.bRemembersThinBag, "the order is over, and nothing is read from a table that isn't there");
+	}
+}

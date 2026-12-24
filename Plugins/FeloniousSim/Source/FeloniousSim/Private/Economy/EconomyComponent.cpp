@@ -551,7 +551,9 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 	// The debug room asks for one push, so once it has come the dice decide again.
 	for (const EconomySim::FEvent& Event : Events)
 	{
-		if (Event.Type == EconomySim::EEventType::HaggleStarted && Event.Customer == Setup.Haggle.ForcedCustomer)
+		// A word about a thin bag or a last offer gives no reason, and leaves it waiting.
+		if (Event.Type == EconomySim::EEventType::HaggleStarted && Event.Customer == Setup.Haggle.ForcedCustomer
+			&& Event.Reason == Setup.Haggle.ForcedReason)
 		{
 			Setup.Haggle.ForcedCustomer = -1;
 			Setup.Haggle.ForcedReason = -1;
@@ -588,7 +590,7 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 		OrderView.bFirstOrder = Order.bFirstOrder;
 		OrderView.TextMinute = Order.TextMinute;
 		OrderView.VisitMinute = Order.VisitMinute;
-		OrderView.AskUSD = EconomyRows::ToDollars(Order.AskPrice);
+		OrderView.AskUSD = EconomyRows::ToDollars(EconomySim::PriceAsked(Setup, Order)); // by weight, what holding would charge
 		OrderView.OfferUSD = EconomyRows::ToDollars(Order.OfferPrice);
 		OrderView.MiddleUSD = EconomyRows::ToDollars(Order.MiddlePrice);
 		OrderView.bOnCredit = Order.bOnCredit;

@@ -474,7 +474,7 @@ const tests = {
     lightBag(caller.package);
     send(`offer ${view.bags.at(-1).number}`);
     check(cues('Cash').length === 1, 'a light bag still sells');
-    until(() => [...spoken, ...view.phone.threads.flatMap((thread) => thread.entries.map((entry) => entry.line?.row))].some((row) => /_LightBag_/.test(row)), 'the complaint', 600);
+    until(() => [...spoken, ...view.phone.threads.flatMap((thread) => thread.entries.map((entry) => entry.line?.row))].some((row) => /_LightBag(Home)?_/.test(row)), 'the complaint', 600);
     wait(120);
     check(!remarks().some((row) => /BudGreat/.test(row)), `what they said: ${remarks()}`);
     check(view.bags.some((made) => made.number === full), 'the full bag is still there');
@@ -618,11 +618,14 @@ const tests = {
     later();
     same(usual(), ['Kai_BudUsual'], 'the second bag, after the page was closed');
 
-    start();
-    send('closet');
-    send('stash');
-    sellTo('Kai', { from: jar(), fill: lightBag });
-    later();
+    // Kai weighs a bag at home only some evenings, so this plays runs until one where he does.
+    for (let seed = 1; seed <= 30 && !spoken.some((row) => /_LightBag/.test(row)); seed += 1) {
+      start(seed);
+      send('closet');
+      send('stash');
+      sellTo('Kai', { from: jar(), fill: lightBag });
+      later();
+    }
     same([usual().length, spoken.filter((row) => /_LightBag/.test(row)).length], [0, 1], 'a light bag gets the complaint alone');
     sellTo('Kai', { from: jar() });
     reopen(); // with the text still on its way

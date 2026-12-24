@@ -558,8 +558,10 @@ namespace EconomySim
 		// price of theirs that already takes the missing bud off.
 		bool SawItWasThin(const FSetup& Setup, const FOrder& Order)
 		{
+			// A save can hold a last offer while the haggling tables are gone, so People is checked.
 			return Order.Haggle.Open == HaggleSim::EOpenOffer::ThinBag
 				|| (Order.Haggle.Open == HaggleSim::EOpenOffer::Final && !Order.Haggle.bByWeight
+					&& static_cast<size_t>(Order.Customer) < Setup.Haggle.People.size()
 					&& HaggleSim::ShowsThin(Setup.Haggle.Rules, Setup.Haggle.People[static_cast<size_t>(Order.Customer)],
 						Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams, Order.Bag.Grams));
 		}

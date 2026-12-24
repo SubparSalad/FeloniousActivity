@@ -8,6 +8,9 @@
 import { bagWeight, escapeHtml } from '../words.js';
 import { lastOfferButtons, priceChips } from '../receipt.js';
 
+// The card comes up where the button just pressed was, so a second tap isn't an answer to it.
+const DOUBLE_TAP_MS = 400;
+
 const button = (act, name, money, what) => `<button class="btn" data-act="${act}">${name}<small>${money} · ${what}</small></button>`;
 
 export function haggleCard(caller, { who, size, bag, fair }, core) {
@@ -33,7 +36,10 @@ export function weighedCard(caller, held, { size, bag, fair }, core) {
 }
 
 export default function haggle(app) {
-  const answer = (choice) => () => app.game.haggle(choice);
+  let showing = ''; // which card is up
+  let since = 0;    // and from when
+  const meant = (act) => () => { if (performance.now() - since >= DOUBLE_TAP_MS) act(); };
+  const answer = (choice) => meant(() => app.game.haggle(choice));
   return {
     game: {
       haggle(choice) {
@@ -54,14 +60,15 @@ export default function haggle(app) {
     },
     acts: {
       hold: answer('hold'), middle: answer('middle'), theirs: answer('theirs'),
-      agreed: () => app.game.handOver(), weighed: () => app.game.handWeighed(),
+      agreed: meant(() => app.game.handOver()), weighed: meant(() => app.game.handWeighed()),
     },
     hand() {
       const { view, rules, core, room, page } = app;
       const caller = view.door.caller;
-      if (room.spot !== 'door' || !caller) return null;
-      const held = caller.status === 'AtDoor' ? caller.weighed?.find((w) => w.bag === page.heldBag) : null;
-      if (caller.status !== 'Haggling' && !held) return null;
+      const held = caller?.status === 'AtDoor' ? caller.weighed?.find((w) => w.bag === page.heldBag) : null;
+      if (room.spot !== 'door' || (caller?.status !== 'Haggling' && !held)) { showing = ''; return null; }
+      const card = held ? `bag ${caller.order} ${held.bag}` : `haggle ${caller.order}`;
+      if (card !== showing) { showing = card; since = performance.now(); }
       const words = {
         who: rules.contacts.find((c) => c.row === caller.customer).displayName,
         size: rules.packages.find((p) => p.row === caller.package),

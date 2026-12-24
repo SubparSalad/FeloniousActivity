@@ -291,6 +291,10 @@ export function createPhone(game) {
     },
     update(next) {
       const before = ui && threadOf(contact) ? threadOf(contact).entries.length : 0;
+      // A push that has just arrived brings its buttons up under a finger. In a friend's room that
+      // is after the host answers, so the guard starts here as well.
+      const pushes = (seen) => (seen?.view.phone.threads || []).reduce((count, t) => count + t.entries.filter((entry) => entry.order?.push).length, 0);
+      if (ui && pushes(next) > pushes(ui)) openedAt = performance.now();
       ui = next;
       const thread = page === 'thread' && threadOf(contact);
       if (thread && thread.unread) game.send(`read ${contact}`);
