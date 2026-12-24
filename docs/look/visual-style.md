@@ -90,6 +90,66 @@ Dry is pale brown, `0.27, 0.195, 0.13`. Wet is nearly black, `0.035, 0.02, 0.012
 
 The scale's display is pale green-gray, `0.56, 1.0, 0.51` at Brightness 4.6, with dark digits, `#1d2a1b`. It's lit so you can read it at night with the bulb off. It belongs to the scale, so don't use it on the game's own screens.
 
+## Target look for the PC demo
+
+What `L_Studio` should end up looking like once it gets real art. The director saw an AI-made still of the closet with the lamp on and said this is how they hope the game turns out (24 December 2026). Eight stills of the whole room were then made in that style, on the measured [floor plan](../level/studio-layout.md). They're reference pictures, kept with the project's private files rather than in this public repository.
+
+**Nothing here changes what to build now.** Gray boxes stay until the fun check. This is what to aim materials, lights and props at afterwards.
+
+| Picture | Shows |
+| --- | --- |
+| 1 to 3, the closet | Seedling, leafy and flowering, with nothing else changed between them |
+| 4, the bed corner | The mattress, the window and the building across the street |
+| 5, the table | Trim tray, scissors, scale, bags, phone and watering can, laid out to work at |
+| 6, the front door | The door, chain, switch and the shelf with the cash jar, from inside |
+| 7, the whole room | From the corner by the door, how the parts sit together |
+| 8, the kitchen corner | Counter, hot plate, sink and the fridge with its note |
+
+### Light
+
+The pictures are all at night, the hour to judge the look by.
+
+- **The closet lamp wins.** A hard, warm-white pool that fills the closet, lights the inside of its door and spills a short way across the floor. Outside that spill it falls off fast.
+- **The bulb is weak and warm.** It makes a soft pool on the ceiling and whatever is under it. Corners stay close to black, but you can still tell what stands in them.
+- **The window is cold.** Faint blue-gray on the wall and floor near it, against the two warm lights. Outside: a dark overcast sky, a few lit windows across the street and a dull orange glow from below (the streetlights are version 2).
+- **The hallway shows as one thin cold line** under the front door.
+- **It's darker than the planned lights.** The [lighting page](../level/room-lighting.md) gives orange walls at 9 p.m. These have a grayer, dimmer room, so expect to turn the bulb down and the window's cold up when the art goes in. Keep the walk paths and the table easy to read.
+
+### Color
+
+- **Two strong colors only:** the plant's green and the lamp's warm white. Everything else is gray-beige, brown and dirty off-white.
+- **On screen:** the lit wall reads as a dull tan, the wall in shadow as nearly black, the floorboards as very dark brown, and the closet's back wall under the lamp as pale straw. Judge them in a screenshot, not in the paint's color window.
+
+### Materials
+
+| Thing | How it looks |
+| --- | --- |
+| Walls and ceiling | Matte old plaster, blotchy, water-stained, paint peeled off in patches. Never a flat single color |
+| Floor | Narrow dark brown boards with gaps, scratches and a slight worn shine |
+| Doors, frames, baseboards, cupboards | Thick old off-white paint, chipped to show wood at edges and handles |
+| Fridge and sink | Yellowed enamel with rust spots; dull, scratched steel |
+| Mattress and blanket | Stained striped ticking and a thin faded blanket, rumpled |
+| Table and shelves | Bare, scuffed, dark wood |
+| Watering can, tray | Dull galvanized metal |
+| Pot, lamp | Matte black, so the plant and the light stand out |
+
+### Clutter
+
+A little, and all of it either used or a sign that somebody lives here: a mug, a pair of shoes, dishes and a dented pot, a note on the fridge, a coat hook, a doormat, keys beside the jar. The floor stays mostly clear so the walkways stay open. No posters, no brands, no words you need to read.
+
+**Put each thing where somebody would put it,** with bare wall between a prop and a door frame.
+
+### Where the pictures differ from the plan
+
+The [floor plan](../level/studio-layout.md) wins on positions, apart from the first row, which is still open.
+
+| Picture | Difference |
+| --- | --- |
+| 1 to 3 | The lamp plugs in inside the closet. The plan has the outlet by the window and the cord under the closet door |
+| 7 | The cord wanders toward the mattress, and the table has a lower shelf |
+| 8 | Two hot plate rings instead of one hot plate |
+| 6 and 7 | The banknotes look like real ones. The game's money is its own design |
+
 ## How the room shows information
 
 Before adding anything to the screen, ask whether the room could say it. In version one it says all of this:
