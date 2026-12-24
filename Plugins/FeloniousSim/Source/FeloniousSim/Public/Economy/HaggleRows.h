@@ -153,6 +153,10 @@ struct FELONIOUSSIM_API FHaggleRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Price")
 	float NamesPriceUpToShare = 0.f;
 
+	/** What they name then, as a share of their usual price: under 1, so asking high costs you something. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Price")
+	float NamedPriceShare = 1.f;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;

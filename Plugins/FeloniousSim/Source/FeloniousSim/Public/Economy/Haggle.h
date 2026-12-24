@@ -85,6 +85,7 @@ namespace HaggleSim
 		float FatBagUrge = 0.f;     // the same, after a gift
 		float KindUrge = 0.f;       // the same, after you let them have it for a true reason
 		float NamesPriceUpToShare = 0.f; // asked over their most by up to this share of it, they name their price; 0 walks
+		float NamedPriceShare = 1.f;     // of their usual price, what they name to someone who asked too much
 	};
 
 	// The haggling part of one row of DT_Customers.

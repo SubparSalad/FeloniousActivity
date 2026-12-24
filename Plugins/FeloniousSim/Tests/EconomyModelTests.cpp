@@ -1997,11 +1997,12 @@ SIM_TEST("a regular who finds the bud worse than its price names theirs once: ta
 	EXPECT_TRUE(OfferBag(Old, Setup(), Order, Weak, Events) == EOfferResult::WalkedAway, "version one is as it was");
 }
 
-SIM_TEST("a regular asked more than their most names their usual price once, however good the bud, until the ask is silly")
+SIM_TEST("a regular asked more than their most names a price under their usual once, however good the bud, until the ask is silly")
 {
 	const int Lenny = Customer("Lenny");
 	const FBag Good = Scored(Lenny, ScoreAt(PlantSim::EGrade::Good));
 	const FCents Usual = BagPrice(CustomerRow("Lenny").PaysPerGram, UsualGrams(Lenny));
+	const FCents Named = (Usual * 9 / 10) / 100 * 100; // nine tenths of it, down to a whole dollar
 	// The trap this closes: $12 a gram is over Lenny's $11, and he used to leave every single time.
 	for (const double Asked : { 12.0, 16.0, 22.0 })
 	{
@@ -2011,10 +2012,10 @@ SIM_TEST("a regular asked more than their most names their usual price once, how
 		const FCents Cash = Economy.Cash;
 		EXPECT_TRUE(OfferBag(Economy, Cut(), Order, Good, Events) == EOfferResult::Haggling, "they name a price instead of leaving");
 		EXPECT_TRUE(IsFinalOffer(Economy, Cut(), Order), "it is their only one");
-		EXPECT_TRUE(!Events.empty() && Events.back().MemoryLine == "AskedTooMuch" && Events.back().Amount == Usual,
-			"they say it's the price, and name their usual one");
+		EXPECT_TRUE(!Events.empty() && Events.back().MemoryLine == "AskedTooMuch" && Events.back().Amount == Named,
+			"they say it's the price, and name a price under their usual");
 		EXPECT_TRUE(AnswerHaggle(Economy, Cut(), Order, EHaggleAnswer::MeetInMiddle, Events) == EOfferResult::Sold
-			&& Economy.Cash == Cash + Usual, "taking it sells at it, so asking high never pays more than asking fairly");
+			&& Economy.Cash == Cash + Named && Named < Usual, "taking it sells at it: less than asking their usual gets");
 	}
 	FEvents Events;
 	int Order = 0;
@@ -2039,7 +2040,19 @@ SIM_TEST("asking too much doesn't buy a thin bag: a bag that shows short comes o
 	Economy.Orders.back().Haggle.Dice = 1; // a real order rolls its dice when it's placed
 	const EOfferResult Result = OfferBag(Economy, Cut(), Order, Thin, Events);
 	const FOrder* Open = FindOrder(Economy, Order);
-	EXPECT_TRUE(Result == EOfferResult::Haggling && Open != nullptr && Open->OfferPrice < Usual, "they pay less than their usual for it");
+	EXPECT_TRUE(Result == EOfferResult::Haggling && Open != nullptr && Open->OfferPrice < (Usual * 9 / 10) / 100 * 100,
+		"they pay less for it than for a full bag asked too high");
+	// Weak bud at a fair price is the other final offer, and a short bag comes off that one too.
+	FBag Weak = Scored(Lenny, ScoreAt(PlantSim::EGrade::Mids));
+	FEconomy Full = WithCustomerAtDoor(Lenny, Dollars(10.0), 1, Order);
+	Full.Orders.back().Haggle.Dice = 1;
+	OfferBag(Full, Cut(), Order, Weak, Events);
+	const FCents ForFull = FindOrder(Full, Order) != nullptr ? FindOrder(Full, Order)->OfferPrice : 0;
+	Weak.Grams = 0.78f * UsualGrams(Lenny);
+	FEconomy Short = WithCustomerAtDoor(Lenny, Dollars(10.0), 1, Order);
+	Short.Orders.back().Haggle.Dice = 1;
+	OfferBag(Short, Cut(), Order, Weak, Events);
+	EXPECT_TRUE(FindOrder(Short, Order) != nullptr && FindOrder(Short, Order)->OfferPrice < ForFull, "a short bag of weak bud is paid for by weight");
 }
 
 // ---- The grower's cut: a moldy bag at the door, and the Plumber's branch (same design page)

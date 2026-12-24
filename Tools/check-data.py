@@ -596,6 +596,7 @@ TABLES = {
         "FatBagUrge": SHARE,
         "KindUrge": SHARE,
         "NamesPriceUpToShare": ("num", 0, 5),
+        "NamedPriceShare": ("num", 0.1, 1),
         "Notes": MAY_BE_BLANK,
     },
     "Growing/DT_Equipment.csv": {

@@ -1523,15 +1523,18 @@ namespace EconomySim
 					return EOfferResult::WalkedAway;
 				}
 				bAskedTooMuch = true;
-				// A bag that shows short still comes off their price: asking high doesn't buy a thin bag.
-				if (bPushes && !Order->Haggle.bByWeight
-					&& HaggleSim::ShowsThin(Setup.Haggle.Rules, Setup.Haggle.People[static_cast<size_t>(Order->Customer)], Grams, Bag.Grams))
-				{
-					const HaggleSim::FPush Thin = HaggleSim::ThinBagWord(Setup.Haggle.Rules, Usual, Grams, ShownGrams(Order->Bag));
-					Offer = Thin.bPushes ? Thin.Offer : Offer;
-				}
+				// Under their usual, in whole dollars: otherwise a silly price would be the safe way to get it.
+				const double Named = static_cast<double>(Usual) * static_cast<double>(Setup.Haggle.Rules.NamedPriceShare);
+				Offer = std::max<FCents>(CentsPerDollar, static_cast<FCents>(std::floor(Named / CentsPerDollar + 1e-6)) * CentsPerDollar);
 			}
 			Open = bPushes ? HaggleSim::EOpenOffer::Final : HaggleSim::EOpenOffer::None;
+			// A bag that shows short still comes off their price, whether it's the price or the bud they mind.
+			if (bPushes && !Order->Haggle.bByWeight
+				&& HaggleSim::ShowsThin(Setup.Haggle.Rules, Setup.Haggle.People[static_cast<size_t>(Order->Customer)], Grams, Bag.Grams))
+			{
+				const HaggleSim::FPush Thin = HaggleSim::ThinBagWord(Setup.Haggle.Rules, Offer, Grams, ShownGrams(Order->Bag));
+				Offer = Thin.bPushes ? Thin.Offer : Offer;
+			}
 		}
 		Order->Status = EOrderStatus::Haggling;
 		Order->Haggle.Open = Open;

@@ -33,6 +33,7 @@ namespace HaggleSim
 		{ "FatBagUrge", &FRules::FatBagUrge, 0.f, 1.f },
 		{ "KindUrge", &FRules::KindUrge, 0.f, 1.f },
 		{ "NamesPriceUpToShare", &FRules::NamesPriceUpToShare, 0.f, 5.f },
+		{ "NamedPriceShare", &FRules::NamedPriceShare, 0.1f, 1.f },
 	};
 
 	inline constexpr const char* RulesTextColumns[] = { "Version", "Notes" };
