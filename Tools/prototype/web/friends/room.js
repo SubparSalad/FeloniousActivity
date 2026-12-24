@@ -34,8 +34,9 @@ export function createRoom({ maxPlayers = MAX_PLAYERS, now = () => Date.now(), t
   const who = () => tell({ t: 'who', here: here(), host: hostSeat(), term });
   const history = () => ({ t: 'history', term, num: number, run, entries: log });
 
-  function freeSeat(key) {
-    const kept = seats.get(key);
+  // `had`: the seat somebody says they had, for a room that has started again.
+  function freeSeat(key, had) {
+    const kept = seats.get(key) || (Number.isInteger(had) && had >= 1 && had <= maxPlayers ? had : 0);
     const taken = new Set([...players.values()].filter((p) => p.key !== key).map((p) => p.seat));
     if (kept && !taken.has(kept)) return kept;
     for (let seat = 1; seat <= maxPlayers; seat += 1) if (!taken.has(seat)) return seat;
@@ -94,7 +95,7 @@ export function createRoom({ maxPlayers = MAX_PLAYERS, now = () => Date.now(), t
         }
       }
       const known = players.get(id);
-      const seat = known?.seat ?? freeSeat(hello.key);
+      const seat = known?.seat ?? freeSeat(hello.key, hello.seat);
       if (!seat) { send({ t: 'full' }); return 0; }
       const name = String(hello.name || `Player ${seat}`).slice(0, 20);
       const player = { seat, name, key: hello.key, send, heard: now(), holds: hello.holds || null };

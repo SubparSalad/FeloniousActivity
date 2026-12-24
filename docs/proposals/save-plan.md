@@ -117,7 +117,7 @@ A job already running when this page merges (the police job and the queue behind
 | Kind | For | Taken by |
 | --- | --- | --- |
 | 5 | The last tenant's line in a run | [Mechanic 12](../mechanics/12-the-last-tenant-was-you.md) |
-| 13, 14 | The cross book, and one spare | [Your own cross](your-own-cross.md), step R5 |
+| 13, 14 | The cross book (13, built), and one spare | [Your own cross](your-own-cross.md), step R5 |
 | 15, 16 | The lamps: each one's place, height and switch, and the hours of each space. One spare | Lamps and pots, step 5 |
 | 27, 28 | The shop: open orders and parcels on the way. One spare | Lamps and pots, step 9, and the catalog of [slice B2](../mobile-game.md#the-slices) |
 | 36, 37 | Val, the cheap buyer, and one spare | [The cheap buyer](cheap-buyer-and-offers.md), step 4a |
@@ -148,7 +148,7 @@ One block per feature, **the same block in every object the feature adds a value
 | 240 to 259 | Val (step 4a), for anything outside her own section |
 | 260 to 279 | Lamps and pots, and the bigger bags regulars order once there is more to sell |
 | 280 to 299 | The shop and parcels |
-| 300 to 319 | Breeding: the cross a plant, a tray or a product belongs to, and loose seeds planted |
+| 300 to 319 | Breeding: the cross a plant belongs to (300, built), and the product a tray holds (300, built). How many loose seeds were planted is in the cross book |
 | 320 to 339 | Seed packets |
 | 340 to 359 | Friends and the whole moment, such as a bag's own number |
 | 360 to 379 | The rest of [the grower's cut](perfect-weed-simulator.md): hanging, jars, ripeness, feeding |
@@ -203,7 +203,7 @@ Two sets of files can each take one job at a time: **the plugin's section files*
 | **Web3** | **The whole moment,** friends step 3: kinds 60002 and 1900, a bag's own number at 340. The measurement of 150 saves becomes a test that stays on. **It also has to teach the check which "must know" kinds the page reads:** `CheckVersions` only knows the plugin's kinds, and the page runs it before it reads anything, so as it stands the page would refuse its own 1900. Adding 1900 to the plugin's list would make the PC game open a friends' run, so the page passes its own short list instead | Browser | Web1, and PC1 for the check that refuses 1900 |
 | **Web4** | **A list of pots with one in it,** lamps step 4: the browser game reads every pot's key | Browser | Web3 |
 | **PC7** | **Three pots, the lamps and owned gear,** lamps step 5: kind 15 | Both | Web4, PC6 |
-| **PC8** | **The cross book,** breeding step R5: kind 13, and at 300 the tray's product and the seed count's new numbers. Step R2 merges before the page first saves genes | Plugin | PC7 |
+| **PC8** | **The cross book,** breeding step R5: kind 13, and at 300 the plant's cross and the tray's product. *Done on 24 December, before PC2 to PC7: it shares nothing with them but the lists.* Step R2 merges before the page first saves genes | Plugin | PC7 |
 | **Web5** | **Breeding on the page.** Of its steps, P1, P4 and P5 change `GameSave.cpp`. They keep the waits of [the design's own table](your-own-cross.md#the-page-half-toolsprototype): P1 for R2, P4 for R1, R5 and P3, and all of them for slices 6 and 7 of the grower's cut | Browser | Web2. PC8 for P4 |
 | **PC9** | **The shop,** lamps step 9: kind 27 | Both | PC7 |
 | In between | **The grower's cut's own slices** (the line, the jars, the loupe, feeding, the timer, broken nights, the run's end). Each page half adds to the save, from block 360. Each takes its turn on the browser game's files in [the cut's own order](perfect-weed-simulator.md#built-and-played-in-the-browser-first), and one that is already running finishes the old way | Browser, some with a plugin half | Web1 |
@@ -222,9 +222,9 @@ Why this order:
 
 **PC1, in the plugin:**
 
-- `CheckVersions` refuses a save with a kind from 1000 to 1999 that the game doesn't know. One test beside the one for kind 777. *Done on 24 December, with the last point of this list. The points between follow in a pull request of their own, which leaves the plugin's save files alone.*
-- `Tools/check-saves.py` fails on a value number used twice in one object, on a kind that isn't in this page's tables, and on a kind with no old save. Today it reads only `namespace Section`, so it has to learn the browser game's own kinds too.
-- One old save is frozen for the eight kinds that have none.
+- `CheckVersions` refuses a save with a kind from 1000 to 1999 that the game doesn't know. One test beside the one for kind 777. *All of this list was done on 24 December, in two pull requests.*
+- `Tools/check-saves.py` fails on a value number used twice in one object, on a kind that isn't in this page's tables, and on a kind with no old save. When this page was written it read only `namespace Section`, so it had to learn the browser game's own kinds too. *As built:* it reads the table under [Section kinds](#section-kinds) on this page, so a feature that isn't here adds its row there first. A number used twice is found among the names in one block of value numbers and among the writes of one function; it can't see a repeat across two functions.
+- One old save is frozen for the eight kinds that have none. *As built:* `Tests/Fixtures/LaterSystemsVersion1`, and `MakeFrozenSave` in `Tests/SaveFixtureMaker.h` freezes the next one (`SAVE_FIXTURE=add`, and never over a file that is there), and `MakeFrozenValues` writes every value it loads with beside it.
 - The write-back test in `Tests/SaveFixtureTests.cpp` names its folders and the kinds it knows by hand. It finds every folder in `Tests/Fixtures` by itself, so a new old save needs no line in a shared file.
 - The save stress tool invents value numbers up to 35 (`Tools/stress-saves/common.h`). It learns the blocks, so a damaged value at 200 is tried too.
 - `fa.Look` says how many sections were carried along unknown, and their kinds.
@@ -262,7 +262,7 @@ And for each feature, what only it can get wrong:
 | Bigger bags | A regular from an old save is on the size they always ordered, with no fair bags counted |
 | Seed packets | Two kinds of seed both survive a browser save. Today the second doesn't |
 | Lamps and pots | An old save opens with one pot in the middle and one GC-75 above it, and 100 robot runs give the same money as before. Pots 2 to 7 survive a browser save. A save from step 9 opens at step 11 |
-| Breeding | A save without the book opens with an empty one. A name typed in an old run stays with Northern Lights Auto. A half-grown plant finishes at the same weight. A book saved and loaded at any hour gives the same next ten plants. A cross and its seeds are saved as one action. Three full envelopes add about 6 KB, at the design's 2 KB each |
+| Breeding | A save without the book opens with an empty one. A name typed in an old run stays with Northern Lights Auto. A half-grown plant finishes at the same weight. A book saved and loaded at any hour gives the same next ten plants. A cross and its seeds are saved as one action. Three full envelopes add about 10.5 KB, at 3.5 KB each |
 | Friends | 150 of 150 saves come back equal at once and after 200 more lines. A solo game says a friends' run is one and leaves it alone, and so does a page from before step 3. A run copied in gets a name of its own |
 | Vehicle rules, offline rules | A save from `main` without them opens. Nothing reads order field 20 or section 67 as theirs |
 
