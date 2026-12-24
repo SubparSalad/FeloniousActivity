@@ -2,7 +2,7 @@
 
 Every setting the one-room demo needs, which version it arrives in, where it is saved, and how to build the screen in Unreal 5.9. It also checks that a player who can't hear, can't tell colors apart, can't hold a button or gets motion sick can still play a game that shows its information through the room.
 
-**Status:** designed, not built. The settings are data: [`DT_Settings`](../../Data/UI/DT_Settings.csv), [`DT_SettingOptions`](../../Data/UI/DT_SettingOptions.csv) and [`DT_SoundCaptions`](../../Data/UI/DT_SoundCaptions.csv), checked by `python3 Tools/check-data.py`. There is no Unreal project here to try things in, so [the last section](#what-hasnt-been-tested) lists what still needs a look in the editor. Translation has its own page: [keeping the text translatable](../translation/README.md).
+**Status:** the rules are built and tested as plain C++ ([`SettingsModel.h`](../../Plugins/FeloniousSim/Source/FeloniousSim/Public/UI/SettingsModel.h)); the screen is designed, not built. The settings are data: [`DT_Settings`](../../Data/UI/DT_Settings.csv), [`DT_SettingOptions`](../../Data/UI/DT_SettingOptions.csv) and [`DT_SoundCaptions`](../../Data/UI/DT_SoundCaptions.csv), checked by `python3 Tools/check-data.py`. There is no Unreal project here to try things in, so [the last section](#what-hasnt-been-tested) lists what still needs a look in the editor. Translation has its own page: [keeping the text translatable](../translation/README.md).
 
 ## The short version
 
@@ -274,7 +274,9 @@ Until the settings save exists (weeks 20 and 21), `WBP_Text` uses 100%.
 
 ### Weeks 20 and 21: the settings save
 
-`SG_Settings` is made with the rest of the saving work: a **Save Game** object with a **Map** (Name → String) called `Values`, and a **Map** (Name → Integer) called `HintsSeen`. Put loading and one function, `Get Setting` (value from the map, or the table's default), in the game instance, where every widget can reach it.
+`SG_Settings` is made with the rest of the saving work: a **Save Game** object with a **Map** (Name → String) called `Values`, and a **Map** (Name → Integer) called `HintsSeen`. Put loading and one function, `Get Setting`, in the game instance, where every widget can reach it.
+
+**The rules are already written,** in `UI/SettingsModel.h` in the simulation plugin, so the widgets don't work anything out themselves: the value in force (a saved value that no longer fits gives way to a slider's nearest step or the default), ‹ ›, Defaults, "Keep these settings?", hold or press on and off, which captions show and for how long, text size, hints, camera movement and volume. Blueprints can't call plain C++, so when the screen is built Claude adds a thin Blueprint function library that hands it the two tables, `SG_Settings`' maps and, for the rows Unreal saves itself, what **Get Game User Settings** says is in use.
 
 ### Week 22: sound groups
 
