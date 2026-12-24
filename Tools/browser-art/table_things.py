@@ -37,6 +37,7 @@ MARGIN = 34      # scene units kept round a thing for its shadow; pack.py trims 
 FADE = 16        # scene units at the edge of that box over which the last of a shadow dies away
 HOUR = "day"     # the hour being rendered
 FILL = {"jar": 3.0, "can": 1.3}      # things that need more of the light from your side than the rest
+DARKEST = {"bag": .42}               # how dark a shadow may be, where the usual would look like holes
 UPRIGHT = Matrix.Identity(4)
 
 
@@ -159,10 +160,12 @@ def film(name: str, color=(.82, .86, .88), least: float = .07, most: float = .75
 
 
 def paper(name: str, color=(.68, .55, .34)) -> bpy.types.Material:
-    """Cheap cream paper, thumbed: a little darker in blotches, with a fine tooth."""
+    """Cheap cream paper, thumbed: darker in blotches, creased a little, with a fine tooth."""
     p = rig.Paint(name)
-    p.set(Base_Color=p.ramp(p.noise(46, 7, rough=.65), [(.35, rig.tint(color, .82)), (.62, color)]), Roughness=.85, Specular_IOR_Level=.25)
-    p.bump(p.noise(700, 2), .25, .0006)
+    thumbed = p.ramp(p.noise(46, 7, rough=.65), [(.35, rig.tint(color, .74)), (.62, color)])
+    smudged = p.ramp(p.noise(17, 3), [(.38, (.80, .76, .70)), (.60, (1, 1, 1))])
+    p.set(Base_Color=p.blend(1.0, thumbed, smudged, "MULTIPLY"), Roughness=.88, Specular_IOR_Level=.2)
+    p.bump(p.blend(.35, p.noise(700, 2), p.noise(75, 3)), .5, .002)
     return p.material
 
 
@@ -253,7 +256,7 @@ class Buds:
         for thing in self.parts:
             thing.hide_render = True
 
-    def lay(self, x: float, y: float, z: float, size: float, tip: float = 90, flat: float = 1.0):
+    def lay(self, x: float, y: float, z: float, size: float, tip: float = 90, flat: float = 1.0, ceiling: float = 9.0):
         """One bud lying down near (x, y) with its underside at height z. Returns how high it reaches."""
         turn = (Matrix.Rotation(self.luck.uniform(0, math.tau), 4, "Z")
                 @ Matrix.Rotation(math.radians(tip + self.luck.uniform(-24, 24)), 4, "Y")
@@ -262,6 +265,7 @@ class Buds:
         shape = Matrix.Diagonal((1, 1, flat, 1)) @ turn @ Matrix.Diagonal((size * fat, size * fat, size * self.luck.uniform(.82, 1.08), 1))
         points = [shape @ p for p in self.points]
         low = min(p.z for p in points); high = max(p.z for p in points)
+        z = min(z, ceiling - (high - low))       # nothing reaches higher than this
         move = Matrix.Translation((x, y, z - low)) @ shape
         for thing in self.parts:
             copy = thing.copy()
@@ -284,6 +288,10 @@ def heap(count: int, middle_x: float, middle_y: float, floor: float, half_wide: 
     cell = .006
     height = {}
     luck = random.Random(seed + 1)
+    if count <= 3:
+        for x, y in ((-.62, -.25), (.02, .34), (.60, -.20))[:count]:
+            buds.lay(middle_x + x * half_wide, middle_y + y * half_deep, floor, size * luck.uniform(.95, 1.1))
+        return buds.done()
     for n in range(count):
         best = None
         # A few places are tried, and the lowest wins, so the heap spreads before it climbs.
@@ -401,24 +409,23 @@ def jar(level: int):
     buds = Buds(20)
     luck = random.Random(21)
     radius = .0305 * JAR_SIZE
-    floor, full = table.TOP + .005, .060 * JAR_SIZE
-    reach = full * level / 3
-    rise = 0.0
-    while rise < reach - .008:
+    floor = table.TOP + .005
+    # How high each fill stands: one layer on the bottom, up to the middle, and up under the lid.
+    brim = floor + (.016, .036, .063)[level - 1] * JAR_SIZE
+    for layer in range((1, 3, 7)[level - 1]):
         start = luck.uniform(0, math.tau)
         for n, out in enumerate([.66] * 5 + [.12]):
             angle = start + n * math.tau / 5
             buds.lay(middle.x + math.cos(angle) * out * radius + luck.uniform(-.002, .002),
                      middle.y + math.sin(angle) * out * radius + luck.uniform(-.002, .002),
-                     floor + rise + luck.uniform(0, .004), .54)
-        rise += .0095
+                     floor + layer * .0085 + luck.uniform(0, .003), .48, ceiling=brim)
     # Whatever reaches through the glass is drawn back inside it.
     for copy in buds.done():
         far = max(math.hypot(p.x - middle.x, p.y - middle.y) for p in (copy.matrix_world @ v.co for v in copy.data.vertices))
         if far > radius:
             shrink = radius / far
             copy.matrix_world = Matrix.Translation((middle.x, middle.y, 0)) @ Matrix.Diagonal((shrink, shrink, 1, 1)) @ Matrix.Translation((-middle.x, -middle.y, 0)) @ copy.matrix_world
-    glint(.55)
+    glint(.28)
 
 
 SCALE_SIZE = (1.56, 1.78, 1.5)
@@ -531,7 +538,7 @@ def bag():
     luck = random.Random(32)
     for row, y in enumerate((-.032, -.019, -.006, .007, .020, .029)):
         for x in (-.0235, -.008, .008, .0235):
-            buds.lay(x * BAG_SIZE[0] + luck.uniform(-.002, .002), y * BAG_SIZE[1] + luck.uniform(-.002, .002), .0001 + luck.uniform(0, .0008), .48, flat=.66)
+            buds.lay(x * BAG_SIZE[0] + luck.uniform(-.004, .004), y * BAG_SIZE[1] + luck.uniform(-.0045, .0045), .0001 + luck.uniform(0, .0008), luck.uniform(.42, .53), flat=.66)
     things += buds.done()
     move = stand(things, table.SPOTS["bag"])
     # The label lies on what is under it, the way a stiff sticker would.
@@ -549,7 +556,7 @@ def bag():
         grid = np.maximum((padded[:-2, 1:-1] + padded[2:, 1:-1] + padded[1:-1, :-2] + padded[1:-1, 2:] + 4 * grid) / 8, grid - .00025)
     lying = [Vector((p.x, p.y, float(z) + .0011)) for p, z in zip(flat, grid.ravel())]
     quads = [(j * (across + 1) + i, j * (across + 1) + i + 1, (j + 1) * (across + 1) + i + 1, (j + 1) * (across + 1) + i) for j in range(along) for i in range(across)]
-    sticker = mesh_of("Label", lying, quads, paper("BagLabel", (.72, .58, .35)))
+    sticker = mesh_of("Label", lying, quads, paper("BagLabel", (.62, .50, .31)))
     rig.soft(sticker)
     sticker.visible_shadow = False      # or the film under it goes black
     glint(.8)
@@ -645,7 +652,7 @@ def bounds(things) -> list:
     return [math.floor(min(xs)) - MARGIN, math.floor(min(ys)) - MARGIN, math.ceil(max(xs)) + MARGIN, math.ceil(max(ys)) + MARGIN]
 
 
-def settle_edges(path: Path, light) -> None:
+def settle_edges(path: Path, light, darkest: float = 1.0) -> None:
     """A thing takes a little light from the whole room, which would leave a faint gray rectangle the
     shape of its picture. That veil is taken off, and what is left dies away before the box ends."""
     cover = light[..., 3]
@@ -662,6 +669,8 @@ def settle_edges(path: Path, light) -> None:
     ramp = ramp * ramp * (3 - 2 * ramp)
     dark = np.clip((cover[shadow] - veil) / (1 - veil), 0, 1)
     dark = np.where(dark > .6, .6 + (dark - .6) * .5, dark)       # no shadow goes to a black hole
+    if darkest < 1:
+        dark = darkest * np.tanh(dark / darkest)
     cover[shadow] = (dark * ramp[shadow]).astype(cover.dtype)
     np.save(path.with_suffix(".npy"), light)
 
@@ -682,7 +691,7 @@ def shoot(out: Path, name: str, hour: str, draft: bool) -> None:
     fill(mine, hour, FILL.get(name.split("-")[0], 1.0))
     box = bounds(mine)
     table.frame(box, PER)
-    settle_edges(out / name, rig.shoot(out / name, clear=True))
+    settle_edges(out / name, rig.shoot(out / name, clear=True), DARKEST.get(name.split("-")[0], 1.0))
     (out / f"{name}.json").write_text(json.dumps({"box": box, "per": PER, **more}))
     tight = [box[0] + MARGIN, box[1] + MARGIN, box[2] - MARGIN, box[3] - MARGIN]
     print(f"THING {name} {hour}: fills {tight} {json.dumps(more)}", flush=True)
