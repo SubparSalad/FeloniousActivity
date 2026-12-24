@@ -1,7 +1,6 @@
 # Resume: the game's website
 
-- Status: private preview built, waiting for the director to look. Nothing online.
-- Source: project files `website/site/` (pictures stay out of this repository).
+- Status: online at feloniousactivity.com (24 December 2026), from the `gh-pages` branch.
+- Source: project files `website/site/`; publish with `website/publish.sh` (a later push needs `--force`).
 - Picks: docs/to-review/website.md.
-- Next: make the director's changes and update the same preview.
-- Going live needs a yes (pictures public, domain, hosting are purchases).
+- Next: see that the https certificate arrived and Enforce HTTPS is ticked, then the director's changes.
