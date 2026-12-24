@@ -428,6 +428,10 @@ namespace Proto
 			SeatSim::LieDown(Roster, Seat);
 			SleepIfAllAre();
 		}
+		else if (const std::string Unseen = WhyNotSee(Verb, WordAt(Words, 1)); !Unseen.empty())
+		{
+			Refuse(Unseen);
+		}
 		else if (Verb != "getup" && !PlayCloset(Verb, Words) && !PlayTable(Verb, Words, Rest) && !PlayPhone(Verb, Words) && !PlayDoor(Verb, Words)
 			&& !PlayDrying(Verb, Words))
 		{
@@ -562,12 +566,39 @@ namespace Proto
 	{
 		if (Verb == "closet")
 		{
-			if (!R.bClosetOpened)
+			const bool bOpen = WordAt(Words, 1) != "shut";
+			if (bOpen && !R.bClosetOpened)
 			{
 				R.bClosetOpened = true;
 				Log(SessionSim::ClosetOpened());
-				Saved();
 			}
+			else if (bOpen == R.Closet.bDoorOpen)
+			{
+				return true; // it is already
+			}
+			DaySim::SetClosetDoor(R.Closet, bOpen, Now(), W.Window);
+			Saved();
+		}
+		else if (Verb == "switch")
+		{
+			const std::string To = WordAt(Words, 1);
+			DaySim::SetRoomSwitch(R.Closet, To == "on" || (To != "off" && !R.Closet.bSwitchOn), Now(), W.Window);
+			Saved();
+		}
+		else if (Verb == "dial")
+		{
+			TurnDial(Words);
+		}
+		else if (Verb == "pick")
+		{
+			FRunPot& InPot = R.ThePot();
+			if (!InPot.bPlanted || !PlantSim::PickMaleFlowers(InPot.Plant))
+			{
+				Refuse("NoMaleFlowers");
+				return true;
+			}
+			Log(SessionSim::MaleFlowersPicked(InPot.Key));
+			Saved();
 		}
 		else if (Verb == "look")
 		{
@@ -596,6 +627,7 @@ namespace Proto
 				FRunPot& InPot = R.ThePot();
 				InPot.Strain = W.KindOfSeed(Row)->StrainRow;
 				InPot.Plant = PlantSim::NewPlant(*W.PlantRules);
+				InPot.Genes = GenesFor(InPot.Strain, Now());
 				InPot.bPlanted = true;
 				InPot.bWatered = false;
 				R.bCapfulInCan = false; // a capful meant for the last plant doesn't wait for a seedling
@@ -664,6 +696,7 @@ namespace Proto
 				InPot.bPlanted = false;
 				R.bCapfulInCan = false;
 				InPot.Plant = PlantSim::FPlant();
+				InPot.Genes = PlantSim::FPlantGenes();
 				Log(SessionSim::PotCleared(InPot.Key));
 				Saved();
 			}
@@ -805,7 +838,7 @@ namespace Proto
 		SeatSim::LetGo(R.Holds, SeatSim::EThing::Trim);
 		StopPouring(); // somebody else's pour lands on the plant before it is cut
 		FRunPot& InPot = R.ThePot();
-		if (!PlantSim::Harvest(InPot.Plant, *SeedKind(InPot.Strain).Strain, *W.PlantRules, Done.Finish, Tray.Batch))
+		if (!PlantSim::Harvest(InPot.Plant, StrainOf(InPot), *W.PlantRules, Done.Finish, Tray.Batch))
 		{
 			Refuse("NothingToCut");
 			return;
@@ -818,6 +851,7 @@ namespace Proto
 		InPot.bPlanted = false;
 		R.bCapfulInCan = false;
 		InPot.Plant = PlantSim::FPlant();
+		InPot.Genes = PlantSim::FPlantGenes();
 		if (Tray.bOnTable && !(R.Pan.TrueGrams > 0.f) && !SeatSim::AnotherHasIt(R.Holds, SeatSim::EThing::Scale, Seat))
 		{
 			R.Tray = Tray.Key;
@@ -1336,15 +1370,21 @@ namespace Proto
 	void FGame::HourPassed()
 	{
 		LetGo();
+		// The dial, the door and the switch decide the light of the hour that just ended. One closet, so once for all pots.
+		const DaySim::FClosetHour Hour = DaySim::TakeHour(R.Closet, Now(), W.Window);
+		PlantSim::FSurroundings Around;
+		Around.bRoomLight = Hour.bRoomLight;
 		for (FRunPot& InPot : R.Pots)
 		{
 			if (!InPot.bPlanted)
 			{
 				continue;
 			}
-			// With more pots: LightNow() measures from the first pot's plant, and each needs its own light.
-			const std::uint32_t Happened = PlantSim::AdvanceGameHour(InPot.Plant, *SeedKind(InPot.Strain).Strain, *W.PlantRules, LightNow());
-			Log(SessionSim::PlantHours(InPot.Key, 1), Now(), 0);
+			const PlantSim::FLight Light = PlantSim::LightAtCanopy(W.Lamp, Hour.bLampOn, R.LampCm - PlantSim::HeightCm(InPot.Plant, StrainOf(InPot), *W.PlantRules));
+			const std::uint32_t Happened = InPot.Genes.bHasGenome
+				? PlantSim::AdvancePlantHour(InPot.Plant, InPot.Genes, *W.GeneticsRules, *W.PlantRules, Light, Around)
+				: PlantSim::AdvanceGameHour(InPot.Plant, *SeedKind(InPot.Strain).Strain, *W.PlantRules, Light, Around);
+			Log(SessionSim::PlantHours(InPot.Key, 1, Hour.bLampOn, Hour.bRoomLight && (InPot.Genes.bHasGenome || !Hour.bLampOn)), Now(), 0);
 			if ((Happened & PlantSim::Event::StageChanged) != 0)
 			{
 				Log(SessionSim::StageChanged(InPot.Key, InPot.Plant.Stage), Now(), 0);
@@ -1356,6 +1396,14 @@ namespace Proto
 				{
 					Cue(FJson().Object().Str("cue", "Stage").Str("stage", StageRow(InPot.Plant.Stage)).Close().Text());
 				}
+			}
+			if (!R.bAsleep && (Happened & PlantSim::Event::NightBroken) != 0)
+			{
+				Cue(SimpleCue("NightBroken"));
+			}
+			if (!R.bAsleep && (Happened & PlantSim::Event::GrewMaleFlowers) != 0)
+			{
+				Cue(SimpleCue("MaleFlowers"));
 			}
 			DaySim::PlantHourPassed(R.Today, Happened);
 			if ((Happened & PlantSim::Event::BecameThirsty) != 0)
@@ -1383,6 +1431,9 @@ namespace Proto
 		WritePlantLine();
 		WriteHarvestLines();
 
+		// Lying down puts the room's light out. In the morning the switch is back where it was.
+		const bool bSwitchWasOn = R.Closet.bSwitchOn;
+		DaySim::SetRoomSwitch(R.Closet, false, Now(), W.Window);
 		DaySim::SleepUntil(Now(), DaySim::NextMorning(Now(), Hours()),
 			[this](FMinute Minute)
 			{
@@ -1390,6 +1441,7 @@ namespace Proto
 				return !R.Economy.bEvicted;
 			},
 			[this] { HourPassed(); });
+		DaySim::SetRoomSwitch(R.Closet, bSwitchWasOn, Now(), W.Window);
 		UpdateDoor();
 		if (R.Economy.bEvicted)
 		{
@@ -1839,7 +1891,7 @@ namespace Proto
 		const DaySim::FPot Now = Pot();
 		const bool bFeedBurnLine = std::any_of(W.Barks.begin(), W.Barks.end(),
 			[](const FBarkRow& Row) { return Row.Situation == DaySim::Situation(DaySim::EPlantLine::FeedBurned); });
-		const DaySim::EPlantLine Line = DaySim::TakePlantLine(R.Today, Now, *SeedKind(R.ThePot().Strain).Strain, *W.PlantRules, W.Lamp, bFeedBurnLine);
+		const DaySim::EPlantLine Line = DaySim::TakePlantLine(R.Today, Now, StrainOf(R.ThePot()), *W.PlantRules, W.Lamp, bFeedBurnLine);
 		R.Summary.bNoPlant = DaySim::NoPlant(Now);
 		const FBarkRow* Row = nullptr;
 		if (const char* Fixed = DaySim::FixedRow(Line, R.Today.WokeDay))
@@ -2085,7 +2137,7 @@ namespace Proto
 	float FGame::PlantHeight() const
 	{
 		const FRunPot& InPot = R.ThePot();
-		return InPot.bPlanted ? PlantSim::HeightCm(InPot.Plant, *SeedKind(InPot.Strain).Strain, *W.PlantRules) : 0.f;
+		return InPot.bPlanted ? PlantSim::HeightCm(InPot.Plant, StrainOf(InPot), *W.PlantRules) : 0.f;
 	}
 
 	DaySim::FPot FGame::Pot() const
@@ -2115,7 +2167,7 @@ namespace Proto
 
 	PlantSim::FLight FGame::LightNow() const
 	{
-		return PlantSim::LightAtCanopy(W.Lamp, true, R.LampCm - PlantHeight());
+		return PlantSim::LightAtCanopy(W.Lamp, LampIsOn(), R.LampCm - PlantHeight());
 	}
 
 	float FGame::WaterWithPour() const
@@ -2246,7 +2298,7 @@ namespace Proto
 		{
 			const PlantSim::FPlant& Plant = InPot.Plant;
 			return InPot.bPlanted ? Plant.Water >= W.PlantRules->WaterComfortMin && Plant.Stage != PlantSim::EStage::Dead
-					&& Plant.Stage != PlantSim::EStage::Ripe && Plant.Stage != PlantSim::EStage::Overripe
+					&& Plant.Stage != PlantSim::EStage::Ripe && Plant.Stage != PlantSim::EStage::Overripe && !InPot.HasFlowersToPick()
 				: InPot.bSoil && SeedsLeft() == 0;
 		});
 		const bool bNoOrders = std::none_of(R.Economy.Orders.begin(), R.Economy.Orders.end(),
@@ -2290,6 +2342,63 @@ namespace Proto
 	bool FGame::MattressLit() const
 	{
 		return (R.bQuietNudged && NothingPending()) || (R.Today.bNudgedBed && IsNight());
+	}
+
+	bool FGame::RoomIsLit() const
+	{
+		return (R.Closet.bSwitchOn && !R.bAsleep) || DaySim::IsDaylight(Now(), W.Window);
+	}
+
+	bool FGame::OwnsTimer() const
+	{
+		const auto Timer = R.Gear.find(W.SecondPacket.Gear);
+		return !W.SecondPacket.Gear.empty() && Timer != R.Gear.end() && Timer->second > 0;
+	}
+
+	// ClosetShut or Dark, or nothing when they can get at it and see it. The lamp lights the closet in
+	// its own hours. A closet nobody ever opened refuses nothing, as before it had a door to shut.
+	std::string FGame::WhyNotSee(const std::string& Verb, const std::string& What) const
+	{
+		const auto IsOneOf = [&Verb](std::initializer_list<const char*> Verbs) { return std::find(Verbs.begin(), Verbs.end(), Verb) != Verbs.end(); };
+		const bool bByFeel = (Verb == "pour" || Verb == "lamp") && What != "end";
+		const bool bInCloset = IsOneOf({ "look", "soil", "seed", "feed", "cut", "clear", "pick", "dial", "stash" });
+		if (bByFeel || bInCloset)
+		{
+			return R.bClosetOpened && !R.Closet.bDoorOpen ? "ClosetShut" : bInCloset && !RoomIsLit() && !LampIsOn() ? "Dark" : "";
+		}
+		const bool bInRoom = IsOneOf({ "tray", "add", "take", "seal", "packet", "clip", "weigh", "down", "fill", "lid" }) || (Verb == "door" && What == "open");
+		return bInRoom && !RoomIsLit() ? "Dark" : "";
+	}
+
+	void FGame::TurnDial(const std::vector<std::string>& Words)
+	{
+		if (!OwnsTimer())
+		{
+			Refuse("NoTimer");
+			return;
+		}
+		std::int64_t On = 0;
+		std::int64_t Off = 0;
+		const bool bAlwaysOn = WordAt(Words, 1) == "off";
+		if ((!bAlwaysOn && (!ReadWhole(WordAt(Words, 1), On) || !ReadWhole(WordAt(Words, 2), Off))) || On < 0 || On >= PlantSim::HoursPerDay || Off < 0
+			|| Off >= PlantSim::HoursPerDay)
+		{
+			Refuse("BadNumber");
+			return;
+		}
+		DaySim::TurnDial(R.Closet, static_cast<int>(On), static_cast<int>(Off), Now());
+		Saved();
+	}
+
+	PlantSim::FStrain FGame::StrainOf(const FRunPot& InPot) const
+	{
+		return InPot.Genes.bHasGenome ? PlantSim::Express(InPot.Genes, *W.GeneticsRules) : *SeedKind(InPot.Strain).Strain;
+	}
+
+	// The minute it is planted is its number. Packets come true to type here, so no seed differs from the next.
+	PlantSim::FPlantGenes FGame::GenesFor(const std::string& Strain, FMinute PlantedAt) const
+	{
+		return PlantSim::NightGenes(W.Genetics.Line(Strain), *W.GeneticsRules, static_cast<std::uint64_t>(PlantedAt));
 	}
 
 	std::string FGame::WhyNotSoil() const

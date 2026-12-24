@@ -89,6 +89,8 @@ SIM_TEST("session log: every line the game writes keeps its wording, so old logs
 		{ Watered("Pot1", 0.35f), "Grow.Plant.Watered pot=Pot1 amount=0.35" },
 		{ LampSet("Pot1", { 0.35f, 40.f, 25.f }, 52.5f, true), "Grow.Lamp.Set pot=Pot1 height=52.5 on=yes light=0.35 best=40 burn=25" },
 		{ PlantHours("Pot1", 9), "Grow.Hours.Passed pot=Pot1 hours=9" },
+		{ PlantHours("Pot1", 1, false, true), "Grow.Hours.Passed pot=Pot1 hours=1 lamp=no lit=yes" },
+		{ MaleFlowersPicked("Pot1"), "Grow.MaleFlowers.Picked pot=Pot1" },
 		{ Harvested("Pot1", "Tray1", 0.9f, 0.95f, 23.4f), "Grow.Plant.Harvested pot=Pot1 tray=Tray1 clean=0.9 trim=0.95 grams=23.4" },
 		{ TrayHours("Tray1", 1, 1.f), "Craft.Hours.Passed tray=Tray1 hours=1 drying=1" },
 		{ TrayHung("Tray2", true, 0.5f), "Craft.Tray.Hung tray=Tray2 rail=yes touching=0.5" },

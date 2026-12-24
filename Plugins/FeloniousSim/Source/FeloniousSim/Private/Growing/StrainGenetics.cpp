@@ -266,6 +266,11 @@ namespace PlantSim
 		return Combine(LotId, static_cast<std::uint64_t>(static_cast<std::int64_t>(Index)));
 	}
 
+	FPlantGenes NightGenes(const FStrainLine& Line, const FGeneticsRules& Rules, std::uint64_t SeedId)
+	{
+		return Line.Strain.FloweringType == EFloweringType::Photoperiod ? SeedFromStrain(Line, Rules, SeedId) : FPlantGenes();
+	}
+
 	FPlantGenes SeedFromStrain(const FStrainLine& Line, const FGeneticsRules& Rules, std::uint64_t SeedId)
 	{
 		FPlantGenes Genes;

@@ -11,6 +11,7 @@
 
 #include "CraftData.h"
 #include "EconomyData.h"
+#include "GeneticsData.h"
 #include "HallwayData.h"
 #include "PlantData.h"
 #include "Stickers.h"
@@ -21,6 +22,7 @@
 #include "Day/DayModel.h"
 #include "Economy/EconomyModel.h"
 #include "Growing/PlantModel.h"
+#include "Growing/StrainGenetics.h"
 #include "Hallway/HallwayModel.h"
 
 #include <cmath>
@@ -102,6 +104,7 @@ namespace Proto
 		std::string Preset; // the DT_GameRules row all of this is for
 
 		SimTest::FPlantData Plants;
+		SimTest::FGeneticsData Genetics;
 		SimTest::FEconomyData Selling;
 		SimTest::FCraftData Crafts;
 		SimTest::FHallwayData Hall;
@@ -111,6 +114,8 @@ namespace Proto
 		DaySim::FSecondPacket SecondPacket; // left on the door handle later in the run. No strain: this preset has none
 		std::string PlantRulesRow;
 		const PlantSim::FRules* PlantRules = nullptr;
+		const PlantSim::FGeneticsRules* GeneticsRules = nullptr; // the DT_GeneticsRules row named as the plant rules
+		DaySim::FWindow Window; // sunrise and sunset
 		CraftSim::FRules CraftRules;
 		const CraftSim::FRecipe* Trim = nullptr;
 		const CraftSim::FRecipe* Bag = nullptr;
@@ -246,10 +251,11 @@ namespace Proto
 		W.Preset = Preset;
 		const std::string Data = Root + "/Data";
 		W.Plants = SimTest::LoadPlantData(Data + "/Growing");
+		W.Genetics = SimTest::LoadGeneticsData(Data, W.Plants);
 		W.Selling = SimTest::LoadEconomyData(Data, Preset);
 		W.Crafts = SimTest::LoadCraftData(Data);
 		W.Hall = SimTest::LoadHallwayData(Data, Preset);
-		for (const std::vector<std::string>* List : { &W.Plants.Problems, &W.Selling.Problems, &W.Crafts.Problems, &W.Hall.Problems })
+		for (const std::vector<std::string>* List : { &W.Plants.Problems, &W.Genetics.Problems, &W.Selling.Problems, &W.Crafts.Problems, &W.Hall.Problems })
 		{
 			W.Problems.insert(W.Problems.end(), List->begin(), List->end());
 		}
@@ -263,6 +269,8 @@ namespace Proto
 		const auto Gear = [&W](const char* Row, const char* Name) { return SimTest::FCraftData::Number(W.Crafts.Equipment, Row, Name); };
 		W.PlantRulesRow = Rule("PlantRules");
 		W.PlantRules = &W.Plants.RulesRow(W.PlantRulesRow);
+		W.GeneticsRules = &W.Genetics.RulesRow(W.PlantRulesRow);
+		W.Window = { std::atoi(Rule("SunriseHour").c_str()), std::atoi(Rule("SunsetHour").c_str()) };
 		const std::string Second = Rule("SecondStrain");
 		if (!Second.empty() && Second != "None")
 		{

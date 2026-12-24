@@ -60,6 +60,7 @@ namespace SessionSim
 		inline constexpr const char* Watered = "Grow.Plant.Watered";
 		inline constexpr const char* LampSet = "Grow.Lamp.Set";
 		inline constexpr const char* PlantHours = "Grow.Hours.Passed";
+		inline constexpr const char* MaleFlowersPicked = "Grow.MaleFlowers.Picked";
 		inline constexpr const char* Harvested = "Grow.Plant.Harvested";
 		inline constexpr const char* TrayHours = "Craft.Hours.Passed";
 		inline constexpr const char* TrayHung = "Craft.Tray.Hung";         // hung on the line or the lamp's rail, or moved
@@ -155,7 +156,10 @@ namespace SessionSim
 	FLine Watered(const std::string& Pot, float PotShare, float Capfuls = 0.f);
 	FLine LampSet(const std::string& Pot, const PlantSim::FLamp& Lamp, float HeightAboveSoilCm, bool bOn);
 	// The clock ran the plant on: one line per call, with the hours it was given (a night is one line).
-	FLine PlantHours(const std::string& Pot, int Hours);
+	// bLampOn false: a timer had the lamp off. bRoomLight: the room's light reached a plant in a way that counts.
+	// Each is only written when it is so, and a line without them means the lamp was on and nothing got in.
+	FLine PlantHours(const std::string& Pot, int Hours, bool bLampOn = true, bool bRoomLight = false);
+	FLine MaleFlowersPicked(const std::string& Pot);
 	// CleanShare is what the trim mini-game measured; TrimQuality is what the harvest was given.
 	FLine Harvested(const std::string& Pot, const std::string& Tray, float CleanShare, float TrimQuality, float GramsCut);
 	// The same for a tray of buds. Only if the game runs trays on; buds left alone keep their weight.
