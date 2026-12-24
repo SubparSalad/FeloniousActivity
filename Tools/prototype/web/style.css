@@ -1968,7 +1968,7 @@ input[type="range"]::-moz-range-thumb {
   flex: 1;
 }
 
-.sliders .pair {
+.sliders .screen-body .pair {
   margin-top: 14px;
 }
 

@@ -508,14 +508,16 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     if (thing.mode === 'drag') {
       event.preventDefault();
       // No dragging needed: a tap above the thing's middle nudges it up, below it down.
-      const hit = found.part.hots.querySelector(`[data-thing="${CSS.escape(thing.id)}"] .hit`)?.getBoundingClientRect();
+      // Not on its words, which lie across the middle.
+      const hit = found.part.hots.contains(event.target) ? found.node.querySelector('.hit')?.getBoundingClientRect() : null;
+      let wandered = 0; // the furthest the finger got: one that dragged and came back hasn't tapped
       const startX = event.clientX;
       const startY = event.clientY;
       if (thing.onDragStart) thing.onDragStart();
       follow(event, {
-        move: (e) => { if (thing.onDrag) thing.onDrag((e.clientX - startX) / state.scale, (e.clientY - startY) / state.scale); },
+        move: (e) => { wandered = Math.max(wandered, Math.hypot(e.clientX - startX, e.clientY - startY)); if (thing.onDrag) thing.onDrag((e.clientX - startX) / state.scale, (e.clientY - startY) / state.scale); },
         end: (e, far, cancelled) => {
-          const tapped = !cancelled && far <= TAP_SLOP && hit && thing.onNudge;
+          const tapped = !cancelled && Math.max(wandered, far) <= 4 && hit && thing.onNudge; // 4: under it, nothing has been dragged
           if (far > 4 || tapped) settings.countUse(thing.hintKey || thing.id);
           if (thing.onDragEnd) thing.onDragEnd();
           if (tapped) thing.onNudge(e.clientY < hit.top + hit.height / 2 ? -1 : 1);
