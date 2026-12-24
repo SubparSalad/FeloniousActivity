@@ -3,6 +3,7 @@ The speed test that saves the game and opens it again counted a whole town of cu
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: tools
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/363
 Commit: c8bf43b35022
 Title: A speed test passed with the customers missing from the save
 Page: checks-and-scripts
