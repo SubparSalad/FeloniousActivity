@@ -1,5 +1,5 @@
-// The row type of DT_Soundscape: what music and background sound plays when. The rules
-// behind the columns are in docs/audio/README.md.
+// The row types of DT_Soundscape (what music and background sound plays when) and
+// DT_SoundRules. The rules behind the columns are in docs/audio/README.md.
 //
 // The CSV source is Data/Audio/DT_Soundscape.csv at the top of the repository. Import it
 // in the Content Browser (Import, pick the CSV, choose Soundscape Row) into
@@ -117,6 +117,53 @@ struct FELONIOUSSIM_API FSoundscapeRow : public FTableRowBase
 	/** Falls silent at once in an outage. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
 	bool bNeedsPower = false;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/** The one row of DT_SoundRules, Demo. The CSV is Data/Audio/DT_SoundRules.csv; the rules behind it are in Audio/SoundscapeModel.h. */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FSoundRulesRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds these rules. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** How many times louder the lamp hum is while the closet is open. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mix")
+	float LampHumOpenTimes = 2.f;
+
+	/** How many times louder the hall is while the front door is open or on the chain. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mix")
+	float HallwayOpenTimes = 2.f;
+
+	/** Real seconds a sound takes to stop when something hushes it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mix")
+	float HushFadeSeconds = 0.4f;
+
+	/** Real seconds after the police knock before the radio crackles behind the door. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police knock")
+	float PoliceRadioDelaySeconds = 1.f;
+
+	/** Real seconds after the police knock when they knock harder. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police knock")
+	float KnockLouderAfterSeconds = 10.f;
+
+	/** Real seconds of pounding before the door opens. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Police knock")
+	float KnockLastSeconds = 10.f;
+
+	/** Real seconds a sound's caption stays at normal caption time. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Captions")
+	float CaptionSeconds = 2.6f;
+
+	/** Most sound captions on screen at once. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Captions")
+	float CaptionLines = 2.f;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))

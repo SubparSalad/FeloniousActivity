@@ -1,0 +1,1 @@
+The rules for what plays when are written and tested for the PC game: the building's sounds by the hour, its one-off noises, the music and the radio by weather and heat, the police knock and the captions for sounds. Nothing makes a noise in Unreal yet.

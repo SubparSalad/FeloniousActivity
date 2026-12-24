@@ -188,6 +188,7 @@ version = 1
 design = ["docs/audio/README.md"]
 numbers = ["Data/Audio"]
 code = ["Audio"]
+tests = ["SoundscapeModelTests.cpp"]
 art = ["SourceArt/Audio", "SourceArt/Characters"]
 unreal = ["MS_PhoneBuzz", "MS_Snip"]
 weeks = "Build week 22"

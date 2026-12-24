@@ -20,6 +20,7 @@
 #include "Room/SeatModel.h"
 #include "SaveCoverage.h"
 
+#include "Audio/SoundscapeModel.h"
 #include "Case/CaseModel.h"
 #include "Crafting/CraftModel.h"
 #include "Crafting/CraftTrail.h"
@@ -282,6 +283,18 @@ inline constexpr char HandedOver[] = "a call takes it or gives it back at once, 
 inline constexpr char SaveParts[] = "it is a part of the save code itself";
 
 // Growing
+// Sound is only a look: each PC plays its own from the clock and what just happened, and a
+// loaded game is heard from where it stands (docs/audio/README.md).
+NOT_SAVED(AudioSim::FSound, FromTables)
+NOT_SAVED(AudioSim::FRules, FromTables)
+NOT_SAVED(AudioSim::FCaption, FromTables)
+NOT_SAVED(AudioSim::FSetup, FromTables)
+NOT_SAVED(AudioSim::FMoment, HandedOver, Hour, Weather, Tension, bQuiet, bClosetOpen, bFrontDoorOpen, bFanOn, bCallerAtDoor)
+NOT_SAVED(AudioSim::FLoopState, WorkedOut, Sound, Volume, FadeSeconds)
+NOT_SAVED(AudioSim::FPlay, WorkedOut, Sound, Take, Volume, DelaySeconds)
+NOT_SAVED(AudioSim::FCaptionStack, WorkedOut, Shown)
+NOT_SAVED(AudioSim::FSoundscape, WorkedOut, Data, Rows, On, MusicQuietUntil, Random)
+
 NOT_SAVED(DaySim::FPhoneRules, FromTables)
 NOT_SAVED(DaySim::FHours, FromTables)
 NOT_SAVED(DaySim::FWindow, FromTables)

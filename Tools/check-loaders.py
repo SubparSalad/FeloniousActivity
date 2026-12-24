@@ -58,6 +58,7 @@ PROGRAM = r"""
 #include "RivalData.h"
 #include "RoadData.h"
 #include "SkillData.h"
+#include "SoundData.h"
 #include "StashData.h"
 
 #include <cstdio>
@@ -113,6 +114,7 @@ int main(int, char** Arguments)
 	Say("crafting", LoadCraftData(Data).Problems);
 	Say("recipes", LoadLearningData(Data).Problems);
 	Say("gear", LoadGearData(Data).Problems);
+	Say("sound", LoadSoundData(Data, "FullDemo", 6).Problems);
 	std::vector<std::string> Carryover;
 	LoadCarryover(Data, Carryover);
 	Say("skills carried over", Carryover);
