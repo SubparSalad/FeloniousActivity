@@ -7465,7 +7465,7 @@ def check_rules(tables):
             if row["bTrueToType"] == "True":
                 problem(f"{spot}, bTrueToType", "is True, and only plants with genes can come true to type, but bStrainGenetics is False. Make both the same.")
             continue
-        for column, why in (("AutoflowerYieldShare", "a plant that flowers by age would never grow a bud (1 is for no difference)"), ("CloneRootDays", "a cutting takes time to root"), ("CloneSeedlingShare", "a clone starts as a small plant"),
+        for column, why in (("AutoflowerYieldShare", "the game reads 0 as switched off, which is written as 1"), ("CloneRootDays", "a cutting takes time to root"), ("CloneSeedlingShare", "a clone starts as a small plant"),
                             ("RegularFemaleChancePercent", "crosses would only ever give males")):
             if not num(row, column):
                 problem(f"{spot}, {column}", f"is 0, and {why}. Put a number above 0.")

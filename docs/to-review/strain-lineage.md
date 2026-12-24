@@ -43,7 +43,7 @@ You picked a simple breeding version after week two, and that you name only what
 | Choice | My pick | Why | Other option |
 | --- | --- | --- | --- |
 | One pot or two | Breeding needs the second pot | Mother and male have to flower together, and loose pollen dies within days | Pollen kept in a folded paper, so one pot can do it. Earlier in the game, but further from the facts |
-| How long you have to spot the male | A whole game day at the least | One look every morning is then enough. A line bred from Northern Lights Auto is quicker: about 1 male in 15 needs a second look in the evening | 19 hours at the least, as the table has it now |
+| How long you have to spot the male | A whole game day at the least | One look every morning is then enough. A line bred from Northern Lights Auto is quicker: about 1 male in 12 needs a second look in the evening | 19 hours at the least, as the table has it now |
 | What a male left in costs | About a third of the mother's price, a quarter if you plan it well | It's what the rules already gave, and it makes the name worth something | Seeds on one branch only, for a small loss. True to life, and one more thing to learn |
 | Seeds have to ripen | Four weeks of the plant's time, or they never sprout | True, and otherwise the best play is to let him in on the last day | Any seed sprouts |
 | Seeds a plant makes with its own pollen | Can't be planted | With them, two broken nights replace $200 of packets and nobody needs a male | They can, as in life |
@@ -52,7 +52,7 @@ You picked a simple breeding version after week two, and that you name only what
 | When you type the name | At the first bag, in the box that exists | You've seen what grew before you name it | When the seeds go in the envelope |
 | Can you skip the name | No, but a button suggests one | That's how the box works today | A skip button, and the label keeps the parents' names |
 | How different plants of a cross are | A first cross is much alike, its own seeds twice as mixed | It's what F1 and F2 mean | More spread, and more plants too tall for the lamp |
-| How good a home-bred autoflower gets | **Decided by you:** small and quick, like real ones. After eight generations it gives 28% more than its packet, and a bought Maui Wowie still gives a bit more bud for each day in the pot | Real autoflowers give less than plants that wait for long nights | A big prize that beats the shop from its second generation, or never better than the packet |
+| How good a home-bred autoflower gets | **Decided by you:** small and quick, like real ones. After eight generations it gives almost a quarter more than its packet, and a bought Maui Wowie still gives a bit more bud for each day in the pot | Real autoflowers give less than plants that wait for long nights | A big prize that beats the shop from its second generation, or never better than the packet |
 | The second strain | **Decided by you:** Afghan Kush, as a regular packet | It takes the place of Master Kush, which is [registered for seeds](../research/strain-name-trademarks.md) | None |
 | Bag seed | Never pays, and gives you the first male | Measured: a female sells for about a quarter of a Maui Wowie | Make it better than it is |
 

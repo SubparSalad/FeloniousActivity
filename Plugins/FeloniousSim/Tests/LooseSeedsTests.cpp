@@ -452,7 +452,7 @@ namespace
 	}
 }
 
-SIM_TEST("breeding on: an autoflower bred at home stays a small plant, and never out-earns the big packet")
+SIM_TEST("breeding on: a line of autoflowers bred at home stays small, and gives less for each day in the pot than the big packet")
 {
 	const double Packet = GramsAPotDay(SeedOf("ShortNotice", 1));
 	const double Big = GramsAPotDay(SeedOf("RentParty", 1));
