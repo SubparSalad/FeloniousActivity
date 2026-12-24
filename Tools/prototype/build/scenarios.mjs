@@ -644,7 +644,8 @@ const scenarios = {
     tendLampUntil(8);
     check(view.pot.rootsSoaked && view.pot.soilLook === 'soaked', 'the pot and the roots are still soaked early on day four');
     lines.push(plantLineTonight());
-    same(lines, ['', 'Narrator_Summary_Soggy_01', 'Narrator_Summary_Soggy_01', ''], 'the plant lines');
+    // By the last night the hairs have turned, so the night says the plant looks finished, and nothing about water.
+    same(lines, ['', 'Narrator_Summary_Soggy_01', 'Narrator_Summary_Soggy_01', 'Narrator_Summary_PlantReady_01'], 'the plant lines');
   },
 
   'A game saved by an earlier page goes on in this one'() {
@@ -1552,10 +1553,10 @@ scenarios['The report plays a phone run by the row its log names'] = async () =>
 // ---- How long a phone waits
 
 scenarios['The page is small enough that a phone on a weak connection has the game within seconds'] = () => {
-  // The report, the try-outs in hands/, the friends page, and the drying line and jar screens come
+  // The report, the try-outs in hands/, the friends page, and the drying line, jar and loupe screens come
   // down when somebody opens them, the sounds and the close-up drawings after the title, a rendered place at the first touch (first-touch.mjs
   // has the list), and the -js builds only where WebAssembly is refused.
-  const files = readdirSync(folder, { recursive: true }).filter((name) => /\.(m?js|css|html)$/.test(name) && !/^(report|hands\/|friends[./]|closeups\/|(line|jars)\.(js|css)$|handsounds\.js$)|-js\./.test(name) && !atFirstTouch(name))
+  const files = readdirSync(folder, { recursive: true }).filter((name) => /\.(m?js|css|html)$/.test(name) && !/^(report|hands\/|friends[./]|closeups\/|(line|jars|loupescreen)\.(js|css)$|handsounds\.js$)|-js\./.test(name) && !atFirstTouch(name))
     .map((name) => [name, Math.round(statSync(`${folder}/${name}`).size / 1024)]).sort((a, b) => b[1] - a[1]);
   const kilobytes = files.reduce((sum, [, size]) => sum + size, 0);
   // At 200 KB a second, which is a weak phone connection, this is six seconds.

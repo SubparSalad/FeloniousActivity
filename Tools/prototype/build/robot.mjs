@@ -274,7 +274,9 @@ export class Robot {
     this.send('look');
     // Ripe is what the loupe shows, not the hairs: cloudy, with the first few heads going amber.
     const { pot } = this.view;
-    const ripe = pot.loupe ? pot.cloudyShare >= 0.99 || pot.amberShare > 0 : pot.harvest !== 'early';
+    // `style.amber` waits for that much of the head to go amber: more weight, a little less strength.
+    const turned = style.amber ? pot.amberShare >= style.amber : pot.cloudyShare >= 0.99 || pot.amberShare > 0;
+    const ripe = pot.loupe ? turned : pot.harvest !== 'early';
     if (this.view.can.cut === '' && (ripe || (style.harvestEarly && pot.budFill > 0.5))) {
       this.send('cut');
       for (let ms = 0; ms < 3000; ms += 500) this.send('tick 500');

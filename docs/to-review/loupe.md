@@ -18,6 +18,7 @@ Not built: the jar labels' "Loupe: mostly cloudy" lines, which would need a save
 | --- | --- | --- | --- |
 | A careful player earns a little less in two weeks | 40 computer runs of the built game, cutting at the peak: $449 of sales against $474 before | Leave it: it comes from the values as written in [week two](../balance/week-two.md) | A smaller `AmberPotencyLoss` or `RipeBudGrowthLoss` |
 | The "Everybody Got Theirs" sticker is a bit harder | Earned in 34 of 40 such runs, against 40 of 40 before. "Fair Enough" went from 20 to 23 of 40 | Leave it | Lower its bar |
+| Nobody is asked for a half bag if you always cut at the very peak | 12 computer runs of 30 days with the three starting seeds: 0 ever asked, against 6 before. Waiting until 40% of the heads are amber: 8 of 12 | Leave it: more weight for less strength is the loupe's choice | Fewer fair bags before a customer steps up (`BagsToStepUp`) |
 | The careless player almost never pays the second rent | 1 of 100 quick runs, as in your pick of 23 December | Leave it | Lower the second rent |
 | A seed whose hairs turn early says ready with small buds | Cut in the evening by the hairs, they can be over-dry by morning, though the pot says "Dry by morning" | Leave it: the loupe shows they are early | Say "Cut in the evening, check them early" |
 | Cut at the very peak, then trim | The plant ripens on while you trim, so the bud can come out an ordinary price with more weight | Leave it | Count the hour you press Cut |
