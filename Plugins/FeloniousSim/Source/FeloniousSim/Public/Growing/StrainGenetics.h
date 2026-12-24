@@ -248,6 +248,11 @@ namespace PlantSim
 	// strain row, female and unscented by genes (Scent is the line's).
 	FPlantGenes SeedFromStrain(const FStrainLine& Line, const FGeneticsRules& Rules, std::uint64_t SeedId);
 
+	// The genes the browser game and its session log give a bought seed: only a strain that flowers by
+	// its nights gets any, since only there can a grow go wrong in a way that needs them (SelfSeed).
+	// One that flowers by age comes back without a genome and grows exactly as its row.
+	FPlantGenes NightGenes(const FStrainLine& Line, const FGeneticsRules& Rules, std::uint64_t SeedId);
+
 	// A seed from crossing a mother with pollen carrying Father's genes. Pollen from a
 	// sex-reversed female gives feminized seeds. Needs a mother with genes.
 	FPlantGenes SeedFromCross(const FPlantGenes& Mother, const FGenome& Father, bool bFatherSexReversed,

@@ -22,3 +22,6 @@ Choices made without you, to go through together later. Every one is cheap to ch
 | What the goal strip says about the nights | It names the strain and points at the timer or the door, never an hour | You should learn when from the plant | Say "12 hours of dark" outright |
 | The closet door | A "Shut" tag on its open edge | The pot, lamp and shelf already take the taps inside | Swipe the door |
 | A waiting plant's white hairs | Drawn at one place high on the stem | Two hairs are what the books show, and one place is where you learn to look | Hairs at several places |
+| The room's light after a night | The switch is back where it was before lying down | Getting up in the dark to look for a switch every evening is a chore, not a choice | It stays off until it's switched on |
+| What a closet lets you do in a dark room | In the lamp's own hours everything, because the lamp lights it. In the plant's night only watering and moving the lamp | It's what your eyes and hands could do | Ask for the room's light too |
+| Which plants have genes of their own | Only those that flower by their nights | Only there can a plant seed itself, and everybody's Northern Lights Auto stays as it was | Give every plant genes |

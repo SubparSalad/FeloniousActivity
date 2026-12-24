@@ -277,7 +277,7 @@ namespace SimTest
 		// Haggling: the rules, the reasons and five columns of the same customers, whether the preset switches it
 		// on or not. Tables from before it (Tools/replay-session.sh --tables, and the frozen ones in
 		// Tests/Fixtures) have no DT_HaggleRules, and play without.
-		if (Data.Setup.Rules.bDiscountTries || std::ifstream(DataFolder + "/Economy/DT_HaggleRules.csv").good())
+		if (Data.Setup.Rules.bDiscountTries || FileExists(DataFolder + "/Economy/DT_HaggleRules.csv"))
 		{
 			FHaggleDataLoad Haggle = LoadHaggleData(DataFolder, Data.DemoVersion);
 			Problems.insert(Problems.end(), Haggle.Problems.begin(), Haggle.Problems.end());

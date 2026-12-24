@@ -37,7 +37,9 @@ namespace Proto
 		// that has had another kind of seed than the starter's, which a page from before the second packet
 		// would play as the starter's and save that way. Each run is written with the lowest that fits it,
 		// so a run that doesn't need the newer page still opens in the older one.
-		constexpr std::uint16_t ExtrasVersion = 3;
+		// 4: a run whose lamp is on a timer, or with seeds in the plant's buds: a page without a dial would
+		// leave the one burning all night and lose the other.
+		constexpr std::uint16_t ExtrasVersion = 4;
 
 		// Field numbers of the extras. Written into saves: never change or reuse one.
 		enum EExtra : std::uint16_t
@@ -80,7 +82,19 @@ namespace Proto
 			// with nothing taught, so the version stays as it was.
 			Lesson = 33,        // one object per lesson
 			OwnBudSeen = 34,
+			// Save note: 370 arrived with the closet's door, the room's switch and the dial. It is left out while
+			// it holds what a save without it gives (ClosetAsBefore), so those runs save the same bytes.
+			Closet = 370,       // numbers 1 to 5: the door, the switch, lit this hour, the lamp's hour on and off
 		};
+
+		// The closet of a run whose page had no door to shut, no switch and no dial: once opened it stays
+		// open, the room is lit and the lamp never goes off.
+		DaySim::FCloset ClosetAsBefore(const FRun& Run, const DaySim::FWindow& Window)
+		{
+			DaySim::FCloset Closet;
+			DaySim::SetClosetDoor(Closet, Run.bClosetOpened, Run.Economy.Minute, Window);
+			return Closet;
+		}
 
 		void WriteMessage(FFieldWriter& Out, std::uint16_t Tag, const FMessage& Message)
 		{
@@ -293,6 +307,7 @@ namespace Proto
 			Pot.StrainRow = InPot.bPlanted ? InPot.Strain : W.Starter().StrainRow;
 			Pot.RulesRow = W.PlantRulesRow;
 			Pot.Plant = InPot.Plant;
+			Pot.Genes = InPot.Genes;
 			if (Held(SeatSim::EThing::Can))
 			{
 				// A pour in progress counts as poured, with the capful that went into the can.
@@ -451,8 +466,21 @@ namespace Proto
 				Extras.WriteString(EExtra::Nudged, Step);
 			}
 		}
+		const DaySim::FCloset Before = ClosetAsBefore(R, W.Window);
+		if (R.Closet.bDoorOpen != Before.bDoorOpen || R.Closet.bSwitchOn != Before.bSwitchOn || R.Closet.bLitThisHour != Before.bLitThisHour
+			|| R.Closet.LampOnHour != Before.LampOnHour || R.Closet.LampOffHour != Before.LampOffHour)
+		{
+			FFieldWriter Closet;
+			Closet.WriteBool(1, R.Closet.bDoorOpen);
+			Closet.WriteBool(2, R.Closet.bSwitchOn);
+			Closet.WriteBool(3, R.Closet.bLitThisHour);
+			Closet.WriteInt32(4, R.Closet.LampOnHour);
+			Closet.WriteInt32(5, R.Closet.LampOffHour);
+			Extras.WriteObject(EExtra::Closet, Closet);
+		}
 		const bool bOtherSeeds = std::any_of(R.Seeds.begin(), R.Seeds.end(), [this](const auto& Kind) { return Kind.first != W.Starter().Row; });
-		Out[{ ExtrasType, "" }] = SaveSim::FinishSection(bOtherSeeds ? ExtrasVersion : std::uint16_t(W.Preset == Presets[0] ? 1 : 2), Extras);
+		Out[{ ExtrasType, "" }] = SaveSim::FinishSection(R.Closet.LampOnHour != R.Closet.LampOffHour || R.ThePot().Genes.bSeeded ? ExtrasVersion
+			: std::uint16_t(bOtherSeeds ? 3 : W.Preset == Presets[0] ? 1 : 2), Extras);
 		Out[{ StickersType, "" }] = R.Stickers.Write();
 		return Out;
 	}
@@ -658,6 +686,32 @@ namespace Proto
 		Extras.ReadString(EExtra::Tester, Loaded.Tester);
 		Extras.ReadInt32(EExtra::Saves, Loaded.Saves);
 		Extras.ReadBool(EExtra::ClosetOpened, Loaded.bClosetOpened);
+		Loaded.Closet = ClosetAsBefore(Loaded, W.Window);
+		for (const FFieldReader& Closet : Extras.ReadObjects(EExtra::Closet))
+		{
+			std::int32_t OnHour = 0;
+			std::int32_t OffHour = 0;
+			Closet.ReadBool(1, Loaded.Closet.bDoorOpen);
+			Closet.ReadBool(2, Loaded.Closet.bSwitchOn);
+			Closet.ReadInt32(4, OnHour);
+			Closet.ReadInt32(5, OffHour);
+			if (!DaySim::TurnDial(Loaded.Closet, OnHour, OffHour, Loaded.Economy.Minute))
+			{
+				OutWhy = "BadSave"; // hours no clock has
+				return Loaded;
+			}
+			Closet.ReadBool(3, Loaded.Closet.bLitThisHour);
+		}
+		FRunPot& InPot = Loaded.ThePot();
+		if (InPot.bPlanted)
+		{
+			InPot.Genes = Pot.Genes;
+			if (!InPot.Genes.bHasGenome)
+			{
+				InPot.Genes = GenesFor(InPot.Strain, Loaded.Economy.Minute); // planted before this page gave it any
+			}
+			PlantSim::RestoreLine(InPot.Genes, W.Genetics.Line(InPot.Strain));
+		}
 		Extras.ReadBool(EExtra::Soil, Loaded.ThePot().bSoil);
 		Extras.ReadBool(EExtra::Watered, Loaded.ThePot().bWatered);
 		Extras.ReadInt64(EExtra::StoryRandom, Story);

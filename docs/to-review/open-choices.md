@@ -114,3 +114,12 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 
 
 **Breeding in the demo: yes, a simple version after week two.** Picked on a card the same day. A male plant can pollinate another, you plant the seeds, and the cross you grow gets your name. It joins [step B7, bag seed and the male](../mobile-game.md#the-slices), after the second pot. It reverses one assumption in [the grow plan](../proposals/perfect-weed-simulator.md): that seeds from a seeded harvest can't be planted.
+
+## Cutting in the evening
+
+**Claude's pick, 24 December 2026, easy to change:** the ripe pot says "Dry by morning" from 19:00, not 17:00. A ripe harvest cut from then on snaps on the line at 7:00; one cut at 17:00 had crumbled. A plant cut before it is ripe has thinner branches and can still be over-dry after a night.
+
+The other ways, if you'd rather forgive an early cut:
+
+- **A slower line** (`IdealDryDays` in `DT_PlantRules`): covers 17:00, but a ripe harvest cut at 19:00 would no longer be ready at 7:00.
+- **A wider snap** (`SnapDays`, now about two game hours): covers 17:00 and keeps the morning, but the test for how long a stem snaps changes with it, and taking it down takes less care. Smell is still lost for each hour past dry.

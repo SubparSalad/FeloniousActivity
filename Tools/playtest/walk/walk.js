@@ -327,6 +327,7 @@ export function momentsOf(data) {
       case 'Room.Closet.Opened': start(step, 'did', 'Opened the closet'); return;
       case 'Grow.Seed.Planted': start(step, 'did', 'Planted a seed', [`${nameOf('strains', said.strain, 'No name')}.`]); return;
       case 'Grow.Pot.Cleared': start(step, 'did', 'Cleared the pot'); return;
+      case 'Grow.MaleFlowers.Picked': start(step, 'did', 'Picked the male flowers off'); return;
       case 'Grow.Plant.Harvested':
         start(step, 'did', 'Cut the plant', [`${grams(said.grams)}. It was ${wordsFor(STAGE_WORDS, potIn(before, said.pot).stage) ?? 'in the pot'}.`, `${percent(said.clean)} of the trimming was clean.`]);
         return;

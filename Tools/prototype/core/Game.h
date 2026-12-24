@@ -238,6 +238,12 @@ namespace Proto
 		bool bWatered = false; // this plant has had the can at least once
 		std::string Strain; // DT_PlantStrains row of the plant in it
 		PlantSim::FPlant Plant;
+		// Only a plant that flowers by its nights has any, where the rules have them: broken nights
+		// can make it seed itself. A plant that flowers by age is its strain's row and nothing more.
+		PlantSim::FPlantGenes Genes;
+
+		// Male flowers that can still be picked: once they have opened it is too late (PickMaleFlowers).
+		bool HasFlowersToPick() const { return bPlanted && Plant.bMaleFlowers && Plant.MaleFlowersOpen < 1.f; }
 
 		// The pour in progress into this pot. Whose hand holds the can, and since when it has been
 		// still, is the can's: FRun::Holds and FRun::SincePourMs.
@@ -254,7 +260,8 @@ namespace Proto
 		EconomySim::FEconomy Economy; // its Minute is the game's clock
 
 		// The closet
-		bool bClosetOpened = false;
+		bool bClosetOpened = false; // the first time. Whether the door is open now is Closet's
+		DaySim::FCloset Closet;     // the door, the room's switch and the lamp's dial
 		std::map<std::string, std::int32_t> Seeds; // left, by DT_Seeds row. The second packet's row is only here once it has been taken in
 		std::map<std::string, std::int32_t> Gear;  // what else they own, by DT_Equipment row: the lamp's timer. The baggies are counted apart
 		std::vector<FRunPot> Pots = { FRunPot(PotKey) }; // exactly one for now
@@ -399,7 +406,7 @@ namespace Proto
 		void Seal();
 		void Name(const std::string& Text);
 		void Offer(std::int64_t Number);
-		void Answer(bool bHold);
+		void Answer(EconomySim::EHaggleAnswer How);
 		void SettleBag(EconomySim::EOfferResult Result); // sold bags leave the table
 		void OpenDoor();
 		void CloseDoor();
@@ -569,6 +576,18 @@ namespace Proto
 		const EconomySim::FOrder* NextVisitor() const;
 		bool MattressLit() const;
 		// Why each action wouldn't work right now, or nothing if it would.
+		// The room's light, and what can't be done without it or behind the closet's shut door.
+		bool RoomIsLit() const;
+		bool LampIsOn() const { return DaySim::DialHasLampOn(R.Closet, EconomySim::HourOf(Now())); }
+		bool OwnsTimer() const;
+		std::string WhyNotSee(const std::string& Verb, const std::string& What = "") const;
+		std::string Can(const std::string& Verb, const std::string& Why, const std::string& What = "") const { return Why.empty() ? WhyNotSee(Verb, What) : Why; }
+		void TurnDial(const std::vector<std::string>& Words);
+
+		// The strain as this one plant has it: its own genes, or its strain's row.
+		PlantSim::FStrain StrainOf(const FRunPot& InPot) const;
+		PlantSim::FPlantGenes GenesFor(const std::string& Strain, FMinute PlantedAt) const;
+
 		std::string WhyNotSoil() const;
 		std::string WhyNotSeed(const std::string& Row) const;
 		std::string WhyNotPour() const;
