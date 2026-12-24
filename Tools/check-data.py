@@ -2552,6 +2552,7 @@ TABLES.update({
         "RipeningSpreadGameHours": ("num", 0, 48),
         "HairsTurnRipeness": ("num", 0, 2),
         "HairsBrownRipeness": ("num", 0, 2),
+        "HairsSpreadGameHours": ("num", 0, 48),
         "PotencyStressPenalty": SHARE,
         "PotencyLowLightPenalty": SHARE,
         "AromaCareWeight": SHARE,

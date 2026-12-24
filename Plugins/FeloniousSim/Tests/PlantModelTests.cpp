@@ -2469,6 +2469,53 @@ SIM_TEST("the hairs turn brown before the resin turns cloudy")
 	EXPECT_NEAR(Hairs(EStage::Dead, 0.5f).BrownHairShare, 0.5, Close, "a plant that died in flower keeps its hairs");
 }
 
+SIM_TEST("a seed's hairs run early or late of its resin, so they only hint")
+{
+	const FStrain Strain = RoundStrain();
+	FRules Rules = RoundRules();
+	Rules.HairsTurnRipeness = 0.25f;
+	Rules.HairsBrownRipeness = 0.75f;
+	Rules.HairsSpreadGameHours = 3.f;
+
+	// In-game hours this seed's hairs run behind its resin, read off half-browned hairs.
+	const float PerHour = Rules.BiologySpeed / (Strain.FloweringDays * static_cast<float>(HoursPerDay));
+	const auto HoursBehind = [&](const FPlant& Seed, const FRules& Under)
+	{
+		FPlant Plant = Seed;
+		Plant.Stage = EStage::Flowering;
+		Plant.FlowerProgress = 0.5f;
+		const float Hairs = 0.25f + 0.5f * LookOf(Plant, Strain, Under).BrownHairShare;
+		return (Ripeness(Plant, Strain, Under) - Hairs) / PerHour;
+	};
+
+	// Seeds that ripen early and seeds that ripen late, each with hairs both early and late.
+	float Least[2] = { 0.f, 0.f };
+	float Most[2] = { 0.f, 0.f };
+	for (int Roll = 0; Roll <= 200; ++Roll)
+	{
+		FPlant Seed = ContentPlant(EStage::Flowering);
+		RollRipening(Seed, Rules, static_cast<float>(Roll) / 200.f);
+		const float Behind = HoursBehind(Seed, Rules);
+		EXPECT_TRUE(std::fabs(Behind) <= 3.001f, "no further out than the rules say");
+		const int Half = Roll < 100 ? 0 : 1;
+		Least[Half] = std::min(Least[Half], Behind);
+		Most[Half] = std::max(Most[Half], Behind);
+
+		FRules Exact = Rules;
+		Exact.HairsSpreadGameHours = 0.f;
+		EXPECT_NEAR(HoursBehind(Seed, Exact), 0.0, 0.001, "0 keeps the hairs with the resin");
+	}
+	for (const int Half : { 0, 1 })
+	{
+		EXPECT_TRUE(Least[Half] < -2.5f && Most[Half] > 2.5f, "the hairs don't follow how early the seed ripens");
+	}
+
+	FPlant Unrolled = ContentPlant(EStage::Flowering);
+	EXPECT_NEAR(HoursBehind(Unrolled, Rules), 0.0, 0.001, "a plant that was never rolled");
+	Unrolled.RipenShift = std::numeric_limits<float>::quiet_NaN();
+	EXPECT_NEAR(HoursBehind(Unrolled, Rules), 0.0, 0.001, "an edited save's nonsense");
+}
+
 SIM_TEST("plant food: the preset's capful, and a pot that holds only so much")
 {
 	FRules Rules = RoundRules();
