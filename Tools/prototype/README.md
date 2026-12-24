@@ -69,6 +69,8 @@ The page brings the [style guide's three fonts](../../docs/visual-style.md#fonts
 
 **They are made, not typed.** `python3 Tools/prototype/build/make-fonts.py` cuts them from the whole fonts in [`SourceArt/UI/Fonts/`](../../SourceArt/UI/Fonts/) and writes the list beside them, `fonts/fonts.json`, and the rules in `kit.css`. It needs the real fonts (`git lfs pull`) and fontTools (`sudo pacman -S python-fonttools python-brotli`), and two runs give the same bytes. `python3 Tools/prototype/build/make-fonts.py --check` needs neither: it says whether the folder still holds what the list describes, and the tests run it.
 
+**A build without `git lfs pull` has no fonts.** Git LFS leaves a few lines of text in each font's place. The page can't read those, and it writes in whatever font the phone has without a word, so the page looks right on a PC that has Inter installed. The build's last lines count the fonts, sounds and other files that were never downloaded: read them before a build goes anywhere.
+
 **A new sign in the game's words,** such as another arrow: add it to `GAME_MARKS` at the top of the script, run the script and commit what it wrote. A letter with an accent is in the "more" files already. A sign that no file holds is drawn in the phone's own font, which looks out of place.
 
 **The title's two fonts stay small,** because every player waits for them: 118 letters and signs, 28.6 KB together. The size check fails when the page asks for any other font before the title, and `build/fonts.test.mjs` fails when the two pass 32 KB.
@@ -124,7 +126,7 @@ git lfs pull
 bash Tools/package-web.sh
 ```
 
-`git lfs pull` fetches the sounds and pictures, which the folder can't do without. The folder is `Saved/Prototype/upload`, and the script ends by saying what is in it and what to do next. To get a zip for itch.io as well, add `--zip`.
+`git lfs pull` fetches the sounds, pictures and fonts, which the folder can't do without. The folder is `Saved/Prototype/upload`, and the script ends by saying what is in it and what to do next. To get a zip for itch.io as well, add `--zip`.
 
 - **The switches** for a counter and ads are in [website.json](website.json), all off. The script writes them into the folder's copy of `online.js`, never into the one in the repository. This repository is public, so whatever you commit in that file can be read by anybody.
 - **The title and the picture for shared links** go in by themselves once `site` in that file has an address. [What they say](../../docs/marketing/phone-game-page.md).

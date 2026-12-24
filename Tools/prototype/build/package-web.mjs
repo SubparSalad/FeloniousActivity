@@ -128,7 +128,7 @@ function check(folder, zipped) {
       }
     }
   }
-  if (pointers.length) wrong.push(`${pointers.length} sounds or pictures were never downloaded, such as ${pointers[0]}. Run: git lfs pull   then build again.`);
+  if (pointers.length) wrong.push(`${pointers.length} sounds, pictures or fonts were never downloaded, such as ${pointers[0]}. Run: git lfs pull   then build again.`);
   if (wrong.length) stop('This folder is not ready to upload, and nothing was changed:', ...wrong.map((what) => `  ${what}`));
   return { files, total };
 }

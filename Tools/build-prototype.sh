@@ -85,20 +85,8 @@ echo
 echo "Built $OUT:"
 (cd "$OUT" && du -h --apparent-size -- *.mjs core.js numbers.js | sed 's/^/  /')
 
-# Sounds come through Git LFS. Where they weren't fetched, each is a small text file in place of
-# the sound, which no browser can play. Said last, where it is seen, and only as a warning:
-# GitHub's checks build without the sounds.
-POINTERS=0
-for Sound in "$OUT"/sounds/*; do
-  First=""
-  if [[ -f "$Sound" ]]; then
-    IFS= read -r -n 23 First < "$Sound" || true
-  fi
-  if [[ "$First" == "version https://git-lfs" ]]; then
-    POINTERS=$((POINTERS + 1))
-  fi
-done
-if ((POINTERS > 0)); then
-  echo >&2
-  echo "WARNING: $POINTERS of the sounds were never downloaded, so this page plays made-up tones in their place. To get them, run: git lfs pull  (then build again)" >&2
-fi
+# Sounds, pictures, music and fonts come through Git LFS. Where they weren't fetched, each is a
+# small text file in place of the real one: no browser can play it, and the page quietly writes in
+# the phone's own font. Said last, where it is seen, and only as a warning: GitHub's checks build
+# without them.
+python3 "$REPO_ROOT/Tools/prototype/build/never-downloaded.py" "$OUT"
