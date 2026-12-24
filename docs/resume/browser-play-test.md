@@ -1,6 +1,6 @@
 # Resume: play testing the browser prototype
 
-**Status (23 December 2026):** third play test done on main as published that evening: five kinds of player, about 100 game days by hand, then every problem repeated on the newest build. 17 open bugs written down in [bugs/](../bug-hunt/bugs/), nothing fixed here. This is now the home of the daily play, every morning from 24 December.
+**Status (24 December 2026):** on main a4fa0c02 a run to day 14 takes about 70 min knowing the game, 110 new; eviction day 35; the end card and Maui Wowie aren't in the browser game; all 17 bugs from 23 December are marked fixed (numbers: project files, `prototype-checks/how-long/`). This is the home of the daily play.
 
 **Dropped after repeating:** falling asleep by leaving the page mid-hold (fixed since by "coming back"); "Nothing left today. Go to bed" before a text (right: a gram sells to nobody).
 
@@ -10,6 +10,6 @@
 
 **Where things are:** driver, how to use it, players' notes and the taste points (`taste.md`) in the project folder, `prototype-checks/play-test-3/`; the daily numbers in `prototype-checks/daily-play/log.md`.
 
-**Next 3 actions:** 1. the daily play. 2. check each fixed bug from the list by hand once its fix is on main. 3. the developer picks from the taste points.
+**Next 3 actions:** 1. the daily play. 2. check the 17 fixes by hand. 3. the developer picks from the taste points.
 
 **Risks:** Chromium with imitated touches, not a real phone. A clone without `git lfs pull` plays made-up tones.
