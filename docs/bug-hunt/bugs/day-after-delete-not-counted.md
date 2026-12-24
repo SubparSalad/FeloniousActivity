@@ -3,6 +3,7 @@ With the visitor counter on, pressing **Delete everything**, leaving the page op
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/435
 Commit: c91188131deb
 Title: The counter missed the day after Delete everything
 Page: browser-runs

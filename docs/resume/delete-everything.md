@@ -1,6 +1,6 @@
 # Resume: the "Delete everything" bugs
 
-**Status (24 December 2026):** all three fixed, reviewed once, review findings fixed and tried in Chromium. Pull request next.
+**Status (24 December 2026):** all three fixed, reviewed once, review findings fixed and tried in Chromium. Pull request 435.
 **Done:** `settings.js` deletes by stored names; other tabs start over (`cover.js`); a friends window leaves its room (`friends/`); the counter goes by the date.
 **Decisions:** in [to-review](../to-review/delete-everything.md).
 **Open:** one minor bug, `reload-after-deleting-counts-a-visit-again`. The counter is off. Not tried in Safari or Firefox.

@@ -3,6 +3,7 @@ On the page for playing with friends, **Delete everything** used to say "Everyth
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/435
 Commit: c91188131deb
 Title: Delete everything left your own run behind on the friends page
 Page: browser-runs
@@ -11,7 +12,7 @@ Page: browser-runs
 
 ```diff
 @@ settings.js @@
-! for (const key of keys) if (key.startsWith(OURS) || key.startsWith('crew/')) localStorage.removeItem(key);
+! for (const key of keys) if (key.startsWith(OURS) || key.startsWith('crew/')) localStorage.removeItem(key); …
 ```
 
 This line deletes what the game keeps: it goes through the names of everything stored for the page and removes the game's. The friends page changes what those functions do, so that a friends run never touches your own. It shows your own run under other names, so the deleting never recognized it. The message said everything was gone when half of it was still there.

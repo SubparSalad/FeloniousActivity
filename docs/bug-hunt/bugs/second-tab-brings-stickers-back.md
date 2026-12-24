@@ -3,6 +3,7 @@ With the game open in two tabs, **Delete everything** in one used not to last: a
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/435
 Commit: c91188131deb
 Title: A second tab brought the deleted sticker book back
 Page: browser-runs
