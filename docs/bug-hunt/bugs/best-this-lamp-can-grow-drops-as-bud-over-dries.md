@@ -2,3 +2,4 @@ The price card's "Best this lamp can grow" fell from $38 to $29 after the harves
 
 Found: 2026-12-24
 Where: game rules
+Link: https://github.com/SubparSalad/feloniousactivity/pull/431

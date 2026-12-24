@@ -2,3 +2,4 @@ Once the plant can be cut, the pot's "Harvest" tag and its touch area lie over t
 
 Found: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/feloniousactivity/pull/431

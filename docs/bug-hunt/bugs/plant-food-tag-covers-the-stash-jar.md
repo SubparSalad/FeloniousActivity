@@ -2,3 +2,4 @@ On the first day the plant food's "Pick up" tag lies over the stash jar, so a ta
 
 Found: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/feloniousactivity/pull/431

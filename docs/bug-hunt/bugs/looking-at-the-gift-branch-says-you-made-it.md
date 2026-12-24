@@ -2,3 +2,4 @@ Looking closely at the branch Plumber gave you says "Tight, frosty, smells loud.
 
 Found: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/feloniousactivity/pull/431
