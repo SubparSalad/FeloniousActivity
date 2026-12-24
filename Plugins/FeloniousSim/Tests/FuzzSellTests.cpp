@@ -906,6 +906,9 @@ namespace
 				RULE(!bKnown, "an order that texted went back to being planned");
 				RULE(bAdvanced ? Order.TextMinute > Economy.Minute : Order.TextMinute >= Economy.Minute, "a planned text's time has gone and it didn't arrive");
 				break;
+			case EOrderStatus::PushedByText:
+				RULE(false, "an order waits for an answer to a push by text, which nothing makes yet");
+				break;
 			case EOrderStatus::Texted:
 				RULE(bKnown && Found->second.Stage == EStage::Texted, "an order is waiting for an answer that the events say it isn't");
 				RULE(Order.TextMinute <= Economy.Minute && Order.VisitMinute > Economy.Minute, "an unanswered order is past its visit time");
@@ -1121,6 +1124,7 @@ namespace
 		{
 		case EOrderStatus::Planned:
 		case EOrderStatus::Accepted:
+		case EOrderStatus::PushedByText:
 			break; // nothing a player may do; TryNonsense tries anyway
 		case EOrderStatus::Texted:
 			if (Dice.Chance(bCareful ? 90 : 45))

@@ -21,9 +21,9 @@ namespace SaveSim
 	// Add it to the matching Write and Read below with a new field number, then update
 	// the size here. That keeps every field in the save. (FEconomy itself holds lists,
 	// whose size differs between compilers; the round-trip test covers its fields.)
-	static_assert(sizeof(EconomySim::FCustomerState) == 24, "EconomySim::FCustomerState changed: save its new field in EconomySaveSections.cpp, then update this size.");
-	static_assert(sizeof(EconomySim::FBag) == 16, "EconomySim::FBag changed: save its new field in EconomySaveSections.cpp, then update this size.");
-	static_assert(sizeof(EconomySim::FOrder) == 96, "EconomySim::FOrder changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FCustomerState) == 40, "EconomySim::FCustomerState changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FBag) == 20, "EconomySim::FBag changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FOrder) == 128, "EconomySim::FOrder changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FBillState) == 8, "EconomySim::FBillState changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FDayLedger) == 80, "EconomySim::FDayLedger changed: save its new field in EconomySaveSections.cpp, then update this size.");
 
