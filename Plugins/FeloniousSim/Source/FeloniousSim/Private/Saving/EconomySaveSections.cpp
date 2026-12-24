@@ -224,13 +224,14 @@ namespace SaveSim
 		for (size_t Index = 0; Index < Economy.Customers.size() && Index < Setup.Customers.size(); ++Index)
 		{
 			const EconomySim::FCustomerState& State = Economy.Customers[Index];
-			FFieldWriter Customer;
-			Customer.WriteString(CustomerField::Name, Setup.Customers[Index].Name);
-			Customer.WriteDouble(CustomerField::Urge, State.Urge);
-			Customer.WriteInt64(CustomerField::BudgetLeft, State.BudgetLeft);
-			Customer.WriteBool(CustomerField::HasTexted, State.bHasTexted);
-			Customer.WriteInt32(CustomerField::Visits, State.Visits);
-			Orders.WriteObject(OrdersField::Customer, Customer);
+			Orders.WriteObjectWith(OrdersField::Customer, [&](FFieldWriter& Customer)
+			{
+				Customer.WriteString(CustomerField::Name, Setup.Customers[Index].Name);
+				Customer.WriteDouble(CustomerField::Urge, State.Urge);
+				Customer.WriteInt64(CustomerField::BudgetLeft, State.BudgetLeft);
+				Customer.WriteBool(CustomerField::HasTexted, State.bHasTexted);
+				Customer.WriteInt32(CustomerField::Visits, State.Visits);
+			});
 		}
 		for (const EconomySim::FOrder& Order : Economy.Orders)
 		{
