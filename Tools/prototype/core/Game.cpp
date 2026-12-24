@@ -1606,17 +1606,22 @@ namespace Proto
 		switch (Event.Type)
 		{
 		case EEventType::OrderTexted:
-			Say(Speaker, Situation, Mention, Event.OrderId);
+		{
+			// The first order for a bigger bag has words of its own (Economy/BiggerBags.h).
+			const bool bStepUp = Event.MemoryLine.rfind("OrderStepUp_", 0) == 0 && std::any_of(W.Barks.begin(), W.Barks.end(),
+				[&](const FBarkRow& Row) { return Row.Speaker == Speaker && Row.Situation == Event.MemoryLine; });
+			Say(Speaker, bStepUp ? Event.MemoryLine : Situation, Mention, Event.OrderId);
 			break;
+		}
 		case EEventType::OrderDeclined:
-			End("Declined", PriceOf(Event.Package));
+			End("Declined", PriceOf(Event.Customer, Event.Package));
 			if (const FBarkRow* Row = PickBark(Speaker, Situation))
 			{
 				Deliver({ Speaker, Now(), Fill(Row->Name, Row->Line, Mention), 0, false, "" }, true); // the player is looking at this thread
 			}
 			break;
 		case EEventType::OrderExpired:
-			End("Missed", PriceOf(Event.Package));
+			End("Missed", PriceOf(Event.Customer, Event.Package));
 			break;
 		case EEventType::OfferedLess:
 			if (const FBarkRow* Row = PickBark("Player", "OfferLess")) // your own text, in their thread
@@ -1636,7 +1641,7 @@ namespace Proto
 			}
 			else
 			{
-				End("TheyWait", PriceOf(Event.AskedPackage));
+				End("TheyWait", PriceOf(Event.Customer, Event.AskedPackage));
 			}
 			Say(Speaker, Situation, Mention);
 			break;
@@ -1672,7 +1677,7 @@ namespace Proto
 			break;
 		case EEventType::SaleCompleted:
 		{
-			const FCents Asked = HaggledFrom > 0 ? HaggledFrom : Card.Price > 0 ? Card.Price : PriceOf(Event.Package); // before the card ends with what they paid
+			const FCents Asked = HaggledFrom > 0 ? HaggledFrom : Card.Price > 0 ? Card.Price : PriceOf(Event.Customer, Event.Package); // before the card ends with what they paid
 			End("Sold", Event.Amount);
 			Mention.Middle = Event.Amount;
 			Mention.Price = Event.Amount;
@@ -2324,13 +2329,14 @@ namespace Proto
 
 	FCents FGame::AskOf(const FOrderCard& Card) const
 	{
-		return Card.Price > 0 ? Card.Price : PriceOf(Card.Package); // none until you say yes
+		return Card.Price > 0 ? Card.Price : PriceOf(Card.Customer, Card.Package); // none until you say yes
 	}
 
-	FCents FGame::PriceOf(int Package) const
+	// A half or an ounce goes cheaper a gram (Economy/BiggerBags.h), which the selling model knows.
+	FCents FGame::PriceOf(int Customer, int Package) const
 	{
-		return Package >= 0 && Package < static_cast<int>(Setup().PackageSizes.size())
-			? EconomySim::BagPrice(R.Economy.PricePerGram, Setup().PackageSizes[static_cast<std::size_t>(Package)].Grams)
+		return Customer >= 0 && Customer < static_cast<int>(Setup().Customers.size())
+			? EconomySim::AskingPriceFor(R.Economy, Setup(), Customer, Package)
 			: 0;
 	}
 

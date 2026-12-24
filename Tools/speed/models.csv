@@ -80,4 +80,5 @@ Saving/SaveFields,Save Load,
 Saving/SaveSections,Save Load,
 Saving/SaveStore,Save Load,
 Storage/StashModel,,"One hiding spot at a time, when a player opens it"
+Story/LinePicker,,"One pass over the lines when somebody speaks, a few times a game day"
 UI/SettingsModel,,"Runs when the player changes a setting or a caption shows, not on the clock"

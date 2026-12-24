@@ -592,7 +592,7 @@ namespace Proto
 		const FOrderCard* FindCard(int OrderId) const;
 		std::string StatusOf(const FOrderCard& Card) const;
 		std::string KnockOf(int OrderId) const; // a DT_SoundCaptions row
-		FCents PriceOf(int Package) const;
+		FCents PriceOf(int Customer, int Package) const;
 		FCents AskOf(const FOrderCard& Card) const;
 		int Unread() const;
 		bool NothingPending() const;

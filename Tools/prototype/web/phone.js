@@ -5,7 +5,7 @@
 
 import { labelTape } from './bud.js';
 import { setHtml } from './dom.js';
-import { canFill, nextGoal } from './goals.js';
+import { canFill, nextGoal, sizesShown } from './goals.js';
 import { valReply } from './parts/tin.js';
 import { ORDER_STATUS, capital, escapeHtml, reasonText, sizeText } from './words.js';
 
@@ -129,6 +129,8 @@ export function createPhone(game) {
       const now = ui.view.phone.priceCents;
       if (draft === null) draft = now;
       const share = (draft - price.minCents) / (price.maxCents - price.minCents);
+      const sizes = sizesShown(ui.view, packages);
+      const cheaper = sizes.filter((s) => s.share < 1).map((s) => `${s.displayName} at ${Math.round(s.share * 100)}%`);
       return `<p class="dim center">Your price per gram</p>
         <p class="price-big">${ui.core.moneyText(draft)}</p>
         <p class="dim center small">Now: ${ui.core.moneyText(now)}</p>
@@ -137,7 +139,8 @@ export function createPhone(game) {
           <button class="btn step" data-act="more" aria-label="Raise">+</button></div>
         <div class="price-ends dim small"><span>${ui.core.moneyText(price.minCents)}</span><span>${ui.core.moneyText(price.maxCents)}</span></div>
         <table class="price-table"><thead><tr><th>A bag at this price</th><th></th><th>On the street</th></tr></thead><tbody>
-        ${packages.map((p) => `<tr><td>${escapeHtml(capital(p.displayName))} · ${sizeText(p.grams)}</td><td><strong>${ui.core.moneyText(p.bagCents[draft])}</strong></td><td class="dim">${ui.core.moneyText(p.streetCents)}</td></tr>`).join('')}</tbody></table>
+        ${sizes.map((p) => `<tr data-row="${p.row}"><td>${escapeHtml(capital(p.displayName))} · ${sizeText(p.grams)}</td><td><strong>${ui.core.moneyText(p.bagCents[draft])}</strong></td><td class="dim">${ui.core.moneyText(p.streetCents)}</td></tr>`).join('')}</tbody></table>
+        ${cheaper.length ? `<p class="dim center small">Big bags go cheaper a gram: ${cheaper.join(', ')} of your price</p>` : ''}
         <button class="btn primary wide" data-act="set" ${draft === now ? 'disabled' : ''}>${draft === now ? 'This is your price' : 'Set price'}</button>
         <p class="dim center small">Counts from your next yes</p>`;
     },
@@ -209,8 +212,9 @@ export function createPhone(game) {
     const share = (draft - ui.rules.price.minCents) / (ui.rules.price.maxCents - ui.rules.price.minCents);
     event.target.style.setProperty('--share', share);
     at('page').querySelector('.price-big').textContent = ui.core.moneyText(draft);
-    at('page').querySelectorAll('.price-table tbody tr').forEach((row, i) => {
-      row.children[1].firstChild.textContent = ui.core.moneyText(ui.rules.packages[i].bagCents[draft]);
+    at('page').querySelectorAll('.price-table tbody tr').forEach((row) => {
+      const size = ui.rules.packages.find((p) => p.row === row.dataset.row);
+      row.children[1].firstChild.textContent = ui.core.moneyText(size.bagCents[draft]);
     });
   });
   root.addEventListener('pointerdown', (event) => { if (event.target.dataset.act === 'slide') sliding = true; });

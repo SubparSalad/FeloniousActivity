@@ -1,10 +1,10 @@
 // Regulars order bigger bags, in plain C++. The design is "Regulars order bigger bags" in
 // docs/proposals/lamps-and-gear.md, build step 3. The selling model asks it when it plans an
 // order, prices a bag, counts a sale and fills their week's money. The switch is BagsToStepUp
-// in DT_GameRules, 0 on every preset: no screen has the bigger bags yet.
+// in DT_GameRules, on in the browser game's presets (GrowersCut and Phone).
 //
 // In short: two fair bags in a row and a regular asks for the next size up. A thin one they
-// notice sends them back a size. A half and an ounce go at a share of the usual price a gram,
+// notice sends them back a size, and so does a bigger bag they ask for and don't get. A half and an ounce go at a share of the usual price a gram,
 // and their week's money grows with the bag.
 //
 // Nothing here keeps anything or changes anything. Each function is handed what it needs to

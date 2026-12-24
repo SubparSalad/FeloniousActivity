@@ -27,12 +27,23 @@ function pileFor(view, size, held) {
 
 const SLACK = 0.05; // the weights arrive rounded to a tenth
 const gramsOf = (packages, row) => packages.find((p) => p.row === row)?.grams || 0;
+
+// The sizes the scale and the price page offer. One that goes cheaper a gram, a half or an ounce,
+// shows once somebody has asked for it, or while there is a bag of it: until then nobody buys it.
+export function sizesShown(view, packages) {
+  const wanted = new Set([view.scale.size, ...view.bags.map((b) => b.size), ...view.orders.map((o) => o.package)]);
+  for (const thread of view.phone.threads) for (const entry of thread.entries) if (entry.order) wanted.add(entry.order.package);
+  return packages.filter((p) => !(p.share < 1) || wanted.has(p.row));
+}
 // What is loose in each tray and can be bagged: nothing yet from buds that are still on the line or
 // damp. A moldy bag is refused at the door, so it counts for nothing. Two trays don't go on the pan together, so each bag still to be made has to come out of one tray.
 const looseIn = (view) => view.trays.map((t) => (t.damp ? 0 : t.grams + (t.key === view.scale.tray ? view.scale.reading : 0)));
 const good = (bags) => bags.filter((b) => !b.moldy);
 // The smallest that's big enough, so a bigger one is left for a bigger order.
 const fits = (list, want) => list.reduce((best, g, i) => (g >= want - SLACK && (best < 0 || g < list[best]) ? i : best), -1);
+// The same among sealed bags, where a customer takes a bigger one for the price of what they asked
+// for. Nothing past twice that is put forward: an ounce for an eighth would give the ounce away.
+const fitsBag = (list, want) => fits(list.map((g) => (g <= 2 * want + SLACK ? g : 0)), want);
 
 // The goal while somebody waits for your answer on the price.
 const HAGGLES = {
@@ -59,7 +70,7 @@ export function canFill(view, packages, order) {
     let baggies = scale.baggies;
     return [...list].sort((a, b) => gramsOf(packages, b.package) - gramsOf(packages, a.package)).filter((one) => {
       const want = gramsOf(packages, one.package);
-      const bag = fits(sealed, want);
+      const bag = fitsBag(sealed, want);
       if (bag >= 0) { sealed.splice(bag, 1); return true; }
       const tray = fits(loose, want);
       if (tray < 0 || baggies < 1) return false;
@@ -98,7 +109,7 @@ export function waysToFill(view, packages, orders) {
       ways.set(order.id, { tray: view.trays[tray] });
       continue;
     }
-    const bigger = fits(bags.map((b) => gramsOf(packages, b.size)), want);
+    const bigger = fitsBag(bags.map((b) => gramsOf(packages, b.size)), want);
     if (bigger >= 0) ways.set(order.id, { bigger: bags.splice(bigger, 1)[0] });
   }
   return ways;
