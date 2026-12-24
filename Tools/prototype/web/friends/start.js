@@ -2,11 +2,12 @@
 
 (() => {
   // A room plays a crew run of its own: nothing on this page touches the solo run, its
-  // Continue card or its logs. Settings are shared.
+  // Continue card or its logs. Settings and the answer to the age question are shared.
+  const SHARED = ['fa.settings', 'fa.adult'];
   const game = (name) => name.startsWith('felonious-prototype.') || name.startsWith('fa.');
   const mine = (key) => {
     const name = String(key);
-    return name !== 'fa.settings' && game(name) ? `crew/${name}` : name;
+    return !SHARED.includes(name) && game(name) ? `crew/${name}` : name;
   };
   try {
     const solo = window.localStorage;

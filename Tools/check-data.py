@@ -106,6 +106,7 @@ TRUST_EVENTS = [
     "FairWeight", "LightBag", "HeavyBag", "OnTime", "Late", "MissedMeeting", "BetterThanUsual",
     "WorseThanUsual", "PriceBelowUsual", "PriceAboveUsual", "GaveCredit", "RefusedCredit",
     "SoldBadBatch", "SlowReply", "NoReply", "SentAway", "LikedSample", "DislikedSample",
+    "BroughtLate", "NeverBrought", "LeftTheirDoor",
 ]
 BARKS = "Story/DT_Barks.csv"
 # The case file's names (Plugins/FeloniousSim/Source/FeloniousSim/Public/Case/CaseModel.h).
@@ -460,9 +461,11 @@ TABLES = {
         "Version": VERSION,
         "Slice": SLICE,
         "DisplayName": ("text",),
+        "Strain": row_of("DT_PlantStrains", none=False),
         "PriceUSD": MONEY,
         "SoldBy": ("enum", ["None", "Online", "Plumber"]),
         "FemaleChancePercent": PERCENT,
+        "bMixed": ("bool",),
         "ScentFamily": ("enum", SCENTS[1:]),
         "HiddenScent": ("enum", SCENTS),
         "Lineage": ("text",),
@@ -942,6 +945,7 @@ TABLES = {
         "LateMinutes": ("int", 0, 1440),
         "TagWarnDays": ("int", 0, 60),
         "TagRenewDays": ("int", 1, 3650),
+        "TalkSeconds": ("num", 0, 600),
         "Notes": MAY_BE_BLANK,
     },
     "Road/DT_Vehicles.csv": {
@@ -953,6 +957,7 @@ TABLES = {
         "TagDays": ("int", 0, 3650),
         "bInYourName": ("bool",),
         "WearTimes": ("num", 0, 100),
+        "ParkSeconds": ("num", 0, 600),
         "Blurb": ("text",),
         "Notes": MAY_BE_BLANK,
     },
@@ -2703,6 +2708,7 @@ TABLES.update({
         "FeedUsePerGameDaySpread": SPREAD,
         "PhenotypeNoise": ("num", 0, 0.5),
         "InbreedingVigorLoss": SHARE,
+        "AutoflowerYieldShare": SHARE,
         "RegularFemaleChancePercent": PERCENT,
         "FeminizedFemaleChancePercent": PERCENT,
         "DominancePepperyCitrus": ("num", 0, 10),
@@ -2712,6 +2718,7 @@ TABLES.update({
         "SeededYieldLoss": SHARE,
         "SeededPotencyLoss": SHARE,
         "SeedsPerSeededGram": ("num", 0, 50),
+        "SeedRipeDays": ("num", 0, 60),
         "CloneRootDays": ("num", 0, 60),
         "CloneSeedlingShare": SHARE,
         "CloneFatiguePerCut": SHARE,
@@ -4004,6 +4011,8 @@ def place(file, line, column):
 
 
 SLICED_TABLES = ["Economy/DT_GradePrices.csv", "Economy/DT_Seeds.csv", "Growing/DT_Equipment.csv", BARKS]
+# Slices no preset lists, because a run adds them to its own list after something happens in it.
+RUN_SLICES = {"Breeding": "the morning after the second pot arrives (docs/proposals/your-own-cross.md)"}
 
 
 def slices_of(row):
@@ -4050,9 +4059,9 @@ def check_slices(rows_of, rules, grades):
         for one in slices_of(row):
             listed.setdefault(one, f"Data/Core/DT_GameRules.csv, row {name}, Slices")
     for one, where in used.items():
-        if rules is not None and one not in listed:
+        if rules is not None and one not in listed and one not in RUN_SLICES:
             problem(where, f"no preset in DT_GameRules lists the slice {one}, so this row would never be in play. "
-                           f"Check the spelling{', or add it to a preset' if not listed else ': ' + ', '.join(listed)}.")
+                           f"Check the spelling{', or add it to a preset' if not listed else ': ' + ', '.join([*listed, *RUN_SLICES])}.")
     for one, where in listed.items():
         if one not in used:
             problem(where, f"no row of {', '.join(sorted(t.split('/')[1][:-4] for t in SLICED_TABLES))} is in the slice {one}. Check the spelling.")
@@ -4797,6 +4806,29 @@ def check_pre_rolls(rows_of):
                                           "so it would pay to grow bad buds on purpose. Put less.")
 
 
+def check_push_lines(reasons, customers, barks):
+    """The regulars of version one have words for every reason they can give, and say their real payday, or nobody could check it."""
+    lines = {}
+    for bark in barks:
+        lines.setdefault((bark["Speaker"], bark["Channel"], bark["Situation"]), []).append(bark["Line"])
+    for name, customer in customers.items():
+        if num(customer, "Version") > 1 or num(customer, "DiscountTryChance") <= 0:
+            continue
+        for reason, row in reasons.items():
+            about_bag = row["TrueWhen"] == "BagLooksThin"
+            if about_bag and num(customer, "BluffShare") <= 0:
+                continue  # it's only ever a bluff
+            for channel, ending in (("Door", ""), ("Text", "Text")):
+                if row["Where"] not in (channel, "Either") or (about_bag and channel == "Text"):
+                    continue
+                situation = f"Push_{reason}{ending}"
+                said = lines.get((name, channel, situation), [])
+                if not said:
+                    problem(f"Data/{BARKS}", f"needs a {name} line with Situation {situation} and Channel {channel}: a reason in DT_HaggleReasons they can give.")
+                if row["TrueWhen"] == "PaydayNear" and any(customer["PayDay"].lower() not in line.lower() for line in said):
+                    problem(f"Data/{BARKS}", f"has a {name} line for {situation} that doesn't say {customer['PayDay']}, their PayDay in DT_Customers.")
+
+
 def check_haggling(rows_of):
     """Design rules for pushes for a discount (M16): every push asks for something, and the tables can't contradict themselves."""
     reasons, customers = rows_of("Economy/DT_HaggleReasons.csv"), rows_of("Economy/DT_Customers.csv")
@@ -4813,6 +4845,7 @@ def check_haggling(rows_of):
         if not any(num(row, "Weight") > 0 and row["TrueWhen"] != "BagLooksThin" for row in reasons.values()):
             problem("Data/Economy/DT_HaggleReasons.csv", "needs a reason with a Weight above 0 that can be true (not BagLooksThin), "
                                                          "or nobody honest would ever push.")
+    check_push_lines(reasons or {}, customers or {}, (rows_of(BARKS) or {}).values())
     for name, row in (customers or {}).items():
         where = f"Data/Economy/DT_Customers.csv, row {name}"
         if row["bNeverHaggles"] == "True" and num(row, "DiscountTryChance") != 0:
@@ -7391,11 +7424,21 @@ def check_rules(tables):
 
     check_slices(rows_of, rules, grades)
 
-    if seeds and plant_strains is not None:
-        for name in seeds:
-            if name not in plant_strains:
-                problem(f"Data/Economy/DT_Seeds.csv, row {name}",
-                        f"there is no strain called {name} in DT_PlantStrains, and a seed has its strain's name. {pick(name, plant_strains)}")
+    for name, row in (seeds or {}).items():
+        if row["bMixed"] != "True" and (num(row, "FemaleChancePercent") or 0) < 90:
+            problem(f"Data/Economy/DT_Seeds.csv, row {name}, bMixed",
+                    f"is False, and FemaleChancePercent is {row['FemaleChancePercent']}: where packets come true to type (DT_GeneticsRules' "
+                    f"bTrueToType) this one would still be all female. Put True for loose or regular seed.")
+        elif row["bMixed"] != "True" and row["Strain"] != name:
+            problem(f"Data/Economy/DT_Seeds.csv, row {name}, Strain",
+                    f"is {row['Strain']}, and bMixed is False. A packet that comes true to type is named after its strain: put {name}. "
+                    f"Only loose or regular seed (bMixed True) can share another row's strain.")
+    for name, row in (rules or {}).items():
+        for column in ("StarterStrain", "SecondStrain"):
+            packet = row.get(column)
+            if packet in (seeds or {}) and seeds[packet]["Strain"] != packet:
+                problem(f"Data/Core/DT_GameRules.csv, row {name}, {column}",
+                        f"{packet} grows {seeds[packet]['Strain']}, and a preset's packets are named after their strain. Put {seeds[packet]['Strain']}.")
     genetics = rows_of("Growing/DT_GeneticsRules.csv")
     for name in plant_rules or {}:
         if genetics is not None and name not in genetics:
@@ -7422,7 +7465,7 @@ def check_rules(tables):
             if row["bTrueToType"] == "True":
                 problem(f"{spot}, bTrueToType", "is True, and only plants with genes can come true to type, but bStrainGenetics is False. Make both the same.")
             continue
-        for column, why in (("CloneRootDays", "a cutting takes time to root"), ("CloneSeedlingShare", "a clone starts as a small plant"),
+        for column, why in (("AutoflowerYieldShare", "the game reads 0 as switched off, which is written as 1"), ("CloneRootDays", "a cutting takes time to root"), ("CloneSeedlingShare", "a clone starts as a small plant"),
                             ("RegularFemaleChancePercent", "crosses would only ever give males")):
             if not num(row, column):
                 problem(f"{spot}, {column}", f"is 0, and {why}. Put a number above 0.")

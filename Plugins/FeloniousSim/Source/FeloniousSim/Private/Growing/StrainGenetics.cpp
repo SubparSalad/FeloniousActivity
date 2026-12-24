@@ -217,6 +217,13 @@ namespace PlantSim
 		{
 			return Genome.AutoflowerCopies[0] && Genome.AutoflowerCopies[1];
 		}
+
+		// What flowering by age leaves of a trait: AutoflowerYieldShare of the harvest, and all of the rest.
+		float AgeShare(const FGeneticsRules& Rules, int Trait)
+		{
+			const bool bShrinks = Trait == static_cast<int>(ETrait::MaxDryYieldGrams) && Rules.AutoflowerYieldShare > 0.f;
+			return bShrinks ? Rules.AutoflowerYieldShare : 1.f;
+		}
 	}
 
 	bool StrainGeneticsOn(const FGeneticsRules& Rules, int DemoVersion)
@@ -254,15 +261,22 @@ namespace PlantSim
 		Genes.bHasGenome = true;
 		FGenome& Genome = Genes.Genome;
 		const float Stable = Clamp01(Line.Strain.Stability / 100.f);
-		Genome.FounderStability = Stable;
+		// Where packets come true to type, every plant of a packet carries its strain's own
+		// numbers and nothing else, so it counts as fully settled. Loose and regular seed takes
+		// its chances there like any seed does elsewhere.
+		const bool bSteady = Rules.bTrueToType && !Line.bMixed;
+		const bool bAuto = Line.Strain.FloweringType == EFloweringType::Autoflower;
+		Genome.FounderStability = bSteady ? 1.f : Stable;
 		Genes.Evenness = Stable;
 		FRandom Random(SeedId);
 
 		for (int Trait = 0; Trait < TraitCount; ++Trait)
 		{
-			const float Value = Line.Strain.*(TraitColumns[Trait].Strain);
+			// An autoflower's row says what the small plant gives. Its genes hold what they would
+			// give on a full-size one, so that a cross without the gene gets the benefit of them.
+			const float Value = Line.Strain.*(TraitColumns[Trait].Strain) / (bAuto ? AgeShare(Rules, Trait) : 1.f);
 			const float Share = Spread(Rules, Trait);
-			if (Share <= 0.f)
+			if (Share <= 0.f || bSteady)
 			{
 				for (int Slot = 0; Slot < GeneSlots; ++Slot)
 				{
@@ -303,11 +317,10 @@ namespace PlantSim
 			}
 		}
 
-		const bool bAuto = Line.Strain.FloweringType == EFloweringType::Autoflower;
 		Genome.AutoflowerCopies[0] = bAuto;
 		Genome.AutoflowerCopies[1] = bAuto;
 
-		if (Rules.bTrueToType || Random.Chance(Stable))
+		if (bSteady || Random.Chance(Stable))
 		{
 			Genome.ScentCopies[0] = Line.Scent;
 			Genome.ScentCopies[1] = Line.Scent;
@@ -319,7 +332,7 @@ namespace PlantSim
 		}
 		Genes.Scent = ShownScent(Genome, Rules, Random);
 
-		Genome.bMale = !Random.Chance(Line.FemaleChancePercent / 100.f) && !Rules.bTrueToType;
+		Genome.bMale = !Random.Chance(Line.FemaleChancePercent / 100.f) && !bSteady;
 		RollLuck(Genes, Random);
 		return Genes;
 	}
@@ -410,7 +423,7 @@ namespace PlantSim
 		const FGenome& Genome = Genes.Genome;
 		for (int Trait = 0; Trait < TraitCount; ++Trait)
 		{
-			float Value = MeanCopy(Genome, Trait);
+			float Value = MeanCopy(Genome, Trait) * (Autoflowers(Genome) ? AgeShare(Rules, Trait) : 1.f);
 			if (Spread(Rules, Trait) > 0.f)
 			{
 				Value *= 1.f + Rules.PhenotypeNoise * Genes.Luck[Trait];
@@ -534,6 +547,32 @@ namespace PlantSim
 		// The harvest is called seeded as soon as seeds slowed its buds (Harvest), and then there is one to find.
 		const float Fewest = Rules.SeedsPerSeededGram > 0.f && Plant.TroubleStress[static_cast<int>(ETrouble::Seeded)] > 0.f ? 1.f : 0.f;
 		return static_cast<int>(std::max(Fewest, std::floor(Seeds + 0.5f)));
+	}
+
+	float SeedRipeness(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules)
+	{
+		if (!Genes.bSeeded)
+		{
+			return 0.f;
+		}
+		if (!(Rules.SeedRipeDays > 0.f))
+		{
+			return 1.f;
+		}
+		// Her progress is the share of her own flowering that is done, and it counts on past
+		// ripe. So what it gained since the pollen came, times her flowering days, is how long
+		// the seeds have had. Nothing new has to be remembered, or saved.
+		const float Days = (Plant.FlowerProgress - Genes.PollinatedAtProgress) * Express(Genes, Rules).FloweringDays;
+		return Days > 0.f ? Days / Rules.SeedRipeDays : 0.f;
+	}
+
+	int RipeSeedCount(const FPlantGenes& Genes, const FPlant& Plant, const FGeneticsRules& Rules)
+	{
+		if (!CanHarvest(Plant) || (Genes.bFatherSexReversed && !Rules.bPlayerBreeding))
+		{
+			return 0;
+		}
+		return SeedRipeness(Genes, Plant, Rules) >= 1.f ? SeedCount(Genes, Plant, Rules) : 0;
 	}
 
 	bool ReverseSex(FPlantGenes& Female, const FPlant& Plant, const FGeneticsRules& Rules)

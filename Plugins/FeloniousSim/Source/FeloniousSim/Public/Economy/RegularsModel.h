@@ -51,6 +51,9 @@ namespace EconomySim
 		SentAway,        // you closed the door on them without selling, or left them standing there until they went
 		LikedSample,     // they tried a free sample and it was at least as good as their last bag
 		DislikedSample,  // they tried a free sample and it was worse than their last bag
+		BroughtLate,     // "bring it" (Road/RoadSales.h): you came after their window closed
+		NeverBrought,    // "bring it": they waited at home and you never came
+		LeftTheirDoor,   // "bring it": you came, and left without selling
 		None             // no event: also the number of events
 	};
 
@@ -125,7 +128,8 @@ namespace EconomySim
 
 	// A memory's Detail in the units a line would say it in: grams of the bag for
 	// FairWeight, LightBag and HeavyBag; minutes waited for OnTime, Late and
-	// MissedMeeting, and minutes to reply for SlowReply; dollars per gram for
+	// MissedMeeting, minutes past their window for BroughtLate, minutes since it opened for
+	// NeverBrought, and minutes to reply for SlowReply; dollars per gram for
 	// PriceBelowUsual and PriceAboveUsual; dollars owed for GaveCredit; the grade's
 	// number for BetterThanUsual, WorseThanUsual, LikedSample and DislikedSample. 0 for the others, and for
 	// anything that isn't a real number.

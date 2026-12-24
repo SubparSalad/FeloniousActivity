@@ -64,6 +64,37 @@ namespace SaveSim
 		inline constexpr std::uint16_t Deputy = 70;   // the one-hour deputy test, one per save; its two case files are sections of their own (DeputySaveSections.h)
 	}
 
+	// Numbers no line above may take. The save plan keeps them for a feature that isn't built yet,
+	// or for the tests (docs/proposals/save-plan.md, "Reserved numbers": that page has the reasons,
+	// and wins where this list is behind). A feature takes its numbers from there, never "the next
+	// free one": two pull requests that each took the next free number have cost a run before.
+	//   5            the last tenant's line in a run
+	//   13, 14       the cross book, and one spare
+	//   15, 16       the lamps, and one spare
+	//   27, 28       the shop's open orders and parcels, and one spare
+	//   36, 37       Val, the cheap buyer, and one spare
+	//   41 to 49     heat
+	//   68, 69       what happened while you were away, and one spare
+	//   71 to 79     the police and deputy side
+	//   80 to 99     the pool for a system the plan doesn't name yet
+	//   200 to 203, 250, 777   never: the tests use them as kinds no game knows
+	//   1000 to 1999 "must know" sections, below
+	//   60000 to 60099   the browser game's own (Tools/prototype/core): 60000 its extras, 60001 the
+	//                sticker book, 60002 the whole moment, 60003 to 60009 friends, the rest its pool
+
+	// "Must know" sections. A section this game doesn't know is kept as it is and written back, so
+	// an older game can open a newer save and lose nothing. That is wrong for a feature an older
+	// game would break by playing on without it, such as a friends' run opened as a solo one. Such
+	// a feature gives its section a number from 1000 to 1999: its own number plus 1000, with 1900
+	// for the friends' crew run and 1901 to 1999 for the browser game. CheckVersions refuses a save
+	// that holds one this game doesn't know, as it refuses a newer version of a section it does know.
+	inline constexpr std::uint16_t FirstMustKnowSection = 1000;
+	inline constexpr std::uint16_t LastMustKnowSection = 1999;
+	constexpr bool IsMustKnowSection(std::uint16_t Type)
+	{
+		return Type >= FirstMustKnowSection && Type <= LastMustKnowSection;
+	}
+
 	// ---- Run info: section 1, one per save ----
 
 	inline constexpr std::uint16_t RunInfoVersion = 1;
@@ -166,11 +197,12 @@ namespace SaveSim
 	// ---- Checks on a whole save ----
 
 	// The newest version of a section type this code can read, or 0 for a type it
-	// doesn't know yet (those sections are kept as they are).
+	// doesn't know yet (those sections are kept as they are, unless IsMustKnowSection).
 	std::uint16_t CurrentVersionOf(std::uint16_t Type);
 
 	// Fails, with a message for the player, if any section was saved by a newer
-	// version of the game. Run it right after loading, before anything reads the save.
+	// version of the game, or is a "must know" section this game doesn't know.
+	// Run it right after loading, before anything reads the save.
 	bool CheckVersions(const FSections& Sections, std::string& OutProblem);
 
 	// Whether a save holds a run somebody began: any part of one, and not only the run info, which

@@ -111,6 +111,8 @@ namespace
 		int LitHoursInFlower = 12;
 		bool bGenes = false;     // grown from the cut's packet, so pollen counts
 		int SavedEveryHours = 0; // the game is closed and opened again this often; 0 for never
+		int MaleOpensAt = -1;    // a male beside her opens this many hours after she flowers; -1 for no male
+		int HoursPastPeak = 0;   // left standing this long after her peak
 	};
 
 	struct FGrown
@@ -121,6 +123,7 @@ namespace
 		int Hours = 0;
 		int FlowersAt = -1;
 		int PeakAt = -1;
+		int RipeSeedsAt = -1;        // the first hour she can be cut for seeds that sprout
 		std::vector<int> VerdictsAt; // the hours a night was judged broken
 		int LeafAt = -1;             // the first hour the new leaf shows among the buds
 		int MaleFlowersAt = -1;
@@ -154,6 +157,22 @@ namespace
 		Grown.Genes = Back.Genes;
 	}
 
+	// A male with his pollen out, to stand beside her.
+	const FGrown& OpenMale()
+	{
+		static const FGrown Male = []
+		{
+			FGrown Out;
+			Out.Genes = SeedFromStrain(Genetics().Line("QuietNeighbor"), CutGenes(), 1);
+			Out.Genes.Genome.bMale = true;
+			Out.Plant = NewPlant(Cut());
+			Out.Plant.Stage = EStage::Flowering;
+			Out.Plant.FlowerProgress = 0.9f;
+			return Out;
+		}();
+		return Male;
+	}
+
 	FGrown GrowToPeak(const FWay& Way, const FRules& Rules = Cut())
 	{
 		const FStrain& Strain = Packet();
@@ -164,7 +183,7 @@ namespace
 		RollRipening(Plant, Rules, Way.Roll);
 		bool bTurned = Way.Dial == EDial::FlowerLight;
 		int Night = 0;
-		while (Grown.Hours < 16 * HoursPerDay && Plant.Stage != EStage::Dead && Grown.PeakAt < 0)
+		while (Grown.Hours < 16 * HoursPerDay && Plant.Stage != EStage::Dead && (Grown.PeakAt < 0 || Grown.Hours < Grown.PeakAt + Way.HoursPastPeak))
 		{
 			const int Clock = ClockOf(Way, Grown.Hours);
 			if (Clock >= 7 && Clock <= 22) // awake
@@ -193,6 +212,13 @@ namespace
 			}
 			const std::uint32_t Events = AdvancePlantHour(Plant, Grown.Genes, CutGenes(), Rules, FLight{ bLampOn ? StarterLight() : 0.f, 0.f }, Closet);
 			++Grown.Hours;
+			if (Way.MaleOpensAt >= 0 && Grown.FlowersAt >= 0 && Grown.Hours >= Grown.FlowersAt + Way.MaleOpensAt)
+			{
+				if (Pollinate(Grown.Genes, Plant, OpenMale().Genes, OpenMale().Plant, CutGenes()))
+				{
+					Grown.SeededAt = Grown.Hours;
+				}
+			}
 			if (Way.SavedEveryHours > 0 && Grown.Hours % Way.SavedEveryHours == 0)
 			{
 				SaveAndLoad(Grown);
@@ -208,6 +234,7 @@ namespace
 			First(Grown.MaleFlowersAt, Look.bMaleFlowers);
 			First(Grown.PeakAt, Ripeness(Plant, Strain, Rules) >= 1.f);
 			First(Grown.SeededAt, (Events & Event::SeededItself) != 0);
+			First(Grown.RipeSeedsAt, RipeSeedCount(Grown.Genes, Plant, CutGenes()) > 0);
 		}
 		Grown.Grams = Plant.BudGrams;
 		return Grown;
@@ -704,6 +731,89 @@ SIM_TEST("seeds in the bud: a pot saved and loaded every hour of a seeded grow e
 	EXPECT_TRUE(Straight.SeededAt > 0 && Saved.SeededAt == Straight.SeededAt, "seeded in the same hour");
 	EXPECT_TRUE(Saved.PeakAt == Straight.PeakAt && Saved.Grams == Straight.Grams, "ripe in the same hour, at the same weight");
 	EXPECT_TRUE(SeedCount(Saved.Genes, Saved.Plant, CutGenes()) == SeedCount(Straight.Genes, Straight.Plant, CutGenes()), "with the same seeds in it");
+}
+
+namespace
+{
+	// A Maui Wowie of the cut with a male beside her that opens this many hours after she flowers.
+	FGrown BesideAMale(int MaleOpensAt, int HoursPastPeak = 0, int SavedEveryHours = 0)
+	{
+		FWay Way;
+		Way.bGenes = true;
+		Way.MaleOpensAt = MaleOpensAt;
+		Way.HoursPastPeak = HoursPastPeak;
+		Way.SavedEveryHours = SavedEveryHours;
+		return GrowToPeak(Way);
+	}
+}
+
+SIM_TEST("seeds in the bud: a male sown the same morning gives seeds that are ripe when she is, 28 plant days after his pollen")
+{
+	ExpectTablesLoaded();
+	for (const char* Row : { "GrowersCut", "Demo", "Standard" })
+	{
+		EXPECT_TRUE(Genetics().RulesRow(Row).SeedRipeDays == 28.f, std::string(Row) + ": four weeks");
+	}
+	EXPECT_TRUE(Genetics().RulesRow("VersionOne").SeedRipeDays == 0.f, "and no such rule on version one");
+	const FGrown Mother = BesideAMale(30);
+	EXPECT_TRUE(Mother.SeededAt == Mother.FlowersAt + 30, "his pollen reaches her the hour he opens");
+	EXPECT_TRUE(Mother.RipeSeedsAt == Mother.SeededAt + 34, "28 days at 20 a game day are a day and ten hours, not " + std::to_string(Mother.RipeSeedsAt - Mother.SeededAt) + " hours");
+	EXPECT_LT(Mother.RipeSeedsAt, Mother.PeakAt, "so they are ripe before she is");
+	EXPECT_TRUE(RipeSeedCount(Mother.Genes, Mother.Plant, CutGenes()) == SeedCount(Mother.Genes, Mother.Plant, CutGenes()), "every seed in her can be planted");
+	EXPECT_GE(RipeSeedCount(Mother.Genes, Mother.Plant, CutGenes()), 20, "enough to fill two envelopes");
+	FPlant Dead = Mother.Plant;
+	Dead.Stage = EStage::Dead;
+	EXPECT_TRUE(RipeSeedCount(Mother.Genes, Dead, CutGenes()) == 0, "a dead plant can't be cut, so she gives none");
+}
+
+SIM_TEST("seeds in the bud: a male a day late gives none at her peak, and all of them half a day after it, while she is still ripe")
+{
+	const FGrown AtPeak = BesideAMale(54);
+	EXPECT_TRUE(SeedCount(AtPeak.Genes, AtPeak.Plant, CutGenes()) > 0, "there are seeds in her at her peak");
+	EXPECT_TRUE(RipeSeedCount(AtPeak.Genes, AtPeak.Plant, CutGenes()) == 0, "and not one of them would sprout");
+	EXPECT_TRUE(SeedRipeness(AtPeak.Genes, AtPeak.Plant, CutGenes()) > 0.5f && SeedRipeness(AtPeak.Genes, AtPeak.Plant, CutGenes()) < 1.f, "they look pale");
+	const FGrown Waited = BesideAMale(54, 14);
+	EXPECT_TRUE(Waited.RipeSeedsAt >= Waited.PeakAt + 10 && Waited.RipeSeedsAt <= Waited.PeakAt + 14, "ripe about 12 hours past her peak, not "
+		+ std::to_string(Waited.RipeSeedsAt - Waited.PeakAt));
+	EXPECT_TRUE(Waited.Plant.Stage == EStage::Ripe, "and she isn't overripe yet");
+	EXPECT_GE(RipeSeedCount(Waited.Genes, Waited.Plant, CutGenes()), 10, "still enough for an envelope");
+}
+
+SIM_TEST("seeds in the bud: a female's own pollen never gives a seed to plant, however long she stands, until breeding on purpose is on")
+{
+	FWay Way;
+	Way.bGenes = true;
+	Way.BrokenNights = { 1, 2 };
+	Way.bPicksMaleFlowers = false;
+	Way.HoursPastPeak = 48;
+	const FGrown Alone = GrowToPeak(Way);
+	EXPECT_TRUE(Alone.SeededAt >= 0 && SeedCount(Alone.Genes, Alone.Plant, CutGenes()) > 0, "she is full of her own seeds");
+	EXPECT_GE(SeedRipeness(Alone.Genes, Alone.Plant, CutGenes()), 1.f, "and they had the time to ripen");
+	EXPECT_TRUE(Alone.RipeSeedsAt < 0, "but there is never one to plant");
+	FGeneticsRules Update = CutGenes();
+	Update.bPlayerBreeding = true;
+	EXPECT_TRUE(RipeSeedCount(Alone.Genes, Alone.Plant, Update) == SeedCount(Alone.Genes, Alone.Plant, Update), "with breeding on purpose there is");
+}
+
+SIM_TEST("seeds in the bud: how ripe they are is 0 without seeds, only ever goes up, and survives closing the game every hour")
+{
+	const FGrown Clean = BesideAMale(-1);
+	EXPECT_TRUE(SeedRipeness(Clean.Genes, Clean.Plant, CutGenes()) == 0.f && RipeSeedCount(Clean.Genes, Clean.Plant, CutGenes()) == 0, "nothing in a clean plant");
+	float Before = 0.f;
+	for (int Past = 0; Past <= 24; Past += 6)
+	{
+		const FGrown Mother = BesideAMale(40, Past);
+		const float Now = SeedRipeness(Mother.Genes, Mother.Plant, CutGenes());
+		EXPECT_GT(Now, Before, std::to_string(Past) + " hours past her peak");
+		Before = Now;
+	}
+	const FGrown Straight = BesideAMale(54, 14);
+	const FGrown Saved = BesideAMale(54, 14, 1);
+	EXPECT_TRUE(Saved.RipeSeedsAt == Straight.RipeSeedsAt, "ripe in the same hour when every hour is saved and loaded");
+	FGeneticsRules Off = CutGenes();
+	Off.SeedRipeDays = 0.f;
+	const FGrown AtPeak = BesideAMale(54);
+	EXPECT_TRUE(RipeSeedCount(AtPeak.Genes, AtPeak.Plant, Off) == SeedCount(AtPeak.Genes, AtPeak.Plant, Off), "0 days switches the rule off");
 }
 
 // ---------------------------------------------------------------------------

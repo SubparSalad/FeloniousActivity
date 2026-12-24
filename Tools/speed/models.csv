@@ -42,6 +42,7 @@ Rivals/RivalModel,Rivals,
 Rivals/RivalStreet,Rivals,
 Road/RoadCase,,Runs once for each traffic stop
 Road/RoadModel,Road,
+Road/RoadSales,,"Runs when an order is accepted, brought or called off, over the few that are open"
 Room/SeatModel,,"A look through four seats when a player does something, and once per clock step"
 Saving/BankSaveSections,Save Load,
 Saving/BrickSaveSections,Save Load,

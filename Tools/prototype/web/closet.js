@@ -57,7 +57,8 @@ function renderedCloset(whenReady) {
   node.setAttribute('aria-hidden', 'true');
   // ready: the pictures show the closet as it is now. shown: the drawing over them is gone.
   const stage = { node, ready: false, shown: false, fading: false, update() {}, topY: () => 0, whenReady };
-  const touches = ['pointerdown', 'keydown'];
+  // A click is in the list for a screen reader on a PC: it presses a button with a click alone.
+  const touches = ['pointerdown', 'keydown', 'click'];
   const fetchThem = () => {
     for (const kind of touches) removeEventListener(kind, fetchThem, true);
     // If they can't be had (no signal, or a phone too old for them) the drawing simply stays.

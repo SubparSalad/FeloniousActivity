@@ -97,6 +97,10 @@ struct FELONIOUSSIM_API FPlantGeneticsRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Seeds")
 	float InbreedingVigorLoss = 0.f;
 
+	/** The best harvest of a plant that flowers by age, as a share of what the same genes give on one that waits for long nights. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Seeds")
+	float AutoflowerYieldShare = 0.f;
+
 	/** Chance a seed is female when the pollen came from a male. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Seeds")
 	float RegularFemaleChancePercent = 0.f;
@@ -132,6 +136,10 @@ struct FELONIOUSSIM_API FPlantGeneticsRulesRow : public FTableRowBase
 	/** Seeds per gram of buds grown after pollination. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Males")
 	float SeedsPerSeededGram = 0.f;
+
+	/** Biological days from the pollen until her seeds can sprout. 0: they always can. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Males")
+	float SeedRipeDays = 0.f;
 
 	/** Biological days a cutting takes to root; replaces sprouting. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Clones")

@@ -61,11 +61,14 @@ namespace RivalSim
 			OutHow = EVisit::Light;
 			return true;
 		case EconomySim::ETrustEvent::Late:
+		case EconomySim::ETrustEvent::BroughtLate:
 			OutHow = EVisit::Late;
 			return true;
 		case EconomySim::ETrustEvent::MissedMeeting:
 		case EconomySim::ETrustEvent::NoReply:
 		case EconomySim::ETrustEvent::SentAway:
+		case EconomySim::ETrustEvent::NeverBrought:
+		case EconomySim::ETrustEvent::LeftTheirDoor:
 			OutHow = EVisit::Missed;
 			return true;
 		default:

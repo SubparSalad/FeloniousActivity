@@ -25,6 +25,7 @@ PlantSim::FGeneticsRules FPlantGeneticsRulesRow::ToModel() const
 	Out.FeedUsePerGameDaySpread = FeedUsePerGameDaySpread;
 	Out.PhenotypeNoise = PhenotypeNoise;
 	Out.InbreedingVigorLoss = InbreedingVigorLoss;
+	Out.AutoflowerYieldShare = AutoflowerYieldShare;
 	Out.RegularFemaleChancePercent = RegularFemaleChancePercent;
 	Out.FeminizedFemaleChancePercent = FeminizedFemaleChancePercent;
 	Out.DominancePepperyCitrus = DominancePepperyCitrus;
@@ -34,6 +35,7 @@ PlantSim::FGeneticsRules FPlantGeneticsRulesRow::ToModel() const
 	Out.SeededYieldLoss = SeededYieldLoss;
 	Out.SeededPotencyLoss = SeededPotencyLoss;
 	Out.SeedsPerSeededGram = SeedsPerSeededGram;
+	Out.SeedRipeDays = SeedRipeDays;
 	Out.CloneRootDays = CloneRootDays;
 	Out.CloneSeedlingShare = CloneSeedlingShare;
 	Out.CloneFatiguePerCut = CloneFatiguePerCut;

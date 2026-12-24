@@ -40,6 +40,7 @@ namespace SaveSim
 			std::uint64_t RandomState;
 			std::uint32_t OnceFired;
 			int HighestLevel;
+			int LastLevel;
 			HeatSim::FDayLog Today;
 			float LifetimeAdded[HeatSim::EventCount];
 			std::int64_t InspectionAtMinute;
@@ -73,6 +74,7 @@ namespace SaveSim
 			constexpr std::uint16_t Today = 6;
 			constexpr std::uint16_t LifetimeAdded = 7;     // repeated: one event amount per event that ever added heat
 			constexpr std::uint16_t InspectionAtMinute = 8; // 0 for none
+			constexpr std::uint16_t LastLevel = 9;         // DT_HeatLevels row name; missing for none, and in older saves
 		}
 
 		// Inside one mark.
@@ -255,6 +257,10 @@ namespace SaveSim
 		{
 			Out.WriteString(HighestLevel, LevelNames[static_cast<std::size_t>(Heat.HighestLevel)]);
 		}
+		if (Heat.LastLevel >= 0 && Heat.LastLevel < Levels)
+		{
+			Out.WriteString(LastLevel, LevelNames[static_cast<std::size_t>(Heat.LastLevel)]);
+		}
 
 		Out.WriteObjectWith(Today, [&Heat](FFieldWriter& Day) { WriteDayLog(Day, Heat.Today); });
 
@@ -321,6 +327,11 @@ namespace SaveSim
 		if (In.ReadString(HighestLevel, Highest))
 		{
 			Heat.HighestLevel = LevelIndexOf(LevelNames, Highest);
+		}
+		std::string Last;
+		if (In.ReadString(LastLevel, Last))
+		{
+			Heat.LastLevel = LevelIndexOf(LevelNames, Last);
 		}
 
 		FFieldReader Day;

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # How the browser prototype's C++ is compiled, for this PC and for the browser alike, so
 # the test compares the same code built the same way. Only how hard it's squeezed differs:
-# the browser's is built to be small (-Os), because a phone downloads it before the game
+# the browser's is built to be small (-Oz), because a phone downloads it before the game
 # starts. That changes no sum, and the test checks that the two still agree byte for byte.
 # Not meant to be run by itself: Tools/build-prototype.sh and Tools/test-prototype.sh read
 # it. Expects REPO_ROOT.
