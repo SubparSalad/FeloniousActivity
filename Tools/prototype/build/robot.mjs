@@ -73,11 +73,11 @@ const WEEKS = [
 const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'pour -1', 'pour 250.5', 'lamp nan', 'lamp 1e9', 'price -100',
   'price 99999999', 'trim 9 8', 'trim 1 1', 'accept 0', 'decline 999', 'offer -1', 'offer', 'tray', 'tray Tray99', 'size Ton', 'add fistful', 'take all',
   'name', 'name    ', 'name <b>"Héllo" \\ {Amount}</b>', `name ${'x'.repeat(500)}`, 'read Nobody', 'resume', 'resume zzzz', 'door', 'door ajar', 'wake', 'NEW 1 P1', 'seed seed', 'dial 24 -1', 'switch sideways',
-  'clip', 'clip 99 line 5', 'clip 5 roof 5', 'clip 5 line nan', 'clip 5 lamp -7', 'weigh 0', 'down x', 'fill', 'fill 9 1', 'fill 2 x', 'fill 2 -1', 'lid 2 ajar', 'lid 99 on'];
+  'clip', 'clip 99 line 5', 'clip 5 roof 5', 'clip 5 line nan', 'clip 5 lamp -7', 'weigh 0', 'down x', 'fill', 'fill 9 1', 'fill 2 x', 'fill 2 -1', 'lid 2 ajar', 'lid 99 on', 'less', 'less 1', 'less x Gram', 'less 1 Ton'];
 const ACTIONS = ['closet', 'look', 'soil', 'seed', 'packet', 'seed RentParty', 'closet shut', 'switch', 'dial 8 20', 'dial off', 'pick', 'pour 250', 'pour end', 'feed', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
   'read Lenny', 'read Kai', 'price 1100', 'tray Tray1', 'tray Tray2', 'size Eighth', 'size Gram', 'add handful', 'add pinch', 'add crumb', 'take crumb', 'take handful',
   'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'theirs', 'count', 'accept 1', 'accept 2', 'decline 3', 'back',
-  'clip 1 line 100', 'clip 5 lamp 500', 'clip 6 line 520', 'weigh 5', 'down 5', 'down 1', 'fill 1 100', 'fill 2 1', 'lid 1 off', 'lid 2 off', 'lid 2 on'];
+  'clip 1 line 100', 'clip 5 lamp 500', 'clip 6 line 520', 'weigh 5', 'down 5', 'down 1', 'fill 1 100', 'fill 2 1', 'lid 1 off', 'lid 2 off', 'lid 2 on', 'less 1 Gram', 'less 2 Eighth'];
 const LONGEST_WEEK = 60000; // lines; a week that needs more is stuck
 
 function dice(seed) {
@@ -342,7 +342,9 @@ export class Robot {
     this.send('phone');
     for (const thread of this.view.phone.threads) if (thread.unread > 0) this.send(`read ${thread.contact}`);
     for (const order of this.view.orders.filter((entry) => entry.status === 'Texted')) {
-      this.send(`${this.roll() < this.style.yes ? 'accept' : 'decline'} ${order.id}`);
+      // Short of what they asked for: this week's player offers the smallest bag instead.
+      if (this.week.less && order.less) this.send(`less ${order.id} ${order.less.at(-1).size}`);
+      else this.send(`${this.roll() < this.style.yes ? 'accept' : 'decline'} ${order.id}`);
     }
   }
 
