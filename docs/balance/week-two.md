@@ -1,6 +1,6 @@
 # Week two's balance, with every waiting rule switched on
 
-**Version 1, 23 December 2026.** Several rules of [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) are built and wait, switched off, for their screens: drying, the safety line at the door, hunger, and ripeness with the loupe. The second seed packet and the night rules are already in the table. This page plays the demo's first two weeks with all of them on together, for careful, casual and careless players, and says which table values should move.
+**Version 2, 24 December 2026.** Measured again after [a seed planted at dusk](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md) was fixed; only the Maui Wowie rows moved. Several rules of [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) are built and wait, switched off, for their screens: drying, the safety line at the door, hunger, and ripeness with the loupe. The second seed packet and the night rules are already in the table. This page plays the demo's first two weeks with all of them on together, for careful, casual and careless players, and says which table values should move.
 
 **Nothing is switched on by this page and no table changed.** Every number below was played, 100 runs for each player, by the week playthrough test's own code. To play them again:
 
@@ -43,11 +43,11 @@ With Maui Wowie:
 
 | Player | Money, both weeks: today | everything on | In the jar before rent two: today | everything on (1 run in 10 has less than) | Rent two paid: today | everything on |
 |---|---|---|---|---|---|---|
-| careful | $648 | $538 | $548 | $438 ($403) | 100 | 100 |
-| casual | $595 | $448 | $495 | $348 ($328) | 100 | 100 |
+| careful | $648 | $539 | $548 | $439 ($403) | 100 | 100 |
+| casual | $595 | $451 | $495 | $351 ($328) | 100 | 100 |
 | careless | $275 | $254 | $175 | $154 ($137) | 99 | **38** |
-| careful, cuts the first plant the night of day 4 | $640 | $519 | $540 | $419 ($403) | 100 | 100 |
-| casual, the same | $451 | $452 | $351 | $352 ($334) | 100 | 100 |
+| careful, cuts the first plant the night of day 4 | $640 | $521 | $540 | $421 ($406) | 100 | 100 |
+| casual, the same | $598 | $471 | $498 | $371 ($355) | 100 | 100 |
 | careless, the same | $275 | $254 | $175 | $154 ($135) | 96 | **30** |
 
 The first rent is paid in 100 of 100 by every player in every row.
@@ -70,7 +70,7 @@ The middle run of 100, in dollars. Rent comes out at the end of day 7, so day 8 
 | casual, everything on | 127 | 127 | 274 | 274 | 114 | 169 | 229 | 235 | 324 | 349 | 352 |
 | careless, today | 127 | 192 | 192 | 192 | 32 | 97 | 97 | 101 | 102 | 158 | 164 |
 | careless, everything on | 127 | 184 | 184 | 184 | 24 | 72 | 74 | 86 | 87 | 127 | 137 |
-| careful with Maui Wowie, everything on | 127 | 294 | 294 | 294 | 134 | 134 | 268 | 270 | 419 | 419 | 419 |
+| careful with Maui Wowie, everything on | 127 | 294 | 294 | 294 | 134 | 134 | 269 | 271 | 421 | 421 | 421 |
 | careless with Maui Wowie, everything on | 127 | 173 | 173 | 173 | 13 | 75 | 81 | 101 | 102 | 138 | 154 |
 
 The two Maui Wowie rows cut the first plant on the night of day 4. With drying on, the first money of a harvest comes a day later for everybody, and day 8 gets tighter: the careful player ends day 8 with $144, not $238.
@@ -91,13 +91,13 @@ On today's tables all of them sell it by day 10 in 100 of 100.
 
 **Day 10 is the lesson's reward, not a number in a table.** The pot is the limit: Maui Wowie can't go in until the first plant comes out, and with ripeness on, a seed ripens up to 6 hours early or late, so for some players the first plant isn't ripe until the morning of day 5. No value reaches day 10 for them without making Maui Wowie quicker, and it's meant to be the slow, big one. A day later costs nothing that matters: both rents are paid either way.
 
-**Cutting that night has a price.** The first plant comes off about 9 hours early (on today's tables 19 g dry, not 23 g, for the careful player), and Maui Wowie planted at dusk comes off lighter (31 g, not 33 g, with everything on; 32 g, not 40 g, today). Part of the second is [a bug](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md): a seed that sprouts in the dark is counted as starved of light.
+**Cutting that night has a small price.** The first plant comes off about 9 hours early (on today's tables 19 g dry, not 23 g, for the careful player), and Maui Wowie planted at dusk flowers half a day younger: 35 g, not 40 g, on today's tables. With everything on there's nothing in it, 34 g either way. Version 1 of this page showed a bigger loss, and for a casual player a much bigger one ($451 over two weeks on today's tables, where it's $598 now). That was [a bug](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md), fixed since: a seed that came up in the dark was counted as starved of light.
 
 **A player who never turns the dial** gets no Maui Wowie at all. The careful one lives off the first harvest and pays the second rent in 81 of 100 with everything on (100 today). The careless one's plant dies in 100 of 100 and they're evicted: it never flowers, grows past a metre and dies on day 9 with water and food in the pot, so most likely it reaches the lamp they never move. The page has to make the dial hard to miss.
 
 ## What Maui Wowie is worth in two weeks
 
-With everything on, a careful player takes **$538 with Maui Wowie and $613 without**. The regulars buy 45 g to 48 g in two weeks whatever is in the jars, so the bigger harvest mostly isn't sold: 34 g is left on day 14, against 18 g. And the third harvest comes too late to sell. Counted as cash plus bud in the jars, Maui Wowie is ahead.
+With everything on, a careful player takes **$539 with Maui Wowie and $613 without**. The regulars buy 45 g to 48 g in two weeks whatever is in the jars, so the bigger harvest mostly isn't sold: 35 g is left on day 14, against 18 g. And the third harvest comes too late to sell. Counted as cash plus bud in the jars, Maui Wowie is ahead.
 
 Its bud also scores the same as Northern Lights (69), though it's the stronger strain: 12 hours under the starter lamp is half the light a plant gets in 24.
 
