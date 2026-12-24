@@ -224,7 +224,7 @@ const steps = {
   },
 
   async 'a careful player earns stickers for what they did, and a saved game keeps counting'() {
-    const player = { seed: 4, style: { gives: 0 } }; // somebody who meets five callers in the middle, and never just gives in
+    const player = { seed: 5, style: { gives: 0 } }; // somebody who meets five callers in the middle, and never just gives in
     const through = await week(player);
     has(through.book.earned, ['FromScratch', 'OpenForBusiness', 'ToTheGram', 'StillHere', 'EverybodyGotTheirs', 'FairEnough'], 'two careful weeks');
     check(through.book.have.FairEnough === 5 && through.book.have.FirstThousand > 0, `progress: ${JSON.stringify(through.book.have)}`);

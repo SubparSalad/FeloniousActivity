@@ -2,7 +2,8 @@
 
 A page of its own for trying the hand games of slices 4 and 5 of
 [the perfect weed simulator](../../../docs/proposals/perfect-weed-simulator.md) before they
-go into the game. It isn't part of the game and doesn't touch its save.
+go into the game. It isn't part of the game and doesn't touch its save. The loupe's way A is in the game since
+24 December 2026 (`../web/loupescreen.js`); this folder keeps both ways to compare.
 
 ```
 bash Tools/prototype/tryout-loupe-feed/build.sh      # makes Saved/TryOut/loupe-feed/

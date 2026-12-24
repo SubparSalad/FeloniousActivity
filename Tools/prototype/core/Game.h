@@ -629,6 +629,8 @@ namespace Proto
 		FCents AskOf(const FOrderCard& Card) const;
 		int Unread() const;
 		bool NothingPending() const;
+		// The stage a plant looks to be at, which is all the player is told (GameView.cpp).
+		PlantSim::EStage LooksOf(const FRunPot& InPot) const;
 		bool HasEnoughForAnOrder() const;
 		bool IsNight() const;
 		const EconomySim::FOrder* NextVisitor() const;

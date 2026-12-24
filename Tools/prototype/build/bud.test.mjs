@@ -51,8 +51,9 @@ function until(done, what, mostSeconds = 2400) {
   check(done(), `waited ${mostSeconds} seconds for ${what}`);
 }
 
-// The game's own pace, with enough of a purse to live on while the plant grows.
-const start = (seed = 3) => { forget(); spoken = []; take(core.newGame({ seed, tester: 'P1', numbers: { Rent: 100 } })); };
+// The game's own pace, with enough of a purse to live on while the plant grows. Seed 14's resin turns
+// cloudy in the daytime, so a careful player is awake to cut it.
+const start = (seed = 14) => { forget(); spoken = []; take(core.newGame({ seed, tester: 'P1', numbers: { Rent: 100 } })); };
 const harvest = () => view.trays.findLast((tray) => tray.kind === 'harvest');
 const minuteOf = (day, onTheHour) => (day - 1) * 1440 + onTheHour * 60; // the game's minute at that hour
 const EARLY = minuteOf(4, 8); // too early to cut, and there is enough on the plant for three customers
@@ -137,6 +138,9 @@ function hangAndDry(ids) {
   for (const id of ids) send(`down ${id}`);
 }
 
+// A careful player looks through the loupe and cuts when the resin has turned cloudy.
+const ripeByTheLoupe = (pot) => (pot.loupe ? pot.cloudyShare >= 0.99 || pot.amberShare > 0 : pot.harvest !== 'early');
+
 // Grows one plant and cuts it. care: how far under the lamp, how wet, when to cut (a number is the game's
 // minute the last leaf comes off), how clean. dry: hang it and take it down too, as far as the tray.
 function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.85, wet = false, cutAt = 'ready', trim = '8 8', dry = true, feeds = true } = {}) {
@@ -147,7 +151,7 @@ function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.8
   send('seed');
   let lateDays = 0;
   const isTime = () => (cutAt === 'early' ? view.clock.day >= 3 && hour() > 14 : cutAt === 'late' ? lateDays > 1
-    : typeof cutAt === 'number' ? view.clock.minute >= cutAt - 100 : view.pot.harvest !== 'early');
+    : typeof cutAt === 'number' ? view.clock.minute >= cutAt - 100 : ripeByTheLoupe(view.pot));
   for (let days = 0; days < 12; days += 1) {
     while (hour() < 21) {
       food = tend({ gap, waterBelow, waterTo, wet, food, fedBy });
@@ -164,7 +168,7 @@ function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.8
         return harvest();
       }
       const before = hour();
-      until(() => hour() >= before + 1 || hour() < before || view.phase !== 'awake', 'an hour');
+      until(() => hour() >= before + 1 || hour() < before || view.phase !== 'awake' || (view.pot.loupe && isTime()), 'an hour');
       check(view.phase === 'awake', `the run ended on day ${view.clock.day}`);
     }
     if (view.pot.harvest === 'late') lateDays += 1;

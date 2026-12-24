@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { open } from './robot.mjs';
+import { open, ordinaryHour } from './robot.mjs';
 import { find, read } from './save-sections.mjs';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
@@ -17,9 +17,10 @@ const CROSS_BOOK = 13;
 const REGULAR = 'QuietNeighborRegular';
 const rules = JSON.parse((await open(folder, 'sim.mjs'))('rules'));
 
-// Rent that can be paid from the first jar, so that nothing but the grow decides how long it lasts.
+// Rent that can be paid from the first jar, so that nothing but the grow decides how long it lasts, and
+// every seed with the same ordinary hour (pollen.test.mjs does the same).
 async function game() {
-  const call = await open(folder, 'sim.mjs', { Rent: 1 });
+  const call = await open(folder, 'sim.mjs', { Rent: 1 }, ordinaryHour);
   const view = {};
   const cues = [];
   const send = (line) => {
@@ -107,7 +108,8 @@ const seedCues = (g) => g.cues.filter((cue) => cue.cue === 'Seeds');
 const book = (g) => find(read(g.save()), CROSS_BOOK, '')?.bytes;
 const list = (g) => g.view.envelopes.list;
 const names = (g) => list(g).map((e) => e.name);
-const ripe = (number) => (g) => g.pot(number).harvest === 'ready';
+// Ripe by the loupe, not the hairs: seeds go dark at the true peak, which comes after the last hair turns.
+const ripe = (number) => (g) => { const p = g.pot(number); return p.loupe ? p.cloudyShare >= 0.99 || p.amberShare > 0 : p.harvest === 'ready'; };
 
 // ---- A female that seeded herself has no seeds that can sprout, so hers never look dark
 {

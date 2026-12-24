@@ -86,9 +86,11 @@ const tend = (one) => {
 };
 // Days on 12 and 12 with the closet shut in the plant's night, except in the nights that are named:
 // there it stands open from 8 to 10 in the evening with the light on.
+// Ripe is what the loupe shows: the hairs turn brown before the resin has turned cloudy.
+const there = (pot, to) => (to === 'ready' && pot.loupe ? pot.cloudyShare >= 0.99 || pot.amberShare > 0 : pot.harvest === to);
 const days = (one, broken, { pick = false, to = 'ready', most = 16 } = {}) => {
   const seen = { leaves: [], flowers: [], ripe: 0 };
-  while (one.view.phase === 'awake' && one.view.pot.harvest !== to && one.view.clock.day < most) {
+  while (one.view.phase === 'awake' && !there(one.view.pot, to) && one.view.clock.day < most) {
     one.until(one.view.clock.day, 9);
     tend(one);
     if (one.view.pot.nightLeaves) seen.leaves.push(one.view.clock.day);
@@ -96,9 +98,9 @@ const days = (one, broken, { pick = false, to = 'ready', most = 16 } = {}) => {
       seen.flowers.push(one.view.clock.day);
       if (pick) one.must('pick');
     }
-    if (one.view.pot.harvest === to) break;
+    if (there(one.view.pot, to)) break;
     one.until(one.view.clock.day, 19);
-    if (one.view.pot.harvest === to) break;
+    if (there(one.view.pot, to)) break;
     tend(one);
     if (one.view.closet.opened) one.must('closet shut');
     one.until(one.view.clock.day, 21);
@@ -113,6 +115,10 @@ const days = (one, broken, { pick = false, to = 'ready', most = 16 } = {}) => {
   return seen;
 };
 const cut = (one) => {
+  if (!one.view.closet.opened) { // it can turn ripe overnight, behind the shut door
+    one.until(one.view.clock.day, 9);
+    one.must('closet');
+  }
   one.must('cut');
   for (let ms = 0; ms < 60000; ms += 250) one.must('tick 250');
   one.must('trim 8 8');

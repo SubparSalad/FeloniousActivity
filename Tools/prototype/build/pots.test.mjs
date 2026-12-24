@@ -5,7 +5,7 @@
 // Usage: node pots.test.mjs <built web folder>
 
 import { resolve } from 'node:path';
-import { open } from './robot.mjs';
+import { open, ordinaryHour } from './robot.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -21,7 +21,8 @@ const LAMPS = 15;
 
 // A game with rent that can be paid from the first jar, so that nothing but the grow decides how long it lasts.
 async function game(changes = { Rent: 1 }) {
-  const call = await open(folder, 'sim.mjs', changes);
+  // The design's weights are for an ordinary seed. null is the game's own tables, which a log's replay reads.
+  const call = await open(folder, 'sim.mjs', changes, changes && ordinaryHour);
   const view = {};
   const send = (line) => {
     const reply = JSON.parse(call(line));
@@ -60,7 +61,7 @@ function grow(g, rules) {
   for (let day = 0; day < 60 && Object.keys(grams).length < potsOf(g).length; day += 1) {
     tend(g, rules);
     for (const { key, pot } of potsOf(g)) {
-      if (pot.planted && pot.harvest === 'ready') {
+      if (pot.planted && (pot.loupe ? pot.cloudyShare >= 0.99 || pot.amberShare > 0 : pot.harvest === 'ready')) { // by the loupe
         g.must(`cut ${key}`);
         for (let ms = 0; ms < 60000; ms += 250) g.must('tick 250');
         g.must('trim 8 8');

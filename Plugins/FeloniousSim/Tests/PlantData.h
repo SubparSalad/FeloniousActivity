@@ -327,19 +327,4 @@ namespace SimTest
 		}
 		return Data;
 	}
-	// The hunger and ripeness values tuned for the grower's cut (slices 4 and 5 of
-	// docs/proposals/perfect-weed-simulator.md), laid over its row. New browser runs play that row, so
-	// it keeps them off until the page has the feed bottle and the loupe. Then they go into
-	// DT_PlantRules and this goes.
-	inline PlantSim::FRules WithFeedingAndLoupe(PlantSim::FRules Rules)
-	{
-		Rules.AmberPotencyLoss = 0.35f;
-		Rules.RipeBudGrowthLoss = 0.6f;
-		Rules.RipeningSpreadGameHours = 15.f;
-		Rules.HairsTurnRipeness = 0.3f;
-		Rules.HairsBrownRipeness = 0.7f;
-		Rules.HairsSpreadGameHours = 9.f;
-		return Rules;
-	}
-
 }

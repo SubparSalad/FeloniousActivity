@@ -21,7 +21,7 @@ bash Tools/cut-sweep.sh --rows ships careful+capful+tonight+second+dial=planting
 
 ## How it was measured
 
-- **Today:** the `GrowersCut` rows as they are. The `Phone` row plays the same weeks for these players; only its real minutes differ.
+- **Today:** the `GrowersCut` rows as they were when this was measured. Since 24 December, when the loupe came, the browser game plays the "everything on" plant values. The `Phone` row plays the same weeks for these players; only its real minutes differ.
 - **Everything on:** the same rows with [the values that switch on](#the-values-that-switch-on).
 - **Quick seeds only:** the three starter seeds, Northern Lights, one after another.
 - **With Maui Wowie:** the second packet's seed goes in second, with the dial turned to 6 a.m. to 6 p.m. as it's planted. These players leave the closet shut while the lamp is off.
@@ -125,20 +125,9 @@ One rule switched on at a time, quick seeds only. Money over both weeks, and the
 
 ## The values that switch on
 
-These are the numbers "everything on" played. **None of them should change.** The director looked at two of them on 24 December 2026 ([below](#two-findings-of-the-exploit-hunt-checked)): a capful too many stays deadly, and the hairs will get a roll of their own, which is a new value and not one of these. The loupe's values make the loupe worth $150 over cutting at the last brown hair, and softer values didn't save the careless player anyway (below).
+These are the numbers "everything on" played. **None of them should change.** The director looked at two of them on 24 December 2026 ([below](#two-findings-of-the-exploit-hunt-checked)): a capful too many stays deadly, and the hairs have a roll of their own. The loupe's values make the loupe worth $150 over cutting at the last brown hair, and softer values didn't save the careless player anyway (below).
 
-| Table | Row | Column | Today | Switched on | Where the number waits |
-|---|---|---|---|---|---|
-| `DT_PlantRules` | `GrowersCut` | `WetMoisture` | 0.12 | 0.75 | the `Demo` row |
-| `DT_GameRules` | `GrowersCut`, `Phone` | `RefuseBelowSafety` | 0 | 70 | [the proposal](../proposals/perfect-weed-simulator.md), slices 2 and 3 |
-| `DT_PlantRules` | `GrowersCut` | `AmberPotencyLoss` | 0 | 0.35 | `WithFeedingAndLoupe` in `Plugins/FeloniousSim/Tests/PlantData.h` |
-| | | `RipeBudGrowthLoss` | 0 | 0.6 | the same |
-| | | `RipeningSpreadGameHours` | 0 | 15 | the same |
-| | | `HairsTurnRipeness` | 0 | 0.3 | the same |
-| | | `HairsBrownRipeness` | 0 | 0.7 | the same |
-| | | `HairsSpreadGameHours` | 0 | 9 | the same |
-
-**Hunger is switched on** (24 December 2026, with the bottle): `StartFeed` 0.45, `FeedUseMultiplier` 4.5 and `FeedPerCapful` 0.4 are in the table now, so they've left this list. `bash Tools/cut-sweep.sh` reads the last six from that file, so they're typed in one place. Rent, the buyers' budgets, what each grade pays, the starting cash and the packet's day all stay as they are.
+**All of the plant's values are switched on** (24 December 2026): hunger with the bottle, and ripeness and the hairs with the loupe. They are in the `GrowersCut` row of `DT_PlantRules`. Rent, the buyers' budgets, what each grade pays, the starting cash and the packet's day all stay as they are.
 
 ## The careless player's second rent: what was tried
 

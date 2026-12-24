@@ -104,14 +104,13 @@ trap 'rm -rf "$BUILD_DIR"' EXIT
 
 # The two scenarios, each with its own copy of Data/ in the build's folder. "All eight on" is the
 # slice's rules with everything that waits for its screen switched on: buds cut wet, a bag that isn't
-# safe turned away at the door, hunger and the loupe, and the Demo row's night rules.
-python3 -I - "$REPO_ROOT/Data" "$BUILD_DIR/ships" "$BUILD_DIR/all-on" "$SIM/Tests/PlantData.h" ${TRIES[@]+"${TRIES[@]}"} <<'PYTHON'
+# safe turned away at the door, and the Demo row's night rules. Hunger and ripeness are in the row already.
+python3 -I - "$REPO_ROOT/Data" "$BUILD_DIR/ships" "$BUILD_DIR/all-on" ${TRIES[@]+"${TRIES[@]}"} <<'PYTHON'
 import csv
-import re
 import shutil
 import sys
 
-data, ships, all_on, plant_header, *tries = sys.argv[1:]
+data, ships, all_on, *tries = sys.argv[1:]
 
 
 def read(folder, table):
@@ -149,13 +148,6 @@ change(all_on, PLANT, rules, "WetMoisture", value(all_on, PLANT, "Demo", "WetMoi
 # (docs/proposals/perfect-weed-simulator.md, slices 2 and 3); a row that already has a line keeps it.
 if float(value(all_on, GAME, "GrowersCut", "RefuseBelowSafety")) == 0:
     change(all_on, GAME, "GrowersCut", "RefuseBelowSafety", "70")
-# Hunger and the loupe: their numbers wait in the tests' WithFeedingAndLoupe until the page has the
-# feed bottle and the loupe, so they are read from there and never typed twice. Once they have moved
-# into the table that function is gone, and the row already holds them.
-with open(plant_header, encoding="utf-8") as handle:
-    waiting = re.search(r"WithFeedingAndLoupe\(PlantSim::FRules Rules\)\s*\{(.*?)return Rules;", handle.read(), re.S)
-for column, number in re.findall(r"Rules\.(\w+) = ([0-9.]+?)\.?f?;", waiting.group(1) if waiting else ""):
-    change(all_on, PLANT, rules, column, number)
 for column in ("BrokenNightsToMaleFlowers", "UnstableStrainNightShare", "GoodNightFade", "MaleFlowersOpenGameDays"):
     change(all_on, PLANT, rules, column, value(all_on, PLANT, "Demo", column))
 

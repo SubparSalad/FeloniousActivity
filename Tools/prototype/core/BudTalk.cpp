@@ -189,7 +189,8 @@ namespace Proto
 		FJson Json;
 		Json.Object().Bool("stash", Tray.bStash).Raw("label", LabelJson(Tray)).Str("grade", GradeWord(PlantSim::GradeForScore(Story.Score(), *W.PlantRules)));
 		Json.Bool("flawless", bOwn && !bGrow && !bCut && !bTrim && Price.Worth >= Price.Best && !IsSpoiled(Tray));
-		Json.Fixed("harvestGrams", Tray.HarvestGrams, 1).Fixed("bestGrams", bOwn ? DryWeight(SeedKind(Tray.Strain).BestHarvest) : 0.f, 1);
+		// A seed that ripens late can beat the best of an ordinary one: the lamp grew that much, so it can.
+		Json.Fixed("harvestGrams", Tray.HarvestGrams, 1).Fixed("bestGrams", bOwn ? std::max(DryWeight(SeedKind(Tray.Strain).BestHarvest), Tray.HarvestGrams) : 0.f, 1);
 		// A fine trim is drawn without a leaf, so the picture never shows a fault the words don't.
 		Json.Object("look").Fixed("trim", bTrim ? Story.TrimQuality : 1.f, 2).Fixed("health", bGrow ? Story.CareShare : 1.f, 2);
 		Json.Str("ripeness", !bCut ? "ready" : Story.Cut == ECutTime::Late ? "late" : "early");

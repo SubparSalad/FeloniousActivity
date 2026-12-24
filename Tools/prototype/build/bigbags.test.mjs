@@ -18,6 +18,8 @@ const { canFill, sizesShown, waysToFill } = await import(pathToFileURL(`${folder
 const played = await open(folder, 'sim.mjs');
 const rules = JSON.parse(played('rules'));
 const robot = new Robot(played, { style: 'Careful', seed: 1, days: 30, reopen: [] });
+// A step up needs bags left over after day 15: this player waits for the weight of an amber bud.
+robot.style = { ...robot.style, amber: 0.4 };
 const send = robot.send.bind(robot);
 const orders = new Map(); // order number -> what the phone showed when it came
 let first = null; // the run as Lenny's first half came
