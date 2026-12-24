@@ -121,7 +121,7 @@ A regular who comes after the first fortnight. Bakes bread all night at Daybreak
 
 **Dusty**, 36 · v6 · `Dusty`  
 A regular who comes after the first fortnight. Used to be a roofer, came off a roof, and lives nowhere on paper. The first who looks like years of hard use, and never the joke. Saved in the phone as **Dusty**.  
-*Slow and polite, and he trails off. Small letters in texts. Calls Ash boss. Never asks for credit and never says where he sleeps.*
+*Hoarse, jittery and polite: stumbles, sniffs, then trails off. Small letters in texts. Calls Ash boss. Never asks for credit and never says where he sleeps.*
 
 **Winslow**, 48 · v6 · `Winslow`  
 A regular who comes after the first fortnight. Drives for Hearn & Pell, funeral directors, and is the one who comes in the night. Wren sends him. Saved in the phone as **Winslow**.  

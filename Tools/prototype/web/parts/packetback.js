@@ -3,6 +3,7 @@
 // The words are the core's (rules.seeds, from DT_Seeds.csv). What people report feeling is in
 // there too and is left out on purpose: the game never sells a drug by what it does to you.
 
+import { moved } from '../pots.js';
 import { escapeHtml } from '../words.js';
 
 // The Read chip stands just above the packet, in the closet's own units, and is its own tap target.
@@ -73,7 +74,8 @@ export default function packetback(app) {
           // Not while the packet is in your hand: it isn't on the shelf to turn over. Not while there
           // are male flowers to pick off either: their chip needs the spot and can't wait.
           if (!view.closet.opened || !view.pot.soil || view.pot.maleFlowers || page.held === 'seeds' || page.pouring || !packetsHeld(view, app.rules).length) return list;
-          const read = { id: 'packet-back', name: 'Back of the seed packet', box: BOX, chipAt: CHIP, dotAt: [BOX[0] + 17, BOX[1] + 11], verb: 'Read', mode: 'tap', onTap: () => app.game.open('packetback') };
+          const [dx, dy] = moved(view, 'seeds');
+          const read = { id: 'packet-back', name: 'Back of the seed packet', box: [BOX[0] + dx, BOX[1] + dy, BOX[2], BOX[3]], chipAt: [CHIP[0] + dx, CHIP[1] + dy], dotAt: [BOX[0] + dx + 17, BOX[1] + dy + 11], verb: 'Read', mode: 'tap', onTap: () => app.game.open('packetback') };
           // Last, so it wins where its target meets the tall one for shutting the closet.
           return [...list, read];
         },

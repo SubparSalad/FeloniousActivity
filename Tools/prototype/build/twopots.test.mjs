@@ -1,4 +1,4 @@
-// Two pots in the closet, as the page has them (web/pots.js, web/closet.js): each pot is its own thing to
+// Two and three pots in the closet, as the page has them (web/pots.js, web/closet.js): each pot is its own thing to
 // tap, the screens are shown the pot last touched, and a command about a pot names that one.
 // The rules of the two pots are the core's (pots.test.mjs).
 //
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { open } from './robot.mjs';
 import { createCloset } from '../web/closet.js';
-import { focused, namingThePot, potsOf, tallestCm } from '../web/pots.js';
+import { crowded, focused, gapOf, namingThePot, potDx, potsOf, secondPlanted, tallestCm } from '../web/pots.js';
 import { seen } from '../web/friends/seen.js';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
@@ -98,4 +98,53 @@ inHand = 'Pot1';
 send('new 6 P1');
 assert.deepEqual([whole.pots, whole.lamps, whole.trim.pot ?? null], [null, null, null]);
 
-console.log(`two pots on the page: all good (${done.length} taps)`);
+// Three pots: the third stands where the shelf and box did, so what was on them is on the floor, clear of
+// every pot. The words about the outer pots are said when the second plant goes in.
+send('new 7 P1');
+send('closet');
+send('sandbox');
+const none = view();
+send('own Pot_11L 2');
+inHand = 'Pot1';
+const three = pots();
+assert.equal(three.length, 3);
+const apart = (a, b) => a[0] + a[2] <= b[0] || b[0] + b[2] <= a[0] || a[1] + a[3] <= b[1] || b[1] + b[3] <= a[1];
+for (const [i, one] of three.entries()) for (const other of three.slice(i + 1)) assert.ok(apart(one.box, other.box), `${one.name} and ${other.name} stand apart`);
+for (const id of ['soil', 'seeds', 'stash', 'lamp']) {
+  const thing = things().find((each) => each.id === id);
+  for (const one of three) assert.ok(apart(thing.box, one.box), `${id} is clear of ${one.name} (${thing.box} and ${one.box})`);
+}
+act('soil');
+act('seed');
+const one = view();
+assert.equal(secondPlanted(none, one), false, 'one plant says nothing');
+inHand = 'Pot2';
+act('soil');
+act('seed');
+assert.equal(secondPlanted(one, view()), true, 'the second one says it');
+assert.equal(secondPlanted(view(), view()), false, 'and only as it goes in');
+assert.equal(secondPlanted({ phase: 'title' }, view()), false, 'not for a saved run being opened');
+
+// A second lamp: two things to drag, side by side, each sending its own height. `view.lamp` is the one in hand.
+send('own Lamp_GC75 1');
+assert.deepEqual(whole.lamps.map((one) => one.key), ['Lamp1', 'Lamp2']);
+assert.ok(crowded(view()), 'the pictures of a pair light no corner, so its things are on the floor');
+const hung = () => whole.lamps.map((one) => Math.round(one.heightCm));
+const lamps = () => things().filter((thing) => thing.mode === 'drag');
+assert.deepEqual(lamps().map((thing) => [thing.id, thing.name]), [['lamp', 'Left lamp'], ['lamp2', 'Right lamp']]);
+const [left, right] = lamps();
+assert.ok(apart(left.box, right.box), `the two lamps are two places to touch (${left.box} and ${right.box})`);
+assert.equal(right.shared, true, 'one chip does for both');
+const before = hung();
+send(`lamp ${before[1] + 10} Lamp2`);
+send('lamp end');
+assert.deepEqual(hung(), [before[0], before[1] + 10], 'only the lamp that was moved moved');
+const hand = focused(whole, inHand, 'Lamp2');
+assert.equal(hand.lamp.heightCm, whole.lamps[1].heightCm);
+assert.equal(hand.lampDx, potDx(whole.lamps[1]));
+assert.ok(Math.abs(hand.lamp.gapCm - Math.max(0, hand.lamp.heightCm - tallestCm(view()))) < 0.01, 'its distance is to the tallest plant');
+// A plant that has grown past the left lamp is still measured from the right one.
+assert.equal(gapOf({ pot: { planted: true, heightCm: 70 }, lamp: { heightCm: 53, gapCm: 0 } }, { heightCm: 95 }), 25);
+assert.equal(gapOf({ pot: { planted: true, heightCm: 2.3 } }, { heightCm: 32.3 }), 30);
+
+console.log(`two and three pots and two lamps on the page: all good (${done.length} taps)`);
