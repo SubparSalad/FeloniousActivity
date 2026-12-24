@@ -40,8 +40,10 @@ namespace PlantSim
 	// The light one plant gets from every lamp in its space. SideCm is where its pot stands
 	// along the row and PlantTopCm how high its top is above the soil.
 	//
-	// The lamps add up, to 1 at most, which is all a plant can use. Burn is the worst of the
-	// lamps, by the straight line from lamp to plant, so a low lamp can burn the plant under
-	// it and spare the one beside it. Under a single lamp this is LightAtCanopy, unchanged.
+	// The lamps add up, to full light (1) at most. Burn is the worst of the lamps, by the
+	// straight line from lamp to plant, so a low lamp can burn the plant under it and spare
+	// the one beside it. Right under one lamp of up to full light this is LightAtCanopy,
+	// unchanged. Keep the lamps in the same order from hour to hour: with three or more,
+	// another order can move the last digit.
 	FLight LightAtPlace(const std::vector<FHungLamp>& Lamps, bool bLampsOn, float SideCm, float PlantTopCm);
 }

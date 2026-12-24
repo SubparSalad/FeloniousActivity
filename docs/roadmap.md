@@ -33,11 +33,11 @@ It is also a phone game of its own and has to play like one, so it follows this 
 | 1. The goal strip | Done | A guided first minute, with the jar and the rent on screen all day. |
 | 2. Rewards | Done | Cash, finished steps, sealed bags and new plant stages each get a moment. |
 | 3. Tomorrow, at bedtime | Done | One night passes while you're away, and the morning shows what grew. |
-| 4. Jobs and the sticker book | Next | Version one's achievements become a list of jobs to tick off, and old saves still open. |
-| 5. Texts while you were out | Later | After a real day away, one regular has written, with a streak that never punishes a missed day. |
-| 6. Shorter day | Later | An earlier first customer and a shorter day, if a playtest says so. |
+| 4. Jobs and the sticker book | Done | Version one's achievements are a list of jobs, and each one ticked off is a sticker in the book. |
+| 5. Texts while you were out | Done | After a real day away, one regular has written, with a streak that never punishes a missed day. |
+| 6. Shorter day | Done | A day takes 12 minutes instead of 15, and the first sale comes about three minutes in. |
 
-Step 6 needs new numbers in the data tables: the first customer now comes about 7.5 minutes in, and the aim is a first sale within 4 minutes.
+What comes next, from the drying line to a second pot and beyond, is in order on [one build list](growing-bigger.md#one-build-list).
 
 The [grower's cut](#the-growers-cut-before-any-proper-demo), further down, is also planned to be played here first.
 

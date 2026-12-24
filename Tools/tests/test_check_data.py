@@ -426,7 +426,7 @@ class WhatTheGameNeeds(Workshop):
         self.assert_says("Row VersionOne, column WeightPotency", "above 0", count=1)
 
     def test_genetics_that_couldnt_work(self):
-        for column, value in (("PollenFromFlowerProgress", "1"), ("CloneRootDays", "0"), ("CloneSeedlingShare", "0"),
+        for column, value in (("PollenFromFlowerProgress", "1"), ("AutoflowerYieldShare", "0"), ("CloneRootDays", "0"), ("CloneSeedlingShare", "0"),
                               ("RegularFemaleChancePercent", "0"), ("RegularFemaleChancePercent", "100")):
             with self.subTest(column=column, value=value):
                 was = check_data.read_table(REPO / "Data/Growing/DT_GeneticsRules.csv").rows["Standard"][column]
@@ -1319,6 +1319,32 @@ class WhatGoesWrongWithAGrow(Workshop):
     def test_a_second_packet_whose_slice_the_preset_doesnt_play(self):
         self.set_cell("Economy/DT_Seeds.csv", "RentParty", "Slice", "")
         self.assert_says("Row GrowersCut, column SecondStrain", "only arrives in demo version 4", count=2)  # the Phone row plays the same
+
+    def test_a_slice_that_a_run_adds_by_itself(self):
+        # Breeding is on no preset's list: a run adds it the morning after its second pot. A misspelled one is still caught.
+        self.set_cell("Economy/DT_Seeds.csv", "Bagseed", "Slice", "Breding")
+        self.assert_says("Row Bagseed, column Slice: no preset in DT_GameRules lists the slice Breding", "Breeding", count=1)
+
+    def test_a_seed_of_a_strain_that_isnt_there(self):
+        self.set_cell("Economy/DT_Seeds.csv", "QuietNeighborRegular", "Strain", "QuietNeighbour")
+        self.assert_says("Row QuietNeighborRegular, column Strain", "QuietNeighbor", count=1)
+
+    def test_a_half_male_packet_that_would_come_out_all_female(self):
+        self.set_cell("Economy/DT_Seeds.csv", "QuietNeighborRegular", "bMixed", "False")
+        self.assert_says("Row QuietNeighborRegular, column bMixed", "all female", count=1)
+
+    def test_a_packet_that_grows_another_strain(self):
+        self.set_cell("Economy/DT_Seeds.csv", "QuietNeighbor", "Strain", "Bagseed")
+        self.assert_says("Row QuietNeighbor, column Strain", "put QuietNeighbor", count=1)
+
+    def test_a_second_packet_that_isnt_named_after_its_strain(self):
+        self.set_cell("Economy/DT_Seeds.csv", "RentParty", "bMixed", "True")
+        self.set_cell("Economy/DT_Seeds.csv", "RentParty", "Strain", "Bagseed")
+        self.assert_says("Row GrowersCut, column SecondStrain", "Put Bagseed.", count=2)  # the Phone row plays the same
+
+    def test_a_starter_packet_that_isnt_named_after_its_strain(self):
+        self.set_cell("Core/DT_GameRules.csv", "FullDemo", "StarterStrain", "QuietNeighborRegular")
+        self.assert_says("Row FullDemo, column StarterStrain", "QuietNeighbor", count=1)
 
     def test_a_plant_preset_without_a_room(self):
         self.replace(self.ROOM, "Standard,4,", "Standrd,4,")

@@ -96,6 +96,9 @@ SIM_TEST("grow lights: two lamps add up, and a plant never gets more than full l
 	}
 	const FHungLamp Strong = Hang("Lamp_SP200", 0.f, 50.f);
 	EXPECT_TRUE(LightAtPlace({ Strong, Strong }, true, 0.f, 0.f).Intensity == 1.f, "two strong lamps stop at full light");
+	EXPECT_TRUE(LightAtPlace({ Strong, Strong, Strong }, true, 0.f, 0.f).Intensity == 1.f, "and so do three");
+	const FHungLamp Dim = Hang("Lamp_GC75", 0.f, 120.f);
+	EXPECT_NEAR(LightAtPlace({ Dim, Dim, Dim }, true, 14.f, 0.f).Intensity, 3.f * LightAtPlace({ Dim }, true, 14.f, 0.f).Intensity, 1e-6f, "three dim ones all count");
 }
 
 SIM_TEST("grow lights: a second lamp evens out a row of three pots")
@@ -121,6 +124,24 @@ SIM_TEST("grow lights: a low lamp burns the plant under it and spares its neighb
 
 	const std::vector<FHungLamp> Pair = { Hang("Lamp_GC75", 0.f, Low), Hang("Lamp_GC75", 0.f, 80.f) };
 	EXPECT_TRUE(LightAtPlace(Pair, true, 0.f, 0.f).Burn == LightAtPlace(Lamps, true, 0.f, 0.f).Burn, "a second lamp higher up doesn't add to the burn");
+	const float Close = LightAtPlace(Lamps, true, 0.f, 0.f).Burn;
+	EXPECT_TRUE(LightAtPlace({ Lamps[0], Lamps[0] }, true, 0.f, 0.f).Burn == Close, "nor does a second one just as low: the worst lamp counts");
+}
+
+SIM_TEST("grow lights: a strong lamp hung very low burns the pot beside it too, by the straight line")
+{
+	const std::vector<FHungLamp> Lamps = { Hang("Lamp_SP200", 0.f, 10.f) };
+	const float BurnsWithin = Lamp("Lamp_SP200").BurnDistanceCm;
+	const float StraightLine = std::sqrt(10.f * 10.f + 28.f * 28.f);
+	EXPECT_NEAR(LightAtPlace(Lamps, true, 28.f, 0.f).Burn, (BurnsWithin - StraightLine) / BurnsWithin, 1e-5f, "the pot beside it");
+	EXPECT_TRUE(LightAtPlace(Lamps, true, 28.f, 0.f).Burn < LightAtPlace(Lamps, true, 0.f, 0.f).Burn, "less than the one under it");
+	EXPECT_TRUE(LightAtPlace(Lamps, true, 42.f, 0.f).Burn == 0.f, "and not the one after that");
+}
+
+SIM_TEST("grow lights: a lamp hanging below a tall neighbor's top lights it as if it hung close above")
+{
+	const std::vector<FHungLamp> Lamps = { Hang("Lamp_GC75", 0.f, 20.f) };
+	EXPECT_NEAR(LightAtPlace(Lamps, true, 28.f, 120.f).Intensity, Lamp("Lamp_GC75").LightOutput * LightShare(LowestMappedLampCm, 28.f), 1e-6f, "the share at 30 cm");
 }
 
 SIM_TEST("grow lights: a wider lamp reaches farther to the side and gives no more in the middle")

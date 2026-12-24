@@ -1,6 +1,6 @@
 # To review: lamps, pots and buying gear
 
-Choices made in [the design for growing bigger](../proposals/lamps-and-gear.md). Nothing is built yet, so each of these is one number or one line to change.
+Choices made in [the design for growing bigger](../proposals/lamps-and-gear.md). Nothing you can play has them yet, so each of these is one number or one line to change.
 
 **You already picked:** plants share a lamp by real light rules, gear is on sale at any time if you can pay for it, and regulars order bigger bags as your name grows while Val stays at 28 g a week (words and cards of 23 December 2026).
 

@@ -1,10 +1,12 @@
 // The last tab of the settings: what this page keeps on the device, the button that deletes
 // it, and the notices of the software the page is built with.
 
+import { ONLINE } from './online.js';
 import { escapeHtml } from './words.js';
 
-// Asked for by the licenses. Where the words come from: docs/legal/credits.md, "The browser version".
+// Asked for by the licenses. Where the words come from: docs/legal/credits.md, "The people's pictures" and "The browser version".
 const NOTICE = [
+  'The people at the door wear clothes from MakeHuman\'s asset packs (static.makehumancommunity.org/assets/assetpacks.html), recolored, dirtied, cut and posed for this game: hooded sweat jacket and men\'s trousers by Elvaerwyn, Oxford shoes and men\'s trousers 2 by Mindfront, and classic jeans by punkduck, under the Creative Commons Attribution 4.0 license (creativecommons.org/licenses/by/4.0), and running shoes 01 by punkduck, under Attribution 3.0 (creativecommons.org/licenses/by/3.0).',
   'Built with Emscripten, Copyright (c) 2010-2014 Emscripten authors, with portions of Node.js, Copyright Joyent, Inc. and other Node contributors, and musl, Copyright © 2005-2020 Rich Felker, et al. All are used under this license:',
   'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:',
   'The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.',
@@ -18,9 +20,10 @@ const KEPT = [
   'When a regular last wrote because you were away, and how many days you have dropped in',
 ];
 
-export function aboutPage(asking) {
+export function aboutPage(asking, switches = ONLINE) {
+  const kept = [...KEPT, ...(switches.ageQuestion ? ["That you said you're an adult"] : [])];
   return `<div class="set-row"><p><strong>What this page keeps</strong></p>
-      <ul class="kept">${KEPT.map((what) => `<li>${what}</li>`).join('')}</ul>
+      <ul class="kept">${kept.map((what) => `<li>${what}</li>`).join('')}</ul>
       <p class="dim small">It stays in this browser, on this device, unless you copy it out yourself.</p>
       ${asking ? `<div class="card ask"><p>Delete everything? Your run can't be brought back.</p>
         <div class="pair"><button class="btn" data-act="forget">Delete everything</button><button class="btn primary" data-act="keep">Keep it</button></div></div>`
