@@ -351,6 +351,9 @@ TABLES = {
         "bPriceFollowsScore": ("bool",),
         "bDiscountTries": ("bool",),
         "bCanOfferLess": ("bool",),
+        "BiggerBagsFromDay": ("int", 0, 365),
+        "BagsToStepUp": ("int", 0, 20),
+        "BagsAWeekCovered": ("int", 0, 14),
         "PlantRules": row_of("DT_PlantRules", none=False),
         "CraftRules": row_of("DT_CraftRules", none=False),
         "SkillRules": row_of("DT_SkillRules", none=False),
@@ -446,6 +449,7 @@ TABLES = {
         "NoticesAtHomeChance": SHARE,
         "bNeverHaggles": ("bool",),
         "TakesHalfChance": SHARE,
+        "TopOrder": row_of("DT_PackageSizes", any_time=True),  # a size that isn't in yet counts as none
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_PackageSizes.csv": {
@@ -453,6 +457,7 @@ TABLES = {
         "DisplayName": ("text",),
         "Grams": ("num", 0.1, 1000),
         "StreetPriceUSD": MONEY,
+        "PriceShare": ("num", 0.05, 1),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_GradePrices.csv": {
@@ -4906,6 +4911,37 @@ def check_push_lines(reasons, customers, barks):
                     problem(f"Data/{BARKS}", f"has a {name} line for {situation} that doesn't say {customer['PayDay']}, their PayDay in DT_Customers.")
 
 
+def check_bigger_bags(rows_of):
+    """Design rules for bigger bags: they go up from the usual size, and a bigger one never costs more a gram."""
+    sizes, customers = rows_of("Economy/DT_PackageSizes.csv"), rows_of("Economy/DT_Customers.csv")
+    if sizes is None or customers is None:
+        return
+    order = sorted(sizes.items(), key=lambda size: num(size[1], "Grams"))
+    for (smaller, less), (bigger, more) in zip(order, order[1:]):
+        if num(more, "PriceShare") > num(less, "PriceShare"):
+            problem(f"Data/Economy/DT_PackageSizes.csv, row {bigger}, PriceShare",
+                    f"is {more['PriceShare']}, above {smaller}'s {less['PriceShare']}: a bigger bag would cost more a gram.")
+    for name, row in customers.items():
+        where = f"Data/Economy/DT_Customers.csv, row {name}, TopOrder"
+        top, usual = sizes.get(row["TopOrder"]), sizes.get(row["UsualOrder"])
+        if top and usual and num(top, "Grams") <= num(usual, "Grams"):
+            problem(where, f"is {row['TopOrder']}, no bigger than their usual {row['UsualOrder']}. Put a bigger size, or None.")
+        if top and row["bIsUndercover"] == "True":
+            problem(where, "has to be None for an undercover buyer: he comes for the evidence, not for more of it.")
+    for name, preset in (rows_of("Core/DT_GameRules.csv") or {}).items():
+        if (num(preset, "BagsToStepUp") or 0) <= 0:
+            continue
+        missing = sorted({row["TopOrder"] for row in customers.values() if not arrives_too_late(preset, row)
+                          and row["TopOrder"] in sizes and arrives_too_late(preset, sizes[row["TopOrder"]])})
+        if missing:
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, BagsToStepUp",
+                    f"is on, but {' and '.join(missing)} isn't in this preset, so regulars who go up to it would stay on their usual size. "
+                    "Give its row in DT_PackageSizes a Slice this preset plays.")
+        if (num(preset, "BagsAWeekCovered") or 0) < 1:
+            problem(f"Data/Core/DT_GameRules.csv, row {name}, BagsAWeekCovered",
+                    "is 0, so regulars who step up to a bigger bag could never pay for it. Put 1 or more, or 0 in BagsToStepUp to switch it off.")
+
+
 def check_haggling(rows_of):
     """Design rules for pushes for a discount (M16): every push asks for something, and the tables can't contradict themselves."""
     reasons, customers = rows_of("Economy/DT_HaggleReasons.csv"), rows_of("Economy/DT_Customers.csv")
@@ -7689,6 +7725,7 @@ def check_rules(tables):
     check_samples(rows_of)
     check_pre_rolls(rows_of)
     check_haggling(rows_of)
+    check_bigger_bags(rows_of)
     check_grow_spots(rows_of("Growing/DT_GrowSpots.csv"), equipment)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     check_built(equipment, recipes)

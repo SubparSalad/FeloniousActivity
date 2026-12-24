@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <vector>
 
 namespace BiggerBagSim
 {
@@ -67,6 +68,16 @@ namespace BiggerBagSim
 		}
 	}
 
+	FRules RulesOf(const EconomySim::FRules& Rules)
+	{
+		return { Rules.BiggerBagsFromDay, Rules.BagsToStepUp, Rules.BagsAWeekCovered };
+	}
+
+	bool IsOn(const FRules& Rules, int Day)
+	{
+		return Rules.BagsToStepUp > 0 && Day >= Rules.BiggerBagsFromDay;
+	}
+
 	int SizeNow(const std::vector<EconomySim::FPackageSize>& Sizes, const FPerson& Person, const FState& State)
 	{
 		if (!IsSize(Sizes, Person.UsualOrder) || !IsSize(Sizes, State.Package))
@@ -86,20 +97,23 @@ namespace BiggerBagSim
 	{
 		FStep Step;
 		Step.State = State;
-		if (Day < Rules.BiggerBagsFromDay || !IsSize(Sizes, Person.UsualOrder))
+		if (!IsOn(Rules, Day) || !IsSize(Sizes, Person.UsualOrder))
 		{
 			return Step;
 		}
 		const int Now = SizeNow(Sizes, Person, State);
 		Step.State.Package = Now;
 		Step.State.FairBags = 0;
+		// Their first text for this size may still be to come. A top size that came down in the tables isn't news.
+		Step.State.bToSay = State.bToSay && Now == State.Package && Now != Person.UsualOrder;
 		if (Bag == EBagResult::NoticedThin)
 		{
 			Step.State.Package = NextSize(Sizes, Now, Person.UsualOrder, false);
+			Step.State.bToSay = false;
 			return Step;
 		}
 		const int Highest = Top(Sizes, Person);
-		if (Rules.BagsToStepUp <= 0 || GramsOf(Sizes, Now) >= GramsOf(Sizes, Highest))
+		if (GramsOf(Sizes, Now) >= GramsOf(Sizes, Highest))
 		{
 			return Step; // nothing to count toward
 		}
@@ -111,6 +125,7 @@ namespace BiggerBagSim
 		}
 		Step.State.Package = NextSize(Sizes, Now, Highest, true);
 		Step.bSteppedUp = Step.State.Package != Now;
+		Step.State.bToSay = Step.bSteppedUp || Step.State.bToSay;
 		return Step;
 	}
 
@@ -118,11 +133,11 @@ namespace BiggerBagSim
 	{
 		const bool bAboveUsual = IsSize(Sizes, Package) && IsSize(Sizes, Person.UsualOrder)
 			&& GramsOf(Sizes, Package) > GramsOf(Sizes, Person.UsualOrder);
-		if (Day < Rules.BiggerBagsFromDay || !bAboveUsual || static_cast<std::size_t>(Package) >= Rules.PriceShares.size())
+		if (!IsOn(Rules, Day) || !bAboveUsual)
 		{
 			return 1.f;
 		}
-		const float Share = Rules.PriceShares[static_cast<std::size_t>(Package)];
+		const float Share = Sizes[static_cast<std::size_t>(Package)].PriceShare;
 		return Share > 0.f && Share <= 1.f ? Share : 0.f;
 	}
 
@@ -147,7 +162,7 @@ namespace BiggerBagSim
 	int AsksFor(const FRules& Rules, const std::vector<EconomySim::FPackageSize>& Sizes, const FPerson& Person,
 		const FState& State, FCents PaysPerGram, FCents MoneyLeft, float LastScale, int Day)
 	{
-		if (Day < Rules.BiggerBagsFromDay || !IsSize(Sizes, Person.UsualOrder))
+		if (!IsOn(Rules, Day) || !IsSize(Sizes, Person.UsualOrder))
 		{
 			return Person.UsualOrder;
 		}
@@ -167,7 +182,7 @@ namespace BiggerBagSim
 	FCents WeekMoney(const FRules& Rules, const std::vector<EconomySim::FPackageSize>& Sizes, const FPerson& Person,
 		const FState& State, FCents PaysPerGram, FCents WeeklyBudget, float LastScale, int Day)
 	{
-		if (Day < Rules.BiggerBagsFromDay || Rules.BagsAWeekCovered <= 0)
+		if (!IsOn(Rules, Day) || Rules.BagsAWeekCovered <= 0)
 		{
 			return WeeklyBudget;
 		}

@@ -331,6 +331,7 @@ namespace SimTest
 			Economy.NextOrderId = 15;
 			Economy.Customers[0].Urge = -0.25; // extra they paid for
 			Economy.Customers[0].Haggle = { true, 2, 71.5f };
+			Economy.Customers[0].Bigger = { 2, 1, 1.5f, true, true };
 			EconomySim::FRegular& Regular = Economy.Regulars[0];
 			Regular.Trust = 61.5;
 			Regular.Memories = { { EconomySim::ETrustEvent::LightBag, Now - 3000, 6.5, 3.2f, 11, 10 }, { EconomySim::ETrustEvent::OnTime, Now - 900, 2.5, 0.f, 0, 0 } };

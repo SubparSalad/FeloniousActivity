@@ -191,6 +191,10 @@ namespace SimTest
 			Out.bPriceFollowsScore = ColumnIndex(Rules.Table, "bPriceFollowsScore") >= 0 && Rules.Text(Row, "bPriceFollowsScore") == "True";
 			Out.bDiscountTries = ColumnIndex(Rules.Table, "bDiscountTries") >= 0 && Rules.Text(Row, "bDiscountTries") == "True";
 			Out.bCanOfferLess = ColumnIndex(Rules.Table, "bCanOfferLess") >= 0 && Rules.Text(Row, "bCanOfferLess") == "True";
+			// And for bigger bags: off before their columns.
+			Out.BiggerBagsFromDay = Rules.WholeOr(Row, "BiggerBagsFromDay", 0);
+			Out.BagsToStepUp = Rules.WholeOr(Row, "BagsToStepUp", 0);
+			Out.BagsAWeekCovered = Rules.WholeOr(Row, "BagsAWeekCovered", 0);
 			// The same for a moldy bag at the door and the Plumber's branch: none before their columns.
 			Out.RefuseBelowSafety = Rules.NumberOr(Row, "RefuseBelowSafety", 0.f);
 			Out.BranchGrams = Rules.NumberOr(Row, "BranchGrams", 0.f);
@@ -220,6 +224,7 @@ namespace SimTest
 				Size.Name = Row[0];
 				Size.Grams = static_cast<float>(Sizes.Number(Row, "Grams"));
 				Size.StreetPrice = Sizes.Cents(Row, "StreetPriceUSD");
+				Size.PriceShare = Sizes.NumberOr(Row, "PriceShare", 1.f);
 				Data.Setup.PackageSizes.push_back(Size);
 			}
 		}
@@ -253,6 +258,8 @@ namespace SimTest
 			Customer.bUndercover = Customers.Text(Row, "bIsUndercover") == "True";
 			// Tables from before offering less (the frozen ones in Tests/Fixtures) have no such column.
 			Customer.TakesHalfChance = ColumnIndex(Customers.Table, "TakesHalfChance") >= 0 ? static_cast<float>(Customers.Number(Row, "TakesHalfChance")) : 0.f;
+			// The biggest they ask for, where regulars order bigger bags. A size that isn't in this version yet counts as none.
+			Customer.TopOrder = ColumnIndex(Customers.Table, "TopOrder") >= 0 ? Data.PackageIndex(Customers.Text(Row, "TopOrder")) : -1;
 			Data.Setup.Customers.push_back(Customer);
 		}
 		// Who sends whom, once every customer of this version is known.

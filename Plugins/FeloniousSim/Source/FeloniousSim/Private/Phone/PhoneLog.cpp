@@ -157,14 +157,20 @@ namespace PhoneSim
 		// Your price for the bag right now, or nothing if the tables no longer have its size.
 		FCents AskingPrice(const FCard& Card, const EconomySim::FSetup& Setup, FCents PricePerGram)
 		{
-			for (const EconomySim::FPackageSize& Size : Setup.PackageSizes)
+			const auto IndexIn = [](const auto& Rows, const std::string& Name)
 			{
-				if (SameRowName(Size.Name, Card.Package))
-				{
-					return EconomySim::BagPrice(PricePerGram, Size.Grams);
-				}
+				const auto Found = std::find_if(Rows.begin(), Rows.end(), [&Name](const auto& Row) { return SameRowName(Row.Name, Name); });
+				return Found == Rows.end() ? -1 : static_cast<int>(Found - Rows.begin());
+			};
+			const int Package = IndexIn(Setup.PackageSizes, Card.Package);
+			if (Package < 0)
+			{
+				return 0;
 			}
-			return 0;
+			// A smaller bag than they asked for goes at the price a gram of the one they asked for.
+			const int Asked = Card.AskedPackage.empty() ? Package : IndexIn(Setup.PackageSizes, Card.AskedPackage);
+			const double Share = static_cast<double>(EconomySim::PriceShareFor(Setup, IndexIn(Setup.Customers, Card.Customer), Asked, EconomySim::DayOf(Card.VisitMinute)));
+			return EconomySim::BagPrice(static_cast<FCents>(std::llround(static_cast<double>(PricePerGram) * Share)), Setup.PackageSizes[static_cast<std::size_t>(Package)].Grams);
 		}
 
 		int CountUnread(const std::vector<FText>& Texts, const std::string* Thread)

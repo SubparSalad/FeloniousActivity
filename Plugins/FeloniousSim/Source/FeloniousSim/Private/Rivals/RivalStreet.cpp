@@ -25,7 +25,19 @@ namespace RivalSim
 			}
 			const int Grade = static_cast<int>(Economy.Regulars[static_cast<std::size_t>(Sale.Customer)].LastGrade);
 			const float Times = Grade >= 0 && Grade < EconomySim::GradeCount ? Setup.GradeMultiplier[Grade] : 1.f;
-			const double Price = static_cast<double>(Setup.PackageSizes[static_cast<std::size_t>(Sale.Package)].StreetPrice) * static_cast<double>(Times);
+			const EconomySim::FPackageSize& Size = Setup.PackageSizes[static_cast<std::size_t>(Sale.Package)];
+			double Street = static_cast<double>(Size.StreetPrice);
+			// A bigger bag to a regular goes at a share of the price everywhere, so selling one isn't undercutting:
+			// it is held against their usual size's street price a gram, at that share.
+			const double Share = static_cast<double>(EconomySim::PriceShareFor(Setup, Sale.Customer,
+				Sale.AskedPackage >= 0 ? Sale.AskedPackage : Sale.Package, EconomySim::DayOf(Sale.Minute))); // a smaller one in its place keeps its price a gram
+			const int Usual = Setup.Customers[static_cast<std::size_t>(Sale.Customer)].UsualOrder;
+			if (Share < 1.0 && Usual >= 0 && static_cast<std::size_t>(Usual) < Setup.PackageSizes.size() && Setup.PackageSizes[static_cast<std::size_t>(Usual)].Grams > 0.f)
+			{
+				const EconomySim::FPackageSize& Small = Setup.PackageSizes[static_cast<std::size_t>(Usual)];
+				Street = static_cast<double>(Small.StreetPrice) / static_cast<double>(Small.Grams) * static_cast<double>(Size.Grams) * Share;
+			}
+			const double Price = Street * static_cast<double>(Times);
 			return std::isfinite(Price) && Price > 0.0 && Price < 1.0e12 ? static_cast<FCents>(std::llround(Price)) : 0;
 		}
 	}

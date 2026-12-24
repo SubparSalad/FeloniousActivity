@@ -29,14 +29,12 @@ namespace PreRollSim
 		}
 
 		// The money a customer has that's too little for another of the bags they order, less what
-		// they owe you. It's what keeps an extra from ever costing you a bag.
+		// they owe you. It's what keeps an extra from costing you a bag.
 		FCents ChangeOf(const FEconomy& Economy, const FSetup& Setup, const FOrder& Order)
 		{
 			const std::size_t Customer = static_cast<std::size_t>(Order.Customer);
-			const FCents Bag = BagPrice(Setup.Customers[Customer].PaysPerGram, Setup.PackageSizes[static_cast<std::size_t>(Order.Package)].Grams);
-			const FCents Budget = std::max<FCents>(Economy.Customers[Customer].BudgetLeft, 0);
 			const FCents Owed = Customer < Economy.Regulars.size() ? std::max<FCents>(Economy.Regulars[Customer].Owed, 0) : 0;
-			const FCents Change = Bag > 0 ? Budget % Bag : Budget;
+			const FCents Change = MoneyToSpare(Economy, Setup, Order);
 			return Change > Owed ? Change - Owed : 0;
 		}
 	}

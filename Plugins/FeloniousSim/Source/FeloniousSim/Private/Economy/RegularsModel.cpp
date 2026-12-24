@@ -3,6 +3,7 @@
 
 #include "Economy/RegularsModel.h"
 
+#include "Economy/BiggerBags.h"
 #include "Economy/EconomyModel.h"
 #include "RegularsHooks.h"
 
@@ -588,7 +589,7 @@ namespace EconomySim
 				Event.Line = ELine::AsksCredit;
 				return; // the ask is what the text is about
 			}
-			if (!Order.bFirstOrder)
+			if (!Order.bFirstOrder && Event.MemoryLine.empty()) // a first text for a bigger bag has its line already
 			{
 				ColorLine(Economy, Setup, Order.Customer, false, Event);
 			}
@@ -765,10 +766,23 @@ namespace EconomySim
 
 			// The grade and the price, against last time.
 			double PaidPerGram = OrderedGrams > 0.f ? static_cast<double>(Price) / static_cast<double>(OrderedGrams) : 0.0;
-			// A smaller bag than they asked for costs the same a gram, but whole dollars move that a little.
-			// Half a dollar on the bag is the rounding, not a new price, so it is still what they paid last time.
-			if (Regular.bHasBought && Order.Offer.Asked >= 0 && OrderedGrams > 0.f
-				&& std::abs(PaidPerGram - Regular.LastPaidPerGram) <= RoundingCents / static_cast<double>(OrderedGrams) + SamePriceCentsPerGram)
+			// A bigger bag goes at a share of the price. That is the size's, not a better price from you.
+			const int Day = DayOf(Economy.Minute);
+			const double Share = static_cast<double>(PriceShareFor(Setup, Customer, Order.Offer.Asked >= 0 ? Order.Offer.Asked : Order.Package, Day));
+			if (Share > 0.0 && Share < 1.0)
+			{
+				PaidPerGram /= Share;
+			}
+			// Where the size of their bag changes, whole dollars move the price a gram a little. Half a dollar on
+			// this bag, and on the last one where bigger bags are on, is the rounding, not a new price, so it is
+			// still what they paid last time.
+			const bool bBiggerBags = BiggerBagSim::IsOn(BiggerBagSim::RulesOf(Setup.Rules), Day);
+			const bool bSizesChange = Order.Offer.Asked >= 0 || bBiggerBags;
+			const float UsualGrams = Row.UsualOrder >= 0 && Row.UsualOrder < static_cast<int>(Setup.PackageSizes.size())
+				? Setup.PackageSizes[static_cast<size_t>(Row.UsualOrder)].Grams : 0.f;
+			if (bSizesChange && Regular.bHasBought && OrderedGrams > 0.f && UsualGrams > 0.f && Share > 0.0
+				&& std::abs(PaidPerGram - Regular.LastPaidPerGram) <= RoundingCents / (static_cast<double>(OrderedGrams) * Share)
+					+ (bBiggerBags ? RoundingCents / static_cast<double>(UsualGrams) : 0.0) + SamePriceCentsPerGram)
 			{
 				PaidPerGram = Regular.LastPaidPerGram;
 			}

@@ -28,10 +28,12 @@
 // -DFUZZ_SELL_SEEDS=5000 (best with -fsanitize=address,undefined).
 // Run the tests with: bash Tools/test-sim.sh
 
+#include "BiggerBagWorld.h"
 #include "EconomyData.h"
 #include "HallwayData.h"
 #include "TestFramework.h"
 
+#include "Economy/BiggerBags.h"
 #include "Economy/EconomyModel.h"
 #include "Hallway/HallwayEconomy.h"
 #include "Hallway/HallwayModel.h"
@@ -86,6 +88,12 @@ namespace
 	{
 		Setup.Rules.bCanOfferLess = true;
 		return Setup;
+	}
+
+	// Either of those with regulars who work their way up to bigger bags, which no preset has on yet.
+	FSetup WhoBuyBigger(const FSetup& Setup)
+	{
+		return SimTest::WhoBuyBigger(Setup, RepoRoot() + "/Data", 3);
 	}
 
 	// The same tables for a player who starts with savings, so the run outlasts the rent
@@ -195,7 +203,9 @@ namespace
 			const FCustomerState& D = B.Customers[Index];
 			bSame = std::fabs(C.Urge - D.Urge) <= UrgeSlack && C.BudgetLeft == D.BudgetLeft && C.bHasTexted == D.bHasTexted
 				&& C.Visits == D.Visits && C.Haggle.bRemembersThinBag == D.Haggle.bRemembersThinBag
-				&& C.Haggle.LastGrade == D.Haggle.LastGrade && C.Haggle.LastScore == D.Haggle.LastScore;
+				&& C.Haggle.LastGrade == D.Haggle.LastGrade && C.Haggle.LastScore == D.Haggle.LastScore
+				&& C.Bigger.Package == D.Bigger.Package && C.Bigger.FairBags == D.Bigger.FairBags && C.Bigger.LastScale == D.Bigger.LastScale
+				&& C.Bigger.bToSay == D.Bigger.bToSay;
 		}
 		for (size_t Index = 0; bSame && Index < A.Orders.size(); ++Index)
 		{
@@ -264,7 +274,7 @@ namespace
 		int Broken = 0;   // rules broken
 		int Pushes[5] = {}; // by HaggleSim::EOpenOffer, where they push
 		int Silent = 0;     // pushes nobody answered, which count as holding
-		int OfferedLess = 0, TookLess = 0, WouldWait = 0, SoldLess = 0; // offers of a smaller bag, by text
+		int OfferedLess = 0, TookLess = 0, WouldWait = 0, SoldLess = 0, Bigger = 0; // offers of a smaller bag, by text
 
 		void Add(const FTally& Other)
 		{
@@ -273,7 +283,7 @@ namespace
 			Haggles += Other.Haggles; Sales += Other.Sales; Walked += Other.Walked; Left += Other.Left;
 			BillsPaid += Other.BillsPaid; BillsMissed += Other.BillsMissed; Evictions += Other.Evictions; Days += Other.Days;
 			Silent += Other.Silent;
-			OfferedLess += Other.OfferedLess; TookLess += Other.TookLess; WouldWait += Other.WouldWait; SoldLess += Other.SoldLess;
+			OfferedLess += Other.OfferedLess; TookLess += Other.TookLess; WouldWait += Other.WouldWait; SoldLess += Other.SoldLess; Bigger += Other.Bigger;
 			for (size_t Kind = 0; Kind < 5; ++Kind)
 			{
 				Pushes[Kind] += Other.Pushes[Kind];
@@ -345,6 +355,8 @@ namespace
 		FDayLedger Today;
 		FDayLedger Yesterday;
 		std::vector<FCents> Budget;
+		std::vector<bool> bMoneyGrew; // a payday or a bag since the last check may have brought more money than WeeklyBudget
+		std::vector<bool> bPaid;      // of those, the paydays
 		std::vector<FCents> Owed;
 		std::vector<int> Visits;
 		std::vector<double> Bought;          // orders that ended in a sale or a walk-out: each used up one want, or a smaller bag its share of one
@@ -385,11 +397,20 @@ namespace
 
 		float OrderedGrams(int Package) const { return Setup.PackageSizes[static_cast<size_t>(Package)].Grams; }
 
+		// Where regulars order bigger bags, a big bag's price a gram is a share of the usual one. The share itself
+		// is tested in BiggerBagsTests.cpp.
+		bool bBigger() const { return Setup.Rules.BagsToStepUp > 0; }
+		FCents Shared(FCents PerGram, int Customer, int Package, FMinute When) const
+		{
+			return static_cast<FCents>(std::llround(static_cast<double>(PerGram) * static_cast<double>(PriceShareFor(Setup, Customer, Package, DayOf(When)))));
+		}
+
 		// What they pay without a word, and the most they pay, for a bag of this grade, with memory off.
 		void Prices(int Customer, int Package, PlantSim::EGrade Grade, FCents& OutUsual, FCents& OutLimit) const
 		{
 			const FCustomer& Row = Setup.Customers[static_cast<size_t>(Customer)];
-			const double Multiplier = static_cast<double>(std::max(0.f, Setup.GradeMultiplier[static_cast<int>(Grade)]));
+			const double Multiplier = static_cast<double>(std::max(0.f, Setup.GradeMultiplier[static_cast<int>(Grade)]))
+				* static_cast<double>(PriceShareFor(Setup, Customer, Package, DayOf(Economy.Minute)));
 			OutUsual = BagPrice(static_cast<FCents>(std::llround(static_cast<double>(Row.PaysPerGram) * Multiplier)), OrderedGrams(Package));
 			OutLimit = std::max(OutUsual,
 				BagPrice(static_cast<FCents>(std::llround(static_cast<double>(Row.HaggleLimitPerGram) * Multiplier)), OrderedGrams(Package)));
@@ -559,6 +580,8 @@ namespace
 				if (Setup.Customers[Index].PayDay == Weekday)
 				{
 					Budget[Index] = Setup.Customers[Index].WeeklyBudget;
+					bMoneyGrew[Index] = bBigger() && Today.Day >= Setup.Rules.BiggerBagsFromDay;
+					bPaid[Index] = bMoneyGrew[Index];
 				}
 			}
 			return;
@@ -619,7 +642,7 @@ namespace
 				return;
 			}
 			const size_t Who = static_cast<size_t>(Event.Customer);
-			RULE(Event.Amount > 0 && Event.Amount <= Budget[Who], "a tip or a repayment of more money than they had");
+			RULE(Event.Amount > 0 && (Event.Amount <= Budget[Who] || bMoneyGrew[Who]), "a tip or a repayment of more money than they had");
 			if (Event.Type == EEventType::Tipped)
 			{
 				++Tally.Tips;
@@ -704,8 +727,14 @@ namespace
 			RULE(Planned == nullptr || (Planned->Status == EOrderStatus::Planned && Planned->TextMinute == Event.Minute
 				&& Planned->VisitMinute == Event.VisitMinute), "a text that didn't come when it was planned");
 			// They only text when their money covers their usual bag, unless (version 3) they ask for credit.
-			const FCents Usual = BagPrice(Setup.Customers[Who].PaysPerGram, OrderedGrams(Event.Package));
-			RULE(Event.bOnCredit ? (bMemory && Budget[Who] < Usual) : Budget[Who] >= Usual,
+			const FCents Usual = BagPrice(Shared(Setup.Customers[Who].PaysPerGram, Event.Customer, Event.Package, Event.Minute), OrderedGrams(Event.Package));
+			const int UsualSize = Setup.Customers[Who].UsualOrder;
+			const int TopSize = Setup.Customers[Who].TopOrder;
+			RULE(Event.Package == UsualSize || (bBigger() && !Event.bOnCredit && DayOf(Event.Minute) >= Rules.BiggerBagsFromDay && IsPackage(TopSize)
+				&& OrderedGrams(Event.Package) > OrderedGrams(UsualSize) && OrderedGrams(Event.Package) <= OrderedGrams(TopSize) && Bought[Who] >= Rules.BagsToStepUp),
+				"a regular asked for a size they haven't come to");
+			Tally.Bigger += Event.Package != UsualSize ? 1 : 0;
+			RULE(bMoneyGrew[Who] || (Event.bOnCredit ? (bMemory && Budget[Who] < Usual) : Budget[Who] >= Usual),
 				"a regular texted an order their money can't cover");
 			HasTexted[Who] = true;
 			Today.OrdersTexted += 1;
@@ -741,7 +770,7 @@ namespace
 			++Tally.OfferedLess;
 			RULE(Setup.Rules.bCanOfferLess && Call == ECall::OfferLess && bMine && Track.Stage == EStage::Texted, "less was offered that nobody offered");
 			RULE(OrderedGrams(Event.Package) < OrderedGrams(Track.Package), "the offer isn't a smaller bag");
-			RULE(WholeDollars(Event.Amount) && Event.Amount <= BagPrice(Before.PricePerGram, OrderedGrams(Track.Package)), "a smaller bag that costs more than the bigger one");
+			RULE(WholeDollars(Event.Amount) && Event.Amount <= BagPrice(Shared(Before.PricePerGram, Event.Customer, Track.Package, Event.Minute), OrderedGrams(Track.Package)), "a smaller bag that costs more than the bigger one");
 			Track.Stage = EStage::Offered;
 			Track.Asked = Track.Package;
 			Track.Smaller = Event.Package;
@@ -830,8 +859,12 @@ namespace
 			Tally.Silent += Call == ECall::Advance ? 1 : 0;
 			RULE((bMine || Call == ECall::Advance) && !Track.bSold, "a second bag sold on one order, or one sold to somebody else");
 			const FCents Ask = Track.Ask;
-			const FCents PlayerLow = BagPrice(std::max<FCents>(1, Rules.PlayerMinPricePerGram), OrderedGrams(Track.Package));
+			// A smaller bag than they asked for goes at the price a gram of the one they asked for, so the lowest
+			// price there can be is the biggest size's.
+			FCents PlayerLow = BagPrice(std::max<FCents>(1, Rules.PlayerMinPricePerGram), OrderedGrams(Track.Package));
 			const FCents PlayerHigh = BagPrice(Rules.PlayerMaxPricePerGram, OrderedGrams(Track.Package));
+			const bool bAtAShare = bBigger() && (Track.Asked >= 0 || OrderedGrams(Track.Package) > OrderedGrams(Setup.Customers[Who].UsualOrder));
+			PlayerLow = bAtAShare ? PlayerLow / 2 - CentsPerDollar : PlayerLow;
 			RULE(Event.Amount >= 0 && WholeDollars(Event.Amount), "a sale that isn't whole dollars");
 			RULE(Ask >= PlayerLow && Ask <= PlayerHigh, "a bag asked for at a price the phone can't be set to");
 			RULE(Event.Amount <= Ask, "a sale above the asking price");
@@ -883,6 +916,7 @@ namespace
 				Cash += Event.Amount;
 				Today.MoneyIn += Event.Amount;
 				Budget[Who] = std::max<FCents>(0, Budget[Who] - Event.Amount);
+				bMoneyGrew[Who] = bMoneyGrew[Who] || (bBigger() && DayOf(Event.Minute) >= Rules.BiggerBagsFromDay);
 			}
 			Today.BagsSold += 1;
 			Today.GramsSold += Event.Grams;
@@ -959,6 +993,22 @@ namespace
 		{
 			const FCustomerState& State = Economy.Customers[Index];
 			RULE(State.BudgetLeft >= 0, "a regular's spending money went below nothing");
+			if (bMoneyGrew[Index]) // the week's money for a bigger size, which BiggerBagsTests.cpp works out
+			{
+				const FCustomer& Person = Setup.Customers[Index];
+				const auto SizeOn = [&Person](const FCustomerState& Of) { return Of.Bigger.Package >= 0 ? Of.Bigger.Package : Person.UsualOrder; };
+				RULE(State.BudgetLeft == Budget[Index] || bPaid[Index]
+					|| (Index < Before.Customers.size() && OrderedGrams(SizeOn(State)) > OrderedGrams(SizeOn(Before.Customers[Index]))),
+					"a regular got more money without a payday or a bigger size");
+				const float Pay = Setup.Trust.bEnabled ? std::max(1.f, Setup.Trust.Rules.PayAtFullTrust) : 1.f; // the most trust can add
+				const FCents Week = BiggerBagSim::WeekMoney(BiggerBagSim::RulesOf(Setup.Rules), Setup.PackageSizes, { Person.UsualOrder, Person.TopOrder }, State.Bigger,
+					Person.PaysPerGram, Person.WeeklyBudget, State.Bigger.LastScale * Pay, DayOf(Economy.Minute));
+				RULE(State.BudgetLeft - Budget[Index] <= Week, "bigger bags brought more than a week's money");
+				RULE(State.BudgetLeft >= Budget[Index], "bigger bags left a regular with less money");
+				Budget[Index] = State.BudgetLeft;
+				bMoneyGrew[Index] = false;
+				bPaid[Index] = false;
+			}
 			RULE(State.BudgetLeft == Budget[Index], "a regular's spending money changed by something other than a payday or what they paid");
 			RULE(std::isfinite(State.Urge) && State.Urge >= 0.0 && State.Urge <= 2.0, "a regular's want is outside 0 to 2");
 			RULE(State.Visits == Visits[Index] && State.bHasTexted == HasTexted[Index], "a regular's visits or first text don't agree with the events");
@@ -1260,7 +1310,7 @@ namespace
 						if (bDone && bAccept)
 						{
 							Tracks[Id].Stage = EStage::Accepted;
-							Tracks[Id].Ask = BagPrice(Economy.PricePerGram, OrderedGrams(Tracks[Id].Package)); // fixed by the yes, whatever the phone says later
+							Tracks[Id].Ask = BagPrice(Shared(Economy.PricePerGram, Order.Customer, Tracks[Id].Package, Economy.Minute), OrderedGrams(Tracks[Id].Package)); // fixed by the yes, whatever the phone says later
 						}
 					});
 				RULE(bDone, "a texted order couldn't be answered");
@@ -1539,6 +1589,8 @@ namespace
 		for (const FCustomer& Customer : Setup.Customers)
 		{
 			Budget.push_back(Customer.WeeklyBudget);
+			bMoneyGrew.push_back(false);
+			bPaid.push_back(false);
 		}
 		Owed.assign(Setup.Customers.size(), 0);
 		Visits.assign(Setup.Customers.size(), 0);
@@ -1806,6 +1858,21 @@ SIM_TEST("random play, offering less by text: every answer comes in time, a yes 
 	Report("offering less", Total);
 	EXPECT_TRUE(Total.OfferedLess > 0 && Total.TookLess > 0 && Total.WouldWait > 0 && Total.SoldLess > 0 && Total.Sales > Total.SoldLess,
 		"the seeds played an offer, both answers, and a smaller bag sold");
+}
+
+SIM_TEST("random play, regulars who order bigger bags: nobody asks for a size they haven't come to or can't pay for, and the same rules hold")
+{
+	FTally Total;
+	for (const std::uint64_t Seed : Seeds({ 1, 2, 3, 5, 6, 7 }))
+	{
+		const FSetup& Tables = Seed % 4 < 2 ? VersionOne() : WithMemory();
+		FSetup Setup = WithSavings(WhoBuyBigger(Tables));
+		Setup = Seed % 3 == 0 ? WhoPush(Setup) : Setup;
+		Setup = Seed % 2 == 0 ? WhoCanOfferLess(Setup) : Setup;
+		Total.Add(PlayOne(Setup, Hallway(Seed % 4 < 2 ? "VersionOne" : "FullDemo"), Seed, OptionsFor(Seed), true));
+	}
+	Report("bigger bags", Total);
+	EXPECT_TRUE(Total.Bigger > 5 && Total.Sales > Total.Bigger, "the seeds played orders for bigger bags: " + std::to_string(Total.Bigger));
 }
 
 SIM_TEST("random play, made-up tables: any tables that pass the setup check keep the same rules")

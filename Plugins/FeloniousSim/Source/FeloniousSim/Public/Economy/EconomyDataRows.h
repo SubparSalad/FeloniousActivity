@@ -175,6 +175,10 @@ struct FELONIOUSSIM_API FCustomerRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Offering less")
 	float TakesHalfChance = 0.f;
 
+	/** The biggest bag they ever ask for, a row name in DT_PackageSizes. None: they stay on their usual (Economy/BiggerBags.h). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bigger bags")
+	FName TopOrder;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;
@@ -201,6 +205,10 @@ struct FELONIOUSSIM_API FPackageSizeRow : public FTableRowBase
 	/** The going rate in Corvale for this bag of Good product, in dollars. The phone shows it as a hint when you set your price. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bag")
 	float StreetPriceUSD = 0.f;
+
+	/** The share of the price a gram this size goes at for a regular whose usual bag is smaller, once regulars order bigger bags. 1 for the small sizes. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bag", meta = (ClampMin = "0", ClampMax = "1"))
+	float PriceShare = 1.f;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))

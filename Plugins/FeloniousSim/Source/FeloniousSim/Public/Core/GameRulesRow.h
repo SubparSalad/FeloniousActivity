@@ -58,6 +58,18 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money")
 	bool bCanOfferLess = false;
 
+	/** The first day regulars can work their way up to bigger bags (Economy/BiggerBags.h). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money", meta = (ClampMin = "0"))
+	int32 BiggerBagsFromDay = 0;
+
+	/** How many fair bags in a row before a regular asks for the next size. 0 switches bigger bags off, as in every preset until a screen has them. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money", meta = (ClampMin = "0"))
+	int32 BagsToStepUp = 0;
+
+	/** A regular's week of money covers this many bags of the size they're on, once bigger bags are on. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Money", meta = (ClampMin = "0"))
+	int32 BagsAWeekCovered = 0;
+
 	/** Row name in DT_PlantRules (the plant sim's table): how fast plants grow in this preset. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
 	FName PlantRules;

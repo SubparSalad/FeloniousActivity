@@ -160,7 +160,8 @@ SAVE_FIELDS(PreRollSim::FPile, Count, Safety)
 // Selling and the regulars: sections 30 to 33
 SAVE_FIELDS(EconomySim::FEconomy, Minute, Cash, PricePerGram, Customers, Orders, Bills, Today, Yesterday, NextOrderId, RandomState, bEvicted,
 	RegularsRandomState, Regulars, OffersRandomState)
-SAVE_FIELDS(EconomySim::FCustomerState, Urge, BudgetLeft, bHasTexted, Visits, Haggle)
+SAVE_FIELDS(EconomySim::FCustomerState, Urge, BudgetLeft, bHasTexted, Visits, Haggle, Bigger)
+SAVE_FIELDS(EconomySim::FBiggerBag, Package, FairBags, LastScale, bToSay, bBought)
 SAVE_FIELDS(EconomySim::FOrder, Id, Customer, Package, Status, bFirstOrder, TextMinute, VisitMinute, LeaveMinute, Bag, AskPrice, OfferPrice,
 	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, bBringIt, PreRolls, Haggle, Offer)
 SAVE_FIELDS(EconomySim::FOrderOffer, Asked, Offered, AnswerMinute, Price)
@@ -361,7 +362,6 @@ NOT_SAVED(HaggleSim::FAftermath, HandedOver, bFoundOutAtHome, Urge, ExtraWantUse
 NOT_SAVED(OfferLessSim::FPerson, FromTables)
 NOT_SAVED(BiggerBagSim::FRules, FromTables)
 NOT_SAVED(BiggerBagSim::FPerson, FromTables)
-NOT_SAVED(BiggerBagSim::FState, "nothing keeps one yet. Saved later, when the rule is hung onto the selling model: one on each regular, as step PC6 of the save plan has it", Package, FairBags)
 NOT_SAVED(BiggerBagSim::FStep, HandedOver, State, bSteppedUp)
 NOT_SAVED(PreRollSim::FRules, FromTables)
 NOT_SAVED(PreRollSim::FData, FromTables)

@@ -184,7 +184,7 @@ class TheWholeFile(Workshop):
 
     def test_a_quote_that_never_closes_is_found_where_it_opens(self):
         self.replace("Economy/DT_PackageSizes.csv", 'The most common small bag."', "The most common small bag.")
-        self.assert_says("Data/Economy/DT_PackageSizes.csv:3:27", "double quote", count=1)
+        self.assert_says("Data/Economy/DT_PackageSizes.csv:3:29", "double quote", count=1)
 
     def test_a_quote_inside_text(self):
         self.replace("Economy/DT_PackageSizes.csv", "Lenny's usual.", 'Lenny\'s "usual" one.')
@@ -306,7 +306,7 @@ class MistakesInALine(Workshop):
 
     def test_a_comma_deleted_between_two_numbers(self):
         self.replace("Economy/DT_PackageSizes.csv", "an eighth,3.5,35,", "an eighth,3.535,")
-        self.assert_says("Row Eighth", "A comma is missing. Look between Grams and StreetPriceUSD.", count=1)
+        self.assert_says("Row Eighth", "A comma is missing. Look between Grams and PriceShare.", count=1)
 
     def test_a_missing_closing_quote_when_the_line_has_more_text(self):
         self.replace("Growing/DT_Equipment.csv", '"Fabric pot, 11 L"', '"Fabric pot, 11 L')
@@ -595,6 +595,19 @@ class WhatTheGameNeeds(Workshop):
             path = self.root / "Data" / table
             path.write_text(path.read_text(encoding="utf-8").replace("Roll_PreRolls", "Roll_Something"), encoding="utf-8")
         self.assert_says("Data/Economy/DT_PreRollRules.csv", "needs a row named Demo", "Data/Crafting/DT_Recipes.csv", "needs a recipe named Roll_PreRolls", count=2)
+
+    def test_bigger_bags_go_up_and_cost_less(self):
+        customers, sizes = "Economy/DT_Customers.csv", "Economy/DT_PackageSizes.csv"
+        for table, row, column, value, where, says in (
+                (customers, "Lenny", "TopOrder", "Eighth", "Lenny, column TopOrder", "no bigger than their usual"),
+                (customers, "Undercover", "TopOrder", "Ounce", "Undercover, column TopOrder", "has to be None"),
+                (sizes, "Ounce", "PriceShare", "0.7", "Ounce, column PriceShare", "a bigger bag would cost more a gram")):
+            with self.subTest(table=table, column=column, value=value):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says(f"Row {where}: ", says, count=1)
+                path.write_text(was, encoding="utf-8")
 
     def test_haggling(self):
         reasons, customers = "Economy/DT_HaggleReasons.csv", "Economy/DT_Customers.csv"

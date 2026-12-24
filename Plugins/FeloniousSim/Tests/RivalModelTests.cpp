@@ -5,6 +5,7 @@
 // and the richest way to play is never the quietest.
 // Run them with: bash Tools/test-sim.sh
 
+#include "BiggerBagWorld.h"
 #include "EconomyData.h"
 #include "HeatData.h"
 #include "RivalData.h"
@@ -1579,6 +1580,41 @@ SIM_TEST("on the street: what regulars pay is your turf at home, at the price th
 	EXPECT_TRUE(Words(Rivals) == Words(Fresh()) && Events.empty(), "a customer from another neighborhood changes nothing here");
 	HearSales(Rivals, FData(), Street.Economy, Selling().Setup, Neighbors(), Street.Said, Events);
 	EXPECT_TRUE(Words(Rivals) == Words(Fresh()), "and with no crew nobody listens");
+}
+
+SIM_TEST("on the street: a bigger bag at its share of the price isn't undercutting, nor is a smaller one in its place")
+{
+	const EconomySim::FSetup Setup = SimTest::WhoBuyBigger(Selling().Setup, Root() + "/Data", 15);
+	EconomySim::FEvents Ignored;
+	EconomySim::FEconomy Economy = EconomySim::NewEconomy(Setup, At(20), 5, Ignored);
+	const auto SizeOf = [&Setup](const char* Name)
+	{
+		return static_cast<int>(std::find_if(Setup.PackageSizes.begin(), Setup.PackageSizes.end(), [Name](const EconomySim::FPackageSize& Size) { return Size.Name == Name; })
+			- Setup.PackageSizes.begin());
+	};
+	const auto PriceAfter = [&](const char* Sold, const char* Asked)
+	{
+		EconomySim::FEvent Sale;
+		Sale.Type = EconomySim::EEventType::SaleCompleted;
+		Sale.Minute = At(20);
+		Sale.Customer = 0; // Lenny, who usually takes a quarter
+		Sale.Package = SizeOf(Sold);
+		Sale.AskedPackage = Asked == nullptr ? -1 : SizeOf(Asked);
+		const double Share = static_cast<double>(EconomySim::PriceShareFor(Setup, 0, Asked == nullptr ? Sale.Package : Sale.AskedPackage, 20));
+		Sale.Grams = Setup.PackageSizes[static_cast<size_t>(Sale.Package)].Grams;
+		Sale.Amount = EconomySim::BagPrice(static_cast<FCents>(std::llround(900.0 * Share)), Sale.Grams);
+		Economy.Regulars[0].LastGrade = PlantSim::EGrade::Good;
+		FRivals Rivals = NewRivals(Stage3(), 3, At(20));
+		FEvents Events;
+		HearSales(Rivals, Stage3(), Economy, Setup, Neighbors(), { Sale }, Events);
+		return Rivals.Price;
+	};
+	const float Usual = PriceAfter("Quarter", nullptr);
+	for (const auto& [Sold, Asked] : std::vector<std::pair<const char*, const char*>>{ { "Half", nullptr }, { "Ounce", nullptr }, { "Half", "Ounce" }, { "Quarter", "Ounce" }, { "Quarter", "Half" } })
+	{
+		EXPECT_TRUE(std::fabs(PriceAfter(Sold, Asked) - Usual) < 0.03f, std::string(Sold) + (Asked == nullptr ? "" : std::string(" in place of ") + Asked)
+			+ " looks as dear as a quarter: " + SimTest::Num(PriceAfter(Sold, Asked)) + " against " + SimTest::Num(Usual));
+	}
 }
 
 SIM_TEST("on the street: the crew sees the regulars who buy from you, and never an undercover officer or a stranger")

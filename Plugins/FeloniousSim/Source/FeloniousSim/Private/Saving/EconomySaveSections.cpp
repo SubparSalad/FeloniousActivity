@@ -22,7 +22,8 @@ namespace SaveSim
 	// Add it to the matching Write and Read below with a new field number, then update
 	// the size here. That keeps every field in the save. (FEconomy itself holds lists,
 	// whose size differs between compilers; the round-trip test covers its fields.)
-	static_assert(sizeof(EconomySim::FCustomerState) == 40, "EconomySim::FCustomerState changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FCustomerState) == 56, "EconomySim::FCustomerState changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FBiggerBag) == 16, "EconomySim::FBiggerBag changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FBag) == 20, "EconomySim::FBag changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FOrder) == 152, "EconomySim::FOrder changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FOrderOffer) == 24, "EconomySim::FOrderOffer changed: save its new field in EconomySaveSections.cpp, then update this size.");
@@ -75,6 +76,17 @@ namespace SaveSim
 			constexpr std::uint16_t BudgetLeft = 3;
 			constexpr std::uint16_t HasTexted = 4;
 			constexpr std::uint16_t Visits = 5;
+			constexpr std::uint16_t Bigger = 260;    // object: only once they've bought while regulars order bigger bags (docs/proposals/save-plan.md)
+		}
+
+		// Inside a customer's bigger-bag object. Each value is left out while it is as it starts.
+		namespace BiggerField
+		{
+			constexpr std::uint16_t Package = 1;     // DT_PackageSizes row: the size they're on
+			constexpr std::uint16_t FairBags = 2;
+			constexpr std::uint16_t LastScale = 3;
+			constexpr std::uint16_t ToSay = 4;
+			constexpr std::uint16_t Bought = 5;
 		}
 
 		// Inside an order object.
@@ -157,6 +169,72 @@ namespace SaveSim
 		std::string NameOf(const std::vector<RowType>& Rows, int Index)
 		{
 			return Index >= 0 && Index < static_cast<int>(Rows.size()) ? Rows[static_cast<size_t>(Index)].Name : std::string();
+		}
+
+		// How far a regular has come with bigger bags, if they have.
+		void WriteBigger(FFieldWriter& Out, const EconomySim::FSetup& Setup, const EconomySim::FBiggerBag& Bigger)
+		{
+			const std::string Package = NameOf(Setup.PackageSizes, Bigger.Package);
+			if (Package.empty() && Bigger.FairBags == 0 && !(Bigger.LastScale > 0.f) && !Bigger.bToSay && !Bigger.bBought)
+			{
+				return; // so a save without bigger bags stays byte for byte as it was
+			}
+			FFieldWriter Object;
+			if (!Package.empty())
+			{
+				Object.WriteString(BiggerField::Package, Package);
+			}
+			if (Bigger.FairBags != 0)
+			{
+				Object.WriteInt32(BiggerField::FairBags, Bigger.FairBags);
+			}
+			if (Bigger.LastScale > 0.f)
+			{
+				Object.WriteFloat(BiggerField::LastScale, Bigger.LastScale);
+			}
+			if (Bigger.bToSay)
+			{
+				Object.WriteBool(BiggerField::ToSay, true);
+			}
+			if (Bigger.bBought)
+			{
+				Object.WriteBool(BiggerField::Bought, true);
+			}
+			Out.WriteObject(CustomerField::Bigger, Object);
+		}
+
+		// False when the values are damaged. A size that has left the tables puts them back on their usual one.
+		bool ReadBigger(const FFieldReader& In, const EconomySim::FSetup& Setup, const std::string& Customer, EconomySim::FBiggerBag& Out,
+			std::vector<std::string>& OutNotes)
+		{
+			Out = EconomySim::FBiggerBag();
+			if (!In.Has(CustomerField::Bigger))
+			{
+				return true;
+			}
+			FFieldReader Object;
+			std::string Package;
+			if (!In.ReadObject(CustomerField::Bigger, Object) || !Object.IsValid())
+			{
+				return false;
+			}
+			Object.ReadString(BiggerField::Package, Package);
+			Object.ReadInt32(BiggerField::FairBags, Out.FairBags);
+			Object.ReadFloat(BiggerField::LastScale, Out.LastScale);
+			Object.ReadBool(BiggerField::ToSay, Out.bToSay);
+			Object.ReadBool(BiggerField::Bought, Out.bBought);
+			if (!Limits::IsCount(Out.FairBags) || !std::isfinite(Out.LastScale) || Out.LastScale < 0.f || Out.LastScale > EconomySim::MostScale)
+			{
+				return false;
+			}
+			Out.Package = IndexByName(Setup.PackageSizes, Package);
+			if (Out.Package < 0 && !Package.empty())
+			{
+				OutNotes.push_back(Customer + " was ordering a bag called " + Package + ", which is no longer in the data tables, so they're back on their usual one.");
+				Out.FairBags = 0;
+				Out.bToSay = false;
+			}
+			return true;
 		}
 
 		// What an order remembers about being offered less, if it was.
@@ -310,6 +388,7 @@ namespace SaveSim
 				Customer.WriteBool(CustomerField::HasTexted, State.bHasTexted);
 				Customer.WriteInt32(CustomerField::Visits, State.Visits);
 				WriteCustomerHaggle(Customer, State.Haggle); // value 200, see HaggleSave.h
+				WriteBigger(Customer, Setup, State.Bigger);
 			});
 		}
 		for (const EconomySim::FOrder& Order : Economy.Orders)
@@ -469,7 +548,8 @@ namespace SaveSim
 			Object.ReadBool(CustomerField::HasTexted, State.bHasTexted);
 			Object.ReadInt32(CustomerField::Visits, State.Visits);
 			if (!Limits::IsNumber(State.Urge) || State.Urge < -1.0 // extra they paid for puts it below 0
-				|| !Limits::IsCents(State.BudgetLeft) || !Limits::IsCount(State.Visits) || !ReadCustomerHaggle(Object, State.Haggle))
+				|| !Limits::IsCents(State.BudgetLeft) || !Limits::IsCount(State.Visits) || !ReadCustomerHaggle(Object, State.Haggle)
+				|| !ReadBigger(Object, Setup, Name, State.Bigger, Notes))
 			{
 				OutProblem = "A customer in the save is damaged.";
 				return false;
