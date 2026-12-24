@@ -632,6 +632,12 @@ namespace Proto
 				FRunPot& InPot = R.ThePot();
 				InPot.Strain = W.KindOfSeed(Row)->StrainRow;
 				InPot.Plant = PlantSim::NewPlant(*W.PlantRules);
+				// This seed's own hour: it ripens a little early or late, and its hairs run ahead or behind
+				// its resin (nothing where the rules have no spread). Drawn from the run and the moment it
+				// goes in, so there are no dice to save, and the plant keeps the result.
+				CraftSim::FRandom Ripening = CraftSim::SeededRandom(
+					static_cast<std::uint32_t>(R.Seed) ^ static_cast<std::uint32_t>(Now()) * 2654435761u);
+				PlantSim::RollRipening(InPot.Plant, *W.PlantRules, CraftSim::NextUnit(Ripening));
 				InPot.Genes = GenesFor(InPot.Strain, Now());
 				InPot.bPlanted = true;
 				InPot.bWatered = false;

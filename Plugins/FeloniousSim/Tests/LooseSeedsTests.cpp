@@ -47,7 +47,7 @@ namespace
 	// The cut's row with its hunger and ripeness, which the live row keeps off until the page has the bottle and the loupe.
 	const FRules& Cut()
 	{
-		static const FRules Rules = SimTest::WithFeedingAndLoupe(Plants().RulesRow("GrowersCut"));
+		static const FRules Rules = Plants().RulesRow("GrowersCut");
 		return Rules;
 	}
 

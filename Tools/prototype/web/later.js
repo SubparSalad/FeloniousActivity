@@ -7,6 +7,7 @@ export function later(app, load) {
   root.className = 'screen';
   let made = null;
   let asked = false;
+  let up = false; // a screen put down while its code was still on the way is not brought up
   let last = null;
   return {
     el: root,
@@ -15,18 +16,23 @@ export function later(app, load) {
     putDown: true,
     opened(ui) {
       last = ui;
+      up = true;
       if (made) made.opened(ui);
       else if (!asked) {
         asked = true;
         load().then((module) => {
           made = module.default(app, root);
-          made.opened(last);
+          if (up) made.opened(last);
         }).catch(() => { asked = false; if (root.parentNode?.id === 'overlay') app.game.back(); });
       }
     },
     update(ui) {
       last = ui;
       made?.update(ui);
+    },
+    closed() {
+      up = false;
+      made?.closed?.();
     },
   };
 }

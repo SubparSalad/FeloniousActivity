@@ -86,8 +86,8 @@ namespace
 	// The grower's cut's plant rules, as DT_GameRules names them, with plants eating.
 	const PlantSim::FRules& GrowersCutRules()
 	{
-		static const PlantSim::FRules Rules = SimTest::WithFeedingAndLoupe(
-			World().Plants.RulesRow(SimTest::FCraftData::Text(World().Crafts.GameRules, "GrowersCut", "PlantRules")));
+		static const PlantSim::FRules Rules =
+			World().Plants.RulesRow(SimTest::FCraftData::Text(World().Crafts.GameRules, "GrowersCut", "PlantRules"));
 		return Rules;
 	}
 

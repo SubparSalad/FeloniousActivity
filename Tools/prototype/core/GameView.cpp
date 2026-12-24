@@ -6,6 +6,7 @@
 #include "Economy/OfferLess.h"
 
 #include <algorithm>
+#include <cstring>
 #include <cmath>
 #include <cstdlib>
 
@@ -117,10 +118,20 @@ namespace Proto
 			const float Water = WaterWithPour();
 			const float Shown = std::clamp(Water, 0.f, 1.f);
 			const bool bCanCut = InPot.bPlanted && PlantSim::CanHarvest(InPot.Plant);
+			// Where the rules turn the hairs, ripeness is something to read, so the page is told how the plant
+			// looks and not how ripe it is: it looks ready once most hairs have turned, which is before its
+			// resin is. Past its best shows on the whole bud, so that is told as it is.
+			PlantSim::EStage Looks = InPot.Plant.Stage;
+			const bool bReads = InPot.bPlanted && W.PlantRules->HairsBrownRipeness > 0.f
+				&& (Looks == PlantSim::EStage::Flowering || Looks == PlantSim::EStage::Ripe || Looks == PlantSim::EStage::Overripe);
+			if (bReads && Looks != PlantSim::EStage::Overripe)
+			{
+				Looks = Look.BrownHairShare >= static_cast<float>(W.Tune("LooksReadyHairShare")) ? PlantSim::EStage::Ripe : PlantSim::EStage::Flowering;
+			}
 			FJson Json;
 			Json.Object().Bool("soil", InPot.bSoil).Bool("planted", InPot.bPlanted).Int("seeds", SeedsOf(W.Starter().Row));
 			Json.Str("strain", InPot.bPlanted ? InPot.Strain : "");
-			Json.Str("stage", InPot.bPlanted ? StageRow(InPot.Plant.Stage) : "");
+			Json.Str("stage", InPot.bPlanted ? StageRow(Looks) : "");
 			Json.Fixed("size", Look.Size, LookPlaces).Fixed("heightCm", Look.HeightCm, 1).Fixed("budFill", Look.BudFill, LookPlaces);
 			Json.Fixed("droop", Look.Droop, LookPlaces).Fixed("yellowing", Look.Yellowing, LookPlaces);
 			Json.Fixed("tipBurn", Look.TipBurn, LookPlaces).Fixed("legginess", Look.Legginess, LookPlaces);
@@ -130,9 +141,19 @@ namespace Proto
 			Json.Bool("dripping", Held(SeatSim::EThing::Can) && Water > 1.f);
 			// Only where the rules let a plant go hungry is there a bottle. How much food the soil holds is not told: the leaves say it.
 			Json.Bool("feeding", W.PlantRules->FeedUseMultiplier > 0.f).Bool("capful", R.bCapfulInCan);
-			Json.Str("harvest", !bCanCut ? "no" : InPot.Plant.Stage == PlantSim::EStage::Ripe ? "ready" : InPot.Plant.Stage == PlantSim::EStage::Overripe ? "late" : "early");
+			Json.Str("harvest", !bCanCut ? "no" : Looks == PlantSim::EStage::Ripe ? "ready" : Looks == PlantSim::EStage::Overripe ? "late" : "early");
 			Json.Bool("nightLeaves", Look.bNightLeaves).Bool("maleFlowers", Look.bMaleFlowers).Fixed("malesOpen", Look.MaleFlowersOpen, LookPlaces);
 			Json.Bool("waitingForNight", Look.bWaitingForNight);
+			// What the loupe shows, only once there is a bud to hold it to.
+			Json.Bool("loupe", bReads && Look.BudFill > 0.f);
+			if (bReads)
+			{
+				std::uint32_t Shape = 0; // any whole number that stays with this plant, so its bud is drawn the same each time
+				std::memcpy(&Shape, &InPot.Plant.RipenShift, sizeof(Shape));
+				Json.Fixed("clearShare", Look.ClearShare, LookPlaces).Fixed("cloudyShare", Look.CloudyShare, LookPlaces);
+				Json.Fixed("amberShare", Look.AmberShare, LookPlaces).Fixed("hairShare", Look.BrownHairShare, LookPlaces);
+				Json.Int("budSeed", static_cast<int>((Shape ^ static_cast<std::uint32_t>(R.Seed)) & 0xffffffu));
+			}
 			Part("pot", Json.Close().Text());
 		}
 

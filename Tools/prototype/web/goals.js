@@ -150,6 +150,14 @@ function nightGoal(view, page, goal) {
   return null;
 }
 
+// The loupe, named once for each plant: when its hairs start to turn, which is before its resin is
+// ready. It says to look, never that it is time.
+const TURNING = 0.15;
+function loupeGoal({ pot }, page, goal) {
+  if (!pot.loupe || !(pot.hairShare >= TURNING) || page.sawLoupeFor === pot.budSeed) return null;
+  return goal('loupe', 'The hairs are turning. Look with the loupe', 'closet', 'loupe');
+}
+
 function rescueGoal({ pot }, page, goal) {
   if (!pot.planted || pot.stage === 'Dead') return null;
   // Only over pale soil. Leaves hang from too much water as well, and then there is only waiting.
@@ -233,7 +241,7 @@ export function nextGoal(ui) {
   if (toBag) return goal('bag', `Bag ${sizeOf(ui, toBag.package)} for ${nameOf(ui, toBag.customer)} by ${core.clockText(toBag.visitMinute)}`, 'table', 'scale');
 
   // A plant that hangs lives for hours yet, so it comes after whatever has a time on it.
-  const rescue = rescueGoal(view, page, goal) || nightGoal(view, page, goal);
+  const rescue = rescueGoal(view, page, goal) || nightGoal(view, page, goal) || loupeGoal(view, page, goal);
   if (rescue) return rescue.spot === 'closet' && shut ? carry() : rescue;
 
   // The bud after the phone and the scale, which have a time on them.
@@ -274,7 +282,7 @@ export function nextGoal(ui) {
 // first. A knock, a text or a hanging plant is something that came up, not something
 // done, and a line that only waits (the rent, a caller's time) is never "done".
 // `turnedAway` says that the caller at the door went without buying anything.
-const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'wilt', 'late', 'clear', 'short', 'males', 'shut', 'packet'];
+const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'wilt', 'late', 'clear', 'short', 'males', 'shut', 'packet', 'loupe'];
 const ONLY_WAITS = ['wait', 'listen', 'noseeds', 'rent'];
 // What a lesson can push aside. The first day's chores go before lessons, so then they are done.
 const LATER = ['soil', 'seed', 'clear', 'stash', 'closet', 'bed'];
