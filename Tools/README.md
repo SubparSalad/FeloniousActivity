@@ -88,6 +88,7 @@ Several of these play systems that are written and tested, then switched off unt
 | `python3 Tools/status.py --check` | Says whether the list of parts still fits after you add a page, table or code. |
 | `python3 Tools/status.py` | Updates [project status](../docs/status.md) and the front page's numbers, which the weekly bug checks do. |
 | `python3 Tools/status.py --page` | Builds the status as a page for a phone. |
+| `python3 Tools/pr-times.py` | Says how long pull requests of the last 8 hours took, from first commit and from opening to merge. Needs `gh`. |
 | `python3 Tools/roadmap-order.py` | Adds up the roadmap's build weeks, as they are now and [as proposed](../docs/proposals/roadmap-order.md). |
 
 ## Pictures, maps and previews
