@@ -219,7 +219,7 @@ const run = (ms) => { for (let left = ms; left > 0; left -= 100) step(); };
 
 const LINES = ['closet', 'soil', 'seed', 'look', 'pour 250', 'pour 250', 'pour end', 'pour end', 'lamp 60.0', 'lamp end', 'cut',
   'trim 3 8', 'clear', 'stash', 'phone', 'read Lenny', 'accept', 'decline', 'count', 'door open', 'door close', 'size Gram',
-  'tray Tray1', 'add handful', 'add pinch', 'take crumb', 'seal', 'name Fog', 'suggest', 'offer 20', 'hold', 'middle',
+  'tray Tray1', 'add handful', 'add pinch', 'take crumb', 'seal', 'name Fog', 'suggest', 'offer 20', 'hold', 'middle', 'theirs',
   'letgo scale', 'letgo door', 'sleep', 'wake'];
 
 function command(page) {

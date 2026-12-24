@@ -225,7 +225,7 @@ function lightBag(size, from = harvest().key) {
   send(`tray ${from}`);
   for (let i = 0; i < 400; i += 1) {
     const short = view.scale.targetGrams - view.scale.reading;
-    if (Math.abs(short - 0.7) < 0.1 || !take(core.send(`${short > 0.7 ? 'add' : 'take'} ${Math.abs(short - 0.7) > 2 ? 'handful' : Math.abs(short - 0.7) > 0.45 ? 'pinch' : 'crumb'}`)).ok) break;
+    if (Math.abs(short - 0.5) < 0.1 || !take(core.send(`${short > 0.5 ? 'add' : 'take'} ${Math.abs(short - 0.5) > 2 ? 'handful' : Math.abs(short - 0.5) > 0.45 ? 'pinch' : 'crumb'}`)).ok) break;
   }
   return take(core.send('seal')).ok;
 }
@@ -514,6 +514,7 @@ const tests = {
     const label = says(first);
     sellTo('Nadia');
     same(cues('Priced').map((cue) => JSON.stringify(cue.story.label)), [label], 'at the door');
+    sellTo('Kai'); // for the rent
     says(grow({ cutAt: minuteOf(view.clock.day + 3, 11) }));
     same(JSON.stringify(view.trays.find((tray) => tray.key === first.key).story.label), label, 'the first one, with a second beside it');
     // An hour after midnight, when the day has just changed and nobody has slept.

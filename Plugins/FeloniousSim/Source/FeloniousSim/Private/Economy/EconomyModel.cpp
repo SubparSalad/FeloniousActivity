@@ -459,6 +459,7 @@ namespace EconomySim
 			Economy.Today.GramsSold += Order.Bag.Grams;
 
 			FEvent Event = EventFor(Economy, Setup, Order, EEventType::SaleCompleted, Line);
+			Event.Offer = Order.Haggle.Open;
 			Event.Amount = Price;
 			Event.Grams = Order.Bag.Grams;
 			const float Tolerance = std::max(0.f, Customer.LightBagToleranceGrams) + WeighingSlackGrams;

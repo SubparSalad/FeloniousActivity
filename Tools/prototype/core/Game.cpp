@@ -135,6 +135,8 @@ namespace Proto
 			case ELine::DoorHello: return "DoorHello";
 			case ELine::Haggle: return "Haggle";
 			case ELine::MetInMiddle: return "MetInMiddle";
+			case ELine::ThinBag: return "ThinBag";
+			case ELine::GotDiscount: return "GotDiscount";
 			case ELine::HeldPays: return "HeldPays";
 			case ELine::HeldLeaves: return "HeldLeaves";
 			case ELine::TooExpensive: return "TooExpensive";
@@ -354,7 +356,7 @@ namespace Proto
 			R.StillMs = std::min(R.StillMs, TunedMs("QuietThoughtSeconds") - TunedMs("QuietThoughtAfterTouchSeconds"));
 		}
 		const bool bScale = Verb == "tray" || Verb == "size" || Verb == "add" || Verb == "take" || Verb == "seal" || Verb == "name" || Verb == "suggest";
-		const bool bDoor = Verb == "door" || Verb == "offer" || Verb == "hold" || Verb == "middle";
+		const bool bDoor = Verb == "door" || Verb == "offer" || Verb == "hold" || Verb == "middle" || Verb == "theirs";
 		// Somebody walked away from the scale or the door. A naming box keeps the scale, and a
 		// customer who is haggling keeps the door.
 		const EconomySim::FOrder* AtDoor = R.bDoorOpen ? EconomySim::FindOrder(R.Economy, R.Caller) : nullptr;
@@ -1083,9 +1085,9 @@ namespace Proto
 		{
 			Offer(ReadWhole(WordAt(Words, 1), Number) ? Number : 0);
 		}
-		else if (Verb == "hold" || Verb == "middle")
+		else if (Verb == "hold" || Verb == "middle" || (Verb == "theirs" && Setup().Rules.bDiscountTries))
 		{
-			Answer(Verb == "hold");
+			Answer(Verb == "hold" ? EconomySim::EHaggleAnswer::Hold : Verb == "middle" ? EconomySim::EHaggleAnswer::MeetInMiddle : EconomySim::EHaggleAnswer::LetThemHaveIt);
 		}
 		else
 		{
@@ -1171,7 +1173,7 @@ namespace Proto
 		SettleBag(Result);
 	}
 
-	void FGame::Answer(bool bHold)
+	void FGame::Answer(EconomySim::EHaggleAnswer How)
 	{
 		const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, R.Caller);
 		if (!R.bDoorOpen || Order == nullptr || Order->Status != EconomySim::EOrderStatus::Haggling)
@@ -1179,11 +1181,10 @@ namespace Proto
 			Refuse("NotHaggling");
 			return;
 		}
-		Log(SessionSim::HaggleAnswered(R.Caller, bHold));
+		Log(SessionSim::HaggleAnswered(R.Caller, How));
 		HaggledFrom = Order->AskPrice; // the phone's price may have changed since they named theirs
 		EconomySim::FEvents Events;
-		const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(R.Economy, Setup(), R.Caller,
-			bHold ? EconomySim::EHaggleAnswer::Hold : EconomySim::EHaggleAnswer::MeetInMiddle, Events);
+		const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(R.Economy, Setup(), R.Caller, How, Events);
 		Handle(Events);
 		HaggledFrom = 0;
 		SettleBag(Result);
@@ -1282,6 +1283,14 @@ namespace Proto
 		EconomySim::FEvents Events;
 		EconomySim::AdvanceTo(R.Economy, Setup(), Minute, Events);
 		Handle(Events);
+		// A push nobody answered counts as holding, so it can end in a sale: that bag leaves the table too.
+		if (R.OfferedBag != 0 && std::none_of(R.Economy.Orders.begin(), R.Economy.Orders.end(),
+			[](const EconomySim::FOrder& Order) { return Order.Status == EconomySim::EOrderStatus::Haggling; }))
+		{
+			const bool bSold = std::any_of(Events.begin(), Events.end(),
+				[](const EconomySim::FEvent& Event) { return Event.Type == EconomySim::EEventType::SaleCompleted; });
+			SettleBag(bSold ? EconomySim::EOfferResult::Sold : EconomySim::EOfferResult::WalkedAway);
+		}
 		for (std::size_t Index = 0; Index < R.OnTheWay.size();)
 		{
 			if (R.OnTheWay[Index].Minute > Now())
@@ -1523,7 +1532,8 @@ namespace Proto
 				Mention.Price = Order->AskPrice;
 			}
 			RemarkAtDoor(Speaker, Mention);
-			Say(Speaker, EconomySim::IsFinalOffer(R.Economy, Setup(), Event.OrderId) ? "BudWorthLess" : Situation, Mention);
+			Say(Speaker, EconomySim::IsFinalOffer(R.Economy, Setup(), Event.OrderId) ? "BudWorthLess"
+				: Event.MemoryLine.rfind("Push_", 0) == 0 ? Event.MemoryLine : Situation, Mention); // a push with a reason has lines of its own
 			break;
 		case EEventType::SaleCompleted:
 		{
@@ -1540,7 +1550,9 @@ namespace Proto
 			{
 				Say(Speaker, Situation, Mention);
 			}
-			if (Event.BagLine != EconomySim::ELine::None)
+			// Whoever paid for what a thin bag weighs has had their say about it at the door.
+			const bool bPaidByWeight = Event.Offer == HaggleSim::EOpenOffer::ThinBag && Event.Line != EconomySim::ELine::HeldPays;
+			if (Event.BagLine != EconomySim::ELine::None && !bPaidByWeight)
 			{
 				Say(Speaker, SituationOf(Event.BagLine), Mention);
 			}

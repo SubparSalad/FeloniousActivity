@@ -64,7 +64,7 @@ const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'po
   'name', 'name    ', 'name <b>"Héllo" \\ {Amount}</b>', `name ${'x'.repeat(500)}`, 'read Nobody', 'resume', 'resume zzzz', 'door', 'door ajar', 'wake', 'NEW 1 P1', 'seed seed'];
 const ACTIONS = ['closet', 'look', 'soil', 'seed', 'packet', 'seed RentParty', 'pour 250', 'pour end', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
   'read Lenny', 'read Kai', 'price 1100', 'tray Tray1', 'tray Tray2', 'size Eighth', 'size Gram', 'add handful', 'add pinch', 'add crumb', 'take crumb', 'take handful',
-  'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'count', 'accept 1', 'accept 2', 'decline 3', 'back'];
+  'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'theirs', 'count', 'accept 1', 'accept 2', 'decline 3', 'back'];
 const LONGEST_WEEK = 60000; // lines; a week that needs more is stuck
 
 function dice(seed) {
@@ -334,7 +334,9 @@ export class Robot {
       if (!caller) {
         this.send('door close');
       } else if (caller.status === 'Haggling') {
-        this.send(this.roll() < this.style.middle ? 'middle' : 'hold');
+        const gives = this.roll() < this.style.middle;
+        // Somebody who gives way lets them have it now and then, where that is an answer.
+        this.send(!gives ? 'hold' : caller.push && this.roll() < 0.3 ? 'theirs' : 'middle');
       } else {
         const bag = this.view.bags.find((entry) => entry.size === caller.package);
         if (!bag && !this.bag(caller.package)) this.send('door close');

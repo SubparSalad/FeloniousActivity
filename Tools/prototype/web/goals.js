@@ -33,6 +33,14 @@ const looseIn = ({ trays, scale }) => trays.map((t) => t.grams + (t.key === scal
 // The smallest that's big enough, so a bigger one is left for a bigger order.
 const fits = (list, want) => list.reduce((best, g, i) => (g >= want - SLACK && (best < 0 || g < list[best]) ? i : best), -1);
 
+// The goal while somebody waits for your answer on the price.
+const HAGGLES = {
+  final: 'Take their offer, or no deal',
+  thin: 'Charge its weight, or hold your price',
+  push: 'Hold, meet halfway, or give in',
+  old: 'Hold your price, or meet in the middle',
+};
+
 // Whether what's in hand covers this order on top of the ones already said yes to. A sealed bag
 // counts as the size written on it, which is all the player knows. A promise that can't be kept
 // either way takes nothing, so it doesn't stand in the way of this one. The bag being haggled
@@ -135,7 +143,7 @@ export function nextGoal(ui) {
 
   // Somebody at the door comes before everything.
   const caller = door.caller;
-  if (caller && caller.status === 'Haggling') return goal('haggle', caller.final ? 'Take their offer, or no deal' : 'Hold your price, or meet in the middle', 'door');
+  if (caller && caller.status === 'Haggling') return goal('haggle', HAGGLES[caller.final ? 'final' : caller.push] || HAGGLES.old, 'door');
   if (caller) {
     const who = nameOf(ui, caller.customer);
     const size = sizeOf(ui, caller.package);

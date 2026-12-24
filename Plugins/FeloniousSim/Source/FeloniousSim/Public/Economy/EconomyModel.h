@@ -351,7 +351,8 @@ namespace EconomySim
 		// On an order's own events: it was a "bring it" order, so it happened at their door,
 		// not yours. Home heat and the hallway skip these.
 		bool bAway = false;
-		// HaggleStarted, where bDiscountTries is on: which kind of offer, and the reason they give
+		// HaggleStarted and SaleCompleted, where bDiscountTries is on: which kind of offer. HaggleStarted
+		// only: the reason they give
 		// (an index into FSetup::Haggle.Reasons, or -1). Whether it's true is never told.
 		HaggleSim::EOpenOffer Offer = HaggleSim::EOpenOffer::None;
 		int Reason = -1;

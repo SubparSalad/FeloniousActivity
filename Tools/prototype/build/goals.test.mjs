@@ -481,16 +481,19 @@ const steps = {
     say({ jar: { cents: 0 } }, 'rent', '', 'rent by');
   },
   'the page is told which bag is being haggled over'() {
-    take(core.newGame({ seed: 7, tester: 'P1', numbers: {} }));
-    send('closet'); send('stash');
-    until(() => view.orders.length > 0, 'the first text');
-    const first = view.orders[0];
-    send('phone'); send(`read ${first.customer}`); send(`accept ${first.id}`);
-    send('size Quarter');
-    for (let i = 0; i < 200 && view.scale.reading < view.scale.targetGrams - 0.05; i += 1) send(view.scale.targetGrams - view.scale.reading > 1 ? 'add pinch' : 'add crumb');
-    send('seal');
-    until(() => view.door.knocking, 'the knock');
-    send('door open'); send(`offer ${view.bags[0].number}`);
+    for (let seed = 1; seed <= 20; seed += 1) { // not everybody haggles
+      take(core.newGame({ seed, tester: 'P1', numbers: {} }));
+      send('closet'); send('stash');
+      until(() => view.orders.length > 0, 'the first text');
+      const first = view.orders[0];
+      send('phone'); send(`read ${first.customer}`); send(`accept ${first.id}`);
+      send('size Quarter');
+      for (let i = 0; i < 200 && view.scale.reading < view.scale.targetGrams - 0.05; i += 1) send(view.scale.targetGrams - view.scale.reading > 1 ? 'add pinch' : 'add crumb');
+      send('seal');
+      until(() => view.door.knocking, 'the knock');
+      send('door open'); send(`offer ${view.bags[0].number}`);
+      if (view.door.caller) break;
+    }
     check(view.door.caller && view.door.caller.status === 'Haggling', `the caller haggles (${view.door.caller && view.door.caller.status})`);
     check(view.door.caller.bag === view.bags[0].number, `the bag on offer is named (${view.door.caller.bag})`);
   },
