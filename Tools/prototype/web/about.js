@@ -20,6 +20,7 @@ const KEPT = [
   'Your run, with any name you gave a strain',
   'Your sticker book, with every name you gave a strain, also from earlier runs',
   'What you were in the middle of, such as a half-typed name',
+  'That you have seen the picture for the first sale of your own bud',
   'What happened in your latest sittings, for the playtest report',
   'Your settings, and the numbers you set in the Sandbox',
   'For playing with friends: your runs there, the name you typed, and a key for each room you were let into',
