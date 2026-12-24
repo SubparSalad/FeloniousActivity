@@ -246,6 +246,27 @@ await check('the whole first day stays the same in every window, and a late frie
   same(late.page.view, hostPlayer.core.view());
 });
 
+await check('a friend can answer Val, sell to her and be paid into the shared jar, but not call her', async () => {
+  const { hostPlayer, guest, play, tick } = await friendsRoom();
+  start(hostPlayer);
+  const two = await guest('two');
+  const view = () => hostPlayer.core.view();
+  play(two, 'val now');
+  same(two.page.refused.splice(0), ['Unknown']);
+  play(hostPlayer, 'val now');
+  play(two, 'val yes');
+  assert.equal(view().val.coming, true);
+  for (let i = 0; i < 5000 && !view().val.here; i += 1) tick(1000);
+  play(two, 'door open');
+  const jar = view().val.jars.find((j) => j.kind === 'stash');
+  const cash = view().jar.cents;
+  play(two, `val put ${jar.key} 3`);
+  play(two, 'val close');
+  assert.ok(view().jar.cents > cash, 'she did not pay');
+  same(two.page.refused, []);
+  same(two.page.view, view());
+});
+
 await check('saying hello twice keeps the seat, and a huge line does no harm', async () => {
   const { room, hostPlayer, guest, play } = await friendsRoom();
   start(hostPlayer);

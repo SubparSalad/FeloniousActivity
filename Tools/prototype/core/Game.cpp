@@ -2360,7 +2360,7 @@ namespace Proto
 		// Texts come until the first knocks. With something to sell it's worth staying up for them, so nobody is
 		// sent to bed before that: the pacing work's "sleeps when idle" player keeps to the same rule.
 		const bool bTextsAreOver = EconomySim::HourOf(Now()) >= Setup().Rules.VisitFirstHour || !HasEnoughForAnOrder();
-		return bPotsAreFine && bNoOrders && bTextsAreOver && Unread() == 0 && !R.bNaming && !Held(SeatSim::EThing::Trim);
+		return bPotsAreFine && bNoOrders && !ValExpected() && bTextsAreOver && Unread() == 0 && !R.bNaming && !Held(SeatSim::EThing::Trim);
 	}
 
 	// A sealed bag, or loose buds enough for the smallest bag a regular asks for, in whichever tray.

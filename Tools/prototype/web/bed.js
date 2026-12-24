@@ -75,6 +75,7 @@ export function createBed(game) {
       const warning = view.rent.daysUntil <= 0 && short > 0 ? `Rent is due. You're ${core.moneyText(short).replace(/\.00$/, '')} short`
         : caller ? `${nameOf(caller.customer)} is still at the door`
         : knocking ? 'Somebody is at the door'
+        : view.val?.here ? 'Val is still at the door'
           : coming ? `${nameOf(coming.customer)} is coming at ${core.clockText(coming.visitMinute)}` : null;
       return [{
         id: 'mattress', name: 'Mattress', box: [10, 440, 312, 98], chipAt: [172, 436], mode: 'hold', holdMs: ui.rules.tuning.HoldSleepMs,

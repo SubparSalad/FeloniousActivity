@@ -143,6 +143,15 @@ test('a run saved while she is coming opens with her still coming, at the same m
   check(view.val.coming && view.val.visitMinute === at, `after loading she is ${JSON.stringify(view.val)}`);
 });
 
+test('while she is on her way or at the door, nobody is sent to bed', () => {
+  for (let seed = 20; seed < 26; seed += 1) {
+    textFrom(seed);
+    send('val yes');
+    check(view.mattress.coming?.customer === 'Val' || view.orders.some((o) => o.status === 'Accepted'), 'the bed does not know she is coming');
+    until(() => { check(view.val.here || !view.mattress.lit, `the bed lit at ${hour()} with her on the way (seed ${seed})`); return view.val.here; }, 'her on the stairs');
+  }
+});
+
 test('closing the door leaves the bud in the jar', () => {
   atTheDoor(16);
   const jar = view.val.jars.find((j) => j.kind === 'stash');

@@ -353,7 +353,13 @@ namespace Proto
 		{
 			FJson Json;
 			Json.Object().Str("prompt", IsNight() ? "Sleep" : "SleepUntilMorning").Bool("lit", MattressLit());
-			if (const EconomySim::FOrder* Next = NextVisitor())
+			const EconomySim::FOrder* Next = NextVisitor();
+			// Val on her way counts as somebody coming, if nobody is due before her.
+			if (W.Val.bEnabled && R.Val.Phase == BulkBuyerSim::EPhase::ToldYes && (!Next || R.Val.VisitMinute < Next->VisitMinute))
+			{
+				Json.Object("coming").Str("customer", "Val").Int("visitMinute", R.Val.VisitMinute).Close();
+			}
+			else if (Next)
 			{
 				Json.Object("coming").Str("customer", Setup().Customers[static_cast<std::size_t>(Next->Customer)].Name).Int("visitMinute", Next->VisitMinute).Close();
 			}

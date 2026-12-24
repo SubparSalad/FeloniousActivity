@@ -55,6 +55,11 @@ namespace Proto
 		return W.Val.bEnabled && !R.Economy.bEvicted && R.Val.Phase == BulkBuyerSim::EPhase::AtDoor;
 	}
 
+	bool FGame::ValExpected() const
+	{
+		return ValAtDoor() || (W.Val.bEnabled && !R.Economy.bEvicted && R.Val.Phase == BulkBuyerSim::EPhase::ToldYes);
+	}
+
 	// A regular at your door is served first: she waits on the stairs.
 	bool FGame::ValWaiting() const { return ValAtDoor() && R.Caller == 0; }
 

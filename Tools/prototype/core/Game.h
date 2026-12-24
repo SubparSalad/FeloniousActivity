@@ -411,6 +411,7 @@ namespace Proto
 		void ValClose();
 		bool ValCanBuy(const FTray& Tray) const;
 		bool ValAtDoor() const;
+		bool ValExpected() const; // she has been told yes, or is here
 		bool ValWaiting() const; // on the stairs, and no regular ahead of her
 		float ValSpareGrams() const;
 		std::string ValJson() const;
