@@ -9,7 +9,7 @@
 import * as art from './art.js';
 import { painter } from './dom.js';
 
-export const CUT_WORDS = 'Fresh buds are wet. Hang them on the drying line by the bed. Cut in the evening and they’re dry in time to sell.';
+export const CUT_WORDS = 'Fresh buds are wet. Hang them on the drying line by the bed. Cut in the evening and they\'re dry in time to sell.';
 export const BRANCH_WORDS = 'Plumber left a fresh-cut branch on your door handle. Hang it on the drying line by the bed.';
 // What the pot says before the cut. A ripe harvest's branches snap about twelve hours after they
 // are hung and crumble about two hours later, so one hung before seven is over-dry by morning.
@@ -90,14 +90,14 @@ export function createDrying(game, { screens, free, failed }) {
   return {
     open,
     table: (scene) => add(scene, roomShelf, (d) => d.jars.map((j) => [j.id, Math.round(j.grams), j.lidOff, j.fog]), (list, drying) => [...list, {
-      id: 'jars', name: 'Cure jars', box: [136, 146, 214, 56], chipAt: [242, 146], verb: 'Open the jars', mode: 'tap', onTap: () => open('jars'),
+      id: 'jars', name: 'Curing jars', box: [136, 146, 214, 56], chipAt: [242, 146], verb: 'Open the jars', mode: 'tap', onTap: () => open('jars'),
       reason: drying.tray.grams > 0 || drying.jars.some((j) => j.grams > 0) ? '' : 'Nothing to jar yet',
     }]),
     bed: (scene) => add(scene, roomLine, (d) => d.line.branches.map((b) => [b.id, b.place, b.at, Math.round(b.dryness * 12), b.moldy]), (list, drying) => {
       const { branches } = drying.line;
       const waiting = branches.some((b) => b.place === 'basket');
       const unaired = drying.jars.some((j) => j.grams > 0 && !j.aired && !j.lidOff);
-      return [...list.map((thing) => (thing.id === 'mattress' && !thing.warning && unaired ? { ...thing, warning: 'A jar hasn’t been aired yet' } : thing)), {
+      return [...list.map((thing) => (thing.id === 'mattress' && !thing.warning && unaired ? { ...thing, warning: "A jar hasn't been aired yet" } : thing)), {
         id: 'line', name: 'Drying line', box: [0, 304, 360, 94], chipAt: [180, 306], verb: waiting ? 'Hang your branches' : 'Check the line', mode: 'tap', onTap: () => open('line'),
         reason: branches.some((b) => b.place !== 'tray') ? '' : 'Nothing to hang yet',
       }];
