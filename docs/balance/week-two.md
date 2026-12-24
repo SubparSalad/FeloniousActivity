@@ -1,6 +1,6 @@
 # Week two's balance, with every waiting rule switched on
 
-**Version 2, 24 December 2026.** Measured again after [a seed planted at dusk](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md) was fixed; only the rows with the lamp's dial moved, which are the Maui Wowie rows. Several rules of [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) are built and wait, switched off, for their screens: drying, the safety line at the door, hunger, and ripeness with the loupe. The second seed packet and the night rules are already in the table. This page plays the demo's first two weeks with all of them on together, for careful, casual and careless players, and says which table values should move.
+**Version 3, 24 December 2026.** Adds [two findings of the exploit hunt, checked](#two-findings-of-the-exploit-hunt-checked): one capful too many, and cutting without the loupe. Version 2 measured everything again after [a seed planted at dusk](../bug-hunt/bugs/a-seed-planted-at-dusk-is-starved-of-light.md) was fixed; only the rows with the lamp's dial moved, which are the Maui Wowie rows. Several rules of [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) are built and wait, switched off, for their screens: drying, the safety line at the door, hunger, and ripeness with the loupe. The second seed packet and the night rules are already in the table. This page plays the demo's first two weeks with all of them on together, for careful, casual and careless players, and says which table values should move.
 
 **Nothing is switched on by this page and no table changed.** Every number below was played, 100 runs for each player, by the week playthrough test's own code. To play them again:
 
@@ -125,7 +125,7 @@ One rule switched on at a time, quick seeds only. Money over both weeks, and the
 
 ## The values that switch on
 
-These are the numbers "everything on" played. **None of them should change.** The loupe's values make the loupe worth $150 over the hairs, which is the point of it, and softer values didn't save the careless player anyway (below).
+These are the numbers "everything on" played. **None of them should change.** The director looked at two of them on 24 December 2026 ([below](#two-findings-of-the-exploit-hunt-checked)): a capful too many stays deadly, and the hairs will get a roll of their own, which is a new value and not one of these. The loupe's values make the loupe worth $150 over cutting at the last brown hair, and softer values didn't save the careless player anyway (below).
 
 | Table | Row | Column | Today | Switched on | Where the number waits |
 |---|---|---|---|---|---|
@@ -163,22 +163,65 @@ The director chose to change nothing. These are the measured choices, kept for t
 - **Only a price or the starting cash reaches them,** and neither touches a careful or casual player's money. Both are live tables: Mids at 0.85 today, before the rules go on, would lift the careless player from 65 to 99.
 - **Room for what's planned:** [the cheap buyer's page](../proposals/cheap-buyer-and-offers.md) measured that "Offer less" lifts today's 65 to 92. With no price moved here, all of that room is still there.
 
+## Two findings of the exploit hunt, checked
+
+[The exploit hunt](../research/exploit-hunt.md) found two things by working the plant rules out for one plant. Both are played here over the whole two weeks, 100 runs each, everything on. A careful player who feeds right takes $613 and a casual one $452.
+
+### One capful too many
+
+Three mistakes with the bottle, each made on every plant: two capfuls when the leaves pale ("one for luck"), a capful in the can as well whenever the pot is topped up, and two capfuls on the seedling "to give it a start". Money is for both weeks.
+
+| The values | careful, two when pale | careful, one in the can as well | careful, two on every seedling | casual, two on every seedling |
+|---|---|---|---|---|
+| as they wait: a capful adds 0.4, burn is total at 1.25 | $470 | $486 | every plant dies, evicted at the first rent | the same |
+| a capful adds 0.25 (the hunt's repair) | $613 | $613 | $481 | $262, the first rent paid in 85 of 100 and the second in 56 |
+| a capful adds 0.3 | $610 | $612 | $289, the second rent paid in 78 of 100 | not played |
+| 0.3, and burn is total at 2 | $612 | $613 | $504 | $378 |
+| 0.4, and burn is total at 2 | $510 | $577 | $358 | the first rent paid in 71 of 100, the second in 1 |
+| 0.4, and burn is total at 2.5 | $592 | $596 | $467 | $314, the second rent paid in 99 of 100 |
+| 0.4, and burn is total at 3 | $598 | $601 | $488 | $372 |
+
+- **The finding holds.** With the values that wait, two capfuls on a seedling kill it, and a player who does it to every plant never harvests and is evicted at the first rent in 100 of 100. One for luck costs a careful player nearly a quarter of their money.
+- **The smaller capful isn't enough.** Nothing dies for the careful player, but the casual one who doses seedlings still loses the run nearly half the time. And an extra capful on a grown plant then costs nothing at all, so "a capful in every can" becomes the right way to play and hunger stops being a choice. Two tests that hold the feeding design fail on it: one capful no longer lasts to the peak, and a capful with every can burns nothing.
+- **A gentler burn keeps everybody in the game.** `FeedBurnMax` is the soil food where burn is total, 1.25 today. At 3, with the capful left at 0.4, every mistake costs money and none costs the run: about a fifth for the seedling mistake, $12 to $15 for the others. The price is a fainter warning: with it at 2.5 the leaf tips of a plant fed with every can brown to 0.03 or 0.04, where the design's test asks for 0.05, and it comes off 7% lighter, where the test asks for 10%.
+- **Players who feed right don't notice:** $613 and $452 with a capful anywhere from 0.2 to 0.4, at 3 to 6 capfuls in two weeks, and they never reach burn.
+
+How hard a mistake should hit is a choice about how feeding feels. **The director chose to keep it deadly** (card, 24 December 2026, 00:55 UTC): the values stay as they wait, a capful at 0.4 and burn total at 1.25. That puts it on the bottle's screen, point 7 of the list below.
+
+### Cutting without the loupe
+
+The careful player, quick seeds, by how they decide to cut:
+
+| They cut | Money, both weeks | Bud cut, g | Score |
+|---|---|---|---|
+| with the loupe, at the first look with the resin cloudy | $613 | 58.6 | 69.5 |
+| at the first look with every hair brown | $459 | 39.0 | 68.3 |
+| 9 hours after that look | $604 | 53.0 | 69.6 |
+| 12 hours after | **$622** | 57.9 | 70.1 |
+| 15, 18 or 21 hours after | $503, $503, $500 | 62 | 68 |
+
+- **The finding holds: the hairs are an exact clock.** The hunt worked out that every seed's last hair browns the same number of hours before its peak, 15 for the quick seed and 23 for Maui Wowie. Played over two weeks, a player who has learned "brown, then twelve hours" makes $9 more than the one with the loupe and never needs it.
+- **Fifteen hours gives the most bud, and less money,** only because of the day: the cut lands after bedtime, the buds go up the next morning, and they're dry too late to sell that day. That is point 4 of the list below.
+- **With Maui Wowie** counting 17, 23 or 29 hours takes $516, $512 or $488, against $539 with the loupe. No count tried beats it, but none loses a rent.
+- **The hunt's repair** is a second roll: the last hair browns up to 3 hours early or late, seed by seed. The table shows what 3 hours either way cost a counting player: $18 if they're early, and $119 if it pushes the cut past bedtime. That would make the loupe the sure way. **The director chose it** (card, 24 December 2026, 00:55 UTC): the hairs only hint. It needs a small change to the plant rules and one new table value, and it's a job of its own.
+
 ## What the screens have to get right
 
 Found while teaching the simulated players the new rules. Each one changed a result by more than any table value.
 
-1. **The price is fixed when the buyer knocks.** A player who prices by the bud has to set it before the knock, not at the door. The simulated players set it at the door and lost a third of a week's money to buyers walking away. The page should show the next bag's bud beside the price.
+1. **The price is fixed when the buyer knocks.** A player who prices by the bud has to set it before the knock, not at the door. The simulated players set it at the door and lost a third of a week's money to buyers walking away. The page should show the next bag's bud beside the price. *Note, 24 December 2026: the price is now fixed at your yes to the text, so it has to be set before the yes, and the simulated players now set it there. The numbers on this page haven't been changed for it.*
 2. **Pale leaves have two causes,** hunger and poor health. A player who feeds whenever the plant looks pale overfeeds a sick plant and burns it. The hungry look has to be told apart from the sick one.
 3. **The pot has to last the dark.** A casual player who keeps the closet shut all night lost Maui Wowie to thirst in 30 of 100 runs until they topped the pot up at the last look before the lamp went off. A word from the game at that look would do it.
 4. **Cut in the evening.** Buds cut in the morning are dry too late to sell that day.
 5. **The dial.** A photoperiod seed under a lamp that never goes off makes nothing, and the careless player's dies.
 6. **The lamp has to go up with the plant.** Maui Wowie passes a metre in three days of flowering. The careless player never raises the lamp, the plant grows into it and burns, and that costs them the second rent (above, under the first Maui Wowie sale).
+7. **Never feed a seedling.** Overfeeding stays deadly by the director's choice: two capfuls on a seedling kill it, and one for luck on a grown plant costs nearly a quarter of the money. The bottle has to say how much, and the leaf tips have to show it early.
 
 ## How the simulated players changed
 
 `Tools/balance/CutSweep.cpp` plays the weeks with `Plugins/FeloniousSim/Tests/WeekPlaythroughTests.cpp`. That player learned the second packet, the dial and the closet door, capfuls, cutting by the hairs or the next morning, and the lesson's cut on the night of day 4. All of it is off unless a player is given the habit, so version one's weeks play as before.
 
-One habit changed for everybody who prices by the bud: they now set the price before the knock (point 1 above). That moved today's numbers in [the grower's cut sweep](grower-cut.md): careful $619 to $641, casual $553 to $574.
+One habit changed for everybody who prices by the bud: they now set the price before the knock (point 1 above). That moved today's numbers in [the grower's cut sweep](grower-cut.md): careful $619 to $641, casual $553 to $574. *Note, 24 December 2026: since the price is fixed at the yes, they set it before the yes. That moved the casual player from $574 to $572 and nobody else on today's tables. The tables on this page are from before that.*
 
 ## What this leaves out
 

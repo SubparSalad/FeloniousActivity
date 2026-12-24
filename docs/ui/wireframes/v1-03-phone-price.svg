@@ -41,7 +41,7 @@
 <text x="1172" y="780" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="400" fill="#9299a6" text-anchor="end">$65</text>
 <rect x="748" y="824" width="424" height="70" rx="10" fill="#2a2e35" stroke="#f2b134" stroke-width="4"/>
 <text x="772" y="868.36" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="600" fill="#f3f1ec" text-anchor="start">Set price</text>
-<text x="960.0" y="924" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="middle">Applies to the next knock</text>
+<text x="960.0" y="924" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="400" fill="#9299a6" text-anchor="middle">Counts from your next yes</text>
 <line x1="708" y1="952" x2="1212" y2="952" stroke="#2a2e35" stroke-width="2"/>
 <rect x="732" y="968" width="49" height="34" rx="6" fill="#f3f1ec" stroke="none" stroke-width="2"/>
 <text x="756.5" y="992.14" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#26221c" text-anchor="middle">Esc</text>

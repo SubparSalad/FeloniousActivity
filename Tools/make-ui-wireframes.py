@@ -571,7 +571,7 @@ def phone_price():
         s.text(px + 340, y, price, 26, TEXT, 700, "end")
         s.text(px + pw - 40, y, street, 22, FAINT, anchor="end")
     s.button(px + 40, ty + 206, pw - 80, 70, "Set price", focused=True)
-    s.text(px + pw / 2, ty + 306, "Applies to the next knock", 20, FAINT, anchor="middle")
+    s.text(px + pw / 2, ty + 306, "Counts from your next yes", 20, FAINT, anchor="middle")
     s.line(px, py + ph - 70, px + pw, py + ph - 70, "#2a2e35", 2)
     s.hint(px + 24, py + ph - 54, ["Esc"], "Back", ["B"], 20)
     s.hint(px + 230, py + ph - 54, ["Wheel"], "Change", ["D-pad"], 20)

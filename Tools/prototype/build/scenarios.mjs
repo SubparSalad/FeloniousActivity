@@ -102,8 +102,8 @@ function meetFirst(seed = 7) {
 // Sells the first customer a bag that weighs this share of what it says, at the lowest price.
 function sellOddBag(share) {
   const order = firstOrder();
-  send(`accept ${order.id}`);
   send(`price ${core.rules.price.minCents}`);
+  send(`accept ${order.id}`);
   weigh(order.package, core.rules.packages.find((p) => p.row === order.package).grams * share);
   send('seal');
   until(() => view.door.knocking, 'the knock');
@@ -170,8 +170,8 @@ const scenarios = {
     let seed = 1;
     while (firstOrder(seed).package !== 'Quarter') { seed += 1; check(seed < 40, 'nobody wanted a quarter'); }
     plant();
-    send(`accept ${view.orders[0].id}`);
     send(`price ${core.rules.price.minCents}`);
+    send(`accept ${view.orders[0].id}`);
     weigh('Quarter');
     send('seal');
     until(() => view.door.knocking, 'the knock');
@@ -304,15 +304,19 @@ const scenarios = {
     check(!view.summary.moneyLine.row.includes('Shorted'), 'nobody was shorted');
   },
 
-  'A new price waits for the next knock'() {
+  'The price sticks when you say yes'() {
     const order = firstOrder();
-    send(`accept ${order.id}`);
+    const card = () => view.phone.threads.find((t) => t.contact === order.customer).entries[0].order;
+    const start = card().bagPriceCents;
     send(`price ${core.rules.price.minCents}`); // low enough that they pay without haggling
+    const told = card().bagPriceCents;
+    check(told < start, 'until the yes, the order card follows the phone');
+    send(`accept ${order.id}`);
+    send(`price ${core.rules.price.maxCents}`);
+    same(card().bagPriceCents, told, 'the order card after the yes, with a new price on the phone');
     weigh(order.package);
     send('seal');
     until(() => view.door.knocking, 'the knock');
-    const card = () => view.phone.threads.find((t) => t.contact === order.customer).entries[0].order;
-    const told = card().bagPriceCents;
     send(`price ${core.rules.price.maxCents}`);
     same(card().bagPriceCents, told, 'the order card, with them knocking');
     send('door open');
@@ -320,7 +324,7 @@ const scenarios = {
     const before = view.jar.cents;
     forget();
     send(`offer ${newestBag()}`);
-    same([cues('CallerLeft').map((cue) => cue.how), view.jar.cents - before], [['Sold'], told], 'they pay what they were told');
+    same([cues('CallerLeft').map((cue) => cue.how), view.jar.cents - before], [['Sold'], told], 'they pay what you agreed');
     same(card().bagPriceCents, told, 'the order card afterwards');
   },
 
@@ -328,8 +332,8 @@ const scenarios = {
     let thanked = 0;
     for (let seed = 1; seed <= 16; seed += 1) {
       const order = firstOrder(seed);
-      send(`accept ${order.id}`);
       send(`price ${core.rules.price.minCents}`); // cheap, so nobody haggles
+      send(`accept ${order.id}`);
       weigh(order.package);
       send('seal');
       until(() => view.door.knocking, 'the knock');
@@ -438,8 +442,8 @@ const scenarios = {
     let walks = 0;
     for (let seed = 1; seed <= 12; seed += 1) {
       const order = firstOrder(seed);
-      send(`accept ${order.id}`);
       send(`price ${core.rules.price.maxCents}`);
+      send(`accept ${order.id}`);
       weigh(order.package);
       send('seal');
       until(() => view.door.knocking, 'the knock');
@@ -583,6 +587,23 @@ const scenarios = {
       for (let night = 0; night < 2; night += 1) nextDay();
       check(view.phase === 'awake', `${name}: two days later`);
     }
+  },
+
+  'A yes from before the yes fixed the price gets one at the knock'() {
+    take(core.importSave(readFileSync(new URL('./old-saves/2026-12-23-accepted-no-price.save', import.meta.url), 'utf8')));
+    const order = view.orders.find((o) => o.status === 'Accepted');
+    check(order, 'somebody was said yes to in that save');
+    const card = () => view.phone.threads.flatMap((t) => t.entries).map((e) => e.order).find((o) => o && o.id === order.id).bagPriceCents;
+    send(`price ${core.rules.price.maxCents}`);
+    const dear = card();
+    send(`price ${core.rules.price.minCents}`);
+    const told = card();
+    check(told < dear, 'until the knock, the order card follows the phone');
+    until(() => view.door.knocking, 'the knock');
+    send(`price ${core.rules.price.maxCents}`);
+    same(card(), told, 'the order card once they knock, with a new price on the phone');
+    send('door open');
+    same(view.door.caller.bagPriceCents, told, 'the price at the door');
   },
 
   'The night says "thirsty" about a pot that is dry at bedtime, and only then'() {
