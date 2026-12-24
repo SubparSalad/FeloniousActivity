@@ -12,3 +12,6 @@ Picks made without asking, while researching [ads and visitor counts](../researc
 | 6 | What gets counted | Opened, pressed Play, first harvest, first sale, a day ended, came back another day | Answers "is it being seen" and "do they stay" | Visits only |
 | 7 | Hosting | Cloudflare Pages | Free, and no rule against ads or the theme was found | GitHub Pages, which isn't meant for pages that earn money |
 | 8 | Small ad companies that take anybody | Left out | Pop-ups and scam-like ads would cheapen the game | Adsterra or Monetag, plain banners only |
+| 9 | The words on the game's page | Lead with the door: "Someone's at the door." | It can be posted in more places than a plant, and the browser game has no police yet | Lead with the plant, or with the rent |
+| 10 | How the page says it's for adults | "For adults", with no number | Works in every country | "18 and over", or "21 and over" |
+| 11 | itch.io's adult mark, if a copy goes there | Mark it | itch.io may take an unmarked page off its lists | Leave it off, so everybody can find it |

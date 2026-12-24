@@ -27,6 +27,7 @@ These structs live in the Felonious Sim plugin, so the plugin's components can r
 | --- | --- | --- |
 | `Core/DT_GameRules` | `FGameRulesRow` (and the `EGameWeekday` enum) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h) |
 | `Economy/DT_Customers`, `DT_PackageSizes`, `DT_GradePrices`, `DT_Seeds`, `DT_Bills`, `DT_TrustEvents`, `DT_TrustRules` | `FCustomerRow`, `FPackageSizeRow`, `FGradePriceRow`, `FSeedRow`, `FBillRow`, `FTrustEventRow`, `FTrustRulesRow` (and the `ECustomerProfile` and `EScentFamily` enums) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h) |
+| `Economy/DT_HaggleReasons`, `DT_HaggleRules` | `FHaggleReasonRow`, `FHaggleRulesRow` | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/HaggleRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/HaggleRows.h) |
 
 The selling model reads these columns, and `bash Tools/test-sim.sh` fails if one is missing from its struct or isn't copied into the model:
 
@@ -36,6 +37,44 @@ The selling model reads these columns, and `bash Tools/test-sim.sh` fails if one
 - From version 3, the regulars' memory also reads `DT_Customers`: `StartingTrust`, `ReferralChancePerWeek`, `AsksForCreditChance`, `ReferredBy`; `DT_TrustEvents`: `Version`, `TrustChange`, `WordOfMouth`, `HalfLifeDays`, `OrderLine`, `DoorLine`; and every column of `DT_TrustRules`.
 
 The other columns are imported and wait for the version that uses them.
+
+## Haggling: what each column means
+
+These are the numbers for [the price at the door](../docs/mechanics/16-the-price-at-the-door.md): a customer pushing for a discount, and bags that are thin or fat. The tested rules that read them are in the plugin's `Economy/Haggle.h`. **Nothing in the game calls them yet.** A "push" is a customer asking for less than the price you agreed. A share or a chance runs from 0 to 1, so 0.25 is one time in four.
+
+**`DT_HaggleReasons`**, one row for each reason a customer can give:
+
+- `Where`: where it can be said: `Door`, `Text` or `Either`.
+- `TrueWhen`: what makes it true. `PaydayNear` (payday is close, or they've already bought since the last one), `VisitsAtLeast` (they've come often enough), `BagLooksThin` (only ever a bluff as a push), `LastBagThin` (they remember a thin bag), `WorseBud` (this bud is worse than the last) or `OverRoundTen` (the price is a few dollars over a round ten).
+- `Amount`: how much of that it takes: days before payday, visits, points of harvest score, or dollars. 0 where the reason needs none.
+- `bCanBluff`: whether somebody may say it when it isn't true.
+- `Offer`: `Share` takes `OfferOff` off the price. `RoundTen` offers the round ten under it.
+- `OfferOff`: the share of the price they want off.
+- `WalkPush`: their `WalkAwayChanceAtLimit` is multiplied by this to get the chance they leave if you hold your price.
+- `Weight`: how often this reason is picked against the others that fit.
+
+**`DT_HaggleRules`**, one row, `Demo`:
+
+- `TextShare`: the share of pushes that come by text, right after the yes.
+- `AfterThinBag`: added to the chance of a push while they remember a thin bag.
+- `BluffWalkShare`: how much of the walk-out chance is left when the reason was a bluff.
+- `CaughtWalkPush`: the `WalkPush` when the bag shows it's thin and you hold your price.
+- `MostWalkChance`: the walk-out chance never goes above this.
+- `FairBagGrams`: a bag this close to the ordered weight, on the scale's reading, is a fair bag.
+- `EyeNoticeShare`: a bag short by this share of the order shows at the door.
+- `MostExtraShare`: with more extra than this share of the order, nobody pays for it.
+- `FullGiftShare`: this much extra, given away, earns the whole `FatBagUrge`.
+- `ThinBagUrge`: added to how much they want to buy when they find out about a thin bag. 1 is one order, and it is 0 or less.
+- `FatBagUrge`: the same, after a gift.
+- `KindUrge`: the same, after you give them their price for a reason that was true.
+
+**Five columns of `DT_Customers`**, which belong to `FCustomerRow` with the rest of the customer:
+
+- `DiscountTryChance`: the chance a visit that they push although the price suits them.
+- `BluffShare`: the share of those pushes that are a bluff.
+- `TakesExtraChance`: the chance they pay for the extra in a fat bag.
+- `NoticesAtHomeChance`: the chance they find out at home about a thin bag that didn't show at the door.
+- `bNeverHaggles`: True for a buyer who never pushes and never checks a bag. Their `DiscountTryChance` has to be 0, and an undercover buyer has to be True.
 
 ## Crafting rows: in the FeloniousSim plugin
 

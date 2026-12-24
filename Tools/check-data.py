@@ -435,6 +435,11 @@ TABLES = {
         "FakeBillChance": SHARE,
         "ReferredBy": row_of("DT_Customers"),
         "bIsUndercover": ("bool",),
+        "DiscountTryChance": SHARE,
+        "BluffShare": SHARE,
+        "TakesExtraChance": SHARE,
+        "NoticesAtHomeChance": SHARE,
+        "bNeverHaggles": ("bool",),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_PackageSizes.csv": {
@@ -531,6 +536,34 @@ TABLES = {
         "Version": VERSION,
         "PriceUSD": ("num", 0.01, 1000),
         "MostPerVisit": ("int", 1, 100),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Economy/DT_HaggleReasons.csv": {
+        "Version": VERSION,
+        "Where": ("enum", ["Door", "Text", "Either"]),
+        "TrueWhen": ("enum", ["PaydayNear", "VisitsAtLeast", "BagLooksThin", "LastBagThin", "WorseBud", "OverRoundTen"]),
+        "Amount": ("num", 0, 100),
+        "bCanBluff": ("bool",),
+        "Offer": ("enum", ["Share", "RoundTen"]),
+        "OfferOff": ("num", 0, 0.9),
+        "WalkPush": ("num", 0, 20),
+        "Weight": ("num", 0, 100),
+        "Notes": MAY_BE_BLANK,
+    },
+    "Economy/DT_HaggleRules.csv": {
+        "Version": VERSION,
+        "TextShare": SHARE,
+        "AfterThinBag": SHARE,
+        "BluffWalkShare": SHARE,
+        "CaughtWalkPush": ("num", 0, 20),
+        "MostWalkChance": SHARE,
+        "FairBagGrams": ("num", 0, 5),
+        "EyeNoticeShare": ("num", 0.01, 1),
+        "MostExtraShare": ("num", 0, 5),
+        "FullGiftShare": ("num", 0.01, 5),
+        "ThinBagUrge": ("num", -1, 0),
+        "FatBagUrge": SHARE,
+        "KindUrge": SHARE,
         "Notes": MAY_BE_BLANK,
     },
     "Growing/DT_Equipment.csv": {
@@ -4764,6 +4797,30 @@ def check_pre_rolls(rows_of):
                                           "so it would pay to grow bad buds on purpose. Put less.")
 
 
+def check_haggling(rows_of):
+    """Design rules for pushes for a discount (M16): every push asks for something, and the tables can't contradict themselves."""
+    reasons, customers = rows_of("Economy/DT_HaggleReasons.csv"), rows_of("Economy/DT_Customers.csv")
+    if reasons is not None:
+        for name, row in reasons.items():
+            where = f"Data/Economy/DT_HaggleReasons.csv, row {name}"
+            if row["Offer"] == "Share" and num(row, "OfferOff") <= 0:
+                problem(f"{where}, OfferOff", f"is {row['OfferOff']}, so they'd push for nothing. A Share offer needs more than 0.")
+            if row["TrueWhen"] == "BagLooksThin":
+                for column, wanted in (("bCanBluff", "True"), ("Where", "Door")):
+                    if row[column] != wanted:
+                        problem(f"{where}, {column}", f"is {row[column]}, but a bag that shows it's thin never needs a push, so BagLooksThin "
+                                                      f"is only ever a bluff at the door. Put {wanted}.")
+        if not any(num(row, "Weight") > 0 and row["TrueWhen"] != "BagLooksThin" for row in reasons.values()):
+            problem("Data/Economy/DT_HaggleReasons.csv", "needs a reason with a Weight above 0 that can be true (not BagLooksThin), "
+                                                         "or nobody honest would ever push.")
+    for name, row in (customers or {}).items():
+        where = f"Data/Economy/DT_Customers.csv, row {name}"
+        if row["bNeverHaggles"] == "True" and num(row, "DiscountTryChance") != 0:
+            problem(f"{where}, DiscountTryChance", f"is {row['DiscountTryChance']}, but bNeverHaggles is True. Put 0.")
+        if row["bIsUndercover"] == "True" and row["bNeverHaggles"] != "True":
+            problem(f"{where}, bNeverHaggles", "has to be True for an undercover buyer: never haggling is how the player can tell.")
+
+
 def check_gear(equipment, wear, items, recipes):
     """Gear that wears out, and the home repairs for it: cheaper than new, and sooner to fail. And scales, which drift."""
     if not equipment or wear is None:
@@ -7461,6 +7518,7 @@ def check_rules(tables):
     check_cash(rows_of)
     check_samples(rows_of)
     check_pre_rolls(rows_of)
+    check_haggling(rows_of)
     check_gear(equipment, rows_of("Growing/DT_GearWear.csv"), craft_items, recipes)
     check_built(equipment, recipes)
     check_grow_room(plant_rules, rows_of("Growing/DT_GrowRoomRules.csv"), rows_of("Growing/DT_GrowProblems.csv"),

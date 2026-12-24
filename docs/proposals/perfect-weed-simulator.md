@@ -1,6 +1,6 @@
 # The perfect weed simulator, in one room
 
-> **Strain names changed on 23 December 2026.** This page uses the old ones. Short Notice is now Northern Lights Auto, Quiet Neighbor is Master Kush and Rent Party is Maui Wowie ([why](../research/cannabis-books.md#strains-and-breeding)).
+> **Strain names changed on 23 December 2026.** This page uses the old ones. Short Notice is now Northern Lights Auto, Quiet Neighbor is Afghan Kush and Rent Party is Maui Wowie ([why](../research/cannabis-books.md#strains-and-breeding)).
 
 **Status: decided on 23 December 2026.** You chose all eight must-haves. They are now [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) in the one-room demo build order, built after version one. The specials are still yours to pick, any time. This page stays as the record of why.
 

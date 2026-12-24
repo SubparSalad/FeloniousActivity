@@ -62,6 +62,10 @@ namespace Proto
 			// opens with nothing told. A reader skips tags it doesn't know, so ExtrasVersion stays 1.
 			Told = 31,          // one row name per line said, in the order they were said
 			ToldDay = 32,
+			// Save note: 33 and 34 arrived with the strip's lessons. A save from before has none of them and opens
+			// with nothing taught, so ExtrasVersion stays 2.
+			Lesson = 33,        // one object per lesson
+			OwnBudSeen = 34,
 		};
 
 		void WriteMessage(FFieldWriter& Out, std::uint16_t Tag, const FMessage& Message)
@@ -82,6 +86,10 @@ namespace Proto
 				Field.WriteString(5, Value.Text);
 				Object.WriteObject(6, Field);
 			}
+			if (!Message.About.empty())
+			{
+				Object.WriteString(7, Message.About);
+			}
 			Out.WriteObject(Tag, Object);
 		}
 
@@ -96,6 +104,7 @@ namespace Proto
 				Object.ReadInt32(3, Message.Order);
 				Object.ReadBool(4, Message.bRead);
 				Object.ReadString(5, Message.Said.Row);
+				Object.ReadString(7, Message.About);
 				for (const FFieldReader& Field : Object.ReadObjects(6))
 				{
 					std::string Token;
@@ -326,11 +335,15 @@ namespace Proto
 				Object.WriteFloat(5, Tray.SoldGrams);
 				Object.WriteInt64(6, Tray.Made);
 				Object.WriteBool(7, Tray.bToldLast);
-				for (const std::string& Said : Tray.Heard)
-				{
-					Object.WriteString(8, Said);
-				}
 				Object.WriteBool(9, Tray.bTelling);
+				if (Tray.Cut > 0)
+				{
+					Object.WriteInt64(10, Tray.Cut);
+				}
+			}
+			for (const std::string& Said : Tray.Heard)
+			{
+				Object.WriteString(8, Said);
 			}
 			Extras.WriteObject(EExtra::TrayPlace, Object);
 		}
@@ -377,6 +390,24 @@ namespace Proto
 			Extras.WriteString(EExtra::Told, Row);
 		}
 		Extras.WriteInt32(EExtra::ToldDay, R.ToldDay);
+		if (TellsBuds())
+		{
+			for (const ELesson Lesson : { ELesson::Look, ELesson::Price })
+			{
+				const FLessonMark& Marked = Mark(Lesson);
+				const auto Bag = std::find_if(R.Bags.begin(), R.Bags.end(), [&Marked](const FShelfBag& Any) { return Any.Number == Marked.Bag; });
+				FFieldWriter Object;
+				Object.WriteString(1, LessonName(Lesson));
+				Object.WriteBool(2, Marked.bDone);
+				Object.WriteBool(3, Marked.bUp);
+				Object.WriteBool(4, Marked.bHalfway);
+				Object.WriteInt64(5, Marked.Up);
+				Object.WriteInt64(6, Marked.Shown);
+				Object.WriteInt32(7, Bag == R.Bags.end() ? 0 : static_cast<std::int32_t>(Bag - R.Bags.begin()) + 1); // its place on the table, from 1
+				Extras.WriteObject(EExtra::Lesson, Object);
+			}
+			Extras.WriteBool(EExtra::OwnBudSeen, R.bOwnBudSeen);
+		}
 		Extras.WriteInt32(EExtra::WokeDay, R.Today.WokeDay);
 		Extras.WriteInt32(EExtra::AwayDay, R.AwayDay);
 		Extras.WriteFloat(EExtra::TipBurnBefore, R.Today.TipBurnBefore);
@@ -608,6 +639,7 @@ namespace Proto
 			Object.ReadBool(7, Tray.bToldLast);
 			Tray.Heard = Object.ReadStrings(8);
 			Object.ReadBool(9, Tray.bTelling);
+			Object.ReadInt64(10, Tray.Cut);
 			const SaveSim::FSection* Section = Find(SaveSim::Section::Batch, Tray.Key);
 			if (Section == nullptr || !SaveSim::ReadBatch(*Section, Batch, Problem))
 			{
@@ -659,6 +691,25 @@ namespace Proto
 		}
 		Loaded.Told = Extras.ReadStrings(EExtra::Told);
 		Extras.ReadInt32(EExtra::ToldDay, Loaded.ToldDay);
+		for (const FFieldReader& Object : Extras.ReadObjects(EExtra::Lesson))
+		{
+			std::string Name;
+			Object.ReadString(1, Name);
+			for (const ELesson Lesson : { ELesson::Look, ELesson::Price })
+			{
+				if (Name == LessonName(Lesson))
+				{
+					FLessonMark& Marked = Loaded.Lessons[static_cast<std::size_t>(Lesson)];
+					Object.ReadBool(2, Marked.bDone);
+					Object.ReadBool(3, Marked.bUp);
+					Object.ReadBool(4, Marked.bHalfway);
+					Object.ReadInt64(5, Marked.Up);
+					Object.ReadInt64(6, Marked.Shown);
+					Object.ReadInt32(7, Marked.Bag);
+				}
+			}
+		}
+		Extras.ReadBool(EExtra::OwnBudSeen, Loaded.bOwnBudSeen);
 		static_cast<DaySim::FDay&>(Loaded.Today) = DaySim::FirstDay(Loaded.Economy.Minute); // for a save from before the day was kept
 		Extras.ReadInt32(EExtra::WokeDay, Loaded.Today.WokeDay);
 		Extras.ReadInt32(EExtra::AwayDay, Loaded.AwayDay);

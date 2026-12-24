@@ -46,7 +46,7 @@ You never see either one. From now on `Raided` isn't something heat does: the ca
 
    > Build week 44 of docs/guides/build-weeks, part 1. First a preset for stage 2: a StageTwo row in DT_GameRules, a copy of VersionTwo with CaseRules Stage2, and its row in DT_CreatorRules. Then the case component on BP_GameState, server only, as "The case file in Unreal" in the plugin README says: one FCase per player, filled with BuildCaseData from the five tables in Data/Law, TieLink for the player and 4B, SyncHeat with Heat's LifetimeAdded and AdvanceGameHour once an in-game hour, RecordUndercoverBuy for each sale to a customer with bIsUndercover, section 60 in the save. Send each hour report's news as an event: case opened, went cold, a ruling, a whisper, serve a warrant.
    >
-   > While a case is on, HeatSim's WarningEnding does nothing: the case's own warrant replaces it. At the chain, things in sight no longer end the run by themselves: RecordEvidence PlainView, then Arrest, which files charges only with probable cause. For now an arrest shows the caught card from week 38; week 49 replaces that.
+   > While a case is on, HeatSim's WarningEnding does nothing: the case's own warrant replaces it. At the chain, things in sight no longer end the run by themselves: RecordEvidence PlainView, then Arrest, which holds nobody without probable cause and something to charge. For now an arrest shows the caught card from week 38; week 49 replaces that.
    >
    > For testing, server only: fa.Case prints the strength, the line, each item with its age, and the last ruling with its reason; fa.CaseAdd with UndercoverBuy or PlainView and how many, since everything else reaches the file through fa.HeatEvent; fa.CaseReview runs the morning review now. Show strength and line in the server's WBP_DebugSim. Then tell me what's left.
 
@@ -127,7 +127,7 @@ The whole design is in [the deputy on your street](../../street-deputy.md), with
 | --- | --- |
 | **Below suspicion** (or there's no case) | Walks his route. Says good evening. Looks up at 4B when a light shows, and writes |
 | **At reasonable suspicion** | Follows you for a while if he sees you, twenty steps behind. Stops you once a night at most: *What's in the bag?* |
-| **At probable cause** | Stops you, and it's an arrest |
+| **At probable cause** | Stops you, and it's an arrest if there's something to charge you with |
 
 - **He sees with eyes.** Nearer than about 15 m, in front of him, with nothing in between, and not when you're standing in one of the three dark places.
 - **What's in your hands counts.** Empty hands never do.
@@ -141,7 +141,7 @@ The whole design is in [the deputy on your street](../../street-deputy.md), with
    >
    > Server only, a Can See node: distance, angle, a trace to the head and to the hands, and whether the target stands in a BP_DarkSpot. It looks four times a second, never every frame, and only while a player is outside.
    >
-   > BP_Officer in Heat, a child of BP_HallPerson with its own tree, and tasks for it: Walk Route (BP_PatrolRoute, with its waits, round and round: it never finishes), then Look Up At 4B, Follow, Stop And Talk and Give Up, which each finish when they're done. Follow finishes when he has caught up. He sends his own tree events when what he sees changes: Patrol.Sees.Player, Patrol.Lost.Player, Patrol.Sees.Light. Each time Walk Route starts, he sends again what he sees right then, so nothing is lost while he was looking up. The light he writes down is the LightLeakHour heat that's counted already: he makes it visible, he never adds it twice. A bag in hand at a stop is RecordEvidence PlainView. At probable cause the stop is Arrest. Then tell me what's left, and leave the tree to me.
+   > BP_Officer in Heat, a child of BP_HallPerson with its own tree, and tasks for it: Walk Route (BP_PatrolRoute, with its waits, round and round: it never finishes), then Look Up At 4B, Follow, Stop And Talk and Give Up, which each finish when they're done. Follow finishes when he has caught up. He sends his own tree events when what he sees changes: Patrol.Sees.Player, Patrol.Lost.Player, Patrol.Sees.Light. Each time Walk Route starts, he sends again what he sees right then, so nothing is lost while he was looking up. The light he writes down is the LightLeakHour heat that's counted already: he makes it visible, he never adds it twice. A bag in hand at a stop is RecordEvidence PlainView. At probable cause the stop calls Arrest, which holds nobody it can't charge, so then he says good night. Then tell me what's left, and leave the tree to me.
 
 2. Place three `BP_DarkSpot` boxes over the dark places on your plan. They're invisible trigger boxes, about 3 × 3 × 2 m.
 

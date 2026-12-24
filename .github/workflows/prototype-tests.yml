@@ -18,6 +18,8 @@ on:
       - Tools/build-prototype.sh
       - Tools/test-prototype.sh
       - Tools/package-web.sh
+      - docs/marketing/phone-game-page.md
+      - docs/marketing/phone-page/head.html
       - Tools/prototype/**
       - Tools/playtest/**
       - Tools/balance/*.csv
@@ -42,6 +44,8 @@ env:
     Tools/build-prototype.sh
     Tools/test-prototype.sh
     Tools/package-web.sh
+    docs/marketing/phone-game-page.md
+    docs/marketing/phone-page/head.html
     Tools/prototype/**
     Tools/playtest/**
     Tools/balance/*.csv

@@ -27,13 +27,15 @@ Usage (works in fish and bash):
   python3 Tools/check-unreal.py              everything (needs clang++ 18 or newer)
   python3 Tools/check-unreal.py --rules      parts 1 and 2 only (needs only Python)
   python3 Tools/check-unreal.py --self-test  plant mistakes and make sure each is caught
+  python3 Tools/check-unreal.py --with-self-test  everything and the self-test in one go, which compiles less
 
-Tools/check-repo.sh runs the rules. GitHub runs all three on every push.
+Tools/check-repo.sh runs the rules. GitHub runs all of it on every pull request and on main.
 Only the Python standard library is used.
 """
 
 import argparse
 import bisect
+import functools
 import json
 import os
 import re
@@ -41,7 +43,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -160,7 +162,7 @@ class Source:
         self.first_line = first_line    # where the text starts inside a page such as row-structs.md
         self.code = blank(text, keep_strings=True)
         self.bare = blank(text, keep_strings=False)
-        self.newlines = [at for at, char in enumerate(text) if char == "\n"]
+        self.newlines = [match.start() for match in re.finditer("\n", text)]
         self.includes = [(match.group(1), self.line(match.start()))
                          for match in re.finditer(r'^[ \t]*#[ \t]*include[ \t]+"([^"]+)"', self.code, re.M)]
         self.types = []
@@ -174,6 +176,7 @@ class Source:
         return self.include.rsplit("/", 1)[-1]
 
 
+@functools.lru_cache(maxsize=None)     # the self-test reads the same files once per planted mistake
 def blank(text, keep_strings):
     """The text with comments (and, if asked, the insides of strings) turned into spaces."""
     out = list(text)
@@ -778,6 +781,9 @@ class Compiler:
         self.folder = folder
         self.command, self.version = find_compiler()
         self.library = []
+        self.precompiled = {}   # module name -> CoreMinimal.h compiled ahead with that module's settings
+        self.made = {}          # (module, compiled file's name, shown name) -> the object, for each file that compiled
+        self.kept = {}          # the same from a run over unchanged code, to use instead of compiling again
 
     def ready(self):
         if self.command is None:
@@ -808,26 +814,59 @@ class Compiler:
             if source.include.endswith(".cpp") and checker.modules[source.module].is_relative_to(checker.root / "Plugins"):
                 jobs.append((source.module, checker.root / source.shown, source.shown, {source.shown}))
         jobs = [job for job in jobs if only is None or job[3] & only]
+        keys = [(job[0], job[1].name, job[2]) for job in jobs]
+        new = {key: job for key, job in zip(keys, jobs) if key not in self.kept}
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
-            objects = list(pool.map(self.compile, jobs))
+            # Worth it only for a module with more than a couple of files to compile.
+            list(pool.map(self.precompile, [module for module, files in Counter(key[0] for key in new).items() if files > 2]))
+            compiled = dict(zip(new, pool.map(self.compile, new.values())))
+        objects = [self.kept[key] if key in self.kept else compiled[key] for key in keys]
+        self.made = {key: each for key, each in zip(keys, objects) if each}
         if only is None and all(objects):
             built = [(job[0], each) for job, each in zip(jobs, objects) if job[0] in checker.modules]
             self.check_written([each for _, each in built])
             self.check_shared(built)
         return len(jobs)
 
-    def compile(self, job):
-        module, path, shown, _ = job
+    def arguments(self, module):
+        """The compiler and its settings for one module's files."""
         root = self.checker.root
-        made = self.folder / "Objects" / module / f"{path.stem}-{abs(hash(str(path)))}.o"
-        made.parent.mkdir(parents=True, exist_ok=True)
         includes = ["-I", str(self.folder / "Generated" / module), "-isystem", str(root / "Tools/unreal-stubs")]
         for name, folder in self.checker.modules.items():
             includes += ["-I", str(folder / "Public"), *(["-I", str(folder / "Private")] if name == module else []), "-I", str(self.folder / "Generated" / name)]
         includes += ["-I", str(self.folder / "Pasted")]
         exports = [f"-D{name.upper()}_API=__attribute__((visibility(\"default\")))" for name in {*self.checker.modules, "FeloniousActivity"}]
-        result = subprocess.run([self.command, *FLAGS, *self.library, *exports, "-include", "CoreMinimal.h", *includes, "-c", str(path), "-o", str(made)],
-                                capture_output=True, text=True, cwd=root)
+        return [self.command, *FLAGS, *self.library, *exports, *includes]
+
+    def precompile(self, module):
+        """Compiles CoreMinimal.h, which every file is made to start with, once instead of once per file.
+        Nothing else may go in: a header that a file didn't include itself would hide that its #include is missing."""
+        folder = self.folder / "Precompiled"
+        folder.mkdir(parents=True, exist_ok=True)
+        empty, made = folder / f"{module}.h", folder / f"{module}.pch"
+        empty.write_text("", encoding="utf-8")
+        command = [*self.arguments(module), "-include", "CoreMinimal.h", "-x", "c++-header", str(empty), "-o", str(made)]
+        # If it fails, each file reads CoreMinimal.h itself and reports what is wrong there.
+        if subprocess.run(command, capture_output=True, cwd=self.checker.root).returncode == 0:
+            self.precompiled[module] = made
+
+    def compile(self, job):
+        module, path, shown, _ = job
+        root = self.checker.root
+        made = self.folder / "Objects" / module / f"{path.stem}-{abs(hash(str(path)))}.o"
+        made.parent.mkdir(parents=True, exist_ok=True)
+
+        def clang(*first):
+            return subprocess.run([*self.arguments(module), *first, "-c", str(path), "-o", str(made)], capture_output=True, text=True, cwd=root)
+
+        ahead = self.precompiled.get(module)
+        result = clang("-include-pch", str(ahead)) if ahead else None
+        if result is None or result.returncode != 0:
+            # The precompiled header is only there for speed. Whatever fails with it is compiled again the plain way, and
+            # that is what gets reported: clang 18 with a newer libc++ calls good code wrong when the header is precompiled.
+            result = clang("-include", "CoreMinimal.h")
+            if ahead and result.returncode == 0:
+                self.precompiled.pop(module, None)
         if result.returncode == 0:
             return made
         text = result.stderr.replace(str(root) + "/", "").replace(str(self.folder / "Pasted") + "/", "Data/row-structs.md, ")
@@ -843,13 +882,13 @@ class Compiler:
         if not nm:
             return
         wanted, there = defaultdict(set), set()
-        for each in objects:
-            listing = subprocess.run([nm, "-C", str(each)], capture_output=True, text=True).stdout
-            for kind, name in re.findall(r"^(?:[0-9a-f]+)?\s+([A-Za-z]) (.+)$", listing, re.M):
-                if kind == "U":
-                    wanted[name].add(each.name.rsplit("-", 1)[0])
-                else:
-                    there.add(name)
+        # One nm for every object: starting it once per file took far longer than the reading. -A puts the file on each line.
+        listing = subprocess.run([nm, "-C", "-A", *map(str, objects)], capture_output=True, text=True).stdout
+        for path, kind, name in re.findall(r"^(.+?\.o):(?: ?[0-9a-f]+)?\s+([A-Za-z]) (.+)$", listing, re.M):
+            if kind == "U":
+                wanted[name].add(Path(path).name.rsplit("-", 1)[0])
+            else:
+                there.add(name)
         ours = {found.name for source in self.checker.headers for found in source.types}
         for source in [*self.checker.headers, *self.checker.others]:
             ours |= set(re.findall(r"\bnamespace\s+(\w+)\s*\{", source.bare))
@@ -933,29 +972,44 @@ PLANTED = [
 ]
 
 
-def self_test():
-    """Copies the code, breaks one thing in each copy, and makes sure every one is reported."""
-    with tempfile.TemporaryDirectory() as folder:
-        def plant(numbered):
-            number, (what, name, old, new, expected) = numbered
-            copy = Path(folder) / f"copy{number}"
+def self_test(kept=None):
+    """Copies the code, breaks one thing in each copy, and makes sure every one is reported.
+    kept: the objects of the code as it is, when it was compiled just before."""
+    with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+        def copy_code(to):
+            copy = Path(folder) / to
             for part in ["Plugins/FeloniousSim/Source", "Tools/unreal-stubs"]:
                 shutil.copytree(ROOT / part, copy / part)
             shutil.copy(ROOT / "Plugins/FeloniousSim/FeloniousSim.uplugin", copy / "Plugins/FeloniousSim/FeloniousSim.uplugin")
+            return copy
+
+        # The two plants that only show when the whole program is put together each change one .cpp. No file includes a .cpp,
+        # so every other object is the same as without the mistake: compile the code as it is once, and hand them the rest.
+        if kept is None:
+            unchanged = pool.submit(lambda: check(copy_code("unchanged"), Path(folder) / "unchanged-work")[1]).result
+        else:
+            unchanged = lambda: kept
+
+        def plant(numbered):
+            number, (what, name, old, new, expected) = numbered
+            copy = copy_code(f"copy{number}")
             name = name if name.startswith("Plugins/") else f"{SIM}/{name}"
             path = copy / name
             text = path.read_text(encoding="utf-8")
             if old not in text:
                 return f"Planting \"{what}\" needs this text in {name}, which has changed: {old.strip()[:70]}"
             path.write_text(text.replace(old, new, 1), encoding="utf-8")
-            only = None if expected in (NEVER_WRITTEN, KEPT_PRIVATE) else {name}
-            problems = check(copy, Path(folder) / f"work{number}", only)
+            only, rest = {name}, None
+            if expected in (NEVER_WRITTEN, KEPT_PRIVATE):
+                only = None
+                if name.endswith(".cpp"):
+                    rest = {key: each for key, each in unchanged().items() if key[2] != name}
+            problems = check(copy, Path(folder) / f"work{number}", only, rest)[0]
             if any(expected in problem for problem in problems):
                 return None
             return f"Not caught: {what} ({name}). It should have said: {expected}"
 
-        with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
-            missed = [each for each in pool.map(plant, enumerate(PLANTED)) if each]
+        missed = [each for each in pool.map(plant, enumerate(PLANTED)) if each]
     for each in missed:
         print(f"  ✗ {each}")
     if missed:
@@ -965,22 +1019,25 @@ def self_test():
     return 0
 
 
-def check(root, work, only=None):
-    """The rules first; the compiler only when they pass, because it would repeat them in worse words."""
+def check(root, work, only=None, kept=None):
+    """The rules first; the compiler only when they pass, because it would repeat them in worse words.
+    Returns the problems and the objects the compiler made (kept: ones to use as they are)."""
     checker = Checker(root)
     checker.read()
     checker.check_rules()
-    if not checker.problems:
-        compiler = Compiler(checker, work)
-        if compiler.ready():
-            compiler.run(only)
-    return checker.problems
+    compiler = Compiler(checker, work)
+    compiler.kept = kept or {}
+    if not checker.problems and compiler.ready():
+        compiler.run(only)
+    return checker.problems, compiler.made
 
 
 def main():
     parser = argparse.ArgumentParser(description="Checks the Unreal-facing C++ without Unreal.")
-    parser.add_argument("--rules", action="store_true", help="only the header tool's rules, which need no compiler")
-    parser.add_argument("--self-test", action="store_true", help="plant mistakes and make sure each is caught")
+    what = parser.add_mutually_exclusive_group()
+    what.add_argument("--rules", action="store_true", help="only the header tool's rules, which need no compiler")
+    what.add_argument("--self-test", action="store_true", help="plant mistakes and make sure each is caught")
+    what.add_argument("--with-self-test", action="store_true", help="everything, then the self-test, which reuses what was just compiled")
     options = parser.parse_args()
     if options.self_test:
         if find_compiler()[0] is None:
@@ -993,8 +1050,8 @@ def main():
     checker.check_rules()
     types = sum(len(source.types) for source in [*checker.headers, *checker.pasted])
     done = f"{types} Unreal types in {len(checker.headers) + len(checker.pasted)} headers follow the header tool's rules"
-    if not options.rules and not checker.problems:
-        with tempfile.TemporaryDirectory() as work:
+    with tempfile.TemporaryDirectory() as work:
+        if not options.rules and not checker.problems:
             compiler = Compiler(checker, Path(work))
             if not compiler.ready():
                 print("  ✗ No clang++ 18 or newer found. Install it (on CachyOS: sudo pacman -S clang) or use --rules.")
@@ -1002,13 +1059,14 @@ def main():
             print(f"Compiling with {compiler.version}{'' if compiler.library else ' (without libc++, so a little less like Unreal)'}...")
             count = compiler.run()
             done += f", and {count} files compile against the stand-in headers"
-    if checker.problems:
-        for each in checker.problems:
-            print(f"  ✗ {each}")
-        print(f"\nFound {len(checker.problems)} problem(s) that could stop Unreal's build.")
-        return 1
-    print(f"  ✓ Unreal code: {done}.")
-    return 0
+        if checker.problems:
+            for each in checker.problems:
+                print(f"  ✗ {each}")
+            print(f"\nFound {len(checker.problems)} problem(s) that could stop Unreal's build.")
+            return 1
+        print(f"  ✓ Unreal code: {done}.")
+        # The objects are still there, so the self-test needn't compile the code as it is a second time.
+        return self_test(compiler.made) if options.with_self_test else 0
 
 
 if __name__ == "__main__":
