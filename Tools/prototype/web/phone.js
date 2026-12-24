@@ -5,7 +5,7 @@
 
 import { labelTape } from './bud.js';
 import { setHtml } from './dom.js';
-import { canFill } from './goals.js';
+import { canFill, nextGoal } from './goals.js';
 import { ORDER_STATUS, capital, escapeHtml, reasonText, sizeText } from './words.js';
 
 const DOUBLE_TAP_MS = 400;    // a second tap this soon after a text opens wasn't meant for its buttons
@@ -29,12 +29,19 @@ export function createPhone(game) {
   let ui = null;
   let openedAt = 0;       // when the text on the page came up
   let wanted = '';        // the page to come up on, when something else sent you here
+  let keyboard = false;   // the last thing used was a keyboard, not a finger or a mouse
+  document.addEventListener('keydown', () => { keyboard = true; }, true);
+  document.addEventListener('pointerdown', () => { keyboard = false; }, true);
 
   const nameOf = (row) => {
     const found = ui.rules.contacts.find((c) => c.row === row);
     return found ? found.contactName || found.displayName : row;
   };
   const threadOf = (row) => ui.view.phone.threads.find((t) => t.contact === row);
+
+  // Nobody has written yet: say so, and what to do meanwhile (the goal strip's own line, which
+  // the phone covers).
+  const noTexts = () => `<p class="dim no-texts">No texts yet<br><span class="small">${escapeHtml(nextGoal(ui).text)}</span></p>`;
 
   // Under a text about a bag: the label of the jar or the harvest it was filled from.
   function labelOf(key) {
@@ -74,7 +81,7 @@ export function createPhone(game) {
       // The clock is filled in after: drawing the page again every minute would take the
       // button from under a mouse that is pressing it.
       return `<p class="phone-clock" data-at="clock"></p>
-        ${last ? `<button class="notice" data-act="thread" data-contact="${escapeHtml(newest.contact)}"><strong>${escapeHtml(nameOf(newest.contact))}</strong><span>${escapeHtml(ui.core.text(last.line))}</span></button>` : '<p class="dim no-texts">No texts yet</p>'}
+        ${last ? `<button class="notice" data-act="thread" data-contact="${escapeHtml(newest.contact)}"><strong>${escapeHtml(nameOf(newest.contact))}</strong><span>${escapeHtml(ui.core.text(last.line))}</span></button>` : noTexts()}
         <div class="apps">
           <button class="app texts" data-act="texts"><span>Texts</span>${phone.unread ? `<b>${phone.unread}</b>` : ''}</button>
           <button class="app price" data-act="price"><span>Price</span></button>
@@ -82,7 +89,7 @@ export function createPhone(game) {
     },
     texts() {
       const { threads } = ui.view.phone;
-      if (!threads.length) return '<p class="dim no-texts">No texts yet</p>';
+      if (!threads.length) return noTexts();
       return threads.map((t) => {
         const last = t.entries[t.entries.length - 1];
         return `<button class="notice" data-act="thread" data-contact="${escapeHtml(t.contact)}"><strong>${escapeHtml(nameOf(t.contact))}${t.unread ? ` <b class="badge">${t.unread}</b>` : ''}</strong><span>${escapeHtml(ui.core.text(last.line))}</span></button>`;
@@ -145,6 +152,21 @@ export function createPhone(game) {
     if (changed && scroll) at('page').scrollTop = at('page').scrollHeight;
   }
 
+  // Somebody on a keyboard always has a button under Enter. Picking the phone up takes the keyboard
+  // off whatever it covers. After that it is taken only when nothing has it: the button it was on
+  // went away with its page. (The game's own choice on opening can be a button that is hidden.)
+  function keepKeyboard(pickedUp = false) {
+    if (!keyboard || !root.isConnected) return;
+    const on = document.activeElement;
+    const usable = (button) => button.getClientRects().length > 0 && !button.disabled;
+    const elsewhere = on && on !== document.body && !(root.contains(on) && !usable(on));
+    if (elsewhere && !pickedUp) return;
+    // An order to answer, then a text to open, then the next unread one, then putting it down.
+    const best = ['[data-at="page"] .btn.primary', '[data-at="page"] .notice', '.next-text', '[data-act="down"]']
+      .map((selector) => root.querySelector(selector)).find((button) => button && usable(button));
+    if (best) best.focus({ preventScroll: true });
+  }
+
   function openThread(row) {
     contact = row;
     page = 'thread';
@@ -189,7 +211,7 @@ export function createPhone(game) {
     if (act === 'back') { page = page === 'thread' ? 'texts' : 'home'; draft = null; }
     if (act === 'texts') page = 'texts';
     if (act === 'price') { page = 'price'; draft = null; game.send('saw prices'); }
-    if (act === 'thread' || act === 'next') { openThread(button.dataset.contact); return; }
+    if (act === 'thread' || act === 'next') { openThread(button.dataset.contact); keepKeyboard(); return; }
     if (act === 'less') draft = Math.max(minCents, draft - step);
     if (act === 'more') draft = Math.min(maxCents, draft + step);
     if (act === 'set') { game.send(`price ${draft}`); draft = null; }
@@ -199,6 +221,7 @@ export function createPhone(game) {
     }
     if (act === 'decline') game.send(`decline ${button.dataset.id}`);
     draw(act === 'accept' || act === 'decline');
+    keepKeyboard();
   });
 
   return {
@@ -210,16 +233,15 @@ export function createPhone(game) {
     opened(next) {
       ui = next;
       draft = null;
+      const unread = ui.view.phone.threads.find((t) => t.unread);
       if (wanted) {
         page = wanted;
         wanted = '';
         draw();
         if (page === 'price') game.send('saw prices');
-        return;
-      }
-      const unread = ui.view.phone.threads.find((t) => t.unread);
-      if (unread) openThread(unread.contact);
+      } else if (unread) openThread(unread.contact);
       else { page = 'home'; draw(); }
+      keepKeyboard(true);
     },
     // Put down, it is on its home page again. Left on somebody's texts, it would mark their next
     // one as read on the way back into your hand, before it has picked what to open.

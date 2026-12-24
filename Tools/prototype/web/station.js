@@ -5,7 +5,7 @@
 
 import * as art from './art.js';
 import { painter, setHtml, wireHold, wireRepeat } from './dom.js';
-import { waysToFill } from './goals.js';
+import { nextGoal, waysToFill } from './goals.js';
 import { bagPiles } from './table.js';
 import { capital, escapeHtml, reasonText, sizeText } from './words.js';
 
@@ -62,11 +62,12 @@ export function createStation(game) {
     setHtml(at('sizes'), rules.packages.map((p) => `<button data-act="size" data-row="${p.row}" aria-pressed="${p.row === scale.size}">${sizeText(p.grams)}</button>`).join(''));
     setHtml(at('grabs'), GRABS.map(([row, name]) => `<button data-act="grab" data-row="${row}" aria-pressed="${row === grab}">${name}</button>`).join(''));
     const orders = view.orders.filter((o) => o.status !== 'Texted');
+    const nameOf = (row) => rules.contacts.find((c) => c.row === row)?.displayName || row;
+    const texted = view.orders.find((o) => o.status === 'Texted');
     setHtml(at('orders'), orders.length ? `<span class="dim">To fill:</span> ${orders.map((o) => {
       const size = rules.packages.find((p) => p.row === o.package);
-      const who = rules.contacts.find((c) => c.row === o.customer);
-      return `<span class="nowrap">${escapeHtml(who ? who.displayName : o.customer)}, ${escapeHtml(size.displayName)}, ${core.clockText(o.visitMinute)}</span>`;
-    }).join('<br>')}` : '<span class="dim">No orders to fill</span>');
+      return `<span class="nowrap">${escapeHtml(nameOf(o.customer))}, ${escapeHtml(size.displayName)}, ${core.clockText(o.visitMinute)}</span>`;
+    }).join('<br>')}` : `<span class="dim">No orders to fill. ${texted ? `Answer ${escapeHtml(nameOf(texted.customer))}'s text on your phone` : 'Watch your phone for a text'}</span>`);
     // Two harvests of the same product are told apart by a number, oldest first.
     const trayName = (t) => {
       const alike = trays.filter((other) => other.kind === t.kind && other.product === t.product);
@@ -74,7 +75,16 @@ export function createStation(game) {
     };
     // An emptied tray drops out of the row, unless it is the one being weighed from.
     const tabs = trays.filter((t) => t.grams > 0 || t.key === scale.tray);
-    setHtml(at('trays'), tabs.length > 1 ? tabs.map((t) => `<button data-act="tray" data-row="${t.key}" aria-pressed="${t.key === scale.tray}">${escapeHtml(trayName(t))}</button>`).join('') : '');
+    const buttons = tabs.length > 1 ? tabs.map((t) => `<button data-act="tray" data-row="${t.key}" aria-pressed="${t.key === scale.tray}">${escapeHtml(trayName(t))}</button>`).join('') : '';
+    // An empty tray says what comes next: what is on the pan, another tray, or the goal strip's
+    // line, which the scale covers.
+    let words = '';
+    if (!tray || tray.grams <= 0) {
+      const next = scale.reading > 0 ? 'Seal the pan, or take it back'
+        : trays.some((t) => t.grams > 0) ? 'Pick another tray below' : nextGoal(ui).text;
+      words = `<p class="dim small center" style="width: 100%; margin: 0 0 4px">Nothing left on the tray. ${escapeHtml(next)}</p>`;
+    }
+    setHtml(at('trays'), words + buttons);
 
     paint(root, 'tray', [tray && tray.key, tray && Math.ceil(tray.grams * 2)], () => (tray
       ? `<g transform="translate(180 356)">${tray.kind === 'stash' ? `<g transform="translate(-134 -14) scale(1.35)">${art.jar(0)}</g>` : ''}<g transform="translate(${tray.kind === 'stash' ? 28 : 0} 0) scale(1.85)">${art.tray(tray.grams, Number(tray.key.replace(/\D/g, '')) || 3)}</g></g>` : ''));
