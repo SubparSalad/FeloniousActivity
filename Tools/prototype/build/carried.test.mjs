@@ -11,6 +11,9 @@
 // PC game's own kept save PhoneVersion1, the third written by its RegularsSave.cpp), a plant in a
 // pot and buds in a tray this page doesn't have, a kind no game knows, and an empty one.
 //
+// Two kinds of section are never carried, and the test ends on them: a newer version of a section
+// the game knows, and a kind from 1000 to 1999 that it doesn't know. Either stops the save opening.
+//
 // Usage: node carried.test.mjs <built web folder>
 
 import { readFileSync } from 'node:fs';
@@ -30,6 +33,7 @@ const BATCH = 11;
 const CLOCK = 2;
 const REGULARS = 33;
 const NOBODYS = 777; // the PC game's tests use it as a kind no game knows, and the plan never hands it out
+const MUST_KNOW = 1777; // the same, among the kinds an older game must not play past (1000 to 1999)
 const RUNS = { GrowersCut: text('./old-saves/2026-12-24-growers-cut.save'), Phone: text('./old-saves/2026-12-24-phone-pace.save') };
 const pc = read(text('./carried/pc-sections.save')).sections;
 same(pc.map((section) => section.kind), [DAY, PHONE, REGULARS], 'the PC game\'s sections in carried/pc-sections.save');
@@ -126,6 +130,13 @@ for (const file of ['sim.mjs', 'sim-js.mjs']) {
     const newer = write({ ...save, sections: [...save.sections, { ...pc[0], version: 99 }] });
     const refused = (await game(file)).send(`resume ${newer}`);
     check(!refused.ok && refused.why === 'NewerSave', when(`a newer version of a section the game knows is refused (${refused.why})`));
+
+    // And so is a section that says "don't play past me": a kind from 1000 to 1999 that no game knows.
+    // Just outside those numbers it is carried like any other.
+    for (const [kind, opens] of [[999, true], [1000, false], [MUST_KNOW, false], [1999, false], [2000, true]]) {
+      const reply = (await game(file)).send(`resume ${write({ ...save, sections: [...save.sections, { kind, key: '', version: 1, bytes: Buffer.from('nobody reads this', 'latin1') }] })}`);
+      check(reply.ok === opens && (opens || reply.why === 'NewerSave'), when(`a save with an unknown section ${kind} ${opens ? 'opens' : 'is refused'} (${reply.why})`));
+    }
     checked += 1;
   }
 }
