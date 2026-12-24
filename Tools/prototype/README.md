@@ -47,7 +47,7 @@ Those times are the browser game's own. It plays its week at a phone's pace, so 
 
 - **To switch it off:** **Settings, Controls, Phone pace.** It counts from your next new run. A run keeps the pace it started with, so **Continue** goes on as it was, and so does a run from before there was a phone pace.
 - **Where the numbers are:** the `Phone` row of `Data/Core/DT_GameRules.csv`, beside `GrowersCut`, the rules a new run plays by with the switch off. Only three columns may differ between the two: `RealMinutesPerGameDay`, `DoorWaitMinutes` and `FirstVisitHoursAfterText`. `python3 Tools/check-data.py` stops if any other does.
-- **To test the week at the PC demo's pace**, switch Phone pace off first. The pause screen and the playtest report say so when a run is at phone pace.
+- **To test the week at the PC demo's pace**, switch Phone pace off first. The pause screen and the report under For testers say so when a run is at phone pace.
 
 Why these numbers, what was measured and what to watch for when you play: [the phone's pace](../../docs/browser/mobile-game.md#the-phones-pace).
 
@@ -101,7 +101,7 @@ A line in the core says whose it is (`as 2 pour 250`); `build/seats.test.mjs` ha
 
 ## Try a different number
 
-**On the page, right away.** **Sandbox** on the title screen has a slider each for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. The small mark on a slider is the game's own number, at the pace Settings is on: the day's mark sits at 12 minutes with Phone pace on and at 15 with it off. A run you start there plays by yours for as long as it lasts, and the pause screen and the playtest report say what was changed. Nothing in the project changes.
+**On the page, right away.** The Sandbox is under **Settings, About, For testers, Open the Sandbox**. It has a slider each for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. The small mark on a slider is the game's own number, at the pace Settings is on: the day's mark sits at 12 minutes with Phone pace on and at 15 with it off. A run you start there plays by yours for as long as it lasts, and the pause screen and the report under For testers say what was changed. Nothing in the project changes.
 
 **To keep one,** press **Copy my numbers** and paste it to Claude, or change it yourself:
 
@@ -139,7 +139,7 @@ bash Tools/package-web.sh
 
 ## Let somebody else play
 
-Each sitting writes the same [session log](../../docs/playtest/session-log.md) the game will write from build week 9 on. **Pause, Playtest report** turns it into the page of facts that `bash Tools/replay-session.sh` makes from a real playtest, ready to copy: how long each first step took, how the plant was kept, the bags, the haggling and the time with nothing in it. **Step through it**, on the same screen, goes through a run [one moment at a time](../../docs/playtest/step-through.md), and **Copy the log** takes a run to the PC. The log holds no names and nothing anybody typed, and it stays on that phone until somebody copies it. The [playtest kit](../../docs/playtest/README.md) has the words to say and what to look for.
+Each sitting writes the same [session log](../../docs/playtest/session-log.md) the game will write from build week 9 on. **Settings, About, For testers** (Settings is on the title and pause screens) turns it into the page of facts that `bash Tools/replay-session.sh` makes from a real playtest, ready to copy: how long each first step took, how the plant was kept, the bags, the haggling and the time with nothing in it. **Step through it**, on the same screen, goes through a run [one moment at a time](../../docs/playtest/step-through.md), and **Copy the log** takes a run to the PC. The log holds no names and nothing anybody typed, and it stays on that phone until somebody copies it. The [playtest kit](../../docs/playtest/README.md) has the words to say and what to look for.
 
 ## How it differs from the planned 3D game
 
