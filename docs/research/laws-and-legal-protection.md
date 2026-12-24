@@ -176,7 +176,7 @@ The new US state laws about ages in app stores are written for app stores and th
 
 ### Words for Settings, About, once the counter is on
 
-The counter is built and switched off ([`count.js`](../../Tools/prototype/web/count.js)). These are the words for the game itself, shown only while it's on. Each line is there because a rule asks for it.
+The counter is built and switched off ([`count.js`](../../Tools/prototype/web/count.js)). These are the words the game's own were written from, shown only while it's on. The ones in the game are in [`privacy.js`](../../Tools/prototype/web/privacy.js): each sentence was checked against what the code does, and a few changed. Each line is there because a rule asks for it.
 
 | Line in the game | Why it's there |
 | --- | --- |

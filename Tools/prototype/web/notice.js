@@ -1,5 +1,5 @@
 // The game's small print: who it is for, and what it is not. The words are in one place, so
-// the title screen, the About page and the age question (when it is built, in cover.js) all
+// the title screen, the About page and the age question (age.js) all
 // say the same thing. The notice for the whole project is DISCLAIMER.md at the top of the
 // repository. Why it says what it says: docs/research/laws-and-legal-protection.md.
 
