@@ -12,9 +12,9 @@ Now the newest press calls off the wait that was left over from the slide before
 ## What was broken
 
 ```diff
-@@ Tools/prototype/web/room.js, goTo @@
+@@ room.js @@
   const calm = document.documentElement.classList.contains('calm');
-  host.scrollTo({ left: part.section.offsetLeft, behavior: instant || calm ? 'auto' : 'smooth' });
+! host.scrollTo({ left: part.section.offsetLeft, behavior: instant || calm ? 'auto' : 'smooth' });
   setSpot(id);
 ```
 
@@ -23,7 +23,7 @@ While the room slides, the page keeps setting a timer of 90 thousandths of a sec
 ## What fixed it
 
 ```diff
-@@ Tools/prototype/web/room.js, goTo @@
+@@ room.js @@
   const calm = document.documentElement.classList.contains('calm');
 + // The wait that follows the last movement (below) may still be running. This press is newer.
 + clearTimeout(scrollTimer);
