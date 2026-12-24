@@ -12,6 +12,6 @@
 
 ## How long they stand there
 
-**Picked:** as long as their line takes to say, about 4 to 7 seconds, even with somebody else waiting.
+**Picked:** as long as their line takes to say, about 4 to 7 seconds. With somebody else already waiting they go at once, so the buttons never act on a person you can't see.
 
 **The other option:** a fixed two seconds, with the line still up after they have gone.
