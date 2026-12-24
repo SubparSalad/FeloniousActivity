@@ -55,7 +55,7 @@ namespace
 		{
 			if (!Bag.bSold)
 			{
-				Shelf.Bags.push_back({ SaveSim::FirstProductSaveKey, "Baggies_100", Bag.Bag });
+				Shelf.Bags.push_back({ Bag.ProductKey, "Baggies_100", Bag.Bag });
 			}
 		}
 		Out["Bags:Shelf"] = Hex(SaveSim::WriteBags(Shelf));

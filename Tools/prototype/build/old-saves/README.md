@@ -13,5 +13,6 @@ A player's run lives in their own browser, so a new page has to open what an old
 | `2026-12-24-before-haggle-values.save` | Day 1, 9 p.m., a new run by today's rules, from before haggling was saved: Lenny has made a counter-offer on a quarter and waits for an answer |
 | `2026-12-24-growers-cut.save` | Day 7, 9 p.m., a run by the grower's cut rules, from before the page carried along what it doesn't read: four bags sold, buds in two trays, a quarter on the shelf, a second plant flowering, the rent due today, and Lenny is haggling over the quarter |
 | `2026-12-24-phone-pace.save` | Day 5, 9 p.m., the same page at a phone's pace: nothing sold yet, buds in two trays, a quarter and two eighths on the shelf, a second plant growing, and Nadia is haggling over an eighth |
+| `2026-12-24-second-packet.save` | Day 8, 7 a.m., a run that has taken the second packet in: one Maui Wowie seed in the pot and one left, the lamp's timer, a starter seed, and starter buds in three trays |
 
 Add one when a change alters what a save holds or what it means, made with the page from before the change. Never edit or remove one. To see what one holds, section by section: `node Tools/prototype/build/save-sections.mjs <file>`.
