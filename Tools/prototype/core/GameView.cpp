@@ -165,7 +165,7 @@ namespace Proto
 		}
 
 		{
-			const float Gap = R.LampCm - PlantHeight();
+			const float Gap = std::max(0.f, R.LampCm - PlantHeight()); // a plant that grew into the lamp touches it
 			FJson Json;
 			Json.Object().Fixed("heightCm", R.LampCm, 1).Fixed("gapCm", Gap, 1).Fixed("intensity", LightNow().Intensity, LookPlaces);
 			Json.Bool("harsh", Gap < W.Lamp.BurnDistanceCm).Bool("on", LampIsOn());
