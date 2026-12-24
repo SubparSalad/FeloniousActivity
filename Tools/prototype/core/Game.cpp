@@ -2,11 +2,14 @@
 
 #include "Game.h"
 
+#include "Economy/OfferLess.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <limits>
+#include <numeric>
 
 namespace Proto
 {
@@ -146,6 +149,9 @@ namespace Proto
 			case ELine::RentReminder: return "RentReminder";
 			case ELine::RentTaken: return "RentTaken";
 			case ELine::NoAnswer: return "NoAnswer";
+			case ELine::OfferTakes: return "OfferTakes";
+			case ELine::OfferWaits: return "OfferWaits";
+			case ELine::NoExtra: return "NoExtra";
 			default: return ""; // the rest belong to later versions, or to the ending
 			}
 		}
@@ -1072,6 +1078,19 @@ namespace Proto
 			DaySim::ThreadRead(R.Phone, Unread());
 			Saved();
 		}
+		else if (Verb == "reply") // your answer to a push by text: "reply <order> hold|middle|theirs"
+		{
+			const std::string How = WordAt(Words, 2);
+			std::int64_t Id = 0;
+			const EconomySim::FOrder* Order = ReadWhole(WordAt(Words, 1), Id) && Id > 0 && Id < 1000000000 ? EconomySim::FindOrder(R.Economy, static_cast<int>(Id)) : nullptr;
+			if (Order == nullptr || Order->Status != EconomySim::EOrderStatus::PushedByText || (How != "hold" && How != "middle" && How != "theirs"))
+			{
+				Refuse("NoSuchOrder");
+				return true;
+			}
+			AnswerText(Order->Id, How == "hold" ? EconomySim::EHaggleAnswer::Hold
+				: How == "middle" ? EconomySim::EHaggleAnswer::MeetInMiddle : EconomySim::EHaggleAnswer::LetThemHaveIt);
+		}
 		else if (Verb == "accept" || Verb == "decline")
 		{
 			const bool bAccept = Verb == "accept";
@@ -1098,6 +1117,26 @@ namespace Proto
 				Card->VisitMinute = Answered->VisitMinute;
 				Card->Price = Answered->AskPrice;
 			}
+			Handle(Events);
+			Saved();
+		}
+		else if (Verb == "less")
+		{
+			// Offering less: a smaller bag than they asked for, by text (Economy/OfferLess.h).
+			std::int64_t Id = 0;
+			const EconomySim::FOrder* Order = ReadWhole(WordAt(Words, 1), Id) && Id > 0 && Id < 1000000000 ? EconomySim::FindOrder(R.Economy, static_cast<int>(Id)) : nullptr;
+			const std::string Size = WordAt(Words, 2);
+			const std::vector<int> Sizes = Order == nullptr ? std::vector<int>() : LessSizes(*Order);
+			const auto Package = std::find_if(Sizes.begin(), Sizes.end(), [this, &Size](int Index) { return Setup().PackageSizes[static_cast<std::size_t>(Index)].Name == Size; });
+			if (Package == Sizes.end())
+			{
+				Refuse("NoSuchOrder"); // answered already, or the bud for that bag has gone
+				return true;
+			}
+			const int Reply = W.ReplyMinutes(Setup().Customers[static_cast<std::size_t>(Order->Customer)].Name);
+			Log(SessionSim::LessOffered(static_cast<int>(Id), Size, Reply));
+			EconomySim::FEvents Events;
+			EconomySim::OfferLess(R.Economy, Setup(), static_cast<int>(Id), *Package, Setup().PackageSizes[static_cast<std::size_t>(*Package)].Grams, Reply, Events);
 			Handle(Events);
 			Saved();
 		}
@@ -1137,7 +1176,7 @@ namespace Proto
 		}
 		else if (Verb == "offer")
 		{
-			Offer(ReadWhole(WordAt(Words, 1), Number) ? Number : 0);
+			Offer(ReadWhole(WordAt(Words, 1), Number) ? Number : 0, WordAt(Words, 2) == "weighed" && Setup().Rules.bDiscountTries);
 		}
 		else if (Verb == "hold" || Verb == "middle" || (Verb == "theirs" && Setup().Rules.bDiscountTries))
 		{
@@ -1184,7 +1223,7 @@ namespace Proto
 		}
 	}
 
-	void FGame::Offer(std::int64_t Number)
+	void FGame::Offer(std::int64_t Number, bool bWeighed)
 	{
 		const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, R.Caller);
 		const FShelfBag* Bag = Number > 0 && Number <= R.BagsNumbered ? FindBag(static_cast<int>(Number)) : nullptr;
@@ -1208,11 +1247,12 @@ namespace Proto
 			Refuse("NoSuchBag");
 			return;
 		}
-		Log(SessionSim::BagOffered(R.Caller, Bag->Number));
+		Log(SessionSim::BagOffered(R.Caller, Bag->Number, bWeighed));
 		const int Held = R.OfferedBag;
 		R.OfferedBag = Bag->Number;
 		EconomySim::FEvents Events;
-		const EconomySim::EOfferResult Result = EconomySim::OfferBag(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag), Events);
+		const EconomySim::EOfferResult Result = EconomySim::OfferBag(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag), Events,
+			EconomySim::FCharm(), bWeighed ? EconomySim::EBagPrice::ByWeight : EconomySim::EBagPrice::Agreed);
 		if (Result == EconomySim::EOfferResult::BagTooLight)
 		{
 			Refuse("BagTooLight");
@@ -1240,12 +1280,21 @@ namespace Proto
 			return;
 		}
 		Log(SessionSim::HaggleAnswered(R.Caller, How));
-		HaggledFrom = Order->AskPrice; // the phone's price may have changed since they named theirs
+		HaggledFrom = EconomySim::PriceAsked(Setup(), *Order); // the phone's price may have changed since they named theirs
 		EconomySim::FEvents Events;
 		const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(R.Economy, Setup(), R.Caller, How, Events);
 		Handle(Events);
 		HaggledFrom = 0;
 		SettleBag(Result);
+	}
+
+	void FGame::AnswerText(int OrderId, EconomySim::EHaggleAnswer How)
+	{
+		Log(SessionSim::HaggleAnswered(OrderId, How));
+		EconomySim::FEvents Events;
+		EconomySim::AnswerHaggle(R.Economy, Setup(), OrderId, How, Events);
+		Handle(Events);
+		Saved();
 	}
 
 	void FGame::SettleBag(EconomySim::EOfferResult Result)
@@ -1588,6 +1637,28 @@ namespace Proto
 		case EEventType::OrderExpired:
 			End("Missed", PriceOf(Event.Package));
 			break;
+		case EEventType::OfferedLess:
+			if (const FBarkRow* Row = PickBark("Player", "OfferLess")) // your own text, in their thread
+			{
+				Deliver({ Speaker, Now(), Fill(Row->Name, Row->Line, Mention), 0, false, "" }, true);
+			}
+			break;
+		case EEventType::OfferAnswered:
+			if (Event.Line == EconomySim::ELine::OfferTakes) // the order goes on, with the smaller bag
+			{
+				Card.Package = Event.Package;
+				Card.Price = Event.Amount;
+				if (const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, Event.OrderId))
+				{
+					Card.VisitMinute = Order->VisitMinute;
+				}
+			}
+			else
+			{
+				End("TheyWait", PriceOf(Event.AskedPackage));
+			}
+			Say(Speaker, Situation, Mention);
+			break;
 		case EEventType::VisitorArrived:
 			Card.bFirstVisit = Event.bFirstVisit;
 			if (const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, Event.OrderId))
@@ -1613,10 +1684,27 @@ namespace Proto
 				Mention.Middle = Order->MiddlePrice;
 				Mention.Price = Order->AskPrice;
 			}
+			if (Event.bByText)
+			{
+				Say(Speaker, Event.MemoryLine, Mention, Event.OrderId); // on the phone, right after your yes
+				break;
+			}
 			RemarkAtDoor(Speaker, Mention);
 			Say(Speaker, Event.MemoryLine == "AskedTooMuch" ? Event.MemoryLine
 				: EconomySim::IsFinalOffer(R.Economy, Setup(), Event.OrderId) ? "BudWorthLess"
 				: Event.MemoryLine.rfind("Push_", 0) == 0 ? Event.MemoryLine : Situation, Mention); // a push with a reason has lines of its own
+			break;
+		case EEventType::PushSettled:
+			Card.Price = Event.Amount;
+			Mention.Price = Event.Amount;
+			Mention.Middle = Event.Amount;
+			if (Event.Line != EconomySim::ELine::GotDiscount) // they got what they asked for, and leave it at that
+			{
+				Say(Speaker, Event.Line == EconomySim::ELine::MetInMiddle ? "PushMetInMiddle" : "PushHeldPays", Mention, Event.OrderId);
+			}
+			break;
+		case EEventType::ExtraTurnedDown:
+			Say(Speaker, Situation, Mention);
 			break;
 		case EEventType::SaleCompleted:
 		{
@@ -1637,7 +1725,10 @@ namespace Proto
 			const bool bPaidByWeight = Event.Offer == HaggleSim::EOpenOffer::ThinBag && Event.Line != EconomySim::ELine::HeldPays;
 			if (Event.BagLine != EconomySim::ELine::None && !bPaidByWeight)
 			{
-				Say(Speaker, SituationOf(Event.BagLine), Mention);
+				// Found on their own scale at home, it's a text, from whoever has one for that.
+				const bool bHomeLine = Event.bFoundAtHome && std::any_of(W.Barks.begin(), W.Barks.end(),
+					[&Speaker](const FBarkRow& Row) { return Row.Speaker == Speaker && Row.Situation == "LightBagHome"; });
+				Say(Speaker, bHomeLine ? "LightBagHome" : SituationOf(Event.BagLine), Mention);
 			}
 			RemarkLater(Speaker, Mention, Event.BagLine == EconomySim::ELine::LightBag);
 			BudSold(Event.Grams, Event.Amount);
@@ -1651,6 +1742,11 @@ namespace Proto
 		case EEventType::WalkedAway:
 			End("WalkedAway", Event.Amount);
 			Mention.Price = Event.Amount;
+			if (Event.bByText) // nobody is at the door: they call it off on the phone
+			{
+				Say(Speaker, "PushHeldLeaves", Mention, Event.OrderId);
+				break;
+			}
 			PricedCue(Speaker, "WalkedAway", Event.Package, Event.Amount, 0);
 			RemarkAtDoor(Speaker, Mention);
 			Say(Speaker, Situation, Mention);
@@ -2049,7 +2145,7 @@ namespace Proto
 		Message.Said = Said;
 		Message.Order = OrderId;
 		Message.Minute = Now();
-		if (Situation == "LightBag" || Situation == "HeavyBag" || Situation.compare(0, 3, "Bud") == 0)
+		if (Situation == "LightBag" || Situation == "LightBagHome" || Situation == "HeavyBag" || Situation.compare(0, 3, "Bud") == 0)
 		{
 			// They weigh it and try it at home, so what they think of it comes a little later.
 			Message.Minute += static_cast<FMinute>(W.Tune("BagTextDelayGameMinutes"));
@@ -2251,7 +2347,7 @@ namespace Proto
 		const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, Card.Id);
 		switch (Order != nullptr ? Order->Status : EconomySim::EOrderStatus::Planned)
 		{
-		case EconomySim::EOrderStatus::Offered: // nothing here offers less yet
+		case EconomySim::EOrderStatus::Offered: return "Offered"; // they're thinking about the smaller bag
 		case EconomySim::EOrderStatus::Texted: return "Texted";
 		case EconomySim::EOrderStatus::PushedByText: // at the door it is an accepted order, whose price still waits
 		case EconomySim::EOrderStatus::Accepted: return "Accepted";
@@ -2470,6 +2566,123 @@ namespace Proto
 	{
 		const FTray* Tray = TrayInUse();
 		return Tray != nullptr && IsDamp(*Tray) ? "Damp" : !(CraftSim::ScaleReading(R.Pan.TrueGrams, W.ScaleStepGrams) > 0.f) ? "PanEmpty" : R.Baggies < 1 ? "NoBaggies" : "";
+	}
+
+	// The bags you could offer instead of the one they asked for: smaller ones that what's in hand can
+	// still fill on top of every yes already given. Empty when you can fill what they asked for, since
+	// then you aren't short, and where the rules have no such offer. The same counting as canFill in
+	// web/goals.js, which puts "Not enough bud" on the card: a sealed bag counts as the size written on
+	// it, a promise that can't be kept takes nothing, and each bag still to make comes out of one tray.
+	std::vector<int> FGame::LessSizes(const EconomySim::FOrder& Order) const
+	{
+		const std::vector<EconomySim::FPackageSize>& Sizes = Setup().PackageSizes;
+		if (!Setup().Rules.bCanOfferLess || Order.Status != EconomySim::EOrderStatus::Texted || Order.Package < 0 || Order.Package >= static_cast<int>(Sizes.size()))
+		{
+			return {};
+		}
+		constexpr float Slack = 0.05f; // the page gets weights rounded to a tenth
+		const auto Fits = [](const std::vector<float>& List, float Want)
+		{
+			int Best = -1; // the smallest that's big enough, so a bigger one is left for a bigger order
+			for (std::size_t Index = 0; Index < List.size(); ++Index)
+			{
+				if (List[Index] >= Want - Slack && (Best < 0 || List[Index] < List[static_cast<std::size_t>(Best)]))
+				{
+					Best = static_cast<int>(Index);
+				}
+			}
+			return Best;
+		};
+
+		const bool bHaggling = std::any_of(R.Economy.Orders.begin(), R.Economy.Orders.end(),
+			[](const EconomySim::FOrder& Other) { return Other.Status == EconomySim::EOrderStatus::Haggling; });
+		std::vector<float> Sealed;
+		for (const FShelfBag& Bag : R.Bags)
+		{
+			const int Package = W.PackageByGrams(Bag.Bag.TargetGrams);
+			const bool bMoldy = Setup().Rules.RefuseBelowSafety > 0.f && !(Bag.Bag.Quality.Safety >= Setup().Rules.RefuseBelowSafety);
+			if (Package >= 0 && !bMoldy && !(bHaggling && Bag.Number == R.OfferedBag))
+			{
+				Sealed.push_back(Sizes[static_cast<std::size_t>(Package)].Grams);
+			}
+		}
+		std::vector<float> Loose;
+		for (const FTray& Tray : R.Trays)
+		{
+			const bool bNothing = IsHanging(Tray) || (CutsWet() && IsDamp(Tray));
+			const float Grams = bNothing ? 0.f : std::round(LooseGrams(Tray) * 10.f) / 10.f; // as the page is told it
+			Loose.push_back(Grams + (Tray.Key == R.Tray ? CraftSim::ScaleReading(R.Pan.TrueGrams, W.ScaleStepGrams) : 0.f));
+		}
+		std::vector<float> Promised;
+		for (const EconomySim::FOrder& Other : R.Economy.Orders)
+		{
+			// The bag being haggled over is already the haggler's: neither it nor their order is counted.
+			// The smaller bag somebody is still thinking about is spoken for: they may well say yes.
+			const bool bThinking = Other.Status == EconomySim::EOrderStatus::Offered;
+			const bool bPromised = bThinking || Other.Status == EconomySim::EOrderStatus::Accepted || Other.Status == EconomySim::EOrderStatus::PushedByText
+				|| Other.Status == EconomySim::EOrderStatus::AtDoor;
+			const int Package = bThinking ? Other.Offer.Offered : Other.Package;
+			if (bPromised && Package >= 0 && Package < static_cast<int>(Sizes.size()))
+			{
+				Promised.push_back(Sizes[static_cast<std::size_t>(Package)].Grams);
+			}
+		}
+
+		// Which of these can be filled together, the biggest first. Gives back how many, and whether the
+		// one at Watched is among them.
+		const auto Filled = [&](const std::vector<float>& Wants, std::size_t Watched, bool& bWatched)
+		{
+			std::vector<std::size_t> InTurn(Wants.size());
+			std::iota(InTurn.begin(), InTurn.end(), std::size_t{ 0 });
+			std::stable_sort(InTurn.begin(), InTurn.end(), [&Wants](std::size_t A, std::size_t B) { return Wants[A] > Wants[B]; });
+			std::vector<float> Bags = Sealed;
+			std::vector<float> Trays = Loose;
+			int Baggies = R.Baggies;
+			int Count = 0;
+			bWatched = false;
+			for (const std::size_t One : InTurn)
+			{
+				const int Bag = Fits(Bags, Wants[One]);
+				const int Tray = Bag >= 0 ? -1 : Fits(Trays, Wants[One]);
+				if (Bag >= 0)
+				{
+					Bags.erase(Bags.begin() + Bag);
+				}
+				else if (Tray >= 0 && Baggies > 0)
+				{
+					Trays[static_cast<std::size_t>(Tray)] -= Wants[One];
+					--Baggies;
+				}
+				else
+				{
+					continue;
+				}
+				++Count;
+				bWatched = bWatched || One == Watched;
+			}
+			return Count;
+		};
+		bool bUnused = false;
+		const int Kept = Filled(Promised, Promised.size(), bUnused);
+		const auto CanFill = [&](float Grams)
+		{
+			std::vector<float> Wants = Promised;
+			Wants.push_back(Grams);
+			bool bNew = false;
+			const int Both = Filled(Wants, Promised.size(), bNew);
+			return bNew && Both == Kept + 1;
+		};
+
+		const float Asked = Sizes[static_cast<std::size_t>(Order.Package)].Grams;
+		float Spare = CanFill(Asked) ? Asked : 0.f;
+		for (const EconomySim::FPackageSize& Size : Sizes)
+		{
+			if (Size.Grams > Spare && Size.Grams < Asked && CanFill(Size.Grams))
+			{
+				Spare = Size.Grams;
+			}
+		}
+		return OfferLessSim::SizesToOffer(Sizes, Order.Package, Spare);
 	}
 
 	std::string FGame::WhyNotAccept() const

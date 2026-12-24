@@ -561,7 +561,7 @@ namespace SessionReplay
 				if (Order.Status != EconomySim::EOrderStatus::Planned)
 				{
 					// Nobody haggles through a shut door, though saves from before bDoorAnswered was kept don't say so.
-					Orders[Order.Id] = { Order.VisitMinute, Order.Status != EconomySim::EOrderStatus::Texted,
+					Orders[Order.Id] = { Order.VisitMinute, Order.Status != EconomySim::EOrderStatus::Texted && Order.Status != EconomySim::EOrderStatus::Offered,
 						Order.Status == EconomySim::EOrderStatus::AtDoor || bHaggling, Order.bDoorAnswered || bHaggling };
 				}
 				// Saved in the middle of a haggle: the bag they were shown is still on the shelf, and only its order knows it.
@@ -1041,7 +1041,7 @@ namespace SessionReplay
 
 		static bool SellingCall(const FLine& Line)
 		{
-			return SessionSim::IsSellingOutcome(Line) || Line.Is(Kind::PriceSet) || Line.Is(Kind::OrderAnswered) || Line.Is(Kind::BagOffered)
+			return SessionSim::IsSellingOutcome(Line) || Line.Is(Kind::PriceSet) || Line.Is(Kind::OrderAnswered) || Line.Is(Kind::LessOffered) || Line.Is(Kind::BagOffered)
 				|| Line.Is(Kind::HaggleAnswered) || Line.Is(Kind::DoorAnswered) || Line.Is(Kind::SentAway) || Line.Is(Kind::CameBack);
 		}
 
@@ -1103,6 +1103,23 @@ namespace SessionReplay
 				{
 					Orders[Number].bAccepted = true;
 					Facts.Days[EconomySim::DayOf(Line.GameMinute)].Accepted += 1;
+				}
+				Expect(Events);
+				return true;
+			}
+			if (Line.Is(Kind::LessOffered))
+			{
+				std::string Size;
+				std::int64_t Reply = 0;
+				Line.GetText("size", Size);
+				Line.GetWhole("reply", Reply);
+				AdvanceSelling(Line.GameMinute);
+				const auto Package = std::find_if(Setup().PackageSizes.begin(), Setup().PackageSizes.end(), [&Size](const EconomySim::FPackageSize& One) { return One.Name == Size; });
+				// The log doesn't keep what was in hand: just enough for this bag offers it and no bigger one.
+				if (Package == Setup().PackageSizes.end()
+					|| !EconomySim::OfferLess(R.Economy, Setup(), OrderId, static_cast<int>(Package - Setup().PackageSizes.begin()), Package->Grams, static_cast<int>(Reply), Events))
+				{
+					Differ("the log has " + Words(Line) + ", but the replay has no such text waiting");
 				}
 				Expect(Events);
 				return true;
@@ -1199,6 +1216,22 @@ namespace SessionReplay
 				Orders[OrderId] = { Visit, false, false, false };
 				Facts.Days[DayNumber].Texts += 1;
 				Facts.FirstTextMs = Facts.FirstTextMs == Never ? Line.RealMs : Facts.FirstTextMs;
+			}
+			else if (Is(EType::OfferAnswered))
+			{
+				// They took the smaller bag, which is a yes like any other, or the order is off.
+				std::string How;
+				Line.GetText("how", How);
+				if (How == "takes")
+				{
+					Line.GetWhole("visit", Orders[OrderId].Visit);
+					Orders[OrderId].bAccepted = true;
+					Facts.Days[DayNumber].Accepted += 1;
+				}
+				else
+				{
+					Orders.erase(OrderId);
+				}
 			}
 			else if (Is(EType::VisitorArrived))
 			{

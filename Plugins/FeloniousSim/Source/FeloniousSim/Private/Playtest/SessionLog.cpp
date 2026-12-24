@@ -690,6 +690,11 @@ namespace SessionSim
 		return Make(Kind::OrderAnswered).Whole("order", OrderId).Flag("accept", bAccept);
 	}
 
+	FLine LessOffered(int OrderId, const std::string& Size, int ReplyMinutes)
+	{
+		return Make(Kind::LessOffered).Whole("order", OrderId).Text("size", Size).Whole("reply", ReplyMinutes);
+	}
+
 	FLine BagOffered(int OrderId, int BagNumber, bool bByWeight)
 	{
 		FLine Line = Make(Kind::BagOffered).Whole("order", OrderId).Whole("bag", BagNumber);

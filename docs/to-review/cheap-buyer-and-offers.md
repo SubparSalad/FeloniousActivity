@@ -1,6 +1,6 @@
 # To review: the cheap buyer, and offering less
 
-Picked without you while designing [both ideas](../proposals/cheap-buyer-and-offers.md). The rules are built and switched off, so changing any of these is cheap. Every number is one cell in a table.
+Picked without you while designing [both ideas](../proposals/cheap-buyer-and-offers.md). Offering less can be played in the browser game, and Val's rule is built and switched off. Every number is one cell in a table.
 
 ## Who buys the extra
 
@@ -27,5 +27,7 @@ Picked without you while designing [both ideas](../proposals/cheap-buyer-and-off
 | A slow reply | **An offer counts as your reply,** so a late one still costs the trust a late yes would | You kept them waiting either way | An offer never counts as slow |
 | Somebody who wanted to pay later | **You can offer them less too.** They pay cash if they can pay for the small bag, and "I'll wait" isn't you refusing them credit | Being short isn't the same as saying no | Their "I'll wait" costs the trust a refused credit does |
 | Rivals | **An "I'll wait" doesn't send anybody to a rival crew.** Only your own no does | You wrote back and tried | It counts as turned away |
+| What the button says | **One smaller bag: "Offer an eighth · $35". More than one: "Offer less", then a button each** | One tap when there's nothing to choose | Always "Offer less" first, so the card never changes shape |
+| Your text | **Shown in their thread, on the right, three lines taking turns** | A thread reads as a talk, and the history keeps what you offered | Only "They're thinking" on the card, with no text of yours |
 | Friends they send | **Half a bag is half a sale** when they might bring a friend | Two small bags would else count double | Every bag counts the same |
 | Price of the smaller bag | **The same per gram as the bag they asked for** | Discounts are their own part of the game. And a quarter offered to somebody who wanted a cheap ounce would else bring nearly double | A gram costs more per gram, as it does in real shops |

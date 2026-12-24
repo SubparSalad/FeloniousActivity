@@ -191,6 +191,7 @@ if __name__ == "__main__":
         draw, view, ground, oval = THINGS[name]
         rig.start(32 if draft else 200)
         closet.room()
+        closet.shelf(); closet.kit_box()      # what the soil bag, the seeds and the jar stand on
         # The closet's own light: the grow lamp over everything, and what little of the room gets in at night.
         closet.color(closet.lights(LAMP_CM.get(name, 65)), "night")
         # The set shows nothing but the shadow the thing throws on it, and its color on the thing.

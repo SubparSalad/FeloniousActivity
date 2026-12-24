@@ -72,6 +72,7 @@ namespace SessionSim
 		inline constexpr const char* BagSealed = "Craft.Bag.Sealed";
 		inline constexpr const char* PriceSet = "Sale.Price.Set";
 		inline constexpr const char* OrderAnswered = "Order.Answered";
+		inline constexpr const char* LessOffered = "Order.Answered.Less";
 		inline constexpr const char* BagOffered = "Sale.Bag.Offered";
 		inline constexpr const char* HaggleAnswered = "Sale.Haggle.Answered";
 		inline constexpr const char* DoorAnswered = "Visitor.Answered";
@@ -176,6 +177,8 @@ namespace SessionSim
 	FLine BagSealed(const std::string& Scale, const std::string& Tray, int BagNumber, const CraftSim::FBag& Bag);
 	FLine PriceSet(EconomySim::FCents PricePerGram);
 	FLine OrderAnswered(int OrderId, bool bAccept);
+	// You texted back a smaller bag than they asked for. Size is its row in DT_PackageSizes, ReplyMinutes how long they take.
+	FLine LessOffered(int OrderId, const std::string& Size, int ReplyMinutes);
 	FLine BagOffered(int OrderId, int BagNumber, bool bByWeight = false); // bByWeight: asking for what it weighs
 	FLine HaggleAnswered(int OrderId, bool bHold);
 	// The same for any of the three answers. The third, letting them have it, is written "theirs".

@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 378 |
+| v1 | 9 | 381 |
 | v2 | 84 | 86 |
 | v3 | 190 | 527 |
 | v4 | 109 | 417 |
@@ -7693,6 +7693,13 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - The sheriff says if you see something, SAY something! I say something every DAY! They changed their number!
 
 ### Ash
+
+**OfferLess** · phone text · v1  
+*Your own text when you offer a smaller bag (docs/proposals/cheap-buyer-and-offers.md).*
+
+- Short this week. I can do {Amount}.
+- Running low. I can do {Amount} if that works.
+- Haven't got the lot. I've got {Amount} for you, same time.
 
 **Inspect_Mirror** · looking at something · v5  
 *Never describe the character: the player made them.*
