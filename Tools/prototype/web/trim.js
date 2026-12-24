@@ -52,6 +52,11 @@ function leafAt(index, total, amount) {
 }
 
 const HELP = 'Tap to snip when the blades are inside the marks, close to the bud.';
+// What a seeded plant says about her seeds, and the colour they have in the bud.
+const SEEDS = {
+  dark: { fill: '#4a3020', edge: '#1f130b', said: "There are dark seeds in the buds. They're ripe. " },
+  pale: { fill: '#dfe6b4', edge: '#7d8a52', said: "The seeds are pale: cut now and they won't sprout. " },
+};
 
 export function createTrim(game) {
   const root = document.createElement('div');
@@ -82,6 +87,8 @@ export function createTrim(game) {
   let frame = 0;
   let share = 0;
   let budKey = '';
+  let seeded = '';    // '', or how her seeds look
+  let bare = '';      // the help line, before what is said about seeds
 
   function leafSvg(leaf, cut) {
     const { x, y, dx, dy, side } = leaf;
@@ -103,7 +110,7 @@ export function createTrim(game) {
 
   function drawBud() {
     const nicks = results.filter((r) => r === 'nick').length;
-    const key = `${nicks}`;
+    const key = `${nicks} ${seeded}`;
     if (key === budKey) return;
     budKey = key;
     let out = '';
@@ -113,7 +120,20 @@ export function createTrim(game) {
       const width = (92 - Math.abs(row - 3.2) * 9) * (0.25 + 0.75 * amount);
       out += `<g transform="translate(180 ${y})">${buds(Math.max(3, Math.round(9 * amount)), width, 20, 31 + row, 7 + 5.5 * amount)}</g>`;
     }
+    // Seeds sit among the buds, the same places every time.
+    const look = SEEDS[seeded];
+    for (let i = 0; look && i < Math.round(4 + 10 * amount); i += 1) {
+      const y = 296 - ((i * 0.618) % 1) * 27 * (rows - 1);
+      const x = 180 + (((i * 0.377) % 1) - 0.5) * 100 * amount;
+      out += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7" ry="5" transform="rotate(${(i * 67) % 180} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${look.fill}" stroke="${look.edge}" stroke-width="1.5"/>`;
+    }
     at('bud').innerHTML = out;
+  }
+
+  // Her seeds can turn dark while the scissors are out.
+  function sayHelp(view) {
+    seeded = view.pot.seeded || '';
+    root.querySelector('.trim-help').textContent = (SEEDS[seeded]?.said || '') + bare;
   }
 
   function drawDone() {
@@ -232,10 +252,11 @@ export function createTrim(game) {
       opened = performance.now();
       shortest = cuts * ui.rules.tuning.TrimMinMsPerCut + 400;
       const early = ui.view.pot.harvest === 'early';
-      const bare = amount < 1 ? `There's hardly anything on it${early ? ' yet' : ''}. ` : '';
-      root.querySelector('.trim-help').textContent = early
-        ? `${bare || "It isn't ripe yet, so you'll get less. "}Stop leaves it growing. To cut now, tap when the blades are inside the marks.`
-        : bare + HELP;
+      const thin = amount < 1 ? `There's hardly anything on it${early ? ' yet' : ''}. ` : '';
+      bare = early
+        ? `${thin || "It isn't ripe yet, so you'll get less. "}Stop leaves it growing. To cut now, tap when the blades are inside the marks.`
+        : thin + HELP;
+      sayHelp(ui.view);
       // A bud cut before its time is a thinner one.
       const width = 0.6 + 0.4 * Math.min(1, ui.view.pot.budFill);
       at('bud').setAttribute('transform', `translate(${180 * (1 - width)} 0) scale(${width} 1)`);
@@ -256,7 +277,12 @@ export function createTrim(game) {
       plant = now;
       start();
     },
-    update() {},
+    update(ui) {
+      // The pot is empty once the last cut is in: what was on the stem stays on the screen.
+      if (!playing || !ui.view.pot.planted || (ui.view.pot.seeded || '') === seeded) return;
+      sayHelp(ui.view);
+      drawBud();
+    },
     // This window sowed, or this plant is done: the next bud starts uncut.
     forget,
     // Another run is opening: it reads its own cuts.

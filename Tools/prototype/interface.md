@@ -39,6 +39,8 @@ One line of text goes in, one line of JSON comes out. The answer stays valid unt
 
 **One air.** In a run with loose seeds, the pots of the closet share their air. From the hour a male opens (`joint.open`), every flowering female in another pot that has no seeds yet gets his pollen, a bought plant too. `pull` before that hour, and nothing comes of him. The rules are the simulation's (`Growing/ClosetPollen.h`).
 
+**The envelope.** `pot.seeded` is `dark` once her seeds can sprout and `pale` before, and always `pale` for a female's own pollen, which never does. When `trim` cuts a plant with dark seeds, up to `SeedsPerEnvelope` of them (`DT_GameRules`) go in an envelope on the shelf in the same save, and a `Seeds` cue says so. Pale ones are lost. The shelf keeps `EnvelopesKept`; one more stays until `tip` throws one of them out. Which plants the seeds grow into is settled already (`Growing/CrossBook.h`), so a reload changes nothing.
+
 ### Time
 
 The page calls `tick` about ten times a second while it is visible, with the real milliseconds since the last call. Pausing is simply not ticking. The core adds the time to the sitting's clock and moves the game on in whole game minutes: 625 real milliseconds each at the PC's pace and 500 at the phone's, from `RealMinutesPerGameDay` in `DT_GameRules`. One call never adds more than `TickMaxMs`.
@@ -88,6 +90,7 @@ A command about a pot (`soil`, `seed`, `pour`, `look`, `pick`, `cut`, `clear`, `
 | `loose male` or `loose female` | The Sandbox's: which sex the next loose seed turns out to be. | `NotSandbox` |
 | `joint` | The close look at the flowering plant's stem joints. From it on Plumber talks about a male. | `NothingPlanted`, `NotFlowering` |
 | `pull` | Pull a male out of the pot. | `NothingPlanted`, `NotAMale` |
+| `tip <lot>` | Throw out the envelope with this `lot`, while the shelf holds one too many. | `NoEnvelope`, `ShelfNotFull` |
 | `stash` | Carry the stash jar from the closet shelf to the table. What the player thinks of it comes back as a `Say` cue. | `NoStash` |
 | `phone` | Pick the phone up. It stops buzzing. | |
 | `read <contact>` | Open that thread. Its texts count as read. `contact` is the character's row name, such as `Lenny`. | `NoSuchThread` |
@@ -184,6 +187,7 @@ While the naming box or the trimming is open, every other action but `saw` is re
 | `lamp` | `gapCm` is from the lamp down to the top of the plant, or to the soil with nothing planted. `harsh` means closer than the burn distance. `on` is false in the hours the timer has it off. |
 | `closet` | `opened` is whether its door is open now. |
 | `pots`, `lamps` | Only with more than one pot or lamp; `pot` and `lamp` stay the first one's. `pots` is `[{key, sideCm, intensity, pot, can, kinds}]`, with `pot` like the part above and `can` for that pot's commands (`can.seed` there is the starter's packet and `packets.kinds[].can` is the first pot's) and `kinds`, `[{seed, can}]`, one for every packet owned. `lamps` is `[{key, sideCm, heightCm}]`. `sideCm` is to the side of the closet's middle, left below 0. A `Stage` cue names its `pot` when there are several. |
+| `envelopes` | Only in a run with loose seeds. `{shelf, over, list}`: `shelf` is how many envelopes are kept, `over` how many have to be tipped out, and `list` is `[{lot, name, seeds}]`, oldest first. `name` is the strain, or a cross's two parents, mother first, such as `Maui Wowie x Afghan Kush`. `seeds` is how many are left in it. |
 | `light` | The room's own light: `switchOn`, and `lit` when that or the window lights the room. |
 | `dial` | Null until the timer is owned. Then `{ "alwaysOn", "onHour", "offHour", "can" }`: `can` is empty when it can be turned now, or the reason it can't. |
 | `trays` | Loose buds. `kind` is `stash` for the jar that was in the closet on day 1 and `harvest` for a tray you cut. `where` is `closet`, `table`, or `drying` for a harvest in the basket or on the line, which has 0 `grams`: its weight is in `drying`. `grams` is what the tray weighs, to a tenth, without what is on the pan. `product` is empty for a harvest that has no name yet. Where buds come off wet, `damp` is true while it is too wet to bag. `story` is [what the bud tells](#a-buds-story), or null. |
@@ -233,6 +237,7 @@ A cue is an object: its type under `cue`, and what it carries beside it, such as
 | `Sprout` | | The seed came up while the player was awake. |
 | `NightBroken` | | A flowering plant's night was too short or had light in it. It is judged the hour the lamp comes on, and there is no cue for one judged while everybody sleeps. |
 | `MaleFlowers` | | That was one too many: it has male flowers now. |
+| `Seeds` | `lot`, `seeds` | A cut has just filled an envelope with this many seeds. |
 | `Pollen` | `from`, `pots` | In a run with loose seeds: pollen from the plant in pot `from` has just seeded the plants in `pots`. A puff of dust. None while everybody sleeps: the morning card says it. |
 | `Stage` | `stage` | The plant moved to a new stage. |
 | `PotDrips` | | Water started running out of the bottom of the pot. |
@@ -247,7 +252,7 @@ Sounds for the player's own actions (the soil pouring, the snip) need no cue: th
 
 ### Reasons
 
-`NotStarted`, `NotAwake`, `NotAsleep`, `Unknown`, `BadNumber`, `NameFirst`, `TrimFirst`, `HasSoil`, `NeedsSoil`, `AlreadyPlanted`, `NoSeeds`, `NoPacket`, `ClosetShut`, `Dark`, `NoTimer`, `NoMaleFlowers`, `NothingPlanted`, `NoFood`, `CapfulInCan`, `NothingToCut`, `NotTrimming`, `TooFast`, `NotDead`, `NoStash`, `NoSuchThread`, `NoSuchOrder`, `NothingToSell`, `NoSuchTray`, `TrayInCloset`, `PanNotEmpty`, `NoSuchSize`, `NoSuchGrab`, `NothingToWeigh`, `TrayEmpty`, `PanEmpty`, `NoBaggies`, `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused`, `DoorShut`, `NobodyThere`, `AnswerFirst`, `NoSuchBag`, `BagTooLight`, `NotHaggling`, `NoBranch`, `NoPlace`, `NotHung`, `NoJar`, `JarFull`, `NoAmount`, `Damp`, `StillHanging`, `BagMoldy`, and for a save that can't be read `BadSave` or `NewerSave`.
+`NotStarted`, `NotAwake`, `NotAsleep`, `Unknown`, `BadNumber`, `NameFirst`, `TrimFirst`, `HasSoil`, `NeedsSoil`, `AlreadyPlanted`, `NoSeeds`, `NoPacket`, `ClosetShut`, `Dark`, `NoTimer`, `NoMaleFlowers`, `NothingPlanted`, `NoFood`, `CapfulInCan`, `NothingToCut`, `NotTrimming`, `TooFast`, `NoEnvelope`, `ShelfNotFull`, `NotDead`, `NoStash`, `NoSuchThread`, `NoSuchOrder`, `NothingToSell`, `NoSuchTray`, `TrayInCloset`, `PanNotEmpty`, `NoSuchSize`, `NoSuchGrab`, `NothingToWeigh`, `TrayEmpty`, `PanEmpty`, `NoBaggies`, `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused`, `DoorShut`, `NobodyThere`, `AnswerFirst`, `NoSuchBag`, `BagTooLight`, `NotHaggling`, `NoBranch`, `NoPlace`, `NotHung`, `NoJar`, `JarFull`, `NoAmount`, `Damp`, `StillHanging`, `BagMoldy`, and for a save that can't be read `BadSave` or `NewerSave`.
 
 ## The line, the tray and the jars
 

@@ -649,6 +649,10 @@ namespace Proto
 		{
 			PullMale(Chosen);
 		}
+		else if (Verb == "tip")
+		{
+			TipEnvelope(WordAt(Words, 1));
+		}
 		else if (Verb == "soil")
 		{
 			Why = WhyNotSoil(Chosen);
@@ -940,6 +944,7 @@ namespace Proto
 		Tray.Cut = TellsBuds() ? Now() : 0;
 		Log(SessionSim::Harvested(InPot.Key, Tray.Key, CleanShare, Done.Finish, PlantSim::WeightGrams(Tray.Batch)));
 		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, GivenName(Tray.Strain), Tray.Strain.empty());
+		KeepSeeds(InPot); // in the same action as the empty pot, so one save holds both
 		InPot.bPlanted = false;
 		R.bCapfulInCan = R.bCapfulInCan && R.Pots.size() > 1;
 		InPot.Plant = PlantSim::FPlant();
