@@ -11,9 +11,11 @@ Custody/CustodyPast,,Runs once for each arrest
 Day/BudStory,,"A few sums when a harvest is looked at or sold. The best harvest it is held against is grown once, when the rules are read"
 Day/DayModel,,"A few sums when a text arrives, once a game minute for the phone, and at bedtime and in the morning. The jar is grown once, when a run starts"
 Deputy/DeputyModel,,A one-hour playtest for after stage 2 and switched off everywhere. It moves only when the player does something; nothing runs every hour
+Economy/BiggerBags,,"Nothing calls it yet. A few sums for each bag sold and each payday"
 Economy/CashBricks,,Runs when a player bands or spends cash
 Economy/EconomyModel,Town TownCrowd,
 Economy/Haggle,,"Nothing calls it yet. A few additions for each visit"
+Economy/OfferLess,,"Nothing calls it yet. A few sums when a player offers a smaller bag"
 Economy/PreRolls,,Runs when a player rolls or sells one
 Economy/RegularsModel,Town TownCrowd,
 Fronts/FrontModel,Shops,

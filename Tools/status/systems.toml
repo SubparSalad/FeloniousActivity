@@ -700,6 +700,28 @@ next = "The steps that put the rules in the game, starting with the bag saying i
 short = "The rules and the lines are built. Nothing in the game uses them yet"
 
 [[system]]
+name = "Offering less by text"
+about = "Short of bud, you offer a smaller bag, and they take it, wait for the whole one, or buy somewhere else."
+stage = "1"
+design = ["docs/proposals/cheap-buyer-and-offers.md#part-1-offering-less-by-text"]
+code = ["Economy"]
+tests = ["OfferLessTests.cpp"]
+coming = ["numbers"]
+next = "The columns in the tables, the selling model, the save and the button"
+short = "The rule is built. Nothing in the game uses it yet"
+
+[[system]]
+name = "Regulars order bigger bags"
+about = "Fair weight brings a regular back for a bigger bag, at less a gram, and a thin one they notice sends them back a size."
+stage = "1"
+design = ["docs/proposals/lamps-and-gear.md#regulars-order-bigger-bags"]
+code = ["Economy"]
+tests = ["BiggerBagsTests.cpp"]
+coming = ["numbers"]
+next = "The columns in the tables, the selling model, the save and the text"
+short = "The rule is built. Nothing in the game uses it yet"
+
+[[system]]
 name = "The last tenant was you"
 about = "Leave the apartment in one run, and the next run moves into the room you left: your note under the floorboard, and a building that talks about the last one. Picked from the second round of mechanics."
 stage = "4"
