@@ -9,7 +9,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v1 | 9 | 360 |
 | v2 | 84 | 80 |
 | v3 | 190 | 515 |
-| v4 | 109 | 386 |
+| v4 | 109 | 388 |
 | v5 | 142 | 232 |
 | v6 | 131 | 79 |
 
@@ -7882,6 +7882,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Afghan Kush. Smells like a forest floor with pepper on it. Won't flower unless it gets a long, dark night, every night.
 
+**Journal_Strain_QuietNeighborRegular** · paper note · v4
+
+- Afghan Kush, regular. About half turn out male, and a male doesn't pay rent.
+
 **Journal_Strain_RentParty** · paper note · v4
 
 - Maui Wowie. Pineapple, all the way to the stairs. Takes its time, and wants its nights dark.
@@ -7950,6 +7954,10 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Inspect_SeedPacket_QuietNeighbor** · looking at something · v4
 
 - Afghan Kush. From the Hindu Kush. I had to look up where that is.
+
+**Inspect_SeedPacket_QuietNeighborRegular** · looking at something · v4
+
+- Afghan Kush, regular. Half are male. It doesn't say which half.
 
 **Inspect_SeedPacket_RentParty** · looking at something · v4
 

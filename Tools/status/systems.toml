@@ -518,7 +518,7 @@ version = 4
 design = ["Plugins/FeloniousSim/README.md#how-strains-and-genetics-work-in-short", "docs/proposals/your-own-cross.md", "private:growing"]
 numbers = ["Data/Growing/DT_GeneticsRules.csv", "Data/Growing/DT_PlantStrains.csv"]
 code = ["Growing"]
-tests = ["StrainGeneticsTests.cpp", "ClosetPollenTests.cpp", "DemoPlaythroughTests.cpp"]
+tests = ["StrainGeneticsTests.cpp", "ClosetPollenTests.cpp", "LooseSeedsTests.cpp", "DemoPlaythroughTests.cpp"]
 art = ["SourceArt/Growing/SM_Clone.glb", "SourceArt/Growing/SM_Plant_Male.glb"]
 
 [[system]]
@@ -595,7 +595,7 @@ coming = ["numbers", "code"]
 name = "The long climb"
 about = "Seven rungs from the closet to the way out, contacts who open doors, and what getting caught keeps."
 stage = "3"
-design = ["docs/progression.md", "docs/balance/long-game.md"]
+design = ["docs/progression.md", "docs/balance/long-game.md", "docs/growing-bigger.md"]
 numbers = ["Data/Progression", "Tools/pacing.py", "Tools/long-game.sh"]
 coming = ["code"]
 
