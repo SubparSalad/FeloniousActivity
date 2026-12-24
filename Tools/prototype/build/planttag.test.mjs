@@ -57,13 +57,13 @@ scene.update(root, ui({}, {}, { lamp: { on: false } }));
 assert.equal(drawn.attributes.filter, 'url(#closet-unlit)', 'dark with the lamp off');
 
 const ids = (state) => scene.things(state).map((thing) => thing.id);
-// First, so that the lamp, the pot and the rest win wherever two places meet.
-assert.deepEqual(ids(ui()), ['planttag', 'pot', 'lamp']);
+// After the pot, whose place reaches up the plant and over the label, and before the lamp, which wins.
+assert.deepEqual(ids(ui()), ['pot', 'planttag', 'lamp']);
 assert.deepEqual(ids(ui({ planted: false, strain: '', stage: '' })), ['pot', 'lamp'], 'no stake in an empty pot');
 assert.deepEqual(ids(ui({}, { held: 'can' })), ['pot', 'lamp'], 'nothing to tap with full hands');
 assert.deepEqual(ids(ui({}, { pouring: true })), ['pot', 'lamp']);
 assert.deepEqual(ids(ui({}, {}, { closet: { opened: false } })), ['pot', 'lamp']);
-scene.things(ui())[0].onTap();
+scene.things(ui()).find((thing) => thing.id === 'planttag').onTap();
 assert.equal(opened, 'planttag');
 
 console.log('  ✓ The name stake reads right for both packets at every stage.');

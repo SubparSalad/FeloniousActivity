@@ -7,8 +7,8 @@
   transition: translate 0.25s ease-out;
 }
 
-.potlift-up .pot,
-.potlift-up .plant-spot,
+.potlift-up .pot-unit.mine .pot,
+.potlift-up .pot-unit.mine .plant-spot,
 .potlift-up [data-part="pot"],
 .potlift-up [data-part="plant"] {
   translate: 0 -22px;

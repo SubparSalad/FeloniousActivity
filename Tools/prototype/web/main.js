@@ -5,6 +5,7 @@
 // would know: what you hold, where you stand, and which screen is up.
 
 import { loadCore } from './core.js';
+import { focused, namingThePot, tallestCm } from './pots.js';
 import { createRoom } from './room.js';
 import { createCloset } from './closet.js';
 import { createTable } from './table.js';
@@ -50,6 +51,7 @@ let rules = null;
 // What the hands and eyes know. Not saved: a reload simply empties your hands.
 const page = {
   held: '',            // '', soil, seeds, can, stash or bag:<number>
+  pot: 'Pot1',         // the pot last touched, where there are several
   canAt: 'table',      // the can stays where you put it down
   pouring: false,
   nudge: '',           // which thing is asking for attention just now
@@ -82,15 +84,21 @@ const ui = () => ({ view, rules, core, page, timeText: view.clock ? core.clockTe
 
 // ---- Talking to the core ----
 
+// The core's own view, before the pot in hand is put in `pot` and `can` (pots.js).
+let whole = view;
+
 function send(command) {
-  const reply = core.send(command);
+  const reply = core.send(namingThePot(command, view));
   take(reply);
   return reply;
 }
 
 function take(reply) {
   const before = view;
-  view = reply.view || view;
+  whole = reply.view || whole;
+  // The scissors are on one pot's plant, and a page opened again starts on the first.
+  if (whole.trim?.open && whole.trim.pot) page.pot = whole.trim.pot;
+  view = focused(whole, page.pot);
   const ours = !core.takenOver; // a tab the run has left keeps nothing of it
   parts.tell('view', before, view);
   if (before.phase === 'awake' && view.phase === 'summary') { // a night passed, in bed or on your feet
@@ -190,7 +198,7 @@ function hear(cue) {
     case 'Nudge': nudge(cue.step); break;
     case 'Stage':
       // Only growing gets a moment. Ripe, overripe and dead are the grower's to read.
-      if (GROWN_INTO.includes(cue.stage) && !page.sprout) page.stageNews = true;
+      if (GROWN_INTO.includes(cue.stage) && !page.sprout && (!cue.pot || cue.pot === page.pot)) page.stageNews = true;
       break;
     default: break; // Saved: the view already shows it
   }
@@ -296,11 +304,17 @@ const game = {
     draw();
   },
 
+  focusPot(key) {
+    if (page.pot === key) return;
+    page.pot = key;
+    view = focused(whole, key);
+    draw();
+  },
   fillPot() { if (this.done(send('soil'), 'Soil')) page.held = ''; draw(); },
   plantSeed() {
     if (this.done(send('seed'), 'Pat')) {
       page.held = '';
-      screens.trim.forget();
+      screens.trim.forget(view.potKey);
     }
     draw();
   },
@@ -321,7 +335,7 @@ const game = {
 
   lamp(cm, now = false) {
     // The game stops the lamp on top of the plant, so the hand stops there too: no chain ticks past it.
-    lampWanted = Math.max(rules.tuning.LampMinCm, view.pot.planted ? view.pot.heightCm : 0, cm);
+    lampWanted = Math.max(rules.tuning.LampMinCm, tallestCm(view), cm);
     lampWanted = Math.min(rules.tuning.LampMaxCm, lampWanted);
     const time = performance.now();
     if (!now && time - lampSent < LAMP_SEND_MS) return;
@@ -338,7 +352,7 @@ const game = {
 
   cut() { const reply = send('cut'); if (!reply.ok) refuse(reply.why); },
   harvested() {
-    screens.trim.forget();
+    screens.trim.forget(view.potKey);
     // The name goes on every bag, so a later harvest takes it without asking: say so.
     const named = view.trays.find((t) => t.kind === 'harvest' && t.product);
     if (named) toast(`These bags get the same name: ${named.product}`);
@@ -396,7 +410,7 @@ const game = {
 
   // numbers is what the run changes, such as { Rent: 200 }. Left out, it plays by the game's own.
   // Its pace is the setting's, as it stands now, and stays the run's from then on.
-  newRun(numbers, breeding) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers, breeding, phone: settings.get('PhonePace') })); },
+  newRun(numbers, breeding, pots) { clearDrafts(); start(() => core.newGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, tester: 'P1', numbers, breeding, pots, phone: settings.get('PhonePace') })); },
   resume() { start(() => core.resume(), null, true); },
   paste(text) { start(() => { const reply = core.importSave(text); if (reply.ok) clearDrafts(); return reply; }); },
   lastRun: () => store.read(LAST_RUN),

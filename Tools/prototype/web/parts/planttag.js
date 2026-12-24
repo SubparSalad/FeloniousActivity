@@ -93,7 +93,8 @@ export default function planttag(app) {
           scene.update(root, ui);
           const { view, rules } = ui;
           const there = view.closet.opened && view.pot.planted;
-          paint(root, 'planttag', [there, view.pot.strain], () => (there ? stakeArt(tagFacts(view.pot, rules.seeds).name) : ''));
+          const dx = view.potDx || 0; // it stands in the pot in hand
+          paint(root, 'planttag', [there, view.pot.strain, dx], () => (there ? stakeArt(tagFacts(view.pot, rules.seeds).name, { x: SOIL.x + dx, y: SOIL.y }) : ''));
           // Dark with the lamp off, like the other flat drawings over the closet's pictures (parts/feed.js).
           const drawn = root.querySelector('[data-part="planttag"]');
           const dim = view.lamp.on === false ? 'url(#closet-unlit)' : 'none';
@@ -104,13 +105,18 @@ export default function planttag(app) {
           const things = scene.things(ui) || [];
           // Only empty-handed: while something is held, a tap by the pot is meant for the pot.
           if (!view.closet.opened || !view.pot.planted || page.held || page.pouring) return things;
-          // First in the list, so where its place meets the lamp's or the timer's, theirs wins. Its
-          // word stands left of the label, clear of the timer above and the can's word below.
+          // Just before the lamp: later things win where two places meet, so it wins over the pot (whose
+          // place reaches up the plant) and gives way to the lamp and the timer. Its word stands left of
+          // the label, clear of the timer above and the can's word below.
           const middle = SOIL.y - 13 - labelHeight(tagFacts(view.pot, ui.rules.seeds).name) / 2;
-          return [{
-            id: 'planttag', name: 'Name stake', box: [SOIL.x - 75, SOIL.y - 60, 48, 48], chipAt: [SOIL.x - 106, middle + 14], dotAt: [SOIL.x - 70, SOIL.y - 44],
+          const x = SOIL.x + (view.potDx || 0);
+          const stake = {
+            id: 'planttag', name: 'Name stake', box: [x - 75, SOIL.y - 60, 48, 48], chipAt: [x - 106, middle + 14], dotAt: [x - 70, SOIL.y - 44],
             verb: 'Read', mode: 'tap', onTap: () => app.game.open('planttag'),
-          }, ...things];
+          };
+          const lamp = things.findIndex((thing) => thing.id === 'lamp');
+          const at = lamp < 0 ? 0 : lamp;
+          return [...things.slice(0, at), stake, ...things.slice(at)];
         },
       }),
     },

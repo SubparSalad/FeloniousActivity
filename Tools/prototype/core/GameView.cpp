@@ -420,7 +420,16 @@ namespace Proto
 		}
 
 		Part("naming", FJson().Object().Bool("open", R.bNaming).Bool("refused", R.bNameRefused).Close().Text());
-		Part("trim", FJson().Object().Bool("open", Held(SeatSim::EThing::Trim)).Close().Text());
+		{
+			FJson Trimming;
+			Trimming.Object().Bool("open", Held(SeatSim::EThing::Trim));
+			// Whose plant the scissors are on, where there is more than one pot.
+			if (R.Pots.size() > 1)
+			{
+				Trimming.Str("pot", R.Pots[static_cast<std::size_t>(R.TrimPot)].Key);
+			}
+			Part("trim", Trimming.Close().Text());
+		}
 		if (bShared) // a game alone is answered as it always was
 		{
 			Part("room", RoomJson());
@@ -464,6 +473,12 @@ namespace Proto
 				Lamps.Object().Str("key", "Lamp" + std::to_string(Lamp + 1)).Fixed("sideCm", LampSide(Lamp), 1).Fixed("heightCm", LampHeight(Lamp), 1).Close();
 			}
 			Part("lamps", Lamps.Close().Text());
+		}
+		else
+		{
+			// Said when there is one too: the page keeps what it was last told, and the second pot may be gone.
+			Part("pots", "null");
+			Part("lamps", "null");
 		}
 
 		Part("book", R.Stickers.BookJson(W.Jobs));

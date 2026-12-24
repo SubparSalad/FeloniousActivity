@@ -19,6 +19,8 @@ import ROOM_LIGHT from './roomlight.js';
 import { between, createMixer } from './light.js';
 import { createLivePlant } from './liveplant.js';
 import { seedsLeft } from './words.js';
+import { potDx, potsOf } from './pots.js';
+import { CAN_OUT } from './closet.js';
 import { PICTURES, calm, loadSheet, make, openStage, over, sharedStyles, sprite, still, styles } from './stage.js';
 
 const SOIL = { x: 190, y: 424 };        // the middle of the soil, as in closet.js
@@ -139,25 +141,38 @@ function build(node, things, plantPictures, mixer) {
   const kit = {};
   for (const name of ['soil-bag', 'seeds']) { kit[name] = make('div', `kit ${name}`, inside); sprite(things, name, make('div', 'wiggle', kit[name]), [name === 'soil-bag' ? BAG_LEFT : 0, 0]); }
   const jars = [1, 2, 3].map((level) => sprite(things, `jar-${level}`, make('div', 'kit jar', inside)).parentNode);
-  const pot = make('div', 'pot', inside);
-  sprite(things, 'pot-empty', pot);
-  const soil = { dry: sprite(things, 'pot-dry', pot), wet: sprite(things, 'pot-wet', pot), soaked: sprite(things, 'pot-soaked', pot) };
-  for (const [kind, picture] of Object.entries(soil)) picture.classList.add('soil', kind);
-  const dimple = make('div', 'dimple', pot);
-  // What is only seen for a moment: the bag tipped over the pot, the soil running out of it, the
-  // dust that rises, and the seed on its way down. closet.css plays them when the pot says so.
-  const bag = things.parts['soil-bag'];
-  const tipping = make('div', 'tipping', pot);
-  sprite(things, 'soil-bag', make('div', 'bag-body', tipping), [bag.stands[0] + BAG_BODY[0], bag.stands[1] + BAG_BODY[1]]);
-  make('div', 'soil-stream', pot);
-  for (let i = 0; i < 3; i += 1) make('i', `puff p${i}`, pot);
-  make('i', 'seed-drop', pot);
-  // Water that has run through: three drops off the bottom of a pot that got too much.
-  for (let i = 1; i <= 3; i += 1) make('i', `seep seep-${i}`, pot);
-  const plantSpot = make('div', 'plant-spot', inside);
-  plantSpot.style.cssText = `left:${SOIL.x}px;top:${SOIL.y}px;`;
-  const plant = createLivePlant(plantPictures);
-  plantSpot.appendChild(plant.node);
+  // Each pot is a set of its own, rendered for the middle one and moved to where it stands. They go
+  // in under the lamp's light, so the light lies over every one of them.
+  const units = new Map();
+  const under = make('div', 'pots', inside);
+  const potUnit = (key) => {
+    if (units.has(key)) return units.get(key);
+    const unit = make('div', 'pot-unit', under);
+    unit.dataset.pot = key; // motion.js finds one pot's pictures by it
+    const pot = make('div', 'pot', unit);
+    sprite(things, 'pot-empty', pot);
+    const soil = { dry: sprite(things, 'pot-dry', pot), wet: sprite(things, 'pot-wet', pot), soaked: sprite(things, 'pot-soaked', pot) };
+    for (const [kind, picture] of Object.entries(soil)) picture.classList.add('soil', kind);
+    const dimple = make('div', 'dimple', pot);
+    // What is only seen for a moment: the bag tipped over the pot, the soil running out of it, the
+    // dust that rises, and the seed on its way down. closet.css plays them when the pot says so.
+    const bag = things.parts['soil-bag'];
+    const tipping = make('div', 'tipping', pot);
+    sprite(things, 'soil-bag', make('div', 'bag-body', tipping), [bag.stands[0] + BAG_BODY[0], bag.stands[1] + BAG_BODY[1]]);
+    make('div', 'soil-stream', pot);
+    for (let i = 0; i < 3; i += 1) make('i', `puff p${i}`, pot);
+    make('i', 'seed-drop', pot);
+    // Water that has run through: three drops off the bottom of a pot that got too much.
+    for (let i = 1; i <= 3; i += 1) make('i', `seep seep-${i}`, pot);
+    const plantSpot = make('div', 'plant-spot', unit);
+    plantSpot.style.cssText = `left:${SOIL.x}px;top:${SOIL.y}px;`;
+    const plant = createLivePlant(plantPictures);
+    plantSpot.appendChild(plant.node);
+    const made = { unit, pot, soil, dimple, plant, soiled: false, planted: false, first: true };
+    units.set(key, made);
+    return made;
+  };
+  potUnit('Pot1');
   const beam = make('div', 'beam', inside);
   const pool = make('div', 'pool', inside);
   const glare = make('div', 'glare', inside);
@@ -167,13 +182,14 @@ function build(node, things, plantPictures, mixer) {
   const lampViews = Object.fromEntries(Object.entries(LAMP_SEEN).map(([name, seenY]) => [name, sprite(things, name, lamp, [0, seenY])]));
   const canSpot = make('div', 'kit can', inside);
   sprite(things, 'can', make('div', 'wiggle', canSpot), [CAN_FOOT[0] - CAN_STANDS, 0]);
-  const pouring = make('div', 'pouring', inside);
+  const pourAt = make('div', 'pour-at', inside); // moved to the pot being watered
+  const pouring = make('div', 'pouring', pourAt);
   const spout = things.parts['can-pour'].spout;
   sprite(things, 'can-pour', pouring, spout);
   // The water, from the spout to the soil: a still run, bright drops racing down it, and three
   // that jump where it lands. Each is a thing of its own that the phone moves by itself; drawn as
   // a moving dashed line, the page had to redo the whole drawing for every frame of it.
-  const stream = make('div', 'water', inside);
+  const stream = make('div', 'water', pourAt);
   stream.style.cssText = `left:${SOIL.x + POURS_AT[0]}px;top:${SOIL.y + POURS_AT[1]}px;`;
   make('i', 'run', stream);
   for (let i = 0; i < 6; i += 1) make('i', `drop w${i}`, stream);
@@ -266,11 +282,12 @@ function build(node, things, plantPictures, mixer) {
     dust.style.transform = `translateY(${y.toFixed(1)}px)`;
   };
 
-  return { topY: () => SOIL.y + plant.topY, update, settled: () => plant.settled(), pace };
+  return { topY: (key = 'Pot1') => SOIL.y + (units.get(key)?.plant.topY ?? 0), update, settled: () => Promise.all([...units.values()].map((one) => one.plant.settled())), pace };
 
   function update(ui) {
     const { view, page, rules } = ui;
-    const pot_ = view.pot;
+    const pots = potsOf(view);
+    const mine = view.potKey || 'Pot1';
     const first = now.first;
     now.first = false;
 
@@ -308,19 +325,27 @@ function build(node, things, plantPictures, mixer) {
     }
     leaf.node.classList.toggle('nudge', page.nudge === 'OpenCloset');
 
-    // The plant: leaf by leaf (liveplant.js).
+    // A pot taken away in the Sandbox, or a new run with fewer.
+    for (const [key, one] of units) if (!pots.some((each) => each.key === key)) { one.unit.remove(); units.delete(key); }
+
+    // The plants: leaf by leaf (liveplant.js).
     const grew = page.grew ? `${view.clock.day}/${page.grew.from}` : '';
-    if (first) plant.show(pot_, 'now');
-    else if (grew && grew !== now.grew) {
-      // A night's growth: from last night's height to this morning's, slowly.
-      plant.show({ ...pot_, heightCm: pot_.heightCm * page.grew.from }, 'now');
-      plant.show(pot_, 'grow');
-    } else plant.show(pot_, '');
-    now.grew = grew;
-    if (page.stageGlow && !now.glow) plant.react('cheer');
-    now.glow = Boolean(page.stageGlow);
     const pours = Boolean(page.pouring && page.held === 'can');
-    if (pours && !now.poured) plant.react('perk');
+    for (const each of pots) {
+      const one = potUnit(each.key);
+      const look = each.pot;
+      const here = each.key === mine;
+      if (one.first) one.plant.show(look, 'now');
+      else if (here && grew && grew !== now.grew) {
+        // A night's growth: from last night's height to this morning's, slowly.
+        one.plant.show({ ...look, heightCm: look.heightCm * page.grew.from }, 'now');
+        one.plant.show(look, 'grow');
+      } else one.plant.show(look, '');
+      if (here && page.stageGlow && !now.glow) one.plant.react('cheer');
+      if (here && pours && !now.poured) one.plant.react('perk');
+    }
+    now.grew = grew;
+    now.glow = Boolean(page.stageGlow);
     now.poured = pours;
 
     // The lamp, and its light on the wall.
@@ -329,24 +354,37 @@ function build(node, things, plantPictures, mixer) {
     const lit = view.lamp.on !== false;
     if (lit !== now.lit) { now.lit = lit; inside.classList.toggle('lamp-off', !lit); repaint('wall'); }
     if (Math.abs(heightCm - now.lampCm) > 0.05) { const moved = now.lampCm >= 0; now.lampCm = heightCm; repaint('wall', moved); }
-    lampTo(heightCm, view.lamp.gapCm, rules.lamp.bestGapCm || 40, rules.lamp.burnGapCm || 25, pot_.planted ? plant.topY : 0);
+    // The lamp stops on the tallest plant.
+    lampTo(heightCm, view.lamp.gapCm, rules.lamp.bestGapCm || 40, rules.lamp.burnGapCm || 25, Math.min(0, ...pots.map((each) => (each.pot.planted ? potUnit(each.key).plant.topY : 0))));
 
-    // The pot. Dry soil is pale and wet soil nearly black: that is the water meter.
-    const water = clamp01(pot_.soilWater);
-    // Soil going in and a seed going down are worth watching, once, as they happen.
-    if (!first && !calm()) {
-      if (pot_.soil && !now.soil) replay(inside, 'filling', 1300);
-      if (pot_.planted && !now.planted) replay(inside, 'sowing', 900);
+    for (const each of pots) {
+      const one = potUnit(each.key);
+      const look = each.pot;
+      const { unit, pot, soil, dimple } = one;
+      const dx = potDx(each);
+      unit.style.transform = dx ? `translateX(${dx}px)` : '';
+      unit.style.setProperty('--dx', `${dx}px`);
+      unit.classList.toggle('mine', each.key === mine); // the pot in hand: the one that lifts (parts/potlift.js)
+      // Dry soil is pale and wet soil nearly black: that is the water meter.
+      const water = clamp01(look.soilWater);
+      // Soil going in and a seed going down are worth watching, once, as they happen.
+      if (!one.first && !calm()) {
+        if (look.soil && !one.soiled) { replay(unit, 'filling', 1300); replay(inside, 'bag-out', 1300); }
+        if (look.planted && !one.planted) replay(unit, 'sowing', 900);
+      }
+      one.first = false;
+      one.soiled = Boolean(look.soil);
+      one.planted = Boolean(look.planted);
+      pot.classList.toggle('filled', Boolean(look.soil));
+      // In steps of a fiftieth: while water is poured the number changes at every tick, and each
+      // change that reaches the page starts a new fade there.
+      soil.dry.style.opacity = look.soil ? 1 : 0;
+      soil.wet.style.opacity = look.soil ? (Math.round(Math.min(1, water * 1.25) ** 0.9 * 50) / 50).toFixed(2) : 0;
+      soil.soaked.style.opacity = !look.soil ? 0 : look.dripping ? 1 : look.rootsSoaked ? 0.8 : 0;
+      dimple.classList.toggle('sown', look.stage === 'Seed');
+      pot.classList.toggle('dripping', Boolean(look.soil && look.dripping));
     }
-    now.soil = Boolean(pot_.soil);
-    now.planted = Boolean(pot_.planted);
-    pot.classList.toggle('filled', Boolean(pot_.soil));
-    // In steps of a fiftieth: while water is poured the number changes at every tick, and each
-    // change that reaches the page starts a new fade there.
-    soil.dry.style.opacity = pot_.soil ? 1 : 0;
-    soil.wet.style.opacity = pot_.soil ? (Math.round(Math.min(1, water * 1.25) ** 0.9 * 50) / 50).toFixed(2) : 0;
-    soil.soaked.style.opacity = !pot_.soil ? 0 : pot_.dripping ? 1 : pot_.rootsSoaked ? 0.8 : 0;
-    dimple.classList.toggle('sown', pot_.stage === 'Seed');
+    pourAt.style.transform = view.potDx ? `translateX(${view.potDx}px)` : '';
 
     // The kit on its shelf and box, and the can.
     kit['soil-bag'].classList.toggle('taken', page.held === 'soil');
@@ -359,9 +397,9 @@ function build(node, things, plantPictures, mixer) {
     jars.forEach((jar, i) => jar.classList.toggle('taken', level !== i + 1));
     const canHere = page.canAt === 'closet' && page.held !== 'can';
     canSpot.classList.toggle('taken', !canHere);
+    canSpot.style.transform = pots.length > 1 ? `translateX(${CAN_OUT - CAN_STANDS}px)` : '';
     canSpot.firstChild.classList.toggle('nudge', page.nudge === 'FirstWatering');
     pouring.classList.toggle('on', pours);
     stream.classList.toggle('on', pours);
-    pot.classList.toggle('dripping', Boolean(pot_.soil && pot_.dripping));
   }
 }
