@@ -274,6 +274,36 @@ These come on the same moments, from the phone's own tables ([DT_PhoneItems](../
 **Wren:** Hi. I can't come for a while. Nadia didn't make me say it. I'll see you when it's over. I'm going to keep saying when.
 
 
+### Opal_Offer
+
+*phone text · on `Rival.Move.LeanOnRegular`*
+
+**Opal:** Somebody with lovely teeth offered me a free one on my way in, hon. I said I don't eat out of a stranger's oven.
+
+
+### Dusty_Offer
+
+*phone text · on `Rival.Move.LeanOnRegular`*
+
+**Dusty:** somebody in a good jacket came by the viaduct, giving them out free. i've had free before, boss. that's how it started
+
+**Dusty:** i said i've got a door i go to. i'm only telling you so you know they're asking
+
+
+### Winslow_Offer
+
+*phone text · on `Rival.Move.LeanOnRegular`*
+
+**Winslow:** I have been offered a better price by a person in a sharp jacket. They did not ask my name. I declined on both counts.
+
+
+### Midge_Offer
+
+*phone text · on `Rival.Move.LeanOnRegular`*
+
+**Midge:** Somebody's working our landing. Nice jacket. First one free. I know a rigged booth, chief. Told them no.
+
+
 ## Scenes
 
 Scenes that start on the same event play one after the other, in this order. **▸** marks a choice the player picks; **→** jumps to a numbered line. A scene plays once in a run unless it says **every time**.
@@ -2201,6 +2231,78 @@ Lines the game picks when it needs one. When a situation has several, it never p
 *They're finished.*
 
 - Well. That's bingo.
+
+### Opal
+
+**RivalWarned** · from stage 4 · phone text
+
+- I'm not cross, hon. But the pressed jacket people were on time this morning, and I notice things in the morning.
+
+**RivalTookOffer** · from stage 4 · phone text
+
+- I said yes to the other people, hon. They come to the bakery's back door. My knees took a vote, and I lost.
+
+**RivalLeft** · from stage 4 · phone text
+
+- I'm buying from the jacket people for a bit, hon. Twice, now. Look after yourself. Eat something green.
+
+**RivalBack** · from stage 4 · phone text
+
+- It's Opal, hon. They never once took a roll off me. I can't trust people who won't take a roll. Are you up?
+
+### Dusty
+
+**RivalWarned** · from stage 4 · phone text
+
+- it's all right about last time boss. only there's somebody in a good jacket who doesn't run late... i'd sooner it was you
+
+**RivalTookOffer** · from stage 4 · phone text
+
+- i said yes to the other people boss. they come right to the viaduct. my shoulder doesn't do stairs like it did... i'm sorry
+
+**RivalLeft** · from stage 4 · phone text
+
+- i'll go with the other people a while. it isn't the money. i can't plan a day around a door that might not open
+
+**RivalBack** · from stage 4 · phone text
+
+- boss. it's dusty. they're very tidy, those people. they don't look at you, though... could i come up
+
+### Winslow
+
+**RivalWarned** · from stage 4 · phone text
+
+- I do not like to mention it. A person in a pressed jacket has been very punctual with me. I would so much rather it were you.
+
+**RivalTookOffer** · from stage 4 · phone text
+
+- I have accepted the other offer. They are exceedingly professional. I know a good deal about that, and it is not the same as kind.
+
+**RivalLeft** · from stage 4 · phone text
+
+- I shall be calling elsewhere for the present. There is no ill feeling. One can only stand on a landing so often.
+
+**RivalBack** · from stage 4 · phone text
+
+- Good evening. The other people hand it over without a word, as though I were a mailbox. Might I call again?
+
+### Midge
+
+**RivalWarned** · from stage 4 · phone text
+
+- One let-down. Everybody gets one. Jacket people were on the dot today. Just saying what I saw.
+
+**RivalTookOffer** · from stage 4 · phone text
+
+- Went with the other crew, chief. They come to the landing. Saves my riders the walk. Sorry.
+
+**RivalLeft** · from stage 4 · phone text
+
+- That's two let-downs. I'd close a ride for that. Going with the jackets a while. Keep your chain on.
+
+**RivalBack** · from stage 4 · phone text
+
+- Midge. Other crew runs smooth. Nobody looks at a hinge, though. Space in your line, chief?
 
 ## What the game tells the story
 
