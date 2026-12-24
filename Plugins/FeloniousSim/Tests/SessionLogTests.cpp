@@ -4,9 +4,12 @@
 // Run them with: bash Tools/test-sim.sh
 
 #include "EconomyData.h"
+#include "HaggleData.h"
+#include "SessionReplay.h"
 #include "TestFramework.h"
 
 #include "Playtest/SessionLog.h"
+#include "Saving/ProductSaveSections.h"
 #include "Saving/SaveSections.h"
 
 #include <clocale>
@@ -15,9 +18,11 @@
 #include <cstdlib>
 #include <cstring>
 #include <limits>
+#include <map>
 #include <set>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace
 {
@@ -98,6 +103,7 @@ SIM_TEST("session log: every line the game writes keeps its wording, so old logs
 		{ BagOffered(4, 2), "Sale.Bag.Offered order=4 bag=2" },
 		{ HaggleAnswered(4, true), "Sale.Haggle.Answered order=4 answer=hold" },
 		{ HaggleAnswered(4, false), "Sale.Haggle.Answered order=4 answer=middle" },
+		{ HaggleAnswered(4, EconomySim::EHaggleAnswer::LetThemHaveIt), "Sale.Haggle.Answered order=4 answer=theirs" },
 		{ DoorAnswered(4), "Visitor.Answered order=4" },
 		{ SentAway(4), "Visitor.SentAway order=4" },
 		{ SleepStarted(), "Time.Sleep.Started" },
@@ -384,4 +390,127 @@ SIM_TEST("session log: every selling event has a name of its own, and a new one 
 	const FLine Remembered = Happened(Memory, Setup());
 	EXPECT_TRUE(Remembered.GetText("memory", What) && What == EconomySim::TrustEventName(Memory.TrustEvent), "a memory says what it was");
 	EXPECT_TRUE(Remembered.GetReal("trust", Trust) && Trust == -0.1f, "and what it did to their trust");
+}
+
+// Haggling is off in every table, so this sitting turns it on for itself. It starts late on day 1:
+// the orders after that are planned while it plays, and draw their haggling numbers then.
+SIM_TEST("session log: letting them have it, and a silence that holds your price, play back the same")
+{
+	namespace Econ = EconomySim;
+	const char* Root = std::getenv("SIM_REPO_ROOT");
+	SessionReplay::FTables Tables = SessionReplay::LoadTables(Root ? Root : ".", "VersionOne");
+	Econ::FSetup& Selling = Tables.Selling.Setup;
+	Selling.Rules.bDiscountTries = true;
+	Selling.Haggle = SimTest::LoadHaggleData(std::string(Root ? Root : ".") + "/Data", 1).Data;
+	for (const std::string& Problem : Econ::ValidateSetup(Selling))
+	{
+		EXPECT_TRUE(false, Problem);
+	}
+
+	Econ::FEvents Events;
+	Econ::FEconomy Economy = Econ::NewEconomy(Selling, Selling.Rules.WakeUpHour * Econ::MinutesPerHour, 1, Events);
+	Econ::AdvanceTo(Economy, Selling, 23 * Econ::MinutesPerHour, Events);
+	Econ::SetPricePerGram(Economy, Selling, 1050); // more than some usually pay, so they push
+
+	std::int64_t RealMs = 0;
+	std::string Text;
+	const auto Write = [&](FLine Line, int Player)
+	{
+		Text += Format(At(std::move(Line), RealMs += 1000, Economy.Minute, Player));
+	};
+	Write(Started("test build", "VersionOne", "T1"), 0);
+	for (const SaveSim::FChange& Change : SaveSim::EconomyChanges(SaveSim::WriteEconomy(Economy, Selling)))
+	{
+		Write(State(Change.Id, Change.Section), 0);
+	}
+	// A shelf of bags, two of every size, again and again.
+	SaveSim::FBagsSave Shelf;
+	for (int Number = 0; Number < 60; ++Number)
+	{
+		SaveSim::FBagSave Bag;
+		Bag.Bag.TargetGrams = Selling.PackageSizes[static_cast<std::size_t>(Number) % Selling.PackageSizes.size()].Grams;
+		Bag.Bag.TrueGrams = Bag.Bag.TargetGrams;
+		Bag.Bag.ShownGrams = Bag.Bag.TargetGrams;
+		Shelf.Bags.push_back(Bag);
+	}
+	Write(State({ SaveSim::Section::Bags, "" }, SaveSim::WriteBags(Shelf)), 0);
+
+	std::vector<bool> Sold(Shelf.Bags.size(), false);
+	std::map<int, std::size_t> Shown; // the bag each haggle is over
+	int LetThem = 0;
+	int Silent = 0; // haggles nobody answered
+	int SilentSales = 0;
+	const auto Heard = [&](const Econ::FEvents& New)
+	{
+		for (const Econ::FEvent& Event : New)
+		{
+			Write(Happened(Event, Selling), 0);
+			if (Event.Type == Econ::EEventType::SaleCompleted && Shown.count(Event.OrderId) == 1)
+			{
+				Sold[Shown[Event.OrderId]] = true;
+				SilentSales += Event.Line == Econ::ELine::HeldPays ? 1 : 0;
+			}
+		}
+	};
+	for (int Step = 0; Step < 24 * 30 && !Economy.bEvicted; ++Step)
+	{
+		Economy.Cash = std::max<Econ::FCents>(Economy.Cash, 0);
+		Events.clear();
+		Econ::AdvanceTo(Economy, Selling, Economy.Minute + 30, Events);
+		Heard(Events);
+		const std::vector<Econ::FOrder> Open = Economy.Orders;
+		for (const Econ::FOrder& Order : Open)
+		{
+			Events.clear();
+			if (Order.Status == Econ::EOrderStatus::Texted)
+			{
+				Write(OrderAnswered(Order.Id, true), 1);
+				Econ::AnswerOrder(Economy, Selling, Order.Id, true, Events);
+				Heard(Events);
+			}
+			else if (Order.Status == Econ::EOrderStatus::AtDoor)
+			{
+				std::size_t Bag = 0;
+				while (Bag < Shelf.Bags.size() && (Sold[Bag] || Shelf.Bags[Bag].Bag.TrueGrams != Selling.PackageSizes[static_cast<std::size_t>(Order.Package)].Grams))
+				{
+					++Bag;
+				}
+				if (Bag == Shelf.Bags.size())
+				{
+					continue;
+				}
+				Write(BagOffered(Order.Id, static_cast<int>(Bag) + 1), 1);
+				Shown[Order.Id] = Bag;
+				const Econ::EOfferResult Result = Econ::OfferBag(Economy, Selling, Order.Id, Econ::BagForSale(Shelf.Bags[Bag].Bag), Events);
+				Heard(Events);
+				// Every other haggle: their price at once. The rest: nobody says a word.
+				if (Result == Econ::EOfferResult::Haggling && (LetThem + Silent) % 2 == 0)
+				{
+					Events.clear();
+					Write(HaggleAnswered(Order.Id, Econ::EHaggleAnswer::LetThemHaveIt), 1);
+					Econ::AnswerHaggle(Economy, Selling, Order.Id, Econ::EHaggleAnswer::LetThemHaveIt, Events);
+					Heard(Events);
+					++LetThem;
+				}
+				else if (Result == Econ::EOfferResult::Haggling)
+				{
+					++Silent;
+				}
+			}
+		}
+	}
+	EXPECT_TRUE(LetThem > 0 && SilentSales > 0, "both happened: " + std::to_string(LetThem) + " let have it, " + std::to_string(SilentSales) + " of "
+		+ std::to_string(Silent) + " silences paid");
+
+	const SessionReplay::FReplay Again = SessionReplay::Play(ParseLog(Text), Tables);
+	EXPECT_TRUE(Again.bPlayed && Again.Problems.empty(), Again.Problems.empty() ? "it played" : Again.Problems.front());
+	EXPECT_TRUE(Again.DifferenceCount == 0, Again.Differences.empty() ? "no differences" : Again.Differences.front());
+	EXPECT_TRUE(Again.Economy.Cash == Economy.Cash, "the same money in the jar");
+	EXPECT_TRUE(Again.Facts.LetThemHaveIt == LetThem && Again.Facts.MetInMiddle == 0 && Again.Facts.HeldPrice == 0,
+		"the third answer is counted as itself, and a silence as no answer");
+	EXPECT_TRUE(Again.Bags.size() == Sold.size(), "every bag is there");
+	for (std::size_t Bag = 0; Bag < std::min(Sold.size(), Again.Bags.size()); ++Bag)
+	{
+		EXPECT_TRUE(Again.Bags[Bag].bSold == Sold[Bag], "bag " + std::to_string(Bag + 1) + " is sold in one and not the other");
+	}
 }

@@ -82,6 +82,19 @@ namespace Proto
 		double Value = 0.0;
 	};
 
+	// A kind of seed this preset gives the player: its row in DT_Seeds, and the plant that grows from it.
+	struct FSeedKind
+	{
+		std::string Row;
+		std::string StrainRow;
+		std::string DisplayName;
+		const PlantSim::FStrain* Strain = nullptr;
+		PlantSim::FBatch BestHarvest; // what the most careful hands would cut from it under this lamp
+		std::string Lineage; // what the packet says: DT_Seeds' own words
+		std::string PeopleReport;
+		std::string Blurb;
+	};
+
 	struct FWorld
 	{
 		std::vector<FJob> Jobs; // the sticker book, from DT_Achievements
@@ -94,16 +107,14 @@ namespace Proto
 		SimTest::FHallwayData Hall;
 		int DemoVersion = 1;
 
-		std::string StrainRow;
-		std::string StrainDisplayName;
+		std::vector<FSeedKind> SeedKinds; // the starter kit's first, then the second packet's
+		DaySim::FSecondPacket SecondPacket; // left on the door handle later in the run. No strain: this preset has none
 		std::string PlantRulesRow;
-		const PlantSim::FStrain* Strain = nullptr;
 		const PlantSim::FRules* PlantRules = nullptr;
 		CraftSim::FRules CraftRules;
 		const CraftSim::FRecipe* Trim = nullptr;
 		const CraftSim::FRecipe* Bag = nullptr;
 		PlantSim::FLamp Lamp;
-		PlantSim::FBatch BestHarvest; // what the most careful hands would cut from this strain under this lamp
 		float ScaleStepGrams = 0.f;
 		float BaggieSmellCut = 0.f;
 		int Seeds = 0;
@@ -123,6 +134,21 @@ namespace Proto
 		std::vector<std::string> NameSuggestions;
 
 		const EconomySim::FSetup& Setup() const { return Selling.Setup; }
+
+		const FSeedKind& Starter() const { return SeedKinds.front(); }
+		const FSeedKind* KindOfSeed(const std::string& Row) const { return FindKind(&FSeedKind::Row, Row); }
+		const FSeedKind* KindOfStrain(const std::string& Row) const { return FindKind(&FSeedKind::StrainRow, Row); }
+		const FSeedKind* FindKind(std::string FSeedKind::*Column, const std::string& Row) const
+		{
+			for (const FSeedKind& Kind : SeedKinds)
+			{
+				if (Kind.*Column == Row)
+				{
+					return &Kind;
+				}
+			}
+			return nullptr;
+		}
 
 		double Tune(const char* Name) const
 		{
@@ -235,12 +261,15 @@ namespace Proto
 
 		const auto Rule = [&W](const char* Name) { return SimTest::FCraftData::Text(W.Crafts.GameRules, W.Preset, Name); };
 		const auto Gear = [&W](const char* Row, const char* Name) { return SimTest::FCraftData::Number(W.Crafts.Equipment, Row, Name); };
-		W.StrainRow = Rule("StarterStrain");
 		W.PlantRulesRow = Rule("PlantRules");
-		W.Strain = &W.Plants.Strain(W.StrainRow);
 		W.PlantRules = &W.Plants.RulesRow(W.PlantRulesRow);
-		const auto FoundStrain = W.Plants.Strains.find(W.StrainRow);
-		W.StrainDisplayName = FoundStrain != W.Plants.Strains.end() ? FoundStrain->second.DisplayName : W.StrainRow;
+		const std::string Second = Rule("SecondStrain");
+		if (!Second.empty() && Second != "None")
+		{
+			const std::string Comes = Rule("SecondSeedsGear");
+			W.SecondPacket = { Second, std::atoi(Rule("SecondSeedCount").c_str()), std::atoi(Rule("SecondSeedsDay").c_str()),
+				std::atoi(Rule("SecondSeedsHour").c_str()), Comes == "None" ? "" : Comes };
+		}
 		W.CraftRules = W.Crafts.RulesFor(Rule("CraftRules"), Rule("SkillRules"));
 		W.Trim = &W.Crafts.Recipe("Trim_Hand");
 		W.Bag = &W.Crafts.Recipe("Bag_Zip");
@@ -265,10 +294,39 @@ namespace Proto
 
 		const float CleanCut = 1.f;
 		const CraftSim::FCraftResult CleanTrim = CraftSim::Craft(*W.Trim, W.CraftRules, CraftSim::FCrafter(), &CleanCut, 1, 0.f);
-		if (!DaySim::BestHarvest(*W.Strain, *W.PlantRules, W.Lamp, CleanTrim.Finish, W.BestHarvest))
+		const SimTest::FCsvTable Seeds = Read(Data + "/Economy/DT_Seeds.csv", W.Problems);
+		for (const std::string& Row : { Rule("StarterStrain"), W.SecondPacket.Strain })
 		{
-			W.Problems.push_back("the starter strain never ripens under the starter lamp");
-			return W;
+			if (Row.empty())
+			{
+				continue; // no second packet
+			}
+			FSeedKind Kind;
+			Kind.Row = Row;
+			for (const std::vector<std::string>& Cells : Seeds.Rows)
+			{
+				if (Cell(Cells, Column(Seeds, "Name")) == Row)
+				{
+					Kind.StrainRow = Cell(Cells, Column(Seeds, "Strain"));
+					Kind.Lineage = Cell(Cells, Column(Seeds, "Lineage"));
+					Kind.PeopleReport = Cell(Cells, Column(Seeds, "PeopleReport"));
+					Kind.Blurb = Cell(Cells, Column(Seeds, "ShopBlurb"));
+				}
+			}
+			const auto Strain = W.Plants.Strains.find(Kind.StrainRow);
+			if (Strain == W.Plants.Strains.end())
+			{
+				W.Problems.push_back("the " + Row + " seeds have no strain in the tables");
+				return W;
+			}
+			Kind.DisplayName = Strain->second.DisplayName;
+			Kind.Strain = &W.Plants.Strain(Kind.StrainRow);
+			if (!DaySim::BestHarvest(*Kind.Strain, *W.PlantRules, W.Lamp, CleanTrim.Finish, Kind.BestHarvest))
+			{
+				W.Problems.push_back("a plant from the " + Row + " seeds never ripens under the starter lamp");
+				return W;
+			}
+			W.SeedKinds.push_back(Kind);
 		}
 
 		const auto InVersion = [&W](const std::string& Version, const std::string& Slice = "")

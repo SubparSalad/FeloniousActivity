@@ -147,7 +147,7 @@ namespace Proto
 				PlantSim::AdvanceBatchGameHour(Batch, *W.PlantRules, 1.f);
 			}
 		}
-		return DaySim::TellBud(Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		return DaySim::TellBud(Batch, SeedKind(Tray.Strain).BestHarvest, *SeedKind(Tray.Strain).Strain, *W.PlantRules);
 	}
 
 	// Molded on the line, or left hanging until the smell went: no bud to call flawless.
@@ -176,7 +176,7 @@ namespace Proto
 		FJson Json;
 		Json.Object().Bool("stash", Tray.bStash).Raw("label", LabelJson(Tray)).Str("grade", GradeWord(PlantSim::GradeForScore(Story.Score(), *W.PlantRules)));
 		Json.Bool("flawless", bOwn && !bGrow && !bCut && !bTrim && Price.Worth >= Price.Best && !IsSpoiled(Tray));
-		Json.Fixed("harvestGrams", Tray.HarvestGrams, 1).Fixed("bestGrams", bOwn ? DryWeight(W.BestHarvest) : 0.f, 1);
+		Json.Fixed("harvestGrams", Tray.HarvestGrams, 1).Fixed("bestGrams", bOwn ? DryWeight(SeedKind(Tray.Strain).BestHarvest) : 0.f, 1);
 		// A fine trim is drawn without a leaf, so the picture never shows a fault the words don't.
 		Json.Object("look").Fixed("trim", bTrim ? Story.TrimQuality : 1.f, 2).Fixed("health", bGrow ? Story.CareShare : 1.f, 2);
 		Json.Str("ripeness", !bCut ? "ready" : Story.Cut == ECutTime::Late ? "late" : "early");
@@ -237,7 +237,7 @@ namespace Proto
 		FMention Mention;
 		Mention.Visit = Tray.Cut;
 		FJson Json;
-		Json.Object().Str("name", Product(Tray.bStash)).Str("hand", Hand).Array("lines");
+		Json.Object().Str("name", Product(Tray)).Str("hand", Hand).Array("lines");
 		const auto Row = std::find_if(W.Barks.begin(), W.Barks.end(),
 			[&Hand](const FBarkRow& Bark) { return Bark.Speaker == Hand && Bark.Situation == "Label_Cut"; });
 		if (Row != W.Barks.end() && (Tray.bStash || Tray.Cut > 0))

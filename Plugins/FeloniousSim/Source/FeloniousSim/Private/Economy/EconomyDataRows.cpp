@@ -5,12 +5,18 @@
 #include "Economy/EconomyDataRows.h"
 
 #include "Core/PresetRows.h"
+#include "Economy/HaggleColumns.h"
+#include "Economy/HaggleRows.h"
 
 // The Unreal enums must line up with the model's, value for value.
 static_assert(static_cast<uint8>(EGameWeekday::Monday) == static_cast<uint8>(EconomySim::EWeekday::Monday), "EGameWeekday must match EconomySim::EWeekday");
 static_assert(static_cast<uint8>(EGameWeekday::Sunday) == static_cast<uint8>(EconomySim::EWeekday::Sunday), "EGameWeekday must match EconomySim::EWeekday");
 static_assert(static_cast<uint8>(EEconomyOrderStatus::Planned) == static_cast<uint8>(EconomySim::EOrderStatus::Planned), "EEconomyOrderStatus must match EconomySim::EOrderStatus");
 static_assert(static_cast<uint8>(EEconomyOrderStatus::Haggling) == static_cast<uint8>(EconomySim::EOrderStatus::Haggling), "EEconomyOrderStatus must match EconomySim::EOrderStatus");
+static_assert(static_cast<uint8>(EEconomyOrderStatus::PushedByText) == static_cast<uint8>(EconomySim::EOrderStatus::PushedByText), "EEconomyOrderStatus must match EconomySim::EOrderStatus");
+static_assert(static_cast<uint8>(EHaggleWhere::Either) == static_cast<uint8>(HaggleSim::EWhere::Either), "EHaggleWhere must match HaggleSim::EWhere");
+static_assert(static_cast<uint8>(EHaggleTrueWhen::OverRoundTen) == static_cast<uint8>(HaggleSim::ETrueWhen::OverRoundTen), "EHaggleTrueWhen must match HaggleSim::ETrueWhen");
+static_assert(static_cast<uint8>(EHaggleOffer::RoundTen) == static_cast<uint8>(HaggleSim::EOffer::RoundTen), "EHaggleOffer must match HaggleSim::EOffer");
 static_assert(static_cast<uint8>(EEconomyEventType::OrderTexted) == static_cast<uint8>(EconomySim::EEventType::OrderTexted), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::SaleCompleted) == static_cast<uint8>(EconomySim::EEventType::SaleCompleted), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::DayEnded) == static_cast<uint8>(EconomySim::EEventType::DayEnded), "EEconomyEventType must match EconomySim::EEventType");
@@ -87,7 +93,8 @@ namespace EconomyRows
 {
 	bool BuildSetup(const FGameRulesRow& Rules, const UDataTable* Customers, const UDataTable* PackageSizes,
 		const UDataTable* GradePrices, const UDataTable* Bills, EconomySim::FSetup& OutSetup, TArray<FString>& OutProblems,
-		const FTrustRulesRow* TrustRules, const UDataTable* TrustEvents, int32 PlayAsVersion)
+		const FTrustRulesRow* TrustRules, const UDataTable* TrustEvents, int32 PlayAsVersion,
+		const FHaggleRulesRow* HaggleRules, const UDataTable* HaggleReasons)
 	{
 		// Model types are spelled out in full: Unreal has many global names of its own.
 		OutSetup = EconomySim::FSetup();
@@ -118,6 +125,7 @@ namespace EconomyRows
 		OutRules.DoorWaitMinutes = Rules.DoorWaitMinutes;
 		OutRules.FirstVisitHoursAfterText = Rules.FirstVisitHoursAfterText;
 		OutRules.bPriceFollowsScore = Rules.bPriceFollowsScore;
+		OutRules.bDiscountTries = Rules.bDiscountTries;
 		OutRules.RefuseBelowSafety = Rules.RefuseBelowSafety;
 		OutRules.BranchGrams = Rules.BranchGrams;
 		OutRules.BranchQuality = Rules.BranchQuality;
@@ -278,6 +286,59 @@ namespace EconomyRows
 			}
 		}
 
+		// Haggling: filled whenever its tables are given, whether the preset switches it on or not. With the
+		// switch on and no tables, ValidateSetup below says so.
+		if (HaggleRules != nullptr && CheckTable(HaggleReasons, FHaggleReasonRow::StaticStruct(), TEXT("Haggle Reasons"), OutProblems))
+		{
+			HaggleSim::FData& Haggle = OutSetup.Haggle;
+			HaggleSim::FRules& Out = Haggle.Rules;
+			Out.TextShare = HaggleRules->TextShare;
+			Out.AfterThinBag = HaggleRules->AfterThinBag;
+			Out.BluffWalkShare = HaggleRules->BluffWalkShare;
+			Out.CaughtWalkPush = HaggleRules->CaughtWalkPush;
+			Out.MostWalkChance = HaggleRules->MostWalkChance;
+			Out.FairBagGrams = HaggleRules->FairBagGrams;
+			Out.EyeNoticeShare = HaggleRules->EyeNoticeShare;
+			Out.MostExtraShare = HaggleRules->MostExtraShare;
+			Out.FullGiftShare = HaggleRules->FullGiftShare;
+			Out.ThinBagUrge = HaggleRules->ThinBagUrge;
+			Out.FatBagUrge = HaggleRules->FatBagUrge;
+			Out.KindUrge = HaggleRules->KindUrge;
+
+			for (const TPair<FName, const FHaggleReasonRow*>& Pair : RowsInVersion<FHaggleReasonRow>(HaggleReasons, RowsVersion))
+			{
+				HaggleSim::FReason Reason;
+				Reason.Name = TCHAR_TO_UTF8(*Pair.Key.ToString());
+				Reason.Where = static_cast<HaggleSim::EWhere>(Pair.Value->Where);
+				Reason.TrueWhen = static_cast<HaggleSim::ETrueWhen>(Pair.Value->TrueWhen);
+				Reason.Offer = static_cast<HaggleSim::EOffer>(Pair.Value->Offer);
+				Reason.bCanBluff = Pair.Value->bCanBluff;
+				Reason.Amount = Pair.Value->Amount;
+				Reason.OfferOff = Pair.Value->OfferOff;
+				Reason.WalkPush = Pair.Value->WalkPush;
+				Reason.Weight = Pair.Value->Weight;
+				Haggle.Reasons.push_back(Reason);
+			}
+
+			// The same customers in the same order as OutSetup.Customers.
+			for (const TPair<FName, const FCustomerRow*>& Pair : CustomerRows)
+			{
+				HaggleSim::FPerson Person;
+				Person.Name = TCHAR_TO_UTF8(*Pair.Key.ToString());
+				Person.DiscountTryChance = Pair.Value->DiscountTryChance;
+				Person.BluffShare = Pair.Value->BluffShare;
+				Person.TakesExtraChance = Pair.Value->TakesExtraChance;
+				Person.NoticesAtHomeChance = Pair.Value->NoticesAtHomeChance;
+				Person.bNeverHaggles = Pair.Value->bNeverHaggles;
+				Haggle.People.push_back(Person);
+			}
+
+			HaggleSim::ValidateData(Haggle, [&OutProblems](const char* Column, const char* Problem)
+			{
+				OutProblems.Add(FString::Printf(TEXT("The haggling's %s %s."), UTF8_TO_TCHAR(Column), UTF8_TO_TCHAR(Problem)));
+			});
+		}
+
 		for (const std::string& Problem : EconomySim::ValidateSetup(OutSetup))
 		{
 			OutProblems.Add(UTF8_TO_TCHAR(Problem.c_str()));
@@ -314,6 +375,8 @@ namespace EconomyRows
 		case ELine::StopsTexting:  return TEXT("StopsTexting");
 		case ELine::NoAnswer:      return TEXT("NoAnswer");
 		case ELine::BadBatch:      return TEXT("BadBatch");
+		case ELine::ThinBag:       return TEXT("ThinBag");
+		case ELine::GotDiscount:   return TEXT("GotDiscount");
 		case ELine::None:
 		default:                  return NAME_None;
 		}

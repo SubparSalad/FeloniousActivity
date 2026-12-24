@@ -3,6 +3,8 @@
 
 #include "Economy/Haggle.h"
 
+#include "Economy/EconomyModel.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>

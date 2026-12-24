@@ -597,14 +597,14 @@ namespace Proto
 		FTray Tray;
 		Tray.Key = "Branch1";
 		if (!CutsWet() || R.Economy.bEvicted || FindTray(Tray.Key) != nullptr
-			|| !PlantSim::GiftBranch(*W.Strain, *W.PlantRules, Setup().Rules.BranchGrams, Setup().Rules.BranchQuality, Tray.Batch))
+			|| !PlantSim::GiftBranch(*W.Starter().Strain, *W.PlantRules, Setup().Rules.BranchGrams, Setup().Rules.BranchQuality, Tray.Batch))
 		{
 			return; // the rules give none, or this run has had it
 		}
 		Tray.HarvestGrams = Setup().Rules.BranchGrams;
 		R.Trays.push_back(Tray);
 		AddBranches(Tray);
-		Log(SessionSim::BranchGiven(Tray.Key, W.StrainRow, W.PlantRulesRow, Setup().Rules.BranchGrams, Setup().Rules.BranchQuality));
+		Log(SessionSim::BranchGiven(Tray.Key, W.Starter().StrainRow, W.PlantRulesRow, Setup().Rules.BranchGrams, Setup().Rules.BranchQuality));
 		Cue(FJson().Object().Str("cue", "Branch").Str("type", "Branch").Close().Text());
 		Saved();
 	}
@@ -714,7 +714,7 @@ namespace Proto
 			PlantSim::MoveToJar(Jarred, Rules);
 			const char* Sign = Poured > 0.f ? SignOf(Jarred) : "empty";
 			// It holds the harvest it waits for, so one bud's worth of pouring is never nothing.
-			float Holds = Down != nullptr ? PlantSim::WeightGrams(Down->Batch) : DryWeight(W.BestHarvest);
+			float Holds = Down != nullptr ? PlantSim::WeightGrams(Down->Batch) : DryWeight(W.Starter().BestHarvest);
 			for (const FTray& Tray : R.Trays)
 			{
 				Holds = Down == nullptr && IsHanging(Tray) && HarvestNumber(Tray) == Empty ? Tray.HarvestGrams : Holds;

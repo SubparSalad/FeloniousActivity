@@ -46,6 +46,8 @@ const STYLES = {
 // 'evening', when the day's texts are all in and a regular only says hello. `closes` are the
 // mornings on which the page is closed and opened again right after that, and says 'back' once more.
 //
+// `packet` is a player who takes the second packet in and plants from it whenever the pot is free.
+//
 // `cross` is a player whose harvests are a cross they bred themselves, so they get to name it.
 const EVENING_HOUR = 20;
 const WEEKS = [
@@ -58,6 +60,9 @@ const WEEKS = [
   // `jar`: this week's player also puts each harvest in a jar and airs it.
   { style: 'Careful', seed: 6, days: 9, reopen: [3], slidersAt: 0, jar: true },
   { style: 'Casual', seed: 7, days: 9, reopen: [4], slidersAt: -1, back: { 2: 'morning' } },
+  // The second packet, with its door handle and its seeds closed and opened again. Its plants only grow
+  // taller here: nothing turns the lamp's timer yet, so they never flower.
+  { style: 'Careful', seed: 9, days: 14, reopen: [4, 6], packet: true },
   // The browser game's pace, the Phone row of DT_GameRules (docs/mobile-game.md, step 6). A Casual
   // week leaves a knock, so somebody waits that row's time at the door. Each time it is opened again
   // the game's own row is loaded first, as on a fresh page, and the save has to bring its own back.
@@ -67,7 +72,7 @@ const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'po
   'price 99999999', 'trim 9 8', 'trim 1 1', 'accept 0', 'decline 999', 'offer -1', 'offer', 'tray', 'tray Tray99', 'size Ton', 'add fistful', 'take all',
   'name', 'name    ', 'name <b>"Héllo" \\ {Amount}</b>', `name ${'x'.repeat(500)}`, 'read Nobody', 'resume', 'resume zzzz', 'door', 'door ajar', 'wake', 'NEW 1 P1', 'seed seed',
   'clip', 'clip 99 line 5', 'clip 5 roof 5', 'clip 5 line nan', 'clip 5 lamp -7', 'weigh 0', 'down x', 'fill', 'fill 9 1', 'fill 2 x', 'fill 2 -1', 'lid 2 ajar', 'lid 99 on'];
-const ACTIONS = ['closet', 'look', 'soil', 'seed', 'pour 250', 'pour end', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
+const ACTIONS = ['closet', 'look', 'soil', 'seed', 'packet', 'seed RentParty', 'pour 250', 'pour end', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
   'read Lenny', 'read Kai', 'price 1100', 'tray Tray1', 'tray Tray2', 'size Eighth', 'size Gram', 'add handful', 'add pinch', 'add crumb', 'take crumb', 'take handful',
   'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'count', 'accept 1', 'accept 2', 'decline 3', 'back',
   'clip 1 line 100', 'clip 5 lamp 500', 'clip 6 line 520', 'weigh 5', 'down 5', 'down 1', 'fill 1 100', 'fill 2 1', 'lid 1 off', 'lid 2 off', 'lid 2 on'];
@@ -255,6 +260,9 @@ export class Robot {
     const { style } = this;
     if (this.view.can.clear === '') this.send('clear');
     if (this.view.can.soil === '') this.send('soil');
+    if (this.week.packet && this.view.packets.atDoor) this.send('packet');
+    const second = this.week.packet && this.view.packets.kinds.find((kind) => kind.can === '' && kind.seed !== this.view.packets.kinds[0].seed);
+    if (second) this.send(`seed ${second.seed}`);
     if (this.view.can.seed === '') this.send('seed');
     if (!this.view.pot.planted) return;
     this.send('look');
@@ -271,6 +279,8 @@ export class Robot {
       this.send(`lamp ${wanted}`);
       this.send('lamp end');
     }
+    // The first plant of the packet is left to dry out, so a dead one is cleared away too.
+    if (this.week.packet && this.view.pot.strain === 'RentParty' && this.view.packets.kinds.at(-1).left === 1) return;
     if (this.view.pot.soilWater < style.waterBelow) {
       for (let slices = 0; this.view.pot.soilWater < style.waterTo && slices < 40; slices += 1) {
         this.send('pour 100');

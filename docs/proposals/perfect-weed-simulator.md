@@ -340,6 +340,8 @@ The job's target was a second packet that "beats Short Notice at weight or stren
 
 *Built, the rules half (23 December):* five columns on the preset in `DT_GameRules`, from `SecondStrain` on, and `DaySim::TakeSecondPacket`, which hands the seeds and the timer over once. The strain's entry in the saved seed count is what remembers it, so there is nothing new in the save, and a run from before this gets the packet at its next look at the clock. Until the packet has been taken in, nothing else may put Rent Party on that list: not a seed ordered by text, and not a 0. The packet would count as come, and the timer with it.
 
+*Built, the browser game's core (24 December):* it hangs on the handle until the player takes it in, with the command `packet`, and `seed RentParty` plants from it. The screens for it come next, and the dial's core before a Maui Wowie can flower: [what they can call](../../Tools/prototype/interface.md).
+
 #### The dial
 
 A ring of 24 hours with a lit arc: the hour the lamp comes on and the hour it goes off, in whole hours. It starts on always-on, which is what version one's lamp does, so nothing changes until the player turns it. The timer sits between the outlet and the lamp, so on the cut the lamp has no switch of its own (assumption).

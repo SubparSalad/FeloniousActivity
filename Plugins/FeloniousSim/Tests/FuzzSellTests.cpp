@@ -74,6 +74,13 @@ namespace
 		return Loaded.Setup;
 	}
 
+	// Either of those with customers who push for a discount, which no preset switches on yet.
+	FSetup WhoPush(FSetup Setup)
+	{
+		Setup.Rules.bDiscountTries = true;
+		return Setup;
+	}
+
 	// The same tables for a player who starts with savings, so the run outlasts the rent
 	// whatever they do and the later weeks get played too.
 	FSetup WithSavings(FSetup Setup)
@@ -142,7 +149,9 @@ namespace
 			&& A.LeaveMinute == B.LeaveMinute && A.Bag.Grams == B.Bag.Grams && A.Bag.Grade == B.Bag.Grade
 			&& A.Bag.Safety == B.Bag.Safety && A.AskPrice == B.AskPrice && A.OfferPrice == B.OfferPrice
 			&& A.MiddlePrice == B.MiddlePrice && A.KnockMinute == B.KnockMinute && A.bOnCredit == B.bOnCredit
-			&& A.bWaitingSent == B.bWaitingSent && A.bDoorAnswered == B.bDoorAnswered && A.PreRolls == B.PreRolls;
+			&& A.bWaitingSent == B.bWaitingSent && A.bDoorAnswered == B.bDoorAnswered && A.PreRolls == B.PreRolls
+			&& A.Bag.ShownGrams == B.Bag.ShownGrams && A.Haggle.Dice == B.Haggle.Dice && A.Haggle.Open == B.Haggle.Open
+			&& A.Haggle.Reason == B.Haggle.Reason && A.Haggle.bReasonTrue == B.Haggle.bReasonTrue && A.Haggle.Text == B.Haggle.Text;
 	}
 
 	bool SameRegular(const FRegular& A, const FRegular& B)
@@ -176,7 +185,8 @@ namespace
 			const FCustomerState& C = A.Customers[Index];
 			const FCustomerState& D = B.Customers[Index];
 			bSame = std::fabs(C.Urge - D.Urge) <= UrgeSlack && C.BudgetLeft == D.BudgetLeft && C.bHasTexted == D.bHasTexted
-				&& C.Visits == D.Visits;
+				&& C.Visits == D.Visits && C.Haggle.bRemembersThinBag == D.Haggle.bRemembersThinBag
+				&& C.Haggle.LastGrade == D.Haggle.LastGrade && C.Haggle.LastScore == D.Haggle.LastScore;
 		}
 		for (size_t Index = 0; bSame && Index < A.Orders.size(); ++Index)
 		{
@@ -243,6 +253,8 @@ namespace
 		int OverBudget = 0;     // sales for more than the customer had left to spend
 		int LeftAfterNight = 0; // customers who gave up knocking at or after NightStartHour
 		int Broken = 0;   // rules broken
+		int Pushes[5] = {}; // by HaggleSim::EOpenOffer, where they push
+		int Silent = 0;     // pushes nobody answered, which count as holding
 
 		void Add(const FTally& Other)
 		{
@@ -250,6 +262,11 @@ namespace
 			Texts += Other.Texts; Declined += Other.Declined; Expired += Other.Expired; Knocks += Other.Knocks;
 			Haggles += Other.Haggles; Sales += Other.Sales; Walked += Other.Walked; Left += Other.Left;
 			BillsPaid += Other.BillsPaid; BillsMissed += Other.BillsMissed; Evictions += Other.Evictions; Days += Other.Days;
+			Silent += Other.Silent;
+			for (size_t Kind = 0; Kind < 5; ++Kind)
+			{
+				Pushes[Kind] += Other.Pushes[Kind];
+			}
 			TooLight += Other.TooLight; Tips += Other.Tips; Repaid += Other.Repaid; Sick += Other.Sick;
 			CreditSales += Other.CreditSales; Referred += Other.Referred; Remembered += Other.Remembered; Broken += Other.Broken; OverBudget += Other.OverBudget; LeftAfterNight += Other.LeftAfterNight;
 		}
@@ -260,7 +277,7 @@ namespace
 	{
 	public:
 		FRun(const FSetup& InSetup, const HallwaySim::FSetup& InHall, std::uint64_t InSeed, const FOptions& InOptions)
-			: Setup(InSetup), Hall(InHall), Seed(InSeed), Options(InOptions), bMemory(InSetup.Trust.bEnabled)
+			: Setup(InSetup), Hall(InHall), Seed(InSeed), Options(InOptions), bMemory(InSetup.Trust.bEnabled), bPush(InSetup.Rules.bDiscountTries)
 		{
 			Dice.State = InSeed * 0x2545F4914F6CDD1Dull + 99;
 		}
@@ -288,6 +305,7 @@ namespace
 			bool bSold = false;
 			FCents Ask = 0;
 			FCents Offer = 0;
+			HaggleSim::EOpenOffer Open = HaggleSim::EOpenOffer::None; // what the offer is about, where they push
 		};
 
 		const FSetup& Setup;
@@ -295,6 +313,7 @@ namespace
 		const std::uint64_t Seed;
 		const FOptions Options;
 		const bool bMemory;
+		const bool bPush; // customers push for a discount (bDiscountTries)
 		FDice Dice;
 
 		FEvents Events;          // of the call being checked
@@ -729,6 +748,7 @@ namespace
 			Track.Stage = EStage::Haggling;
 			Track.bOpened = true;
 			Track.Offer = Event.Amount;
+			Track.Open = Event.Offer;
 			Track.LeaveAt = std::max(Track.LeaveAt, Event.Minute + std::max(1, Rules.DoorWaitMinutes));
 			RULE(Event.Amount >= 0 && WholeDollars(Event.Amount) && Event.Amount < Track.Ask, "a counter-offer that isn't below the asking price, in whole dollars");
 			if (!bMemory)
@@ -736,7 +756,19 @@ namespace
 				FCents Usual = 0;
 				FCents Limit = 0;
 				Prices(Track.Customer, Track.Package, CallBag.Grade, Usual, Limit);
-				RULE(Event.Amount == Usual && Track.Ask <= Limit, "a haggle outside what this customer pays");
+				RULE(Track.Ask <= Limit && (Event.Amount == Usual || Event.Offer == HaggleSim::EOpenOffer::Discount || Event.Offer == HaggleSim::EOpenOffer::ThinBag),
+					"a haggle outside what this customer pays");
+				RULE(Event.Offer != HaggleSim::EOpenOffer::Discount || Track.Ask <= Usual, "a reason from the table for a price that is simply too high");
+				RULE(Event.Offer != HaggleSim::EOpenOffer::ThinBag || Event.Amount <= Usual, "a thin bag that pays better than their usual price");
+			}
+			RULE(bPush == (Event.Offer != HaggleSim::EOpenOffer::None), "a push while haggling is switched off, or an offer by the old rules while it's on");
+			RULE((Event.Offer == HaggleSim::EOpenOffer::Discount) == (Event.Reason >= 0) && Event.Reason < static_cast<int>(Setup.Haggle.Reasons.size()),
+				"a push without its reason, or a reason without a push");
+			RULE((Event.Offer == HaggleSim::EOpenOffer::ThinBag) == (Event.Line == ELine::ThinBag), "a word about a thin bag that isn't one, or the other way round");
+			RULE(Event.Asked == Track.Ask, "the event names another price than the one you agreed on");
+			if (bPush)
+			{
+				++Tally.Pushes[static_cast<size_t>(Event.Offer)];
 			}
 			break;
 		}
@@ -745,9 +777,12 @@ namespace
 			++Tally.Sales;
 			const bool bAtDoor = Track.Stage == EStage::AtDoor;
 			RULE((Call == ECall::Offer && bAtDoor && Event.Line == ELine::Thanks)
-				|| (Call == ECall::Haggle && Track.Stage == EStage::Haggling && (Event.Line == ELine::MetInMiddle || Event.Line == ELine::HeldPays)),
-				"a sale that no bag or haggle answer made");
-			RULE(bMine && !Track.bSold, "a second bag sold on one order");
+				|| (Call == ECall::Haggle && Track.Stage == EStage::Haggling && (Event.Line == ELine::MetInMiddle || Event.Line == ELine::HeldPays))
+				|| (bPush && Call == ECall::Haggle && Track.Stage == EStage::Haggling && Event.Line == ELine::GotDiscount)
+				|| (bPush && Call == ECall::Advance && Track.Stage == EStage::Haggling && Event.Line == ELine::HeldPays && Event.Minute == Track.LeaveAt),
+				"a sale that no bag, haggle answer or silence made");
+			Tally.Silent += Call == ECall::Advance ? 1 : 0;
+			RULE((bMine || Call == ECall::Advance) && !Track.bSold, "a second bag sold on one order, or one sold to somebody else");
 			const FCents Ask = Track.Ask;
 			const FCents PlayerLow = BagPrice(std::max<FCents>(1, Rules.PlayerMinPricePerGram), OrderedGrams(Track.Package));
 			const FCents PlayerHigh = BagPrice(Rules.PlayerMaxPricePerGram, OrderedGrams(Track.Package));
@@ -758,9 +793,13 @@ namespace
 			{
 				RULE(Event.Amount == Ask, "a sale at the asking price that isn't the asking price");
 			}
+			else if (Event.Line == ELine::GotDiscount || Track.Open == HaggleSim::EOpenOffer::Final || Track.Open == HaggleSim::EOpenOffer::ThinBag)
+			{
+				RULE(Event.Amount == Track.Offer, "you let them have it, or there was no middle, and they paid something else than their offer");
+			}
 			else
 			{
-				RULE(Event.Amount > Track.Offer, "meeting in the middle paid no more than their own offer");
+				RULE(Event.Amount > Track.Offer || (bPush && Ask - Track.Offer <= 100), "meeting in the middle paid no more than their own offer");
 			}
 			const FBag& Bag = bAtDoor ? CallBag : FindOrder(Before, Event.OrderId)->Bag;
 			if (!bMemory)
@@ -769,9 +808,10 @@ namespace
 				FCents Limit = 0;
 				Prices(Track.Customer, Track.Package, Bag.Grade, Usual, Limit);
 				RULE(Event.Amount <= Limit, "a sale above the most this customer pays");
-				RULE(Event.Line != ELine::Thanks || Event.Amount <= Usual, "a sale without a haggle above their usual price");
-				const FCents HalfWay = ((Ask + Usual) / 2 + 50) / 100 * 100;
-				RULE(Event.Line != ELine::MetInMiddle || (Options.bCharm ? Event.Amount >= HalfWay : Event.Amount == HalfWay),
+				// Where they push, a price above their usual is only haggled over now and then (the more, the nearer to their limit).
+				RULE(Event.Line != ELine::Thanks || Event.Amount <= Usual || bPush, "a sale without a haggle above their usual price");
+				const FCents HalfWay = ((Ask + (bPush ? Track.Offer : Usual)) / 2 + 50) / 100 * 100;
+				RULE(Event.Line != ELine::MetInMiddle || Track.Open == HaggleSim::EOpenOffer::ThinBag || (Options.bCharm ? Event.Amount >= HalfWay : Event.Amount == HalfWay),
 					"the middle isn't half way, in whole dollars (or higher, with Charm)");
 			}
 			RULE(Event.Grams == Bag.Grams && Bag.Grams >= SmallestAcceptable(Track.Package) && Bag.Grams <= MaxBagGrams,
@@ -808,9 +848,11 @@ namespace
 		}
 		case EEventType::WalkedAway:
 			++Tally.Walked;
-			RULE(bMine && ((Call == ECall::Offer && Track.Stage == EStage::AtDoor && Event.Line == ELine::TooExpensive)
-				|| (Call == ECall::Haggle && Track.Stage == EStage::Haggling && Event.Line == ELine::HeldLeaves)),
+			RULE((bMine || Call == ECall::Advance) && ((Call == ECall::Offer && Track.Stage == EStage::AtDoor && Event.Line == ELine::TooExpensive)
+				|| (Call == ECall::Haggle && Track.Stage == EStage::Haggling && Event.Line == ELine::HeldLeaves)
+				|| (bPush && Call == ECall::Advance && Track.Stage == EStage::Haggling && Event.Line == ELine::HeldLeaves && Event.Minute == Track.LeaveAt)),
 				"a customer walked away from nothing");
+			Tally.Silent += Call == ECall::Advance ? 1 : 0;
 			if (!bMemory && Call == ECall::Offer)
 			{
 				FCents Usual = 0;
@@ -829,6 +871,7 @@ namespace
 			if (Call == ECall::Advance)
 			{
 				RULE(Event.Minute == Track.LeaveAt, "a visitor gave up at another time than the door wait says");
+				RULE(!bPush || Track.Stage != EStage::Haggling, "silence at the door let somebody go who had pushed, in place of holding your price");
 				const bool bNeverOpened = Track.Stage == EStage::AtDoor && !Track.bOpened;
 				RULE(Event.Line == (bNeverOpened ? (bMemory ? ELine::GaveUp : ELine::NoAnswer) : ELine::None),
 					"the nobody-answered text after a door that was opened, or none after one that wasn't");
@@ -906,6 +949,9 @@ namespace
 				RULE(!bKnown, "an order that texted went back to being planned");
 				RULE(bAdvanced ? Order.TextMinute > Economy.Minute : Order.TextMinute >= Economy.Minute, "a planned text's time has gone and it didn't arrive");
 				break;
+			case EOrderStatus::PushedByText:
+				RULE(false, "an order waits for an answer to a push by text, which nothing makes yet");
+				break;
 			case EOrderStatus::Texted:
 				RULE(bKnown && Found->second.Stage == EStage::Texted, "an order is waiting for an answer that the events say it isn't");
 				RULE(Order.TextMinute <= Economy.Minute && Order.VisitMinute > Economy.Minute, "an unanswered order is past its visit time");
@@ -928,7 +974,8 @@ namespace
 				if (Order.Status == EOrderStatus::Haggling)
 				{
 					RULE(bKnown && Order.AskPrice == Found->second.Ask && Order.OfferPrice == Found->second.Offer, "a haggle's prices changed after it began");
-					RULE(Order.OfferPrice < Order.MiddlePrice && Order.MiddlePrice <= Order.AskPrice && WholeDollars(Order.MiddlePrice),
+					RULE(Order.Haggle.Open == HaggleSim::EOpenOffer::ThinBag || Order.Haggle.Open == HaggleSim::EOpenOffer::Final ? Order.MiddlePrice == Order.OfferPrice
+						: (Order.OfferPrice < Order.MiddlePrice && Order.MiddlePrice <= Order.AskPrice && WholeDollars(Order.MiddlePrice)),
 						"the middle price isn't between their offer and the asking price");
 				}
 				break;
@@ -1089,6 +1136,14 @@ namespace
 		Bag.Grade = static_cast<PlantSim::EGrade>(Dice.Between(0, GradeCount - 1));
 		Bag.Safety = bMemory && Dice.Chance(85) ? 100.f : 100.f * Dice.Unit();
 		Bag.Grams = Ordered;
+		if (bPush && Dice.Chance(35))
+		{
+			// Short enough to show, with a scale that is right, a little off, or broken.
+			static const float Odd[] = { 0.f, -1.f, 1e9f, std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity() };
+			Bag.Grams = std::max(SmallestAcceptable(Order.Package), Ordered * (0.6f + 0.4f * Dice.Unit()));
+			Bag.ShownGrams = Dice.Chance(20) ? Odd[Dice.Between(0, 4)] : Bag.Grams * (0.9f + 0.2f * Dice.Unit());
+			return Bag;
+		}
 		if (Options.Habit == EHabit::Careful && Dice.Chance(85))
 		{
 			return Bag;
@@ -1121,6 +1176,7 @@ namespace
 		{
 		case EOrderStatus::Planned:
 		case EOrderStatus::Accepted:
+		case EOrderStatus::PushedByText:
 			break; // nothing a player may do; TryNonsense tries anyway
 		case EOrderStatus::Texted:
 			if (Dice.Chance(bCareful ? 90 : 45))
@@ -1222,7 +1278,8 @@ namespace
 				Prices(Order.Customer, Order.Package, CallBag.Grade, Usual, Limit);
 				const FCents Ask = Order.AskPrice; // what you agreed
 				const EOfferResult Should = Ask <= Usual ? EOfferResult::Sold : Ask > Limit ? EOfferResult::WalkedAway : EOfferResult::Haggling;
-				RULE(Result == Should, "at or below their usual price they pay, above their limit they walk, between they haggle");
+				// Where they push, they may do it at any price inside their limit, and may let a dear one go.
+				RULE(bPush && Ask <= Limit ? Result == EOfferResult::Sold || Result == EOfferResult::Haggling : Result == Should, "at or below their usual price they pay, above their limit they walk, between they haggle");
 			}
 			break;
 		}
@@ -1244,12 +1301,13 @@ namespace
 			{
 				Do(ECall::Price, 0, "changing the price mid-haggle", [&] { SetPricePerGram(Economy, Setup, PickPrice()); });
 			}
-			const EHaggleAnswer Answer = Dice.Chance(50) ? EHaggleAnswer::Hold : EHaggleAnswer::MeetInMiddle;
+			const EHaggleAnswer Answer = bPush && Dice.Chance(33) ? EHaggleAnswer::LetThemHaveIt
+				: Dice.Chance(50) ? EHaggleAnswer::Hold : EHaggleAnswer::MeetInMiddle;
 			EOfferResult Result = EOfferResult::NotAtDoor;
-			Do(ECall::Haggle, Id, Answer == EHaggleAnswer::Hold ? "holding the price" : "meeting in the middle",
+			Do(ECall::Haggle, Id, Answer == EHaggleAnswer::Hold ? "holding the price" : Answer == EHaggleAnswer::MeetInMiddle ? "meeting in the middle" : "letting them have it",
 				[&] { Result = AnswerHaggle(Economy, Setup, Id, Answer, Events, PickCharm()); });
 			RULE(Result == EOfferResult::Sold || (Result == EOfferResult::WalkedAway && Answer == EHaggleAnswer::Hold),
-				"meeting in the middle always sells; holding sells or they walk");
+				"meeting in the middle and letting them have it always sell; holding sells or they walk");
 			RULE(FindOrder(Economy, Id) == nullptr, "a haggle answer left the order open");
 			RULE(Result != EOfferResult::Sold || Economy.Cash + (Order.bOnCredit ? 1 : 0) > Before.Cash || Order.bOnCredit, "a sale put nothing in the jar");
 			break;
@@ -1631,6 +1689,34 @@ SIM_TEST("random play, regulars who remember (version 3): tips, credit and bad b
 	Report("with memory", Total);
 	EXPECT_TRUE(Total.Sales > 0 && Total.Remembered > 0 && Total.Tips > 0 && Total.CreditSales > 0 && Total.Repaid > 0 && Total.Sick > 0 && Total.Referred > 0,
 		"the seeds played remembered sales, a tip, a bag on credit, credit paid back, a bad batch and a friend sent");
+}
+
+SIM_TEST("random play, customers who push for a discount: every kind of push, every answer and silence, and the same rules hold")
+{
+	EXPECT_TRUE(ValidateSetup(WhoPush(VersionOne())).empty() && ValidateSetup(WhoPush(WithMemory())).empty(), "the tables load with bDiscountTries on");
+	FTally Total;
+	for (const std::uint64_t Seed : Seeds({ 5, 11, 13, 14, 27 }))
+	{
+		const FSetup& Tables = Seed % 4 < 2 ? VersionOne() : WithMemory();
+		FSetup Setup = WhoPush(Seed % 2 == 0 ? Tables : WithSavings(Tables));
+		// The runs with memory have the grower's cut's prices too, where a bud under its price brings their final offer.
+		Setup.Rules.bPriceFollowsScore = Seed % 4 >= 2;
+		if (Setup.Rules.bPriceFollowsScore)
+		{
+			Setup.GradeMultiplier[static_cast<int>(PlantSim::EGrade::Mids)] = 0.7f;
+		}
+		Total.Add(PlayOne(Setup, Hallway(Seed % 4 < 2 ? "VersionOne" : "FullDemo"), Seed, OptionsFor(Seed), Seed % 2 == 0 || FUZZ_SELL_SEEDS > 0));
+	}
+	Report("who push", Total);
+	const auto Pushed = [&Total](HaggleSim::EOpenOffer Kind) { return Total.Pushes[static_cast<size_t>(Kind)]; };
+	if (FUZZ_SELL_SEEDS > 0)
+	{
+		std::printf("    pushes: %d over their usual, %d final offers, %d with a reason, %d thin bags, %d nobody answered\n", Pushed(HaggleSim::EOpenOffer::OverUsual),
+			Pushed(HaggleSim::EOpenOffer::Final), Pushed(HaggleSim::EOpenOffer::Discount), Pushed(HaggleSim::EOpenOffer::ThinBag), Total.Silent);
+	}
+	EXPECT_TRUE(Total.Sales > 0 && Total.Walked > 0 && Total.Left > 0 && Pushed(HaggleSim::EOpenOffer::OverUsual) > 0 && Pushed(HaggleSim::EOpenOffer::Final) > 0
+		&& Pushed(HaggleSim::EOpenOffer::Discount) > 0 && Pushed(HaggleSim::EOpenOffer::ThinBag) > 0 && Total.Silent > 0,
+		"the seeds played every kind of push, and one that nobody answered");
 }
 
 SIM_TEST("random play, made-up tables: any tables that pass the setup check keep the same rules")
