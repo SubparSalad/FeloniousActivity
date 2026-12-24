@@ -33,7 +33,9 @@ const STRAINS = {
 export function tagFacts(pot, seeds = []) {
   const seed = seeds.find((kind) => kind.strain === pot.strain);
   const byAge = seed?.flowersBy === 'age';
-  const [stage, length] = STAGES[pot.stage] || ['', () => ''];
+  // Where ripeness is read off the resin, the stake doesn't say it for you.
+  const reading = pot.loupe && (pot.stage === 'Flowering' || pot.stage === 'Ripe');
+  const [stage, length] = STAGES[reading ? 'Flowering' : pot.stage] || ['', () => ''];
   return {
     name: seed?.displayName || 'My own cross',
     stage,

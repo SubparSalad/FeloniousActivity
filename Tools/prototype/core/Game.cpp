@@ -675,6 +675,13 @@ namespace Proto
 				InPot.Plant = PlantSim::NewPlant(*W.PlantRules);
 				const FSeedKind& Kind = *W.KindOfSeed(Row);
 				InPot.Genes = Kind.bMixed ? LooseSeed(Kind) : GenesFor(InPot.Strain, Now());
+				// This seed's own hour: it ripens a little early or late, and its hairs run ahead or behind
+				// its resin (nothing where the rules have no spread). Drawn from the run and the moment it
+				// goes in, so there are no dice to save, and the plant keeps the result.
+				CraftSim::FRandom Ripening = CraftSim::SeededRandom(
+					static_cast<std::uint32_t>(R.Seed) ^ static_cast<std::uint32_t>(Now()) * 2654435761u
+					^ static_cast<std::uint32_t>(Chosen) * 40503u); // two pots sown in one minute differ
+				PlantSim::RollRipening(InPot.Plant, *W.PlantRules, CraftSim::NextUnit(Ripening));
 				InPot.Line = PlantSim::FPlantLine();
 				InPot.bJointSeen = false;
 				InPot.bPlanted = true;
@@ -693,7 +700,7 @@ namespace Proto
 					DaySim::SeedPlanted(R.Today);
 				}
 				R.Stickers.Planted();
-				Log(SessionSim::SeedPlanted(InPot.Key, InPot.Strain, W.PlantRulesRow));
+				Log(SessionSim::SeedPlanted(InPot.Key, InPot.Strain, W.PlantRulesRow, InPot.Plant.RipenShift));
 				if (Chosen > 0)
 				{
 					Log(SessionSim::LampSet(InPot.Key, W.Lamp, R.LampCm, true)); // a replay hasn't seen this pot's lamp
@@ -2125,6 +2132,7 @@ namespace Proto
 		for (std::size_t Index = 0; Index < R.Pots.size(); ++Index)
 		{
 			Closet.push_back(Pot(Index));
+			Closet.back().Plant.Stage = LooksOf(R.Pots[Index]); // the narrator sees what you see: only the loupe says it is ripe
 			Strains.push_back(StrainOf(R.Pots[Index]));
 		}
 		const bool bFeedBurnLine = std::any_of(W.Barks.begin(), W.Barks.end(),
@@ -2540,8 +2548,9 @@ namespace Proto
 		{
 			const bool bMale = IsMalePlant(static_cast<std::size_t>(&InPot - R.Pots.data())); // ripe or not, there is nothing to cut on him
 			const PlantSim::FPlant& Plant = InPot.Plant;
+			const PlantSim::EStage Looks = LooksOf(InPot);
 			return InPot.bPlanted ? Plant.Water >= W.PlantRules->WaterComfortMin && Plant.Stage != PlantSim::EStage::Dead
-					&& (bMale || (Plant.Stage != PlantSim::EStage::Ripe && Plant.Stage != PlantSim::EStage::Overripe)) && !InPot.HasFlowersToPick()
+					&& (bMale || (Looks != PlantSim::EStage::Ripe && Looks != PlantSim::EStage::Overripe)) && !InPot.HasFlowersToPick()
 				: InPot.bSoil && SeedsLeft() == 0;
 		});
 		const bool bNoOrders = std::none_of(R.Economy.Orders.begin(), R.Economy.Orders.end(),
