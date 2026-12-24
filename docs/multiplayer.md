@@ -29,7 +29,7 @@ Solo is a server with one player, so solo and co-op run the same code. That is w
 
 *Version 1, 23 December 2026. The developer decided that day that friends join the demo, to test it and to play it through together, so co-op for up to four no longer waits for stage 3. It is built in the [browser game](../Tools/prototype/README.md) first, because that already runs the same on Linux and Windows. The Unreal plan in the rest of this page is unchanged and comes later.*
 
-The first three of its [eight steps](#build-order) are built: two windows on one computer share a room, up to four seats take turns in the rules, and somebody else takes over when the host drops. You can't play it with a friend on another computer yet. Numbers marked *measured* come from the real rules, played by a robot on 23 December (scripts in the project files under `friends-in-the-demo/handover/`). Everything marked *assumption* is a call made without the developer and is easy to change.
+The first three of its [eight steps](#build-order) are built: two windows on one computer share a room, up to four seats take turns in the rules, and somebody else takes over when the host drops. The room program for two PCs on one home network is built too, and not yet tried on two real PCs. Numbers marked *measured* come from the real rules, played by a robot on 23 December (scripts in the project files under `friends-in-the-demo/handover/`). Everything marked *assumption* is a call made without the developer and is easy to change.
 
 ### What the players do, feel and risk
 
@@ -129,7 +129,7 @@ Nothing is sent over to the new host. Every player's game has been playing the s
 - A room plays a **crew run**, kept apart from each player's solo run. Starting one from your solo run copies it; nothing earned with friends flows back.
 - **Every player's device keeps a copy of this sitting's list**, written every few seconds, and the host's device keeps the run's save. So when the room itself goes away, any member's device has something to carry on from.
 - **Which copy counts.** When a room starts again, each device says which run it holds and how far, and the room takes the copy that got furthest. If two copies went different ways (two rooms were opened from the same run), showing both, with the day and the cash, and letting the players choose is step 5. Nothing is ever merged. Until then, a device whose copy got further than the room's sets it aside (`crew/friends.history.aside` in the browser) instead of writing over it. A room joined by link keeps its run apart from the run of your own crew, so playing at a friend's never writes over yours.
-- **A room that starts again** waits `GatherMs` for members to say what they hold before it picks, and sets its term above the highest any of them has seen.
+- **A room that starts again** waits `GatherMs` for members to say what they hold before it picks, and sets its term above the highest any of them has seen. Only a copy from the last `CopyCountsMinutes`, made by the same version of the game, is offered: after that the save is the run, so an old list is never played over newer numbers or a newer day.
 - This differs from the Unreal plan on purpose, where [guests keep no copy](#saves-belong-to-a-crew) so nobody can edit one. Among invited friends, a run that survives a dropout matters more (*assumption*). Unreal keeps its own rule.
 - *Measured:* a save is 5 to 12 KB in the first two weeks and about 25 KB by day 35, because every text is kept.
 
@@ -142,7 +142,7 @@ Nothing is sent over to the new host. Every player's game has been playing the s
 
 ### Numbers, in a table
 
-Rows for [tuning.csv](../Tools/prototype/tuning.csv), read by the room and the page. In the file today: `GoneMs`, `HostPauseMs`, `HostSilentMs`, `ReadyMs`, `GatherMs` and `PourMsPerSecondMax`. The others come with the step that uses them. The values are starting points to test, not results.
+Rows for [tuning.csv](../Tools/prototype/tuning.csv), read by the room and the page. In the file today: `CopyCountsMinutes`, `GoneMs`, `HostPauseMs`, `HostSilentMs`, `ReadyMs`, `GatherMs` and `PourMsPerSecondMax`. The others come with the step that uses them. The values are starting points to test, not results.
 
 | Row | Start | Why |
 | --- | --- | --- |
@@ -150,6 +150,7 @@ Rows for [tuning.csv](../Tools/prototype/tuning.csv), read by the room and the p
 | `PingEveryMs` | 1000 | How often the room pings each player |
 | `PingWindow` | 300 | How many round trips the steadiness is worked out from: five minutes |
 | `GapMs` | 2000 | An answer slower than this counts as a gap |
+| `CopyCountsMinutes` | 10 | How long a copy of the run counts after the room was last heard |
 | `GoneMs` | 5000 | A player silent this long has left the room |
 | `HostPauseMs` | 2000 | A host that hasn't heard the room for this long pauses. Well under `HostSilentMs` |
 | `HostSilentMs` | 4000 | The room names a new host. Far above a satellite handover, short enough not to feel stuck |
@@ -250,7 +251,7 @@ Each step is one pull request with its own test.
 | 1 | The room and host module with the in-browser room, and a guest page | Two windows side by side show the same room, and what one does the other sees within a second. Known rough edges until step 2: one naming box and one pour for everybody |
 | 2 | Seats in the rules | Two robots play one day at once through every row of both tables above, and the simulation's tests pass |
 | 3 | The host change | `build/handover.test.mjs`: after the host drops or hands over, the next host's game is the same as one core playing the room's list from the start, and every answered request is in that list exactly once |
-| 4 | The room program, for the home network | Two PCs on one Wi-Fi, one Linux and one Windows, play a day; the developer's guide spells out every click |
+| 4 | The room program, for the home network (built, not yet tried on two real PCs) | Two PCs on one Wi-Fi, one Linux and one Windows, play a day; the developer's guide spells out every click |
 | 5 | The lobby: steadiness, invites, letting in | The steadier of two players is picked on a test network with a bad link, and a stranger with only the code stays out |
 | 6 | Bug reports | A report made in a two-player game replays to the same moment. `Tools/replay-session.sh` plays session logs today, so playing a snapshot plus lines is part of this step |
 | 7 | Going online: the free Cloudflare room, set up with the developer | Two homes play a day, and one of them dropping doesn't end it |
@@ -258,7 +259,7 @@ Each step is one pull request with its own test.
 
 Steps 1 and 2 share no files and can be built side by side. Steps 2 and 3 both change the core.
 
-**Built so far:** steps 1 to 3, in [`Tools/prototype/web/friends/`](../Tools/prototype/web/friends) ([how to try it](../Tools/prototype/README.md#friends-in-one-room-two-windows-so-far)). The seats are `Plugins/FeloniousSim/Source/FeloniousSim/Public/Room/SeatModel.h`, checked by its own tests and by two robots sharing a run (`Tools/prototype/build/seats.test.mjs`); the host change is checked by `Tools/prototype/build/handover.test.mjs`. Still missing: a way between two PCs (step 4), and letting a newcomer in, pings, picking the steadiest host and choosing between two copies of a run (step 5).
+**Built so far:** steps 1 to 3, and step 4 (the room program, started by `bash Tools/play-with-friends.sh`, with [its guide](guides/friends-at-home.md); not yet tried on two real PCs). They are in [`Tools/prototype/web/friends/`](../Tools/prototype/web/friends) ([how to try it](../Tools/prototype/README.md#friends-in-one-room-two-windows-so-far)). The seats are `Plugins/FeloniousSim/Source/FeloniousSim/Public/Room/SeatModel.h`, checked by its own tests and by two robots sharing a run (`Tools/prototype/build/seats.test.mjs`); the host change is checked by `Tools/prototype/build/handover.test.mjs`. Still missing: a day played on two real PCs (step 4's test), and letting a newcomer in, pings, picking the steadiest host and choosing between two copies of a run (step 5).
 
 ### Scale check
 
