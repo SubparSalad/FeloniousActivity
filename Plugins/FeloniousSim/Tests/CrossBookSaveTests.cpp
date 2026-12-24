@@ -9,9 +9,11 @@
 //   - a harvest and its seeds are one action, and a crash never leaves half of it;
 //   - an envelope gives the same ten plants whenever the game was closed;
 //   - a save from before the book opens as an empty one, and is written as it was;
-//   - numbers that would break it are refused.
+//   - numbers that would break it are refused;
+//   - the frozen save in Fixtures/CrossBookVersion1 loads with the values it was made with.
 
 #include "SaveSystems/CrossBook.h"
+#include "SaveFixtureMaker.h"
 #include "SaveTestStorage.h"
 #include "TestFramework.h"
 
@@ -23,8 +25,12 @@
 #include "Saving/SaveSections.h"
 #include "Saving/SaveStore.h"
 
+#include <algorithm>
 #include <cstdint>
+#include <cstdlib>
+#include <fstream>
 #include <functional>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -61,6 +67,19 @@ namespace
 		}
 		Out.Book = FCrossBook();
 		return IsEmpty(In.Book) || ReloadBook(In.Book, Out.Book);
+	}
+
+	// What CrossBookVersion1 was frozen from: the book, a pot whose plant is a cross that pollen
+	// reached, and a tray of a cross. Numbers side by side differ, so a swap would be noticed.
+	FSections SectionsToFreeze()
+	{
+		FCrossBook Book = System::Example();
+		Book.Lots = 9;
+		FSections Sections;
+		Sections[{ Section::Plant, "Pot1" }] = WritePlant(SimTest::SaveSample::Pot());
+		Sections[{ Section::Batch, "Tray1" }] = WriteBatch(SimTest::SaveSample::Tray());
+		Sections[{ Section::CrossBook, "" }] = WriteCrossBook(Book);
+		return Sections;
 	}
 
 	void Plant(FPlantSave& Pot, const FSownSeed& Seed, bool bMale)
@@ -426,4 +445,46 @@ SIM_TEST("cross book save: a book that would break the shelf is refused, and the
 	FCrossBook Out;
 	std::string Problem;
 	EXPECT_TRUE(!ReadCrossBook(Newer, Out, Problem) && !Problem.empty() && CurrentVersionOf(Section::CrossBook) == CrossBookVersion, "a newer game's book is refused");
+}
+
+SIM_TEST("cross book save: the save in CrossBookVersion1 loads with the values it was made with")
+{
+	const char* Root = std::getenv("SIM_REPO_ROOT");
+	const std::string Folder = std::string(Root != nullptr ? Root : ".") + "/Plugins/FeloniousSim/Tests/Fixtures/CrossBookVersion1/";
+	SimTest::MakeFrozenSave(Folder, &SectionsToFreeze); // only with SAVE_FIXTURE=add and no file there yet
+
+	SimTest::FMemoryStorage Disk;
+	bool bFound = false;
+	Disk.Files["Run.fasave"] = SimTest::ReadHexFile(Folder + "Run.fasave.hex", bFound);
+	FLoadReport Report;
+	const FSections Loaded = SimTest::Reopen(Disk, &Report);
+	EXPECT_TRUE(bFound && Report.bLoaded && Report.Problem.empty() && Report.Notes.empty() && Loaded.size() == 3, "it loads cleanly: " + Report.Problem);
+	if (Loaded.size() != 3)
+	{
+		return;
+	}
+
+	FCrossBook Book;
+	FPlantSave Pot;
+	FBatchSave Tray;
+	std::string Problem;
+	EXPECT_TRUE(ReadCrossBook(Loaded.at({ Section::CrossBook, "" }), Book, Problem) && ReadPlant(Loaded.at({ Section::Plant, "Pot1" }), Pot, Problem)
+		&& ReadBatch(Loaded.at({ Section::Batch, "Tray1" }), Tray, Problem), "its three sections load: " + Problem);
+	EXPECT_TRUE(Book.Lots == 9 && Book.Crosses.size() == 2 && Book.Envelopes.size() == 2 && Book.Loose.size() == 2, "two crosses, two envelopes and two kinds of loose seed");
+	EXPECT_TRUE(Pot.Line.Own.Strain == "Cross1" && Pot.Line.Own.Generation == 2 && Pot.Line.Father.Strain == "QuietNeighbor" && Pot.Line.Father.Generation == 1
+		&& Pot.Line.Lot == 5 && Tray.ProductKey == "Cross1", "the pot's plant and the tray's bud are the cross they were");
+
+	// And every value, against the list frozen with the save. A value added later has no line there.
+	const std::map<std::string, std::vector<std::string>> Got = { { "Book", SimTest::InWords(Book) }, { "Pot", SimTest::InWords(Pot) }, { "Tray", SimTest::InWords(Tray) } };
+	SimTest::MakeFrozenValues(Folder, Got);
+	std::ifstream Frozen(Folder + "Values.txt");
+	int Checked = 0;
+	for (std::string Line; std::getline(Frozen, Line); ++Checked)
+	{
+		const std::size_t Colon = Line.find(": ");
+		const auto Now = Got.find(Line.substr(0, Colon));
+		EXPECT_TRUE(Colon != std::string::npos && Now != Got.end() && std::find(Now->second.begin(), Now->second.end(), Line.substr(Colon + 2)) != Now->second.end(),
+			"it was saved with " + Line + ", and loads differently now");
+	}
+	EXPECT_TRUE(Checked == 1390, "Values.txt still has all of its 1390 lines (the list is frozen with the save): " + std::to_string(Checked));
 }
