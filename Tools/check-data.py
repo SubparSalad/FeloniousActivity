@@ -406,6 +406,8 @@ TABLES = {
         "RefuseBelowSafety": ("num", 0, 100),
         "BranchGrams": ("num", 0, 1000),
         "BranchQuality": ("num", 0, 1),
+        "SeedsPerEnvelope": ("int", 0, 100),
+        "EnvelopesKept": ("int", 0, 20),
         "Notes": MAY_BE_BLANK,
     },
     "Economy/DT_Customers.csv": {
@@ -2588,6 +2590,7 @@ TABLES.update({
         "RipeningSpreadGameHours": ("num", 0, 48),
         "HairsTurnRipeness": ("num", 0, 2),
         "HairsBrownRipeness": ("num", 0, 2),
+        "HairsSpreadGameHours": ("num", 0, 48),
         "PotencyStressPenalty": SHARE,
         "PotencyLowLightPenalty": SHARE,
         "AromaCareWeight": SHARE,
@@ -4085,6 +4088,17 @@ def check_second_packet(rules):
             problem(f"{at}, SecondStrain", f"{strain} is in the starter kit already. The second packet has to be another strain.")
 
 
+def check_envelopes(rules):
+    """Seeds are kept in envelopes on a shelf, or not at all."""
+    for name, preset in (rules or {}).items():
+        at = f"Data/Core/DT_GameRules.csv, row {name}"
+        seeds, kept = num(preset, "SeedsPerEnvelope") or 0, num(preset, "EnvelopesKept") or 0
+        if kept and not seeds:
+            problem(f"{at}, SeedsPerEnvelope", f"the shelf keeps {kept:g} envelopes, and nothing would go in them. For no envelopes, put 0 in both.")
+        if seeds and not kept:
+            problem(f"{at}, EnvelopesKept", f"there is no place for the envelopes of {seeds:g} seeds. For no envelopes, put 0 in both.")
+
+
 def check_slices(rows_of, rules, grades):
     """A slice has to be on both ends, and a price that follows the score needs points that rise with the grade."""
     used = {}
@@ -4108,6 +4122,7 @@ def check_slices(rows_of, rules, grades):
             problem(where, f"no row of {', '.join(sorted(t.split('/')[1][:-4] for t in SLICED_TABLES))} is in the slice {one}. Check the spelling.")
 
     check_second_packet(rules)
+    check_envelopes(rules)
 
     for name, preset in (rules or {}).items():
         if preset.get("bPriceFollowsScore") != "True" or not grades:

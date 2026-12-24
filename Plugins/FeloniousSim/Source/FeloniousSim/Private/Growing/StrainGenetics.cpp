@@ -111,6 +111,24 @@ namespace PlantSim
 			return std::fabs(StrainValue) * Share * std::sqrt(static_cast<float>(2 * GeneSlots));
 		}
 
+		// A strain's own pattern: what each slot of a trait holds in every settled seed of it.
+		// The slots stray from the strain's number and average to it.
+		void StrainPattern(std::uint64_t LineId, int Trait, float StrainValue, float Stray, float (&OutSlots)[GeneSlots])
+		{
+			FRandom Pattern(Combine(LineId, static_cast<std::uint64_t>(Trait)));
+			float Sum = 0.f;
+			for (float& Slot : OutSlots)
+			{
+				Slot = Pattern.Bell();
+				Sum += Slot;
+			}
+			const float Mean = Sum / static_cast<float>(GeneSlots);
+			for (float& Slot : OutSlots)
+			{
+				Slot = StrainValue + Stray * (Slot - Mean);
+			}
+		}
+
 		float MeanCopy(const FGenome& Genome, int Trait)
 		{
 			float Sum = 0.f;
@@ -289,19 +307,12 @@ namespace PlantSim
 			// The strain's own pattern of slot values: the same for every seed of the
 			// strain, different for every strain, and averaging to the strain's number.
 			const float Stray = CopySpread(Value, Share);
-			FRandom Pattern(Combine(Line.LineId, static_cast<std::uint64_t>(Trait)));
 			float SlotValues[GeneSlots] = {};
-			float Sum = 0.f;
-			for (int Slot = 0; Slot < GeneSlots; ++Slot)
-			{
-				SlotValues[Slot] = Pattern.Bell();
-				Sum += SlotValues[Slot];
-			}
-			const float Mean = Sum / static_cast<float>(GeneSlots);
+			StrainPattern(Line.LineId, Trait, Value, Stray, SlotValues);
 
 			for (int Slot = 0; Slot < GeneSlots; ++Slot)
 			{
-				const float SlotValue = Value + Stray * (SlotValues[Slot] - Mean);
+				const float SlotValue = SlotValues[Slot];
 				if (Random.Chance(Stable))
 				{
 					// A settled slot: both copies match, in every plant of the strain.
@@ -379,6 +390,31 @@ namespace PlantSim
 	FPlantGenes SeedFromSeededPlant(const FPlantGenes& Mother, const FGeneticsRules& Rules, std::uint64_t SeedId)
 	{
 		return SeedFromCross(Mother, Mother.bSeeded ? Mother.Father : Mother.Genome, Mother.bFatherSexReversed, Rules, SeedId);
+	}
+
+	void TakeStrainPattern(FGenome& Genome, std::uint64_t LineId, const FGeneticsRules& Rules)
+	{
+		for (int Trait = 0; Trait < TraitCount; ++Trait)
+		{
+			const float Share = Spread(Rules, Trait);
+			const float Value = Genome.Copies[Trait][0][0];
+			bool bFlat = Share > 0.f;
+			for (const auto& Slot : Genome.Copies[Trait])
+			{
+				bFlat = bFlat && Slot[0] == Value && Slot[1] == Value;
+			}
+			if (!bFlat)
+			{
+				continue; // grown from seed that takes its chances: it has the pattern already
+			}
+			float SlotValues[GeneSlots] = {};
+			StrainPattern(LineId, Trait, Value, CopySpread(Value, Share), SlotValues);
+			for (int Slot = 0; Slot < GeneSlots; ++Slot)
+			{
+				Genome.Copies[Trait][Slot][0] = SlotValues[Slot];
+				Genome.Copies[Trait][Slot][1] = SlotValues[Slot];
+			}
+		}
 	}
 
 	float MatchingShare(const FGenome& Genome, const FGeneticsRules& Rules)
