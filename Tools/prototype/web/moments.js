@@ -52,10 +52,13 @@ export function rentTaken(itsDay, out, line) {
   return Boolean(itsDay && rent && went && rent.cents > 0 && went.cents >= rent.cents);
 }
 
+// The screen that lies in front in a panel. The title's picture stays behind the others for good, and what
+// is fading out doesn't count.
+export const inFront = (screens) => [...screens].reverse().find((one) => !one.classList.contains('leaving') && !one.classList.contains('title-art')) || null;
+
 // How long the notes ripple: as long as the jar is held for (HoldCountMs in tuning.csv).
 const COUNT_MS = 800;
 const LIE_DOWN_MS = 1000; // HoldSleepMs
-const HOLD_SLOP = 60;     // px a finger may slide before it holds nothing any more (room.js)
 
 // ---- On the page
 
@@ -89,18 +92,22 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
   // ---- What is put down on the table, and what is picked up from it
 
   function watchRow(row) {
-    const looks = () => [...row.children].map((node) => node.innerHTML);
-    let nodes = [...row.children];
-    let seen = looks();
+    const lifting = new WeakSet(); // on its way up and out: no longer one of the row
+    const lying = () => [...row.children].filter((node) => !lifting.has(node));
+    const looksOf = (list) => list.map((node) => node.innerHTML);
+    let nodes = lying();
+    let seen = looksOf(nodes);
     watch(row, { childList: true }, () => {
       const [old, before] = [nodes, seen];
-      nodes = [...row.children];
-      seen = looks();
+      nodes = lying();
+      seen = looksOf(nodes);
       if (still()) return;
       const { gone, came } = changed(before, seen);
       if (gone.length && !came.length) {
         for (const look of gone) {
-          const node = row.appendChild(old[before.indexOf(look)]);
+          const node = old[before.indexOf(look)];
+          lifting.add(node);
+          row.appendChild(node);
           const lifted = moves(node, [{ opacity: 1 }, { opacity: 0, translate: '0 -22px' }], 150, 'ease-in');
           if (lifted) lifted.onfinish = () => node.remove(); else node.remove();
         }
@@ -192,6 +199,7 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
       const place = [...document.querySelectorAll('.seg')].indexOf(row);
       const [from, was] = [old.getBoundingClientRect(), JSON.stringify(old.dataset)];
       requestAnimationFrame(() => {
+        if (calm()) return; // it was the very switch for this
         const now = document.querySelectorAll('.seg')[place]?.querySelector('[aria-pressed="true"]');
         if (!now || JSON.stringify(now.dataset) === was) return;
         const to = now.getBoundingClientRect();
@@ -206,6 +214,14 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
     }, true);
   }
 
+  // One layer of a place, a little nearer and `y` px lower. The pictures and the drawing over them each grow
+  // from a point of their own (stage.css), so the way to the middle of the place is made up for here.
+  function closer(section, layer, scale, y) {
+    const [x0, y0] = getComputedStyle(layer).transformOrigin.split(' ').map(Number.parseFloat);
+    const back = (long, from) => (long / 2 - from) * (1 - scale);
+    return { translate: `${back(section.clientWidth, (layer.offsetLeft || 0) + x0)}px ${back(section.clientHeight, (layer.offsetTop || 0) + y0) + y}px`, scale };
+  }
+
   // ---- What goes on for as long as you hold it. Each gives back what ends it.
 
   const holds = {
@@ -215,11 +231,14 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
       const gap = notes.length ? Math.min(90, (COUNT_MS * 0.45) / notes.length) : 0;
       const ripple = notes.flatMap((note, i) => [0, 1].map((round) => later(note, [{ translate: '0 0' }, { translate: '3px -4px', offset: 0.4 }, { translate: '0 0' }], 180, (round * COUNT_MS) / 2 + i * gap, 'ease-out')));
       const shaken = pictures.map((picture) => moves(picture.firstElementChild, [0, -1.5, 1.5, -1.5, 1.5, 0].map((x) => ({ translate: `${x}px 0` })), COUNT_MS, 'ease-in-out'));
-      return () => { for (const one of [...ripple, ...shaken]) if (one && one.playState !== 'finished') one.cancel(); };
+      return () => {
+        for (const one of shaken) one?.cancel();
+        for (const one of ripple) if (one && one.currentTime < one.effect.getTiming().delay) one.cancel(); // a note in the air lands
+      };
     },
     // The room sinks past you as you lie down, and comes back if you think better of it.
     mattress(section) {
-      const down = [...section.children].map((layer) => moves(layer, [{ translate: '0 0', scale: 1 }, { translate: '0 -10px', scale: 1.05 }], LIE_DOWN_MS, 'ease-in', 'forwards'));
+      const down = [...section.children].map((layer) => moves(layer, [{ translate: '0 0', scale: 1 }, closer(section, layer, 1.05, -10)], LIE_DOWN_MS, 'ease-in', 'forwards'));
       return () => {
         // It's getting dark: let it get dark first.
         if (byId('fade').classList.contains('dark')) { setTimeout(() => down.forEach((one) => one?.cancel()), 330); return; }
@@ -231,23 +250,28 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
       };
     },
   };
+  // The room says whether a hold is going on: the ring over the thing is filling (room.js). It empties when
+  // the finger has slid off, when something came up over the room and when the hold is done. And it never
+  // fills for a second finger, or for the first of two presses.
   function hold(id, section, pictures) {
     if (!holds[id] || calm()) return null;
-    const giveBack = holds[id](section, pictures);
-    let start = null;
+    const fills = () => Number.parseFloat(section.querySelector(`[data-ring="${id}"]`)?.getAttribute('stroke-dasharray')) > 0;
+    let giveBack = null;
+    let over = false;
+    let empty = 0; // frames in a row. A ring that has just been drawn anew is empty for one
     const end = () => {
-      if (!start) return;
-      start = null;
-      window.removeEventListener('pointermove', slides);
-      giveBack();
+      if (over) return;
+      over = true;
+      if (giveBack) giveBack();
     };
-    // Followed only while one of these two is held: a finger that has wandered off holds nothing.
-    const slides = ({ clientX, clientY }) => {
-      if (!start.length) start = [clientX, clientY];
-      if (Math.hypot(clientX - start[0], clientY - start[1]) > HOLD_SLOP) end();
+    const follow = () => {
+      if (over) return;
+      empty = fills() ? 0 : empty + 1;
+      if (empty > 3) { end(); return; }
+      if (!empty && !giveBack) giveBack = holds[id](section, pictures);
+      requestAnimationFrame(follow);
     };
-    start = [];
-    window.addEventListener('pointermove', slides, { passive: true });
+    requestAnimationFrame(follow);
     return end;
   }
 
@@ -331,15 +355,14 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
   }
 
   // The screen that lies over everything now, if there is one.
-  const topScreen = () => ['full', 'overlay'].map(byId).filter((host) => !host.hidden)
-    .flatMap((host) => [...host.children]).find((node) => !node.classList.contains('leaving')) || null;
+  const topScreen = () => ['full', 'overlay'].map(byId).filter((host) => !host.hidden).map((host) => inFront(host.children)).find(Boolean) || null;
 
   function cameUp(screen) {
     finish();
     if (!screen) {
       // Back in the room: it comes to rest around you as your eyes open.
       const here = document.querySelector(`.spot[data-spot="${document.querySelector('#spotstrip [aria-current="true"]')?.dataset.spot}"]`);
-      for (const layer of here ? here.children : []) moves(layer, [{ translate: '0 10px', scale: 1.05 }, { translate: '0 0', scale: 1 }], 700);
+      for (const layer of here ? here.children : []) moves(layer, [closer(here, layer, 1.05, 10), { translate: '0 0', scale: 1 }], 700);
     } else if (screen.classList.contains('summary')) endOfDay(screen);
     else if (screen.classList.contains('eviction')) eviction(screen);
     else if (screen.classList.contains('morning')) inTurn([...screen.querySelector('.screen-body').children], 60, 80);

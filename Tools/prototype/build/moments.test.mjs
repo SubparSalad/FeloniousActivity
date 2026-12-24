@@ -14,7 +14,7 @@ const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 // stage.js fetches a stylesheet as it loads. Nothing else in here needs a page.
 globalThis.document = { createElement: () => ({}), head: { appendChild(link) { link.onload?.(); } }, documentElement: { classList: { contains: () => false } } };
 const load = (name) => import(pathToFileURL(`${folder}/${name}`));
-const { centsIn, moneyAt, MONEY_MS, changed, rentTaken } = await load('moments.js');
+const { centsIn, moneyAt, MONEY_MS, changed, rentTaken, inFront } = await load('moments.js');
 const { scale, cashJar } = await load('art.js');
 
 const text = (name) => readFileSync(`${folder}/${name}`, 'utf8');
@@ -69,6 +69,15 @@ const tests = {
     check(!rentTaken(true, '−$160.00', 'No rent here') && !rentTaken(true, undefined, line), 'a card without a rent or a sum');
   },
 
+  "the screen in front is found past the title's picture and past one that is fading out"() {
+    const screen = (...names) => ({ names, classList: { contains: (name) => names.includes(name) } });
+    const [art, card, gone] = [screen('title-art', 'title-in'), screen('screen', 'summary'), screen('leaving')];
+    check(inFront([art, card]) === card, 'the title picture stands in for the card');
+    check(inFront([art, card, gone]) === card, 'the one that is leaving stands in for the card');
+    check(inFront([art]) === null && inFront([art, gone]) === null && inFront([]) === null, 'there is no screen');
+    check(code('titleart.js').includes("className = 'title-art'"), 'the title picture is no longer called "title-art"');
+  },
+
   // ---- What it looks for in the game's drawings
 
   'the front door is drawn open as leaf, panels, chain, knob and bolt, and shut as one group'() {
@@ -107,8 +116,8 @@ const tests = {
     check((cashJar(9000).match(/<rect[^>]*transform="rotate/g) || []).length > 1, 'cashJar draws no turned notes');
     check(/id: 'jar'[^\n]*mode: 'hold'/.test(code('door.js')), 'the jar is no longer held');
     check(/id: 'mattress'[^\n]*mode: 'hold'/.test(code('bed.js')), 'the mattress is no longer held');
-    const slop = (name) => code(name).match(/HOLD_SLOP = (\d+)/)?.[1];
-    check(slop('room.js') && slop('room.js') === slop('moments.js'), `a hold ends after ${slop('room.js')} px in room.js and ${slop('moments.js')} px in moments.js`);
+    // The ring says how long the hold goes on.
+    check(code('room.js').includes("'data-ring': thing.id") && /ring\.setAttribute\('stroke-dasharray', `\$\{\(length \* /.test(code('room.js')), 'the ring over what is held is no longer filled by its stroke-dasharray');
   },
 
   'the end-of-day card and the eviction still have what is staged'() {
@@ -123,10 +132,9 @@ const tests = {
     check(/<div class="screen-body"><h1>/.test(cards.slice(cards.indexOf('function createEviction'))), 'the eviction no longer begins with its one word');
   },
 
-  'it moves by translate, scale, turning and opacity alone, and follows a finger only while something is held'() {
+  'it moves by translate, scale, turning and opacity alone, and never follows a moving finger'() {
     check(!/\btransform:/.test(moments.replace(/rect\[transform\]/g, '')), 'moments.js moves something by "transform"');
-    check((moments.match(/pointermove/g) || []).length === 2 && /removeEventListener\('pointermove'/.test(moments), 'moments.js listens to a moving finger and never stops');
-    check(!/touchmove|mousemove|setInterval/.test(moments), 'moments.js does something all the time');
+    check(!/pointermove|touchmove|mousemove|setInterval/.test(moments), 'moments.js does something all the time');
   },
 };
 

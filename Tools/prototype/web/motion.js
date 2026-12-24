@@ -16,7 +16,7 @@
 // A new place needs nothing for the light under the finger. To let a picture in it give way as
 // well, put data-touch="<the id of the thing>" on the box that holds the picture.
 
-import { startMoments } from './moments.js';
+import { inFront, startMoments } from './moments.js';
 import { calm, styles } from './stage.js';
 
 export const PRESS = { downMs: 70, leastMs: 70, backMs: 170, givePx: 5, sinkPx: 2.5 };
@@ -278,10 +278,11 @@ const FROM_BELOW = { phone: 40, 'note-view': 26, station: 18 };
 const fromBelow = (screen) => FROM_BELOW[screen.classList[0]] || 14;
 
 function watchPanel(host) {
-  let up = host.hidden ? null : host.lastElementChild; // the screen that was in it at the last look
+  let up = host.hidden ? null : inFront(host.children); // the screen that was in it at the last look
+  if (up) moments.screenUp(up, false);
   watch(host, { childList: true, attributes: true, attributeFilter: ['hidden'] }, () => {
     const before = up;
-    up = host.hidden ? null : [...host.children].reverse().find((one) => !one.classList.contains('leaving')) || null;
+    up = host.hidden ? null : inFront(host.children);
     if (up === before) return;
     const gone = before && !before.isConnected ? before : null;
     if (!up) {

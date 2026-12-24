@@ -137,3 +137,9 @@ input[type="range"].pressed {
   text-transform: uppercase;
   transform: rotate(-7deg);
 }
+
+/* Large words need the whole line: the stamp moves to its end, over nothing. */
+:root.ts-large .paid-stamp,
+:root.ts-largest .paid-stamp {
+  right: 12px;
+}
