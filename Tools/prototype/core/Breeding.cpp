@@ -1,10 +1,13 @@
-// Breeding on the page, steps P1 and P2 of docs/proposals/your-own-cross.md: seeds that take
-// their chances, the close look at the joints, and pulling a male. The rules are the
-// simulation's (Growing/StrainGenetics.h and CrossBook.h); this is what a player does with them.
+// Breeding on the page, steps P1 to P3 of docs/proposals/your-own-cross.md: seeds that take
+// their chances, the close look at the joints, pulling a male, and the pollen of one left in.
+// The rules are the simulation's (Growing/StrainGenetics.h, ClosetPollen.h and CrossBook.h);
+// this is what a player does with them.
 //
 // Nothing here tells a plant's sex before it has started to flower (rule 2).
 
 #include "Game.h"
+
+#include "Growing/ClosetPollen.h"
 
 #include <algorithm>
 
@@ -22,8 +25,11 @@ namespace Proto
 	bool FGame::JointShows(std::size_t Pot) const
 	{
 		const FRunPot& InPot = R.Pots[Pot];
+		// A bought plant that flowers by age gets genes only when pollen reaches it (PollenHour), and that
+		// must not be what starts to offer a close look.
 		return HasLooseSeeds() && InPot.bPlanted && InPot.Genes.bHasGenome && InPot.Plant.Stage >= PlantSim::EStage::Flowering
-			&& InPot.Plant.Stage != PlantSim::EStage::Dead;
+			&& InPot.Plant.Stage != PlantSim::EStage::Dead
+			&& (!InPot.Line.Own.Strain.empty() || SeedKind(InPot.Strain).Strain->FloweringType == PlantSim::EFloweringType::Photoperiod);
 	}
 
 	bool FGame::IsMalePlant(std::size_t Pot) const
@@ -141,6 +147,54 @@ namespace Proto
 			&& Texted("Plumber_Male_02") && !Texted("Plumber_Male_04") && !Texted("Plumber_Male_05"))
 		{
 			TextScene("Plumber_Male_05");
+		}
+	}
+
+	void FGame::PollenHour()
+	{
+		if (!HasLooseSeeds())
+		{
+			return; // breeding comes to a real run later (the Breeding slice)
+		}
+		// A packet's plant that flowers by age has no genes, and pollen needs some to land on. A packet's
+		// genes express as its row, so she is the same plant; she keeps them only if she is seeded.
+		std::vector<PlantSim::FPlantGenes> Bought(R.Pots.size());
+		std::vector<PlantSim::FPotInAir> Air;
+		for (std::size_t Index = 0; Index < R.Pots.size(); ++Index)
+		{
+			FRunPot& InPot = R.Pots[Index];
+			if (!InPot.bPlanted)
+			{
+				continue;
+			}
+			if (!InPot.Genes.bHasGenome)
+			{
+				Bought[Index] = PlantSim::SeedFromStrain(W.Genetics.Line(InPot.Strain), *W.GeneticsRules, 0);
+			}
+			Air.push_back({ static_cast<int>(Index), 0, &InPot.Plant, InPot.Genes.bHasGenome ? &InPot.Genes : &Bought[Index] }); // one closet
+		}
+		FJson Pots;
+		Pots.Array();
+		std::string From;
+		for (const PlantSim::FPollinated& Each : PlantSim::SpreadPollen(Air, *W.GeneticsRules))
+		{
+			FRunPot& Mother = R.Pots[static_cast<std::size_t>(Each.Pot)];
+			const FRunPot& Father = R.Pots[static_cast<std::size_t>(Each.FatherPot)];
+			if (!Mother.Genes.bHasGenome)
+			{
+				Mother.Genes = Bought[static_cast<std::size_t>(Each.Pot)];
+			}
+			PlantSim::PollenLanded(R.Book, Mother.Line, PlantSim::BredOf(Father.Line, Father.Strain));
+			if (std::find(R.SeededNews.begin(), R.SeededNews.end(), Mother.Key) == R.SeededNews.end())
+			{
+				R.SeededNews.push_back(Mother.Key);
+			}
+			Pots.StrItem(Mother.Key);
+			From = Father.Key;
+		}
+		if (!From.empty() && !R.bAsleep)
+		{
+			Cue(FJson().Object().Str("cue", "Pollen").Str("from", From).Raw("pots", Pots.Close().Text()).Close().Text());
 		}
 	}
 }

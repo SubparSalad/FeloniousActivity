@@ -206,6 +206,7 @@ namespace Proto
 		FSpoken Money;
 		FSpoken Plant;
 		std::vector<std::vector<FSpoken>> Harvests; // the last lines of each harvest that sold out today
+		FSpoken Pollen; // for the pots of FRun::SeededNews
 	};
 
 	// A lesson the goal strip gives once in a run (Lessons.cpp; docs/browser/mobile-game.md, "The strip in the grower's cut").
@@ -298,6 +299,7 @@ namespace Proto
 		bool bOwnCross = false;  // the harvest is a cross they bred. Only the command 'cross' sets it, until the game has breeding
 		PlantSim::FCrossBook Book; // loose seeds planted so far; later the crosses and envelopes (CrossBook.h)
 		std::string WantedSex;     // the Sandbox's 'loose male|female', for the next loose seed. Not saved
+		std::vector<std::string> SeededNews; // pots pollen reached since the last morning card somebody read
 		bool bNaming = false;
 		bool bNameRefused = false;
 		std::int64_t TrimStartedMs = 0;
@@ -643,7 +645,7 @@ namespace Proto
 		// The strain as this one plant has it: its own genes, or its strain's row.
 		PlantSim::FStrain StrainOf(const FRunPot& InPot) const;
 		PlantSim::FPlantGenes GenesFor(const std::string& Strain, FMinute PlantedAt) const;
-		// Breeding (Breeding.cpp, docs/proposals/your-own-cross.md, steps P1 and P2)
+		// Breeding (Breeding.cpp, docs/proposals/your-own-cross.md, steps P1 to P3)
 		bool HasLooseSeeds() const;              // the run has been given bag seed or regular seed
 		bool JointShows(std::size_t Pot) const;  // the pot's plant has started to flower in such a run
 		bool IsMalePlant(std::size_t Pot) const; // and it is a male
@@ -652,6 +654,7 @@ namespace Proto
 		void LookAtJoint(std::size_t Pot);
 		void PullMale(std::size_t Pot);
 		void MaleAfterHour(std::size_t Pot);     // Plumber's word about a male left in
+		void PollenHour();                       // rules 3 and 4: the closet is one air
 		bool Texted(const char* Row) const;
 		void TextScene(const std::string& Row);  // a scene's lines, as texts, from that row on
 

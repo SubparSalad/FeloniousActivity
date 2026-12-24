@@ -36,6 +36,7 @@ NOTES = ("Note", "Notes")  # columns for whoever edits the table
 # (World.h, BreedingScenes; docs/proposals/your-own-cross.md, steps P1 and P2).
 PAGE_SLICES = {"Breeding"}
 PAGE_SCENES = {"Plumber_JarSeeds", "Plumber_Seeds", "Plumber_Male"}
+PAGE_SITUATIONS = {"Summary_Seeded"}  # DT_Barks, World.h's SeededSituation
 
 
 def presets():
@@ -67,7 +68,7 @@ def in_play(text, played):
 
     def kept(row):
         cells = dict(zip(columns, next(csv.reader([row]), [])))
-        return int(cells.get("Version") or 0) <= version or cells.get("Slice") in slices or cells.get("Scene") in PAGE_SCENES
+        return int(cells.get("Version") or 0) <= version or cells.get("Slice") in slices or cells.get("Scene") in PAGE_SCENES or cells.get("Situation") in PAGE_SITUATIONS
 
     return header + "".join(row for row in rows if kept(row))
 

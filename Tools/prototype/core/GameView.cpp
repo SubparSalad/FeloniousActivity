@@ -135,6 +135,10 @@ namespace Proto
 			Json.Str("harvest", !bCanCut ? "no" : InPot.Plant.Stage == PlantSim::EStage::Ripe ? "ready" : InPot.Plant.Stage == PlantSim::EStage::Overripe ? "late" : "early");
 			Json.Bool("nightLeaves", Look.bNightLeaves).Bool("maleFlowers", Look.bMaleFlowers).Fixed("malesOpen", Look.MaleFlowersOpen, LookPlaces);
 			Json.Bool("waitingForNight", Look.bWaitingForNight);
+			if (HasLooseSeeds() && InPot.bPlanted && InPot.Genes.bSeeded)
+			{
+				Json.Str("seeded", PlantSim::SeedRipeness(InPot.Genes, InPot.Plant, *W.GeneticsRules) >= 1.f ? "dark" : "pale");
+			}
 			if (JointShows(Index))
 			{
 				Json.Object("joint").Bool("male", bMale).Bool("open", bMale && InPot.Plant.FlowerProgress >= W.GeneticsRules->PollenFromFlowerProgress)
@@ -478,6 +482,15 @@ namespace Proto
 			for (const auto& [Key, Line] : { std::pair<const char*, const FSpoken*>("moneyLine", &R.Summary.Money), std::pair<const char*, const FSpoken*>("plantLine", &R.Summary.Plant) })
 			{
 				Json.Raw(Key, Line->Row.empty() ? "null" : SpokenJson(*Line));
+			}
+			if (!R.SeededNews.empty())
+			{
+				Json.Object("pollen").Array("pots");
+				for (const std::string& Key : R.SeededNews)
+				{
+					Json.StrItem(Key);
+				}
+				Json.Close().Raw("line", R.Summary.Pollen.Row.empty() ? "null" : SpokenJson(R.Summary.Pollen)).Close();
 			}
 			Json.Array("harvests");
 			for (const std::vector<FSpoken>& Lines : R.Summary.Harvests)

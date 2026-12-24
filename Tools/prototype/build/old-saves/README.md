@@ -17,5 +17,6 @@ A player's run lives in their own browser, so a new page has to open what an old
 | `2026-12-24-dial.save` | Day 11, 9 p.m., a run with its lamp on from 8 to 8 and the closet shut: a Maui Wowie in flower with male flowers from two broken nights |
 | `2026-12-24-val-coming.save` | Day 13, late morning, carried on from the second-packet save with Val switched on: she has texted, been told yes, and knocks that evening. The first save that holds her section (kind 36) |
 | `2026-12-24-loose-seeds.save` | Day 6, a Sandbox run with loose seeds: a male regular Afghan Kush has started to flower, somebody has looked at its joints, and the cross book counts the seed |
+| `2026-12-24-pollen.save` | A Sandbox run with two pots: a male regular Afghan Kush has opened and seeded the Maui Wowie beside him, and the night's card that says so has not been read |
 
 Add one when a change alters what a save holds or what it means, made with the page from before the change. Never edit or remove one. To see what one holds, section by section: `node Tools/prototype/build/save-sections.mjs <file>`.
