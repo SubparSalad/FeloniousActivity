@@ -125,7 +125,7 @@ Each has a function in `Playtest/SessionLog.h` that fills in the details, so the
 
 | Line | Written by | From week |
 | --- | --- | --- |
-| `Grow.Seed.Planted`, `Grow.Pot.Cleared` | Plant Growth, on **Plant Seed** and when the pot is emptied | 9 |
+| `Grow.Seed.Planted`, `Grow.Pot.Cleared` | Plant Growth, on **Plant Seed** (with `ripen`, the seed's own head start or delay, where the rules have one) and when the pot is emptied | 9 |
 | `Grow.Plant.Watered` | Plant Growth, on **Add Water**, with the share of the pot poured, and `capfuls` when plant food was in the can | 9 |
 | `Grow.Lamp.Set` | Plant Growth, on **Set Lamp**, once the player lets go of the chain. If the lamp moved and an hour is about to pass, before that hour | 9 |
 | `Grow.Hours.Passed` | Plant Growth, on **Advance Game Hours**, with the hours. A night can be one line. `lamp=no` when a timer had the lamp off, and `lit=yes` when the room's light reached the plant in a way that counts; neither is written otherwise | 9 |

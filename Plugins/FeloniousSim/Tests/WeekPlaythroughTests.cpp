@@ -1667,7 +1667,7 @@ namespace
 			SecondSeedsPlanted += bPotIsSecond ? 1 : 0;
 			LampCm = Style.Lamp == ELampHabit::FollowsPlant ? PlantHeight() + W.Lamp.BestDistanceCm : Style.LampStartCm;
 			Note(Now, std::string("planted a seed") + (bPotIsSecond ? " of the second packet" : "") + " (" + std::to_string(SeedsLeft) + " of the starter's left)");
-			Log(SessionSim::SeedPlanted(PotKey, StrainRowNow(), W.PlantRulesRow));
+			Log(SessionSim::SeedPlanted(PotKey, StrainRowNow(), W.PlantRulesRow, Plant.RipenShift));
 			LogLamp();
 			if (UsesCloset())
 			{

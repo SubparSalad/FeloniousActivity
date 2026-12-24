@@ -151,7 +151,9 @@ namespace SessionSim
 	FLine State(const SaveSim::FSectionId& Id, const SaveSim::FSection& Section);
 	bool ReadState(const FLine& Line, SaveSim::FSectionId& OutId, SaveSim::FSection& OutSection);
 
-	FLine SeedPlanted(const std::string& Pot, const std::string& StrainRow, const std::string& RulesRow);
+	// RipenShift is the seed's own roll (PlantSim::RollRipening), so a replay ripens it at the same hour.
+	// 0, where the rules have no spread, leaves the line as it always was.
+	FLine SeedPlanted(const std::string& Pot, const std::string& StrainRow, const std::string& RulesRow, float RipenShift = 0.f);
 	FLine PotCleared(const std::string& Pot);
 	// Capfuls is the plant food that was in the can, poured in before the water. None leaves the line as it always was.
 	FLine Watered(const std::string& Pot, float PotShare, float Capfuls = 0.f);

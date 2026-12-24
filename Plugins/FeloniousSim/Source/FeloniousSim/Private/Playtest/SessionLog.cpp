@@ -596,9 +596,10 @@ namespace SessionSim
 
 	// ---- What a player did ----
 
-	FLine SeedPlanted(const std::string& Pot, const std::string& StrainRow, const std::string& RulesRow)
+	FLine SeedPlanted(const std::string& Pot, const std::string& StrainRow, const std::string& RulesRow, float RipenShift)
 	{
-		return Make(Kind::SeedPlanted).Text("pot", Pot).Text("strain", StrainRow).Text("rules", RulesRow);
+		FLine Line = Make(Kind::SeedPlanted).Text("pot", Pot).Text("strain", StrainRow).Text("rules", RulesRow);
+		return RipenShift != 0.f ? Line.Real("ripen", RipenShift) : Line;
 	}
 
 	FLine PotCleared(const std::string& Pot)

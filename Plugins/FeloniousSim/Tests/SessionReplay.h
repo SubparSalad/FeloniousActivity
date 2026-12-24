@@ -742,6 +742,7 @@ namespace SessionReplay
 					return true;
 				}
 				Pot.Plant = PlantSim::NewPlant(*Rules);
+				Line.GetReal("ripen", Pot.Plant.RipenShift);
 				Pot.Genes = PlantSim::NightGenes(T.Genetics.Line(Pot.StrainRow), T.Genetics.RulesRow(Pot.RulesRow), static_cast<std::uint64_t>(Line.GameMinute));
 				Pot.bHasPlant = true;
 				const auto Seeds = R.Supplies.Seeds.find(Pot.StrainRow);

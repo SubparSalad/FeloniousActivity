@@ -645,7 +645,7 @@ namespace Proto
 				R.Seeds[Row] -= 1;
 				DaySim::SeedPlanted(R.Today);
 				R.Stickers.Planted();
-				Log(SessionSim::SeedPlanted(InPot.Key, InPot.Strain, W.PlantRulesRow));
+				Log(SessionSim::SeedPlanted(InPot.Key, InPot.Strain, W.PlantRulesRow, InPot.Plant.RipenShift));
 				Saved();
 			}
 		}
