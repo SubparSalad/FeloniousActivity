@@ -634,6 +634,11 @@ THINGS = {
 }
 
 
+# The bulb over the table, for the things: a little stronger than the room's own, so that what you
+# must read at night (the scale, the phone, the bags) can be read.
+THINGS_BULB = 55
+
+
 def fill(things, hour: str, more: float = 1.0) -> None:
     """A little of the room's light coming back from your side, on the things alone: under one bulb
     their fronts, and whatever is under a jar's lid, would go black. The table's shadows stay."""
@@ -644,6 +649,18 @@ def fill(things, hour: str, more: float = 1.0) -> None:
     for thing in things:
         lit.objects.link(thing)
     light.light_linking.receiver_collection = lit
+
+
+def around() -> None:
+    """The room as far as a loose thing feels it: its walls and the bare table, and a plain block where
+    the fridge stands and where the counter stands. The kitchen itself (table.dressing) is all
+    shadow catcher here and would make every render several times longer for nothing to see."""
+    table.shell()
+    gray = rig.gloss_paint("FridgeDoor", (0.55, 0.56, 0.55), 0.4)
+    board = rig.gloss_paint("CounterFront", (0.36, 0.37, 0.38), 0.5)
+    front = table.FRIDGE["front"]
+    rig.box("FridgeDoor", (table.FRIDGE["left"], front, 0), (table.FRIDGE["right"], table.WALL, table.FRIDGE["top"]), gray, .012)
+    rig.box("CounterFront", (0.40, table.WALL - .60, 0), (2.60, table.WALL, 0.90), board, .004)
 
 
 def bounds(things) -> list:
@@ -684,8 +701,10 @@ def shoot(out: Path, name: str, hour: str, draft: bool) -> None:
     HOUR, OUT = hour, out
     rig.start(32 if draft else 160)
     bpy.context.scene.cycles.transparent_max_bounces = 24
-    table.room()
-    table.color(table.lights(), hour)
+    around()
+    named = table.lights()
+    named["bulb"].data.energy = THINGS_BULB
+    table.color(named, hour)
     # The set shows nothing but the shadow the thing throws on it, and its color on the thing.
     set_ = {o.name for o in bpy.data.objects}
     rig.catch_shadow([o for o in bpy.data.objects if o.type in ("MESH", "CURVE")])
