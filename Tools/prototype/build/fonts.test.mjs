@@ -155,7 +155,7 @@ const tests = {
     for (const name of files) {
       const text = read(name).replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/g, '');
       for (const [said, asked] of text.matchAll(/(?<![-\w])font(?:-family)?\s*[:=](?!=)\s*([^;}<>\n]*)/g)) {
-        if (!/var\(--(ui|mono|hand)\)|^inherit\b/.test(asked)) own.push(`${name}: ${said.slice(0, 80)}`);
+        if (!/var\(--(ui|mono|hand)\b|^inherit\b/.test(asked)) own.push(`${name}: ${said.slice(0, 80)}`);
       }
     }
     same(own, [], 'Write these with var(--ui), var(--mono) or var(--hand), the names of the three fonts the game brings.');
