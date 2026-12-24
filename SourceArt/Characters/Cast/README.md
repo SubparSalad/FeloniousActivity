@@ -1,6 +1,6 @@
 # The cast, rendered
 
-Nine people for the browser game's door, and the look the 3D version should aim for. **Lenny, Kai and Nadia are at the door in the browser game,** where they move ([how](../../../docs/look/visual-style.md#the-people-at-the-door)). Opal, Winslow and Midge can move there too, and are asleep until their day comes. Dusty, Mitch and Deputy Coombs stand still for now.
+Nine people for the browser game's door, and the look the 3D version should aim for. **Lenny, Kai and Nadia are at the door in the browser game,** where they move ([how](../../../docs/look/visual-style.md#the-people-at-the-door)). Opal, Dusty, Winslow and Midge can move there too, and are asleep until their day comes. Mitch and Deputy Coombs stand still for now.
 
 ![Lenny, Kai, Nadia, Dusty, Mitch and Deputy Coombs side by side in a dark hallway](lineup.jpg)
 
