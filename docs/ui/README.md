@@ -2,11 +2,11 @@
 
 Every screen the one-room demo's version one needs, with sketches for versions 2 and 3, the arrest and court screens of stage 2, and a look at what comes after. For each screen: a wireframe, what it shows and where that data comes from, the keys for keyboard and mouse and for a gamepad, how to build it in Unreal's UMG, and a test that says it's done.
 
-**How they look:** [the visual style guide](../visual-style.md) has every color, size and font, and the reasons.
+**How they look:** [the visual style guide](../look/visual-style.md) has every color, size and font, and the reasons.
 
 **Building them:** [Demo screens](../guides/demo-screens/README.md) goes through every version one screen piece by piece, with each name, size and color to type.
 
-**Status:** designed, not built. Each screen is built with the feature it belongs to in the [one-room demo build order](../one-room-demo.md), never before. The wireframes are gray boxes on purpose: final art waits for the fun check.
+**Status:** designed, not built. Each screen is built with the feature it belongs to in the [one-room demo build order](../demo/one-room-demo.md), never before. The wireframes are gray boxes on purpose: final art waits for the fun check.
 
 The pictures are SVG files in [wireframes/](wireframes/), drawn at 1920 × 1080, the size Unreal's widget designer uses by default, so a box at x 1400 in a picture is at x 1400 in the designer. They are made by `python3 Tools/make-ui-wireframes.py`: change a screen there and run it again rather than editing the SVG by hand. Run it too after changing a table that a picture reads from.
 
@@ -90,7 +90,7 @@ The story tables in [Data/Story](../../Data/Story/README.md) give every line a *
 | `Thought` | A caption in italics, Ash's own words | 2 |
 | `Talk` | A caption with the speaker's name, face to face anywhere but your own door: the station, the cell, the lawyer's table, the court. Choices as at the door | Stage 2 |
 
-Words in braces such as `{Rent}` and `{ProductName}` are filled in by one shared helper before any widget sees the line ([Tokens.csv](../../Data/Story/Tokens.csv) lists where each comes from). The filling in happens on each player's own PC, with Unreal's **Format Text**, so the game can speak another language later: the server sends which line and which values, never a finished sentence ([keeping the text translatable](../translation.md)).
+Words in braces such as `{Rent}` and `{ProductName}` are filled in by one shared helper before any widget sees the line ([Tokens.csv](../../Data/Story/Tokens.csv) lists where each comes from). The filling in happens on each player's own PC, with Unreal's **Format Text**, so the game can speak another language later: the server sends which line and which values, never a finished sentence ([keeping the text translatable](../translation/README.md)).
 
 The words that nobody says, such as **Pour**, *Needs soil first* or *Around 8 p.m.*, are rows of [`DT_ScreenText`](../../Data/UI/DT_ScreenText.csv). [The small words](screen-text.md) says where each kind shows and how long it may be.
 
@@ -129,7 +129,7 @@ E only ever picks up, opens and puts down, as in the first-month guide's week 2.
 **Build it in UMG**
 
 1. Create `WBP_HUD` in `Content/FeloniousActivity/UI/` with a **Canvas Panel** as its root. Add an **Image** for the dot, anchored to the centre.
-2. Create `WBP_InteractPrompt`: a **Horizontal Box** with an Image for the key glyph and a **Text** for the verb, inside a **Border** with a dark background, 88% solid like every [panel over the room](../visual-style.md#panels-over-the-room), and a second Text for the hint underneath. Place it in `WBP_HUD`, anchored to the centre, offset down and to the right.
+2. Create `WBP_InteractPrompt`: a **Horizontal Box** with an Image for the key glyph and a **Text** for the verb, inside a **Border** with a dark background, 88% solid like every [panel over the room](../look/visual-style.md#panels-over-the-room), and a second Text for the hint underneath. Place it in `WBP_HUD`, anchored to the centre, offset down and to the right.
 3. Create `WBP_Captions`: a **Vertical Box** anchored bottom centre, holding up to two captions of up to three lines each. Give it one event, `ShowLine(Speaker, Line, Seconds)`.
 4. In the player controller Blueprint, on **Begin Play**, check **Is Local Controller**, then **Create Widget** (`WBP_HUD`) and **Add to Viewport**. Only the local player's machine makes widgets. The server never does.
 5. Feed the prompt from the look-at trace you built in week 2 (`FindThingInReach`). Call it every tenth of a second with a timer, not every frame, and only update the prompt when the thing looked at changes.
@@ -252,7 +252,7 @@ The bag's true weight and whether it's light are kept by the server (the craftin
 | On screen | Data |
 | --- | --- |
 | The prompt | `Narrator_NamePrompt_01` in `DT_Barks` (Channel `Prompt`). |
-| The name box | Up to 24 characters (a suggested limit for a new `DT_GameRules` column), letters, numbers, spaces, hyphens and apostrophes. Letters are A to Z and the ones with accents, `À` to `ž`: the handwriting on the label [has no others](../translation.md#letters-the-fonts-dont-have). |
+| The name box | Up to 24 characters (a suggested limit for a new `DT_GameRules` column), letters, numbers, spaces, hyphens and apostrophes. Letters are A to Z and the ones with accents, `À` to `ž`: the handwriting on the label [has no others](../translation/README.md#letters-the-fonts-dont-have). |
 | Label preview | What the bag in the world will say, in the same handwriting, updating as you type. |
 | A refusal | `Narrator_NameRefused_01`, shown only when the server's block-list check refuses the name. |
 | Suggest a name | Fills the box from a small table of invented words, made with feature 10, so a controller player can name without typing. |
@@ -330,7 +330,7 @@ Holding E on the mattress fades to black, the night passes and the game saves. T
 | --- | --- |
 | Day name and number | The day that just ended. |
 | The money line | One `DT_Barks` line from the Narrator's summary situations, picked in this order: `RentTomorrow` (or `RentTomorrowCovered` when the jar already holds the rent), `RentPaid`, `Shorted`, `NoSales`, `GoodDay` (`MixedDay` when a customer was lost too), and `FirstDay` on day 1. `NoSales` and `FirstDay` talk about a living plant, so they stay off when the plant line is one of its first two. If nobody went to bed, `PassedOut` comes first. |
-| The plant line | Only when something is wrong with the plant or it's ready. One line, the most urgent: `PlantDied`, `NothingPlanted`, `PlantReady` or `PlantPastBest`, `Burned`, `Soggy`, `Thirsty`, `Stretching`. The server picks it from the plant at bedtime ([when each shows](../first-ten-minutes.md#lines-this-page-added)). |
+| The plant line | Only when something is wrong with the plant or it's ready. One line, the most urgent: `PlantDied`, `NothingPlanted`, `PlantReady` or `PlantPastBest`, `Burned`, `Soggy`, `Thirsty`, `Stretching`. The server picks it from the plant at bedtime ([when each shows](../demo/first-ten-minutes.md#lines-this-page-added)). |
 | Money | `MoneyInUSD`, `MoneyOutUSD` and `CashAtEndUSD` from `LastDay` in the economy view. Rent taken that day counts as money out. |
 | Rent | `RentUSD` and `DaysUntilRent`, with seven dots for the week: a ring on today, a bigger amber dot with a $ on rent day. |
 | Product | `BagsSold` and `GramsSold`, bags still on the table, and grams left on the tray (the batch's `WeightGrams`). |
@@ -377,7 +377,7 @@ There's no Save button. The save writes changes as they happen ([Saving.md](../.
 
 ![Settings](wireframes/v1-11-settings.svg)
 
-Four tabs in version one, 21 settings. Every change applies at once so it can be felt, and Back saves. The rows, help lines, limits and defaults are data ([`DT_Settings`](../../Data/UI/DT_Settings.csv) and [`DT_SettingOptions`](../../Data/UI/DT_SettingOptions.csv)); what each one does in Unreal, which come later and why is in [Settings and accessibility](../settings-and-accessibility.md).
+Four tabs in version one, 21 settings. Every change applies at once so it can be felt, and Back saves. The rows, help lines, limits and defaults are data ([`DT_Settings`](../../Data/UI/DT_Settings.csv) and [`DT_SettingOptions`](../../Data/UI/DT_SettingOptions.csv)); what each one does in Unreal, which come later and why is in [Settings and accessibility](../demo/settings-and-accessibility.md).
 
 | Tab | Settings |
 | --- | --- |
@@ -406,7 +406,7 @@ Both buttons delete the save (**Delete Save**), because an evicted run can't con
 
 ### For testing only: the sim readout
 
-A debug overlay, `WBP_DebugSim`, toggled by a console command and never shipped. It shows the numbers the player never sees: the plant's look values (droop, yellowing, tip burn, stretch, water level), the tray's weight, each bag's true weight and verdict, the cash in cents and the open orders. Several done-when tests in the [build order](../one-room-demo.md) read "the test readout"; this is that readout. Build it the first week a test needs it.
+A debug overlay, `WBP_DebugSim`, toggled by a console command and never shipped. It shows the numbers the player never sees: the plant's look values (droop, yellowing, tip burn, stretch, water level), the tray's weight, each bag's true weight and verdict, the cash in cents and the open orders. Several done-when tests in the [build order](../demo/one-room-demo.md) read "the test readout"; this is that readout. Build it the first week a test needs it.
 
 ## Inputs, all in one place
 
@@ -445,12 +445,12 @@ These rules keep the screens simple to build, cheap to run and safe with the ser
 3. **Update on events, never every frame.** Bind to `On View Changed`, `On Economy Event`, `On Look Changed` and your own events, then set the text. Don't use UMG's property bindings: they run every frame. The simulation only changes every in-game hour anyway. An event can reach a player before the view it belongs to, so a screen redraws from the view (`On View Changed`), and an event handler uses only what is in the event itself: play the buzz, show the caption.
 4. **Every screen has a way back, and the same key does it.** Esc on a keyboard, B on a gamepad, closes the top screen. Put this in one place, the player controller, which keeps a list of open screens.
 5. **Give focus when a screen opens.** Call **Set Keyboard Focus** on the first button (or **Set User Focus** for the player's controller), so a gamepad works without a mouse. The confirm dialogs focus the safe choice.
-6. **Text comes from data tables.** Lines live in `Data/Story`, prompts and words that code picks or fills in live in [`DT_ScreenText`](screen-text.md), and names and sizes in the other tables. A widget never holds a sentence a player reads, except button labels, so changing a line never means opening a widget. Never glue a sentence together from pieces ([why](../translation.md)).
-7. **Readable on a Steam Deck.** Set **Font Resolution** to 72 once, before the first widget, so sizes here match sizes in Unreal. Make all text with one shared widget, `WBP_Text`, in one of four sizes: Small 20, Body 24, Caption 28, Title 40. Nothing is smaller than 20, not even a timestamp, and no text box has a fixed height, because the player can make text 60% bigger ([text size](../settings-and-accessibility.md#text-size)). A few huge pieces (the game's name, a screen's heading, the price) set an exact size above 40 instead and stay as they are. Unreal scales the whole UI down for a smaller screen (the DPI scaling curve in Project Settings → Engine → User Interface), so small text gets smaller.
+6. **Text comes from data tables.** Lines live in `Data/Story`, prompts and words that code picks or fills in live in [`DT_ScreenText`](screen-text.md), and names and sizes in the other tables. A widget never holds a sentence a player reads, except button labels, so changing a line never means opening a widget. Never glue a sentence together from pieces ([why](../translation/README.md)).
+7. **Readable on a Steam Deck.** Set **Font Resolution** to 72 once, before the first widget, so sizes here match sizes in Unreal. Make all text with one shared widget, `WBP_Text`, in one of four sizes: Small 20, Body 24, Caption 28, Title 40. Nothing is smaller than 20, not even a timestamp, and no text box has a fixed height, because the player can make text 60% bigger ([text size](../demo/settings-and-accessibility.md#text-size)). A few huge pieces (the game's name, a screen's heading, the price) set an exact size above 40 instead and stay as they are. Unreal scales the whole UI down for a smaller screen (the DPI scaling curve in Project Settings → Engine → User Interface), so small text gets smaller.
 8. **Never by colour alone, never by sound alone.** A refused name or heat rising also says so in words or a shape. The plant's yellowing comes with droop, not only a colour change. Good news is blue (`#6fb7e9`) and bad news red (`#e8836b`), because green and red look alike to many people. Every sound that carries news also shows in the room, and has a row in [`DT_SoundCaptions`](../../Data/UI/DT_SoundCaptions.csv) saying how.
 9. **Plain UMG for version one.** Epic's Common UI plugin handles controller glyphs and back buttons for you, but it takes a lot of setup before the first button works. With about a dozen screens, moving to it in stage 4 with controller support is a few days' work. Revisit it then.
 10. **Folders and names.** Widgets go in `Content/FeloniousActivity/UI/` with the `WBP_` prefix ([naming and folders](../guides/naming-and-folders.md)). A widget used inside others (a button, a bubble, a key glyph) is still a `WBP_`, kept in `UI/Common/`.
-11. **Fonts.** Three, all free to sell inside a game: Inter for the interface, JetBrains Mono for MGMT's texts, the notes and the scale's number, and Caveat Brush for what Ash writes by hand. The files and their licenses are in `SourceArt/UI/Fonts/`, and [the style guide](../visual-style.md#fonts) says which goes where. Any new font has to come with a license that allows it, and as `.ttf`: `.otf` would need adding to `.gitattributes` in the same commit.
+11. **Fonts.** Three, all free to sell inside a game: Inter for the interface, JetBrains Mono for MGMT's texts, the notes and the scale's number, and Caveat Brush for what Ash writes by hand. The files and their licenses are in `SourceArt/UI/Fonts/`, and [the style guide](../look/visual-style.md#fonts) says which goes where. Any new font has to come with a license that allows it, and as `.ttf`: `.otf` would need adding to `.gitattributes` in the same commit.
 
 ## Versions 2 and 3 and stage 2, sketched
 
@@ -461,7 +461,7 @@ These are sketches, not specs: enough to check that version one's widgets have r
 ![The peephole](wireframes/v2-01-peephole-and-hiding.svg)
 
 - **The peephole (#272)** is a camera behind the door with a fisheye and a round mask, made as a post-process material. No widget: the visitor is simply visible.
-- **Thirty seconds to hide (#273)** runs on the knocks: they get louder and `Deputy_Knock` lines play as captions. No countdown by default. A player who can't hear them has no clock, so the door has to shake harder with each one too, and a countdown ring is a setting from version 2 ([why](../settings-and-accessibility.md#version-2-needs-more)).
+- **Thirty seconds to hide (#273)** runs on the knocks: they get louder and `Deputy_Knock` lines play as captions. No countdown by default. A player who can't hear them has no clock, so the door has to shake harder with each one too, and a countdown ring is a setting from version 2 ([why](../demo/settings-and-accessibility.md#version-2-needs-more)).
 - **Notes (#300, #302)**: the inspection notice and the police flyer reuse the note view (screen 7).
 - **The electric bill (#234)** arrives as an MGMT text and in the day's money out.
 
@@ -491,7 +491,7 @@ These are sketches, not specs: enough to check that version one's widgets have r
 
 ### Stage 2: after the arrest
 
-Four screens for [what happens once you're caught](../after-the-arrest.md), in six pictures, because the file and the court each have two moments. They're built in [weeks 50 to 52](../guides/build-weeks/weeks-48-52.md#week-50-the-file-and-the-ways-out). What people say on them is from [the script](../story/caught-script.md), and nearly everything else from `Data/Custody` and `Data/Law`. All six show the same case, [the week played in the design](../after-the-arrest.md#a-week-played), so the numbers follow from one picture to the next.
+Four screens for [what happens once you're caught](../design/after-the-arrest.md), in six pictures, because the file and the court each have two moments. They're built in [weeks 50 to 52](../guides/build-weeks/weeks-48-52.md#week-50-the-file-and-the-ways-out). What people say on them is from [the script](../story/caught-script.md), and nearly everything else from `Data/Custody` and `Data/Law`. All six show the same case, [the week played in the design](../design/after-the-arrest.md#a-week-played), so the numbers follow from one picture to the next.
 
 Four rules for all of them:
 
@@ -559,7 +559,7 @@ The bail, the ways out and court have no way back: Esc opens the pause menu ther
 - **Version 4:** if [hours in the day](../mechanics/08-hours-in-the-day.md) (M8) is kept, the summary gains a time card: hours spent growing, selling, working and sleeping.
 - **Version 6:** three save slots (#95), difficulty presets (#218) as a choice of `DT_GameRules` row, changing keys and the controller settings (#104, #219), quality presets, end-of-demo stats on the end cards (#230, the `EndCard_` rows of `DT_ScreenText`), the closing scene before the card (#278), a feedback button (#305) and a wishlist prompt once the Steam page exists (#306). [The words are written](screen-text.md#version-six), and so is [the order an ending plays in](../../Data/Story/README.md#how-the-endings-play).
 - **Stage 3:** Host and Join for co-op, which the co-op plan will shape.
-- **Stage 4:** the Steam Deck pass, more languages if the wishlists ask for them, and content toggles (#226). There's no colorblind mode on the list: the colors are safe for everyone from the start ([why](../settings-and-accessibility.md#color)).
+- **Stage 4:** the Steam Deck pass, more languages if the wishlists ask for them, and content toggles (#226). There's no colorblind mode on the list: the colors are safe for everyone from the start ([why](../demo/settings-and-accessibility.md#color)).
 
 ## What the screens need from other code
 
@@ -589,4 +589,4 @@ Each has a default already drawn in; change any by saying so.
 - **Sound captions off by default.** Door and phone lines always show. Switch the default on if testers miss buzzes from inside the closet.
 - **Interaction hints: Always by default.** First time only gives a cleaner screen once the controls are learned.
 - **Plain UMG now, Common UI at stage 4.** Explained in rule 9 above.
-- **Settings:** two more, on colors and changing keys, are in [Settings and accessibility](../settings-and-accessibility.md#decisions-for-the-director).
+- **Settings:** two more, on colors and changing keys, are in [Settings and accessibility](../demo/settings-and-accessibility.md#decisions-for-the-director).

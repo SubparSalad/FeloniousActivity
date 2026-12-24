@@ -1,6 +1,6 @@
 # The browser game's pictures
 
-These scripts make the pictures the browser game shows: its walls, its loose things and the parts of its plant. They build each place as a small 3D set in Blender, render it, and write what the game loads into `Tools/prototype/web/pictures/`. What the look is and why is in the [style guide](../../docs/visual-style.md#the-browser-games-pictures).
+These scripts make the pictures the browser game shows: its walls, its loose things and the parts of its plant. They build each place as a small 3D set in Blender, render it, and write what the game loads into `Tools/prototype/web/pictures/`. What the look is and why is in the [style guide](../../docs/look/visual-style.md#the-browser-games-pictures).
 
 Nothing here is bought or downloaded. Every model is built by the script that renders it, so the repository can stay public. The people at the door are the exception: they wear [credited clothes](../../docs/legal/credits.md#the-peoples-pictures) from MakeHuman's free packs.
 
@@ -57,7 +57,7 @@ The first line renders the room and the bare table at day, dusk and night straig
 
 About ten minutes on four cores. It writes three pictures into `Tools/prototype/web/title/`: `room-sharp.webp` (800 by 1736), `room.webp` (the same picture at 240 by 520, the only one that counts in the game's start: `title.test.mjs` lets it weigh 5 KB) and `lights.webp` (the lamp's last fifth and a patrol car's red and blue, side by side). They are not in `pictures/`, because that folder waits for the first touch and a title can't. It also writes `~/art/title/layout.json`: if the camera moved, copy its `bloom` numbers to the top of `Tools/prototype/web/title.css`.
 
-Add `draft look=1` (or 2 or 3) for a quick, grainy try of one of the three compositions, and `sheet=1` to see the drafts side by side. After changing only a strength or a color in `MIX`, `title.py ~/art/title bake` makes the pictures again without rendering. How the page shows them is in `titleart.js` and the [style guide](../../docs/visual-style.md#the-title-screen).
+Add `draft look=1` (or 2 or 3) for a quick, grainy try of one of the three compositions, and `sheet=1` to see the drafts side by side. After changing only a strength or a color in `MIX`, `title.py ~/art/title bake` makes the pictures again without rendering. How the page shows them is in `titleart.js` and the [style guide](../../docs/look/visual-style.md#the-title-screen).
 
 ## What each script does
 

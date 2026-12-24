@@ -262,7 +262,7 @@ def cash_take(rng: np.random.Generator) -> np.ndarray:
     return fade(trim_silence(in_room(track, rng, wet=0.08, rt60=0.25)), 0.002, 0.04)
 
 
-# --- The first ten minutes (docs/first-ten-minutes.md): the closet, planting, the sprout,
+# --- The first ten minutes (docs/demo/first-ten-minutes.md): the closet, planting, the sprout,
 # --- the overflow, the door chain, the front door and Ash's yawn.
 
 def closet_creak(rng: np.random.Generator, seconds: float) -> np.ndarray:
@@ -532,8 +532,8 @@ def catalog():
             "Taking folded cash through the door gap")
 
     # The first ten minutes: first-time feedback and the nudges for a player who stalls.
-    ten = "Feedback in docs/first-ten-minutes.md"
-    nudge = "Nudge in docs/first-ten-minutes.md"
+    ten = "Feedback in docs/demo/first-ten-minutes.md"
+    nudge = "Nudge in docs/demo/first-ten-minutes.md"
     add("Environment/Studio", "SW_ClosetCreak_Short", lambda rng: closet_creak(rng, 0.55), 1800, f"{nudge}: the closet",
         "The closet door creaking open a few centimetres")
     add("Environment/Studio", "SW_ClosetCreak_Long", lambda rng: closet_creak(rng, 1.25), 1801, f"{ten}, beat 3",

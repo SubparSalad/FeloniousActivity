@@ -1,4 +1,4 @@
-// Quality lines about speed and loading: L1 to L4, L6 to L8, T2 and T4 of docs/mobile-quality.md.
+// Quality lines about speed and loading: L1 to L4, L6 to L8, T2 and T4 of docs/browser/mobile-quality.md.
 // L1 to L3 are what ../budget.mjs prints. The rest is timed on the pretend phone, its processor slowed.
 // A time is the middle of three tries, so one hiccup of a busy computer decides nothing.
 

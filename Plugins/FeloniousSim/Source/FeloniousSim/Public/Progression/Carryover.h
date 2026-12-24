@@ -1,5 +1,5 @@
 // What the player keeps after getting caught or starting over, in plain C++: the
-// percentages of DT_CaughtCarryover (docs/progression.md, "Getting caught feeds
+// percentages of DT_CaughtCarryover (docs/design/progression.md, "Getting caught feeds
 // the climb"). Skills and the secure stash survive every arrest; a raid takes what
 // it finds.
 //

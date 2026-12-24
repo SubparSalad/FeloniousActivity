@@ -75,7 +75,7 @@ This game's promise is that its plants behave like real ones. As a simulation th
 | **Singapore** | Publishing information on growing cannabis, as above | S$10,000, 5 years, or both |
 | **United Kingdom** | Inciting others to grow. See the case below | The same as for growing |
 | **Australia's rating** | "Detailed instruction or promotion in matters of crime" means refusal | No sale in Australia |
-| **Google Play** | No "instructions for growing or manufacturing illegal drugs" ([its rules](../mobile-game.md#what-the-phone-stores-allow)) | The app is removed |
+| **Google Play** | No "instructions for growing or manufacturing illegal drugs" ([its rules](../browser/mobile-game.md#what-the-phone-stores-allow)) | The app is removed |
 | **Google's ads** | Fewer or no ads beside content that "provides instructions on producing" drugs ([ads page](ads-and-visitor-counts.md#which-ad-companies-would-take-it)) | No ad money |
 
 Other Australian states weren't checked. Whether a state law there would ever be used against somebody abroad is doubtful, and I found no example. The table shows which kind of text lawmakers treat as a crime.
@@ -149,7 +149,7 @@ These were researched before. In short:
 | Who | Its rule, in a few words | More |
 | --- | --- | --- |
 | **Steam** | Doesn't name drugs. Bans what's illegal where it's sold, and anything that exploits children | [Stores](age-ratings-and-stores.md#stores) |
-| **Apple, Google Play** | No encouraging real drug use, no real sales, no growing instructions. Both sell growing games rated 18+, and Apple has pulled one | [The phone stores](../mobile-game.md#what-the-phone-stores-allow) |
+| **Apple, Google Play** | No encouraging real drug use, no real sales, no growing instructions. Both sell growing games rated 18+, and Apple has pulled one | [The phone stores](../browser/mobile-game.md#what-the-phone-stores-allow) |
 | **itch.io** | Takes the theme, and asks for an adult mark and an AI tag | [Game sites](ads-and-visitor-counts.md#which-game-sites-would-take-it) |
 | **Google's ads** | Limits ads beside recreational drugs. Bans promoting illegal acts, which a reviewer could stretch | [Ad companies](ads-and-visitor-counts.md#which-ad-companies-would-take-it) |
 | **YouTube** | Game footage of dealing can earn money, and growing tips can't | [Videos](age-ratings-and-stores.md#videos-streams-and-ads) |

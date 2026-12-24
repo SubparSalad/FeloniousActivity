@@ -50,7 +50,7 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
 | **Val** | A label on a box: what it is, what's wrong with it, what she pays. Then, sometimes, one kind thing, sideways | Condition, lids, stairs, whose it was | Haggling. Asking why you're selling. Saying what a thing was worth |
 | **Ash** | Short, dry, tired. A thought, not a speech | What things cost, what they used to be | Lecturing. Describing Ash |
 
-**For teaching lines** (the ones in [the first ten minutes](../first-ten-minutes.md)): Plumber gives an order and a reason in the fewest words. Denise says what a plant feels and lets you work out what to do. Ash notices, and doesn't know why yet. Regulars never teach: they only say what they got.
+**For teaching lines** (the ones in [the first ten minutes](../demo/first-ten-minutes.md)): Plumber gives an order and a reason in the fewest words. Denise says what a plant feels and lets you work out what to do. Ash notices, and doesn't know why yet. Regulars never teach: they only say what they got.
 
 ## The regulars
 
@@ -197,7 +197,7 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
 
 ### Who the bigger bags are for
 
-Regulars you've treated fairly start asking for [bigger bags](../growing-bigger.md#bigger-bags-the-developers-pick): a half ounce, then an ounce. Nobody smokes that alone. It's for people who chip in, and who they are says something about the person who climbs your stairs.
+Regulars you've treated fairly start asking for [bigger bags](../demo/growing-bigger.md#bigger-bags-the-developers-pick): a half ounce, then an ounce. Nobody smokes that alone. It's for people who chip in, and who they are says something about the person who climbs your stairs.
 
 **Three rules.** Every one of them is an adult. None of them ever comes to your door. And a regular tells you about them the way people do: a job, a habit, never a full name.
 

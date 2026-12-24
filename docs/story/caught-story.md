@@ -2,7 +2,7 @@
 
 *What's said from the first sign that somebody's asking about you to the bus home, in stage 2.*
 
-In the demo, being caught is an ending. In stage 2 it starts something: a night inside, a week to take the police's file apart, and a morning in court. The rules are in [After the arrest](../after-the-arrest.md). This page is the story told over them. Every line is in [the script](caught-script.md), and the tables behind it are in [Data/Story](../../Data/Story/README.md#the-story-after-an-arrest). None of it is in the game yet.
+In the demo, being caught is an ending. In stage 2 it starts something: a night inside, a week to take the police's file apart, and a morning in court. The rules are in [After the arrest](../design/after-the-arrest.md). This page is the story told over them. Every line is in [the script](caught-script.md), and the tables behind it are in [Data/Story](../../Data/Story/README.md#the-story-after-an-arrest). None of it is in the game yet.
 
 ## What it's about
 
@@ -112,7 +112,7 @@ And bit parts: the night desk, the wrong number, Murray who lends soup, somebody
 
 ## The smallest version
 
-[After the arrest](../after-the-arrest.md#10-what-to-build-and-when) asks for a four-week version first: the photo, the guess, the file, the hearing, a week with weak spots, and one screen for the end. The rows marked **Smallest** are that story, complete by themselves, about a third of the lines. The station, the call, the cell evening, Doreen's visit, the box and the last night come after it. The call comes first and the questions second.
+[After the arrest](../design/after-the-arrest.md#10-what-to-build-and-when) asks for a four-week version first: the photo, the guess, the file, the hearing, a week with weak spots, and one screen for the end. The rows marked **Smallest** are that story, complete by themselves, about a third of the lines. The station, the call, the cell evening, Doreen's visit, the box and the last night come after it. The call comes first and the questions second.
 
 ## What waits for stage 3
 
@@ -125,4 +125,4 @@ And bit parts: the night desk, the wrong number, Murray who lends soup, somebody
 1. When the file opens, do they lean in? Ask them who gave them away, before and after.
 2. Do they laugh at least once before the hearing?
 3. On day 6, do they remember which appointment each ruling came from?
-4. At the end, ask if they'd rather have loaded a save. That's the question [the rules](../after-the-arrest.md#10-what-to-build-and-when) are judged by too.
+4. At the end, ask if they'd rather have loaded a save. That's the question [the rules](../design/after-the-arrest.md#10-what-to-build-and-when) are judged by too.

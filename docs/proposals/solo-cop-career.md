@@ -135,7 +135,7 @@ You're a deputy at the county road substation, and Deputy Coombs is your partner
 
 ## Progression
 
-Three chapters, about 40 shifts and roughly 17 hours. That's a target to test, not a promise. As on the crime side, [skills give you information, not power](../progression.md), and powers come from people trusting you (L2).
+Three chapters, about 40 shifts and roughly 17 hours. That's a target to test, not a promise. As on the crime side, [skills give you information, not power](../design/progression.md), and powers come from people trusting you (L2).
 
 | Chapter | Where | New things you do | What moves you on |
 | --- | --- | --- | --- |

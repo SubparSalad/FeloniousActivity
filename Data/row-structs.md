@@ -284,7 +284,7 @@ struct FGearWearRow : public FTableRowBase
 
 ## Progression/ProgressionRows.h
 
-Skills that improve by doing, contacts, unlock routes, the ladder, pacing, getting caught, backgrounds, perks, flaws, titles, tracked stats and achievements. The design is [docs/progression.md](../docs/progression.md), and [docs/achievements.md](../docs/achievements.md) for the last two. The skill model (`Public/Progression/` in the Felonious Sim plugin) reads `DT_Skills`, `DT_SkillRules`, `DT_SkillXp`, `DT_SkillMilestones` and `DT_CaughtCarryover`; the crafting model reads the curve in the first four columns of `DT_SkillRules`, and `Tools/pacing.py` reads the ladder. No code reads the other tables yet. These structs move into the plugin when skills come to Unreal (demo version 4, stage 3).
+Skills that improve by doing, contacts, unlock routes, the ladder, pacing, getting caught, backgrounds, perks, flaws, titles, tracked stats and achievements. The design is [docs/design/progression.md](../docs/design/progression.md), and [docs/design/achievements.md](../docs/design/achievements.md) for the last two. The skill model (`Public/Progression/` in the Felonious Sim plugin) reads `DT_Skills`, `DT_SkillRules`, `DT_SkillXp`, `DT_SkillMilestones` and `DT_CaughtCarryover`; the crafting model reads the curve in the first four columns of `DT_SkillRules`, and `Tools/pacing.py` reads the ladder. No code reads the other tables yet. These structs move into the plugin when skills come to Unreal (demo version 4, stage 3).
 
 ```cpp
 #pragma once
@@ -1336,7 +1336,7 @@ struct FELONIOUSACTIVITY_API FAchievementRow : public FTableRowBase
 
 ## Hallway rows: in the FeloniousSim plugin
 
-`FHallPersonRow` (DT_HallPeople), `FHallRoutineRow` (DT_HallRoutines), `FHallVisitRow` (DT_HallVisits) and `FHallReactionRow` (DT_HallReactions) live in the simulation plugin, next to the planner that reads them: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Hallway/HallwayDataRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Hallway/HallwayDataRows.h). Don't create them under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. Version one imports only `DT_HallPeople`, in build weeks 15 and 16. [The people outside the door](../docs/people-at-the-door.md) says what the columns do in the game.
+`FHallPersonRow` (DT_HallPeople), `FHallRoutineRow` (DT_HallRoutines), `FHallVisitRow` (DT_HallVisits) and `FHallReactionRow` (DT_HallReactions) live in the simulation plugin, next to the planner that reads them: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Hallway/HallwayDataRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Hallway/HallwayDataRows.h). Don't create them under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. Version one imports only `DT_HallPeople`, in build weeks 15 and 16. [The people outside the door](../docs/demo/people-at-the-door.md) says what the columns do in the game.
 
 ## Heat rows: in the FeloniousSim plugin
 
@@ -1721,7 +1721,7 @@ struct FELONIOUSACTIVITY_API FBodySliderRow : public FTableRowBase
 
 ## Custody/CustodyRows.h
 
-What happens after an arrest: booking, the one phone call, bail, the week out, court, sentences and time inside. The design is [docs/after-the-arrest.md](../docs/after-the-arrest.md). The custody code (`Custody/CustodyModel.h` in the Felonious Sim plugin) plays by them, and the automated tests read the same files; `Tools/caught.py` plays the numbers. They arrive with stage 2, so version one and the one-room demo don't import them. The rows stay on this page until Unreal needs them, like the crew's and the road's.
+What happens after an arrest: booking, the one phone call, bail, the week out, court, sentences and time inside. The design is [docs/design/after-the-arrest.md](../docs/design/after-the-arrest.md). The custody code (`Custody/CustodyModel.h` in the Felonious Sim plugin) plays by them, and the automated tests read the same files; `Tools/caught.py` plays the numbers. They arrive with stage 2, so version one and the one-room demo don't import them. The rows stay on this page until Unreal needs them, like the crew's and the road's.
 
 ```cpp
 #pragma once
@@ -2646,7 +2646,7 @@ struct FELONIOUSACTIVITY_API FInsideTradeRow : public FTableRowBase
 
 ## Settings and caption rows: in the FeloniousSim plugin
 
-`FSettingRow` (DT_Settings), `FSettingOptionRow` (DT_SettingOptions) and `FSoundCaptionRow` (DT_SoundCaptions), with the `EVolumeSlider` enum the soundscape uses too, live in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/UI/SettingsRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/UI/SettingsRows.h). Don't create them under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. What each setting does, where it is saved and how the screen is built from these tables is in [settings and accessibility](../docs/settings-and-accessibility.md). Version one imports `DT_SoundCaptions` with the sounds (build week 22) and the settings tables a week later.
+`FSettingRow` (DT_Settings), `FSettingOptionRow` (DT_SettingOptions) and `FSoundCaptionRow` (DT_SoundCaptions), with the `EVolumeSlider` enum the soundscape uses too, live in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/UI/SettingsRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/UI/SettingsRows.h). Don't create them under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. What each setting does, where it is saved and how the screen is built from these tables is in [settings and accessibility](../docs/demo/settings-and-accessibility.md). Version one imports `DT_SoundCaptions` with the sounds (build week 22) and the settings tables a week later.
 
 ## Screen text rows: in the FeloniousSim plugin
 
@@ -2662,7 +2662,7 @@ struct FELONIOUSACTIVITY_API FInsideTradeRow : public FTableRowBase
 
 ## Onboarding rows: in the FeloniousSim plugin
 
-`FOnboardingRow` (DT_Onboarding), with the `EOnboardingClock` and `EOnboardingPlays` enums, lives in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/OnboardingRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/OnboardingRow.h). Don't create it under `Source/FeloniousActivity/` as well. [The first ten minutes](../docs/first-ten-minutes.md#nudges-for-a-player-who-stalls) says what the nudges are. Version one imports the table in build week 22.
+`FOnboardingRow` (DT_Onboarding), with the `EOnboardingClock` and `EOnboardingPlays` enums, lives in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/OnboardingRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/OnboardingRow.h). Don't create it under `Source/FeloniousActivity/` as well. [The first ten minutes](../docs/demo/first-ten-minutes.md#nudges-for-a-player-who-stalls) says what the nudges are. Version one imports the table in build week 22.
 
 ## Soundscape rows: in the FeloniousSim plugin
 

@@ -1,6 +1,6 @@
 # Playtest kit
 
-Everything you need to watch somebody play and learn from it: what to test in each build week and with whom, what to say and what to keep to yourself, a sheet to write on, a short survey, and how a finding turns into a change. It covers [version one of the one-room demo](../one-room-demo.md) up to the fun check in week 24.
+Everything you need to watch somebody play and learn from it: what to test in each build week and with whom, what to say and what to keep to yourself, a sheet to write on, a short survey, and how a finding turns into a change. It covers [version one of the one-room demo](../demo/one-room-demo.md) up to the fun check in week 24.
 
 | Page | Use it |
 | --- | --- |

@@ -119,7 +119,7 @@ A job already running when this page merges (the police job and the queue behind
 | 5 | The last tenant's line in a run | [Mechanic 12](../mechanics/12-the-last-tenant-was-you.md) |
 | 13, 14 | The cross book (13, built), and one spare | [Your own cross](your-own-cross.md), step R5 |
 | 15, 16 | The lamps: each one's place, height and switch, and the hours of each space. One spare | Lamps and pots, step 5 |
-| 27, 28 | The shop: open orders and parcels on the way. One spare | Lamps and pots, step 9, and the catalog of [slice B2](../mobile-game.md#the-slices) |
+| 27, 28 | The shop: open orders and parcels on the way. One spare | Lamps and pots, step 9, and the catalog of [slice B2](../browser/mobile-game.md#the-slices) |
 | 36, 37 | Val, the cheap buyer, and one spare | [The cheap buyer](cheap-buyer-and-offers.md), step 4a |
 | 68, 69 | What happened while you were away, and one spare | Offline rules. Its branch took 67, which is the investigator now |
 | 71 to 79 | Kept for the police and deputy side, as 41 to 49 are for heat (*assumption*) | |

@@ -2,7 +2,7 @@
 
 The demo's dialogue tables only know the demo's versions, so what the crews say has three tables of its own in Data/Story:
 DT_RivalCast, DT_RivalScenes and DT_RivalLines. The story is docs/story/rival-story.md, and the rules it is told over are
-docs/rivals.md and Plugins/FeloniousSim/Source/FeloniousSim/Public/Rivals/RivalModel.h.
+docs/design/rivals.md and Plugins/FeloniousSim/Source/FeloniousSim/Public/Rivals/RivalModel.h.
 
 There is nothing to run here: "python3 Tools/story.py check" and "build" call this file, and build writes
 docs/story/rival-script.md.

@@ -18,9 +18,9 @@ title screen's logo is read from the store art, in its one-color version. The
 arrest and court screens take every line somebody says, and most other words,
 from Data/Custody, Data/Law and Data/Story the same way.
 
-Two rules are built in, from docs/settings-and-accessibility.md: no text a player
+Two rules are built in, from docs/demo/settings-and-accessibility.md: no text a player
 reads is smaller than MIN_TEXT, and good and bad news never differ by green and
-red alone. The colors are the ones in docs/visual-style.csv, and
+red alone. The colors are the ones in docs/look/visual-style.csv, and
 Tools/make-style-sheet.py --check stops the two from drifting apart.
 
 The arrest and court screens are also drawn with text as long as another language
@@ -1154,7 +1154,7 @@ def later_menus():
     s.callout(3, 1860, 480)
     s.callout(4, 1860, 760)
     s.note("Three save slots (#95), each showing its product name, day, cash and difficulty, read from the save's run info section.")
-    s.note("Difficulty presets (#218) pick a DT_GameRules row. Settings gain a page for changing keys, quality presets, controller options and a language list; docs/settings-and-accessibility.md has the full list.")
+    s.note("Difficulty presets (#218) pick a DT_GameRules row. Settings gain a page for changing keys, quality presets, controller options and a language list; docs/demo/settings-and-accessibility.md has the full list.")
     s.note("End-of-demo stats (#230) on the moved-up and evicted cards, from the run's totals. The closing scene (#278) plays before the card.")
     s.note("Wishlist (#306) only once the Steam page exists, and a feedback button (#305). Nothing here asks for an email or personal details.")
     return s
@@ -1164,7 +1164,7 @@ def later_menus():
 # Stage 2: after the arrest
 # ---------------------------------------------------------------------------
 #
-# All six show the week played in docs/after-the-arrest.md: Ash is raided on a Tuesday, day 16, with two
+# All six show the week played in docs/design/after-the-arrest.md: Ash is raided on a Tuesday, day 16, with two
 # sales to Mitch, a smell complaint and a neighbor's tip in the file.
 
 @functools.cache

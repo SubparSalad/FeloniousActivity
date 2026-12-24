@@ -4,7 +4,7 @@ What each of version one's main numbers does to the first week, for each kind of
 
 Tables as of commit `823a05e`. The interactive page, with every pair of numbers changed together, is at `Saved/Balance/week-one.html` after a run.
 
-**How to read it.** "Rent" cells say in how many of the 100 weeks the rent got paid, and the money left in a typical week (or how short the jar was). "First sale" is the real minutes of play before the first sale in a typical week, and before the first sale from the player's own harvest when that comes later (the stash jar sells first); sleeping skips time, so a player who goes to bed early gets there in fewer minutes. The targets come from [the demo build order](../one-room-demo.md): the first sale comes on day 1, the first sale from your own harvest lands within 45 real minutes of play, and a first rent that is tight but payable.
+**How to read it.** "Rent" cells say in how many of the 100 weeks the rent got paid, and the money left in a typical week (or how short the jar was). "First sale" is the real minutes of play before the first sale in a typical week, and before the first sale from the player's own harvest when that comes later (the stash jar sells first); sleeping skips time, so a player who goes to bed early gets there in fewer minutes. The targets come from [the demo build order](../demo/one-room-demo.md): the first sale comes on day 1, the first sale from your own harvest lands within 45 real minutes of play, and a first rent that is tight but payable.
 
 ## The players
 

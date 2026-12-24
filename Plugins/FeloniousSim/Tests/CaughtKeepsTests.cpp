@@ -761,7 +761,7 @@ SIM_TEST("A whole arrest: the case, the warrant, the search, the booking, the we
 
 SIM_TEST("Arrested with nothing, on any day of the rent week, honest work keeps the room and pays for a new start")
 {
-	const FCents NewStart = Dollars(98); // docs/after-the-arrest.md section 6: a pot, a lamp, a seed and soil
+	const FCents NewStart = Dollars(98); // docs/design/after-the-arrest.md section 6: a pot, a lamp, a seed and soil
 	for (int DaysToRent = 0; DaysToRent < 7; ++DaysToRent)
 	{
 		FStory Story(static_cast<std::uint64_t>(DaysToRent) + 1, Custody2().Data);

@@ -1,5 +1,5 @@
 // Automated tests for saving and loading a player's own state: their skills, the
-// recipes they learned and their Nerve and recipe notebook (section 50, docs/progression.md). Run them with: bash Tools/test-sim.sh
+// recipes they learned and their Nerve and recipe notebook (section 50, docs/design/progression.md). Run them with: bash Tools/test-sim.sh
 //
 // What they check:
 //   - every skill and every one of today's repeat counts comes back exactly as it

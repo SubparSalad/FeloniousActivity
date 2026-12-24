@@ -7,7 +7,7 @@
 // FRules::bEnabled is false, and every call below returns EResult::Off (or nothing)
 // and changes nothing.
 //
-// The design is docs/rivals.md. In short:
+// The design is docs/design/rivals.md. In short:
 // - Turf is customers, not a flag. Every day a few percent of a block's customers shop
 //   around and pick by who they know, price and reliability. Your turf is your share of
 //   what the block spent in the last 14 days, so a block you stop working fades by itself.

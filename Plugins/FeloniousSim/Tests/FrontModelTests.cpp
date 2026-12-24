@@ -1,6 +1,6 @@
 // Automated tests for running a front business: customers, machines, the way it's kept, the
 // Sunday page, the soap and the investigator's visit. They read the real data tables, so they
-// also check that the laundromat plays the way docs/fronts.md wants: dropping by is worth it
+// also check that the laundromat plays the way docs/design/fronts.md wants: dropping by is worth it
 // and clocking in isn't, writing in what the week can hide never brings a letter, a truthful
 // answer never makes anything worse, and a slow week never costs you the shop.
 // Run them with: bash Tools/test-sim.sh
@@ -724,7 +724,7 @@ SIM_TEST("fronts: twelve weeks play the way the design says")
 	const FAverage Daily = Average(FOwner{ { 0, 1, 2, 3, 4, 5, 6 }, EWrites::Line, 0 });
 	const FAverage Honest = Average(FOwner{ { 2, 4, 6 }, EWrites::Nothing, 0 });
 	const FAverage Greedy = Average(FOwner{ { 2, 4, 6 }, EWrites::Greedy, 0 });
-	// The table in docs/fronts.md, which Tools/fronts.py plays from the same tables with code of its own.
+	// The table in docs/design/fronts.md, which Tools/fronts.py plays from the same tables with code of its own.
 	const auto Close = [](const char* Who, const FAverage& Found, double Full, double Clean)
 	{
 		EXPECT_TRUE(IsNear(Found.Full, Full, 4.0) && IsNear(Found.Clean, Clean, 90.0),

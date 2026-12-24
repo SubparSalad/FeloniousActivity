@@ -81,7 +81,7 @@ await test('a page that lost a part it needs is refused, not half written', () =
   if (!said.includes('Last measured by the command')) throw new Error(`it said "${said}"`);
 });
 await test('every line of the real page has a measure, or a reason why a machine can\'t judge it', async () => {
-  const page = readFileSync(new URL('../../../docs/mobile-quality.md', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../../../docs/browser/mobile-quality.md', import.meta.url), 'utf8');
   const ids = readLines(page).map((line) => line.id), owners = {};
   for (const part of PARTS) for (const id of Object.keys((await import(`./quality/${part}.mjs`)).measures)) (owners[id] ??= []).push(part);
   const help = 'Add a measure in Tools/prototype/build/quality/, or a reason to BY_EYE in quality/page.mjs';

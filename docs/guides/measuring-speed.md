@@ -1,6 +1,6 @@
 # Measuring speed
 
-A game gets slow one small thing at a time, and nobody notices until it's too late to say which. So measure the same three spots every week or two, and after anything big. The numbers to reach, and where they come from, are in [Builds and releases](../builds-and-releases.md#speed).
+A game gets slow one small thing at a time, and nobody notices until it's too late to say which. So measure the same three spots every week or two, and after anything big. The numbers to reach, and where they come from, are in [Builds and releases](builds-and-releases.md#speed).
 
 This page says *whether* the game is slow. [When the game is slow](when-the-game-is-slow.md) finds out what makes it slow, and what to do. The game's sums, such as growing and selling, have [a check of their own](simulation-speed.md) that needs no build.
 
@@ -140,4 +140,4 @@ It should stay at 36 or more with no limit, and never drop under 30. If somebody
 
 ---
 
-[← Making a build](making-a-build.md) · [Builds and releases](../builds-and-releases.md) · [Windows builds →](windows-builds.md)
+[← Making a build](making-a-build.md) · [Builds and releases](builds-and-releases.md) · [Windows builds →](windows-builds.md)

@@ -5,7 +5,7 @@
 // The game's glue for an away server doesn't exist yet, so these stand in for it:
 // - One real hour away is one in-game hour. After the window the crew's clocks stand still.
 // - Somebody selling (a runner) takes each order texted and serves it on their shift.
-// - Wages are paid while away only by a manager at work (docs/crew.md), rent money kept aside.
+// - Wages are paid while away only by a manager at work (docs/design/crew.md), rent money kept aside.
 // - EvictionDaysLate is the full game's 3 (DT_GameRules), the kindest of the economy rules.
 // - A raid is the worst one: the grow is in sight and the case file knows the hiding spot.
 // Run them with: bash Tools/test-sim.sh

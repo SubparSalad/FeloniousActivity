@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks that the game's version and its save format agree, and says what the next build can be called.
 
-The rule, from docs/builds-and-releases.md: only a new playable build, whose number
+The rule, from docs/guides/builds-and-releases.md: only a new playable build, whose number
 ends in .0 (0.2.0), may change how the game saves. A fix build (0.2.1) never does. So
 anybody can move between a build and its fixes, forward or back, and keep their run.
 

@@ -2,7 +2,7 @@
 
 *What the people who work for you say, from Update 2.*
 
-The rules are in [The crew](../crew.md). They keep four numbers about each person and never show you one. This page is about the only thing you get instead: how somebody talks. Every line is in [the crew script](crew-script.md), and the tables behind it are in [Data/Story](../../Data/Story/README.md#what-the-crew-says). None of it is in the game yet.
+The rules are in [The crew](../design/crew.md). They keep four numbers about each person and never show you one. This page is about the only thing you get instead: how somebody talks. Every line is in [the crew script](crew-script.md), and the tables behind it are in [Data/Story](../../Data/Story/README.md#what-the-crew-says). None of it is in the game yet.
 
 ## What it's about
 
@@ -61,7 +61,7 @@ Being hired is a short talk in person, and it ends in paying the week up front o
 | **You're caught** | They leave, or they're still here |
 | **Going up** | Being made manager, and being one |
 
-Seven of the people a player meets first also **ask for something that isn't work,** once each: to come along to a reunion, to be written on a form, to carry a cat to the vet, to clap. Helping is the `HelpOut` row of [the loyalty table](../crew.md#what-moves-loyalty). Saying no costs nothing, and they're nice about it.
+Seven of the people a player meets first also **ask for something that isn't work,** once each: to come along to a reunion, to be written on a form, to carry a cat to the vet, to clap. Helping is the `HelpOut` row of [the loyalty table](../design/crew.md#what-moves-loyalty). Saying no costs nothing, and they're nice about it.
 
 ## Three lines to be careful with
 
@@ -71,7 +71,7 @@ Seven of the people a player meets first also **ask for something that isn't wor
 
 ## What the game has to do
 
-In the order [the crew is built](../crew.md#building-it-in-order).
+In the order [the crew is built](../design/crew.md#building-it-in-order).
 
 1. **Which voice.** A person from `DT_CrewHires` speaks as the row of `DT_CrewCast` with the same name. The second and later people from a row that repeats take a spare voice nobody on the crew is using, or the one that has gone unused longest, and the next name in `DT_CrewNames`.
 2. **The meeting.** Send `Crew.Meet.` and the voice when the player sits down with them. `Crew.Hire.Yes` comes back when the player pays. If there isn't enough in the jar, show the choice grayed out. `Not yet` ends the talk and the offer stays open. On a second meeting start at the row with the choices, so nobody introduces themselves twice.

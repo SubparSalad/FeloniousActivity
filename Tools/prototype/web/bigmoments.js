@@ -1,6 +1,6 @@
 // The moments that fill the screen with a picture of their own: the end of a day on the windowsill,
 // the week's rent going under the landlord's door, the first sale into the jar, and the eviction out in
-// the hall (docs/visual-style.md, "The big moments"). The first harvest's close look gets its
+// the hall (docs/look/visual-style.md, "The big moments"). The first harvest's close look gets its
 // reveal here too.
 //
 // Nothing here is a rule, and no other file has to know about it beyond moments.js, which says when

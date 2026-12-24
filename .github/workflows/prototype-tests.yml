@@ -21,7 +21,7 @@ on:
       - docs/marketing/phone-game-page.md
       - docs/marketing/phone-page/head.html
       - docs/legal/privacy-notice.md
-      - docs/mobile-quality.md
+      - docs/browser/mobile-quality.md
       - Tools/prototype/**
       - Tools/playtest/**
       - Tools/balance/*.csv
@@ -49,7 +49,7 @@ env:
     docs/marketing/phone-game-page.md
     docs/marketing/phone-page/head.html
     docs/legal/privacy-notice.md
-    docs/mobile-quality.md
+    docs/browser/mobile-quality.md
     Tools/prototype/**
     Tools/playtest/**
     Tools/balance/*.csv

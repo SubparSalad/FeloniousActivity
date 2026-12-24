@@ -106,7 +106,7 @@ class MistypedCommands(ScratchCopy):
 class MistypedCells(ScratchCopy):
     TABLES = ("Data", "docs/level/studio-layout.csv", "docs/world/roads.csv", "docs/world/build-plan.csv", "docs/marketing/trailer.md",
               "docs/marketing/trailer-shots.csv", "docs/marketing/trailer-cuts.csv", "docs/marketing/screenshot-marks.csv",
-              "docs/marketing/screenshots.md", "docs/visual-style.csv", "docs/after-the-arrest.md")
+              "docs/marketing/screenshots.md", "docs/look/visual-style.csv", "docs/design/after-the-arrest.md")
 
     def after(self, table, row, column, value, script):
         """What the script says once this cell holds this value. The real table is brought back afterwards."""
@@ -162,7 +162,7 @@ class MistypedCells(ScratchCopy):
         self.assert_names_the_cell(table, "FirstLight", "FOV", "0", script)
         self.assert_names_the_cell(table, "FirstLight", "View", "eyes", script, '"eyes"', "Eyes")
         self.assert_names_the_cell(table, "FirstLight", "Version", "nan", script)
-        typo = "docs/after-the-arrest.md".replace("arrest", "arest")
+        typo = "docs/design/after-the-arrest.md".replace("arrest", "arest")
         self.assertIn(f"File: there's no page called {typo}", self.after(table, "File", "Line", typo, script))
 
     def test_trailer_cuts(self):
@@ -179,17 +179,17 @@ class MistypedCells(ScratchCopy):
                 ("docs/world/roads.csv", "Name", "KilnLane_South", "MerrowBridge", "make-world-map.py"),
                 ("docs/world/build-plan.csv", "Item", "Street_Kit", "Walkup_Kit", "make-world-map.py"),
                 ("docs/marketing/trailer-shots.csv", "Shot", "FirstLight", "Note", "make-storyboard.py"),
-                ("docs/visual-style.csv", "Name", "Quiet", "Faint", "make-style-sheet.py")):
+                ("docs/look/visual-style.csv", "Name", "Quiet", "Faint", "make-style-sheet.py")):
             self.assertRegex(self.after(table, second, column, first, script), f"Row {first} is .*line [0-9]+")
 
     def test_a_typo_in_a_quote_from_a_page_does_not_take_forever(self):
         said = self.after("docs/marketing/trailer-shots.csv", "File", "Read",
                           "An officer saw a purpel light, four floors up, from a moving car.", "make-storyboard.py")
         self.assertIn("File: \"An officer saw a purpel light", said)
-        self.assertIn("docs/after-the-arrest.md", said)
+        self.assertIn("docs/design/after-the-arrest.md", said)
 
     def test_colors(self):
-        table, script = "docs/visual-style.csv", "make-style-sheet.py"
+        table, script = "docs/look/visual-style.csv", "make-style-sheet.py"
         self.assert_names_the_cell(table, "Quiet", "Hex", "#a7adb", script, '"#a7adb"')
         self.assert_names_the_cell(table, "Old cream", "G", "x", script, '"x"')
         self.assert_names_the_cell(table, "Quiet", "Hex", "", script, "empty")

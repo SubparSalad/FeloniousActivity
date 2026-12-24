@@ -1,6 +1,6 @@
 // The player part of the save: section 50, one player's own state, keyed by the
 // player's save id. In co-op each player has their own section inside the host's
-// run, so skills never travel between runs (docs/progression.md, docs/multiplayer.md).
+// run, so skills never travel between runs (docs/design/progression.md, docs/multiplayer.md).
 //
 // It holds the player's skills (SkillModel.h), whole:
 //   - each skill by its DT_Skills row name, never by position: its practice (the

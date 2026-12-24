@@ -70,4 +70,4 @@ One person or one Claude session does it, in a pull request of its own:
    2. Open the link it prints. GitHub's form for a new release is already filled in.
    3. Read it once more, attach nothing, and click **Publish release** at the bottom.
 
-   The tag it fills in starts with `notes-`. Don't change that to `v` and a number: those are builds, and [the version check](../builds-and-releases.md#versions-and-saves) counts them.
+   The tag it fills in starts with `notes-`. Don't change that to `v` and a number: those are builds, and [the version check](../guides/builds-and-releases.md#versions-and-saves) counts them.

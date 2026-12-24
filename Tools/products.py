@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays the numbers behind the invented product line, and shows what each product is good and bad for.
 
-It reads the tables in Data/Products (docs/products.md explains them), what each block of the
+It reads the tables in Data/Products (docs/design/products.md explains them), what each block of the
 town spends (Data/World/DT_Blocks), the money of each rung (DT_Rungs), the police lines
 (DT_CaseRules) and how loud a sale is (DT_TurfRules), and works out:
 
@@ -22,7 +22,7 @@ Run it from anywhere:   python3 Tools/products.py
 Check the design rules: python3 Tools/products.py --check
   (listed in check() below. Tools/check-repo.sh runs this, so GitHub does too.)
 Update the page:        python3 Tools/products.py --write
-  (rewrites the tables between the products: markers in docs/products.md: the numbers above, and plain
+  (rewrites the tables between the products: markers in docs/design/products.md: the numbers above, and plain
    copies of the data tables so the page can't drift from them. --check fails if they're old.)
 Only the Python standard library is used, and the dice are seeded, so the same tables
 always give the same numbers.
@@ -38,7 +38,7 @@ from statistics import mean
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "Data"
-PAGE = ROOT / "docs" / "products.md"
+PAGE = ROOT / "docs" / "design" / "products.md"
 RELEASES = ["Stage1", "Stage2", "Stage3", "Stage4", "Update1", "Update2", "Update3", "Update4", "Update5", "Later"]
 RUNGS = {"Update1": "Supplier", "Update2": "Operator", "Update3": "Operator", "Update4": "Operator", "Later": "Boss"}
 BATCHES = 4000            # how many batches each pair of hands makes
@@ -605,7 +605,7 @@ def reference_tables(tables):
 # The design rules -----------------------------------------------------------------------------------------------------
 
 def check(tables):
-    """The design rules of docs/products.md, tested on the tables."""
+    """The design rules of docs/design/products.md, tested on the tables."""
     found = []
 
     def rule(holds, message):
@@ -713,7 +713,7 @@ def written(page, name, text):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if a design rule is broken or the page's tables are old")
-    parser.add_argument("--write", action="store_true", help="update the tables in docs/products.md")
+    parser.add_argument("--write", action="store_true", help="update the tables in docs/design/products.md")
     args = parser.parse_args()
     try:
         tables = Tables()
@@ -730,14 +730,14 @@ def main():
         result = written(new, name, table(header, body, True))
         if result is None:
             if args.check or args.write:
-                broken.append(f"docs/products.md has no place for the '{name}' table. It goes between <!-- products:{name} --> and <!-- /products:{name} -->.")
+                broken.append(f"docs/design/products.md has no place for the '{name}' table. It goes between <!-- products:{name} --> and <!-- /products:{name} -->.")
         else:
             new = result
     if args.write and new != page:
         PAGE.write_text(new, encoding="utf-8")
-        print("  docs/products.md: tables updated.")
+        print("  docs/design/products.md: tables updated.")
     elif args.check and new != page:
-        broken.append("the tables in docs/products.md are out of date. Run: python3 Tools/products.py --write")
+        broken.append("the tables in docs/design/products.md are out of date. Run: python3 Tools/products.py --write")
 
     if not args.check and not args.write:
         for title, header, body in shown.values():
@@ -747,7 +747,7 @@ def main():
     for line in broken:
         print(f"  ✗ Products: {line}")
     if args.check and not broken:
-        print(f"  ✓ Products: {len(tables.Products) - 1} new products against flower, {BATCHES:,} batches a maker, and every design rule in docs/products.md holds.")
+        print(f"  ✓ Products: {len(tables.Products) - 1} new products against flower, {BATCHES:,} batches a maker, and every design rule in docs/design/products.md holds.")
     return 1 if broken and (args.check or args.write) else 0
 
 

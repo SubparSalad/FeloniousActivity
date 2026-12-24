@@ -60,7 +60,7 @@
 
 /* How things move. The room is a heavy, tired place: what moves in it starts slowly and stops
    slowly. Only a living plant, and a moment that went well, gets the springy curve that runs past
-   its mark and settles back. docs/visual-style.md, "How things move". */
+   its mark and settles back. docs/look/visual-style.md, "How things move". */
 :root {
   --heavy: cubic-bezier(0.45, 0, 0.3, 1);
   --springy: cubic-bezier(0.3, 1.5, 0.5, 1);

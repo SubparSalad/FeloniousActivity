@@ -43,7 +43,7 @@ So every warning says *what* was noticed, which is version two's whole test.
 ### Part 2: The papers
 
 1. **Papers for `BP_Note`.** Import `SourceArt/Environment/Papers/` into `Content/FeloniousActivity/Environment/Papers`. In `BP_Note`, add a variable `Look` (Name, **Instance Editable**, **Expose on Spawn**), and in the **Construction Script** set the mesh from it: `Mgmt` and `Flyer` use `SM_Paper_Letter`, `Doreen` uses `SM_Paper_Note`, `Card` uses `SM_Paper_BusinessCard` and `Rival` uses `SM_Paper_Card`. The words show when you pick it up, so a plain tint for each is enough. Claude's task sets `Look` from who's leaving it.
-2. **`WBP_NoteView` follows it.** Doreen's in Caveat Brush, the typed ones in JetBrains Mono, as [the style guide](../../visual-style.md#fonts) says.
+2. **`WBP_NoteView` follows it.** Doreen's in Caveat Brush, the typed ones in JetBrains Mono, as [the style guide](../../look/visual-style.md#fonts) says.
 3. **The circled line.** If Doreen is cold, someone has drawn a pen circle around FREQUENT SHORT VISITS on the flyer. Add an **Image** on top of the text, a hand-drawn ring, shown only when `Story.Doreen.Hostile` is set. Ask Claude to send that yes or no along with the note, because the story's flags live on the server. It's the smallest joke in the demo and the best one.
 4. The dropped notes pile up. Look at a note and hold E to throw it in the can, as with the trim.
 
@@ -89,7 +89,7 @@ So every warning says *what* was noticed, which is version two's whole test.
 
 1. Paste:
 
-   > Build week 35 of docs/guides/build-weeks, following "The inspection" in docs/people-at-the-door.md. On InspectionDay, plan InspectionDay: it wakes anybody who's asleep, and they work down the hallway from about 9:40, one knock each at 4D and 4C, then your door at 10 exactly. Mr. Pruitt runs ST_Visitor; Ms. Varga is a follower who never knocks. If nobody opens in the visit's WaitMinutes, he uses his key and the door opens. Then Inside: Varga walks to Spot_InsideDoor, Spot_InsideSink and Spot_InsideCloset, stopping at each while Inspection_Clean or Inspection_Seen plays; the scene is chosen when they reach the closet, from one server function Grow In Sight that I'll need again for the knock: the closet door open with a plant or a lamp in it, or a lit lamp showing through a gap. At the end call ResolveInspection with that and the smell in the room from Get Room Readings, fire Building.Inspection.Passed, Failed or GrowSeen, and never add LandlordSmellsGrow yourself. If the players' own bodies or the furniture block a spot, she turns toward it from as near as she gets, and never gets stuck: after ten seconds she carries on.
+   > Build week 35 of docs/guides/build-weeks, following "The inspection" in docs/demo/people-at-the-door.md. On InspectionDay, plan InspectionDay: it wakes anybody who's asleep, and they work down the hallway from about 9:40, one knock each at 4D and 4C, then your door at 10 exactly. Mr. Pruitt runs ST_Visitor; Ms. Varga is a follower who never knocks. If nobody opens in the visit's WaitMinutes, he uses his key and the door opens. Then Inside: Varga walks to Spot_InsideDoor, Spot_InsideSink and Spot_InsideCloset, stopping at each while Inspection_Clean or Inspection_Seen plays; the scene is chosen when they reach the closet, from one server function Grow In Sight that I'll need again for the knock: the closet door open with a plant or a lamp in it, or a lit lamp showing through a gap. At the end call ResolveInspection with that and the smell in the room from Get Room Readings, fire Building.Inspection.Passed, Failed or GrowSeen, and never add LandlordSmellsGrow yourself. If the players' own bodies or the furniture block a spot, she turns toward it from as near as she gets, and never gets stuck: after ten seconds she carries on.
    >
    > The leak: Room.Pipe.Burst once a run, on a day from a new column PipeBurstDay in DT_GameRules (0 is never), SinkPipe drips, the bucket fills on the server's clock and has to be emptied in the sink before it's full, and PlanVisits(PipeBurst) brings Sal the next day, or the day after until somebody opens. His scenes, his {Bribe} from the jar, and RepairmanSeesGrow once if you don't pay. fa.Visit Inspection_Visit and fa.Event Room.Pipe.Burst for testing. Then tell me what's left.
 
@@ -109,7 +109,7 @@ So every warning says *what* was noticed, which is version two's whole test.
 2. **A smell.** Closet shut, filter off, a flowering plant. She breathes in, writes, and the text says ODOR, underlined.
 3. **A plant.** Leave the closet open. The flashlight stops. You can say it's a tomato.
 4. **Don't open.** He uses his key.
-5. **Sleep through it?** You can't: an inspection wakes you. [That's the recommendation](../../people-at-the-door.md#choices-for-the-director), and it's yours to change.
+5. **Sleep through it?** You can't: an inspection wakes you. [That's the recommendation](../../demo/people-at-the-door.md#choices-for-the-director), and it's yours to change.
 6. **The leak.** `fa.Event Room.Pipe.Burst`. Water, a bucket, MGMT's text, and the next day a man who whistles on the stairs. With the closet shut he fixes it and goes. With it open, he names a price.
 7. **Two players:** both can walk around while she inspects. Shutting the closet in front of her, while she's still at the sink, counts: that's allowed, and it's funny.
 
@@ -154,7 +154,7 @@ So every warning says *what* was noticed, which is version two's whole test.
 4. **The sweep on the ceiling.** Only when the car slows, and only once. A soft light, not a siren:
    - In `BP_PatrolCar`, one **Spot Light** `Sweep`, pointing up at the building (Rotation Y about 50), **Intensity** 40000 lumens, **Outer Cone Angle** 20, Cast Shadows **on** so the window's frame cuts it.
    - A **Timeline** of 3 seconds turns it across the front of the building from left to right. Its color goes from blue to red once, in the middle, slowly.
-   - **Never blink it.** No strobe, no fast red. [It's a rule of the project](../../settings-and-accessibility.md#motion-and-flashing): a flashing screen can hurt somebody.
+   - **Never blink it.** No strobe, no fast red. [It's a rule of the project](../../demo/settings-and-accessibility.md#motion-and-flashing): a flashing screen can hurt somebody.
    - Claude's **On Slowed Down** → play the Timeline. Don't start it from **On Game Event**: that list lives on the server, so a second player would see no light. The captions, the sound and Ash's thought come by themselves from their tables.
 5. Delete the sample `PatrolCar` from the level.
 
@@ -179,7 +179,7 @@ The sounds are made already, and `DT_Soundscape` says when each one plays.
 
 ### Part 4: Test it
 
-1. **Count cars.** `fa.HeatReset`, set `RealMinutesPerGameDay` to `12`, and stand at the window from 6 to 11 p.m., about two and a half minutes: one patrol car. Then `fa.HeatEvent UndercoverSale 2`, sleep, and count again: more. Compare with [the table](../../people-at-the-door.md#deputy-coombs-and-the-patrol-cars). Put the `24` back afterwards.
+1. **Count cars.** `fa.HeatReset`, set `RealMinutesPerGameDay` to `12`, and stand at the window from 6 to 11 p.m., about two and a half minutes: one patrol car. Then `fa.HeatEvent UndercoverSale 2`, sleep, and count again: more. Compare with [the table](../../demo/people-at-the-door.md#deputy-coombs-and-the-patrol-cars). Put the `24` back afterwards.
 2. `fa.HeatPlay PatrolSlowsDown`, wait for 4 p.m. The car slows. Light crosses the ceiling once. Ash thinks something. If Doreen's friendly, a note follows in an hour.
 3. **With the sound off.** You should still know what happened: the light, and `[A car slows down outside]` if captions are on.
 4. **The board.** Buy the pry bar, pull the shoebox from under the sink, and lift the board gently. Bad idea, says Ash. Put a bag in. Shut it.
@@ -229,7 +229,7 @@ The sounds are made already, and `DT_Soundscape` says when each one plays.
 
 1. Paste:
 
-   > Build week 37 of docs/guides/build-weeks, following "The knock" in docs/people-at-the-door.md, "Heat, the knock and the search" in docs/multiplayer.md and "The police knock" in docs/audio/README.md. PoliceKnock plans Deputy_Visit. If a customer is at the door he waits for the sale to end first. On his first knock fire Heat.Knock.Police and start a server timer of KnockHideSeconds; louder knocks halfway, pounding in the last ten seconds, each with its caption row (Knock_Police, Knock_PoliceLouder, Knock_PoliceLast) and an event Door Shakes with a strength 1 to 3 on every PC, for my door. No music in those seconds.
+   > Build week 37 of docs/guides/build-weeks, following "The knock" in docs/demo/people-at-the-door.md, "Heat, the knock and the search" in docs/multiplayer.md and "The police knock" in docs/audio/README.md. PoliceKnock plans Deputy_Visit. If a customer is at the door he waits for the sale to end first. On his first knock fire Heat.Knock.Police and start a server timer of KnockHideSeconds; louder knocks halfway, pounding in the last ten seconds, each with its caption row (Knock_Police, Knock_PoliceLouder, Knock_PoliceLast) and an event Door Shakes with a strength 1 to 3 on every PC, for my door. No music in those seconds.
    >
    > Deputy_Knock plays with its two answers. "Just a second!" fires Heat.Knock.Answered and the timer runs on. When it ends the door opens on the chain by itself. "Stay quiet" ends in Heat.Knock.Ignored and his card, whether or not things are in sight. Anyone may also open the door early.
    >
@@ -316,7 +316,7 @@ The sounds are made already, and `DT_Soundscape` says when each one plays.
 
 ### Part 2: The card nobody brought
 
-`fa.Visit Rival_Card`: on day 12 between four and five in the morning, a card slides under the door. If you're at the peephole you see an empty hallway. [Never make a body for it](../../people-at-the-door.md#nobody-the-rivals-card). One soft step, and nothing.
+`fa.Visit Rival_Card`: on day 12 between four and five in the morning, a card slides under the door. If you're at the peephole you see an empty hallway. [Never make a body for it](../../demo/people-at-the-door.md#nobody-the-rivals-card). One soft step, and nothing.
 
 ### Part 3: Set the numbers
 
@@ -326,7 +326,7 @@ Play two whole weeks yourself, at the full demo's day length, and write down wha
 | --- | --- | --- |
 | Nothing ever happens | Lower the `MinHeat` of Noticed and People are talking, a little | `DT_HeatLevels` |
 | It all happens in the first week | Raise them, or make marks fade faster | `DT_HeatLevels`, `DT_HeatEvents` |
-| You're caught for something you couldn't see coming | Not a number. A sign is missing. Go back to [how signs work](../../people-at-the-door.md) | |
+| You're caught for something you couldn't see coming | Not a number. A sign is missing. Go back to [how signs work](../../demo/people-at-the-door.md) | |
 | Shutting the closet solves everything | Turn up what a shut door *doesn't* stop: the smell without a filter, the late knocks | `ClosetSpot` in `DT_Equipment` |
 | The first rent is out of reach with the electric bill | The bill's unit price, or the grace days | `DT_Bills`, `DT_GameRules` |
 
@@ -357,7 +357,7 @@ The second question is for you: did anybody notice Mitch?
 - [ ] All three testers can say what gave them away
 - [ ] The changelog has version 2 in it, and version 2 has its own tag and build, as in [weeks 25 and 26](weeks-23-26.md#weeks-25-and-26-spare-weeks)
 
-**Not in version two after all:** the break-in (#154) isn't written, and Plumber's package (#301) needs Plumber, who arrives in version 3. Both are waiting in [the plan](../../one-room-demo.md), and nothing here depends on them.
+**Not in version two after all:** the break-in (#154) isn't written, and Plumber's package (#301) needs Plumber, who arrives in version 3. Both are waiting in [the plan](../../demo/one-room-demo.md), and nothing here depends on them.
 
 **Commits:** `feature: getting caught tells you what gave you away`, `feature: a buyer who asks too many questions`, `balance: ` plus whatever you changed. Then tick **Weeks 34 to 38** on the [roadmap](../../roadmap.md).
 

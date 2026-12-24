@@ -6,7 +6,7 @@
 
 | | |
 | --- | --- |
-| **Fits** | Version 6, "Ready to share", in stage 4. It needs the endings (version 6), the loose floorboard (version 2) and the player's own file from the [achievements plan](../achievements.md#how-it-gets-built) (version 6) |
+| **Fits** | Version 6, "Ready to share", in stage 4. It needs the endings (version 6), the loose floorboard (version 2) and the player's own file from the [achievements plan](../design/achievements.md#how-it-gets-built) (version 6) |
 | **Builds on** | #307 the hidden secret, R.'s note under the floorboard. #304 the endings and #278 the closing scene. The line Ash already leaves "for whoever's next" in the evicted and moving-up endings. 716 in the 500-idea list (start over with your last character still in the world) is the big version of this, and 401 (a demo save that carries into the full game) is where it could go later |
 | **New here** | "Whoever's next" turns out to be you. A short list of past tenants that outlives a run, a choice of what to write before you go, and people and things in the room that read the list |
 | **Size** | About 1 week for evictions. 2 to 3 more days for the caught and moving-up endings. It makes version 6 about 7 weeks instead of 6 |
@@ -241,7 +241,7 @@ The demo's room, `L_Studio`, is also the debug room: everything new has to be re
 
 Two places, and they do different jobs.
 
-**The player's own file** holds the list. The [achievements plan](../achievements.md#how-it-gets-built) already wants this file in version 6, next to the saves and not inside one, for totals over all runs. The tenant list is one more thing in it.
+**The player's own file** holds the list. The [achievements plan](../design/achievements.md#how-it-gets-built) already wants this file in version 6, next to the saves and not inside one, for totals over all runs. The tenant list is one more thing in it.
 
 - **One line per run that left,** at most `MaxTenantsKept`: which run it was, the ending, the days, the rent owed in whole cents, whether Plumber was owed, the biggest cause of heat, the lesson, and the product's name. Rows of tables are saved by name, never by position.
 - **Written once, when the ending's card comes up,** and before the run's save is deleted. Every ending has exactly one card, and the story check already makes sure of it.
@@ -265,16 +265,16 @@ Two places, and they do different jobs.
 | The story tables | About 25 new lines and six buttons. One new thing: buttons that come from a table |
 | Selling and rent | Reads the days, the rent owed, the debt and the product's name. Changes none of them |
 | [Heat](../../Plugins/FeloniousSim/README.md#how-heat-works-in-short) (version 2) | Reads the biggest cause when a run ends caught. Adds no heat, ever |
-| [Achievements](../achievements.md) | Shares the player's own file, and gives *Second Lease* how the last run ended. *The Last Tenant* stays what it is: finding R.'s note. A second secret one for finding your own note is the achievements page's call, and `Story.Tenant.NoteFound` is its event |
-| [Settings](../settings-and-accessibility.md) | One button, **Forget past tenants** |
+| [Achievements](../design/achievements.md) | Shares the player's own file, and gives *Second Lease* how the last run ended. *The Last Tenant* stays what it is: finding R.'s note. A second secret one for finding your own note is the achievements page's call, and `Story.Tenant.NoteFound` is its event |
+| [Settings](../demo/settings-and-accessibility.md) | One button, **Forget past tenants** |
 | Save slots (#95) and difficulty (#218) | All slots and all difficulty levels share the one list |
 | [Playtests](../playtest/README.md) | A fun check or a stranger's first session has to be a first tenant's. The fresh save it already asks for does that |
-| [Translation](../translation.md) | Every line is a row, so every line can be translated. The product's name is the player's own text and is shown as typed |
+| [Translation](../translation/README.md) | Every line is a row, so every line can be translated. The product's name is the player's own text and is shown as typed |
 | [Co-op](../multiplayer.md) | The host's room, the host's list |
 | M3, the grapevine | Doreen's notebook is about this run. Her line about the last one is the page before yours |
 | M7, regulars keep a diary | No trust crosses over. Lenny may remember a name on a bag and nothing else |
-| [After the arrest](../after-the-arrest.md) (stage 2) | The tenant Mr. Pruitt puts in 4B while you're locked up is somebody else, and isn't on the list |
-| The full game | Not designed here. A new run there [keeps nothing](../progression.md#getting-caught-feeds-the-climb) today, and this would be its one exception. The full game could also read the demo's list, so your demo run is the last tenant of your first full run. Decide both in stage 4 |
+| [After the arrest](../design/after-the-arrest.md) (stage 2) | The tenant Mr. Pruitt puts in 4B while you're locked up is somebody else, and isn't on the list |
+| The full game | Not designed here. A new run there [keeps nothing](../design/progression.md#getting-caught-feeds-the-climb) today, and this would be its one exception. The full game could also read the demo's list, so your demo run is the last tenant of your first full run. Decide both in stage 4 |
 
 ## Build it small
 
@@ -297,7 +297,7 @@ Two places, and they do different jobs.
 - **The secret gets less secret.** The floorboard is #307's hidden spot. Only somebody who has already knelt there in an ending is told about it, so a first tenant still has to find it.
 - **Writing load.** About 25 lines in seven voices. The eviction cut is 14 of them.
 - **It reads as a time loop.** It shouldn't. The three rules for the lines keep it a wink.
-- **Version 6 gets a week longer.** Stage 4 has about 52 weeks and 43.5 planned in [the roadmap count](../proposals/roadmap-order.md), so the week is there. That count is from before [the grower's cut](../one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) was decided, and the dates will be counted again when the cut is planned. Version 6 is also the last thing before strangers play, and the caught and moving-up lines are the part to drop first.
+- **Version 6 gets a week longer.** Stage 4 has about 52 weeks and 43.5 planned in [the roadmap count](../proposals/roadmap-order.md), so the week is there. That count is from before [the grower's cut](../demo/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) was decided, and the dates will be counted again when the cut is planned. Version 6 is also the last thing before strangers play, and the caught and moving-up lines are the part to drop first.
 
 ## Decisions for the director
 

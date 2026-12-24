@@ -60,7 +60,7 @@ If the menu doesn't have the Property Matrix, open one texture and set the four 
 ## Use one
 
 1. Add an **Image** to the widget. Under **Brush**, set **Image** to the icon and **Image Size** to the number in the table, for both X and Y.
-2. Set **Color and Opacity** to one of the [colors](../settings-and-accessibility.md#color): `F3F1EC` for normal, `9299A6` for greyed, `F2B134` for focus, rent and a new text, `6FB7E9` for good, `E8836B` for bad. Paste it into the color picker's **Hex sRGB** box.
+2. Set **Color and Opacity** to one of the [colors](../demo/settings-and-accessibility.md#color): `F3F1EC` for normal, `9299A6` for greyed, `F2B134` for focus, rent and a new text, `6FB7E9` for good, `E8836B` for bad. Paste it into the color picker's **Hex sRGB** box.
 3. When the player picks a bigger text size, multiply **Image Size** by the same amount as the text, so a prompt's key grows with its words.
 
 **The ring that fills.** `T_Icon_HoldRing` is the whole ring. Filling it takes a small material that shows only part of it, starting from the top. Its line runs from 36% to 48% of the picture's width, measured out from the center.

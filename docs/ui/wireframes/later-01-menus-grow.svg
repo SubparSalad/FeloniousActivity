@@ -63,7 +63,7 @@
 <text x="58.0" y="1353" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
 <text x="88.0" y="1354" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">Difficulty presets (#218) pick a DT_GameRules row. Settings gain a page</text>
 <text x="88.0" y="1384" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">for changing keys, quality presets, controller options and a language</text>
-<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">list; docs/settings-and-accessibility.md has the full list.</text>
+<text x="88.0" y="1414" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">list; docs/demo/settings-and-accessibility.md has the full list.</text>
 <circle cx="998.0" cy="1270" r="16" fill="#e0457b"/>
 <text x="998.0" y="1277" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
 <text x="1028.0" y="1278" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="22" fill="#1d1f23">End-of-demo stats (#230) on the moved-up and evicted cards, from the</text>

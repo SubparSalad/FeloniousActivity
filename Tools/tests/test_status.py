@@ -40,7 +40,7 @@ PLAN = """
 private = {}
 """ + TODAY + """list = [{ heading = "@/plant.md#decisions-for-you", time = "now", later = { P3 = "2" } }]
 [ignore]
-pages = ["@/README.md", "@/roadmap.md", "@/mobile-game.md"]
+pages = ["@/README.md", "@/roadmap.md", "@/browser/mobile-game.md"]
 [[group]]
 stage = "1"
 title = "Version one"
@@ -128,7 +128,7 @@ class StatusTest(unittest.TestCase):
         self.write("@/README.md", "# Docs\n")
         self.write("@/plant.md", PLANT)
         self.write("@/heat.md", "# Heat\n")
-        self.write("@/mobile-game.md", MOBILE)
+        self.write("@/browser/mobile-game.md", MOBILE)
         self.write("README.md", FRONT)
         self.write("Data/" + "Growing/Plant.csv", "Name\n")
         self.write(".gitignore", "Saved/\n")
@@ -191,13 +191,13 @@ class StatusTest(unittest.TestCase):
 
     def test_a_build_order_that_cant_be_read_is_never_a_silent_zero(self):
         for page in (MOBILE.replace("## The build order", "## Another plan"), "# Phone game\n\n## The build order\n\nSoon.\n"):
-            self.write("@/mobile-game.md", page)
+            self.write("@/browser/mobile-game.md", page)
             out = self.run_script("--check", code=1)
-            self.assertIn(named("@/mobile-game.md"), out)
+            self.assertIn(named("@/browser/mobile-game.md"), out)
 
     def test_front_page_numbers_that_are_only_behind_pass(self):
         self.becomes_main()
-        self.write("@/mobile-game.md", MOBILE + "| 3 | **A sticker** | It sticks |\n")
+        self.write("@/browser/mobile-game.md", MOBILE + "| 3 | **A sticker** | It sticks |\n")
         self.assertIn("README.md's numbers are behind, which is fine", self.run_script("--check"))
 
     def test_front_page_numbers_changed_on_the_branch_have_to_be_right(self):

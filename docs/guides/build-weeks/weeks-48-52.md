@@ -11,10 +11,10 @@ These steps were written ahead, without an editor to test them in. See [the note
 ## Before week 48
 
 - [ ] Weeks 44 to 47 are merged, and a warrant ends in an arrest
-- [ ] You've read [After the arrest](../../after-the-arrest.md), sections 1 to 3. It's the design for everything here
-- [ ] You've read [what must never be shown](../../after-the-arrest.md#7-what-it-never-shows). Read it again before week 49
+- [ ] You've read [After the arrest](../../design/after-the-arrest.md), sections 1 to 3. It's the design for everything here
+- [ ] You've read [what must never be shown](../../design/after-the-arrest.md#7-what-it-never-shows). Read it again before week 49
 
-**This is the smallest version, on purpose.** The design has fourteen scenes and about nine weeks of work. [Its own advice](../../after-the-arrest.md#10-what-to-build-and-when) is to start with the parts you'd never cut: the photo, the guess, the file, a hearing, the week, and one screen for the end. The rest is in [the spare weeks](weeks-53-and-later.md), in order of value. In `DT_CaughtScenes` these are the rows marked `Smallest`.
+**This is the smallest version, on purpose.** The design has fourteen scenes and about nine weeks of work. [Its own advice](../../design/after-the-arrest.md#10-what-to-build-and-when) is to start with the parts you'd never cut: the photo, the guess, the file, a hearing, the week, and one screen for the end. The rest is in [the spare weeks](weeks-53-and-later.md), in order of value. In `DT_CaughtScenes` these are the rows marked `Smallest`.
 
 **The screens of weeks 50 to 52 are drawn.** Six pictures, with the rules and the keys for each, are under [After the arrest](../../ui/README.md#stage-2-after-the-arrest) on the screens page. What people say on them is written too. The drawings haven't been tried in Unreal.
 
@@ -38,7 +38,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
 1. Paste:
 
-   > Build week 48 of docs/guides/build-weeks. Plan the county jail set: a booking hall, a holding cell and an interview room, from the scenes in Data/Custody/DT_CustodyScenes.csv and section 1 of docs/after-the-arrest.md. Give me a new page in docs/level with a floor plan to the 10 cm grid and a table of every box: name, size and location, as docs/level/studio-layout.md does. Rooms next to each other with doors that lead nowhere, walls 20 cm thick, ceilings 2.6 m. Mark where each scene's camera or chair is. Everybody who's held there is an adult, and nothing on the plan is a real jail's layout. Tell me before you build anything.
+   > Build week 48 of docs/guides/build-weeks. Plan the county jail set: a booking hall, a holding cell and an interview room, from the scenes in Data/Custody/DT_CustodyScenes.csv and section 1 of docs/design/after-the-arrest.md. Give me a new page in docs/level with a floor plan to the 10 cm grid and a table of every box: name, size and location, as docs/level/studio-layout.md does. Rooms next to each other with doors that lead nowhere, walls 20 cm thick, ceilings 2.6 m. Mark where each scene's camera or chair is. Everybody who's held there is an adult, and nothing on the plan is a real jail's layout. Tell me before you build anything.
 
 2. Walk the plan with your finger, scene by scene: *photo, cell, table, screen, tray, out.* If a scene has no place to stand, say so now.
 
@@ -171,7 +171,7 @@ It's a **sublevel**: a second level, `L_Jail`, that's open at the same time as `
 
 - [ ] The photo is yours, and it's there after a load and on the title screen
 - [ ] The guess makes you think back over the last few days
-- [ ] Nothing you saw would upset a careful reader of [section 7](../../after-the-arrest.md#7-what-it-never-shows)
+- [ ] Nothing you saw would upset a careful reader of [section 7](../../design/after-the-arrest.md#7-what-it-never-shows)
 - [ ] It passes [every feature's network check](README.md#every-features-network-check)
 
 **Commits:** `feature: getting caught starts a new part of the story`, `feature: your photo stays with you`, `feature: one guess at what gave you away`.
@@ -347,7 +347,7 @@ From `New run` on the `StageTwo` preset, without a single `fa.` command, until y
 
 ### Part 4: Stage 2's test
 
-These are [the four from the design](../../after-the-arrest.md#10-what-to-build-and-when), and [the roadmap's](../../roadmap.md) *"getting caught feels fair and opens new play"*:
+These are [the four from the design](../../design/after-the-arrest.md#10-what-to-build-and-when), and [the roadmap's](../../roadmap.md) *"getting caught feels fair and opens new play"*:
 
 - [ ] **Twelve minutes** from the cuffs to the street, and you can say what gave you away
 - [ ] **From nothing:** broke, arrested, and by the end of the week out, paid up and growing, without a sale

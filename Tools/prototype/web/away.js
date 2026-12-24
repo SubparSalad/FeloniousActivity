@@ -1,4 +1,4 @@
-// Texts while you were out, and the days you've dropped in (docs/mobile-game.md, step 5).
+// Texts while you were out, and the days you've dropped in (docs/browser/mobile-game.md, step 5).
 //
 // The game decides what was waiting (core/Away.cpp). The page only reads the phone's clock,
 // which anybody can set to anything, so nothing here is worth anything: the text was coming

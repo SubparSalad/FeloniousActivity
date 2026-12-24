@@ -158,7 +158,7 @@ A label on the left and a number on the right. The price page and the day's summ
 
 ## Optional: the game's own fonts
 
-The built-in font is fine until the fun check. The game's own three are already in the project, in `SourceArt/UI/Fonts`, with their licenses beside them, so there's nothing to download. [The style guide](../../visual-style.md#fonts) says why these three.
+The built-in font is fine until the fun check. The game's own three are already in the project, in `SourceArt/UI/Fonts`, with their licenses beside them, so there's nothing to download. [The style guide](../../look/visual-style.md#fonts) says why these three.
 
 **Bring the files in**
 
@@ -178,7 +178,7 @@ The built-in font is fine until the fun check. The game's own three are already 
 | `Font_Typewriter` | `Regular`: JetBrainsMono-Regular<br>`Bold`: JetBrainsMono-Bold | **Typewriter**: the landlord's texts and notes |
 | `Font_Handwritten` | `Regular`: CaveatBrush-Regular | **Handwritten**: the name on a bag |
 
-7. Tell Claude: *"The three fonts are in UI/Common/Fonts. Make them WBP_Text's fonts, as docs/visual-style.md says, with Font_Interface for any letter the other two don't have."*
+7. Tell Claude: *"The three fonts are in UI/Common/Fonts. Make them WBP_Text's fonts, as docs/look/visual-style.md says, with Font_Interface for any letter the other two don't have."*
 
 **When it's right:** in `WBP_BagLabel` the name looks written with a marker, and the note on the fridge looks typed. Names with letters such as é or ł still show every letter.
 

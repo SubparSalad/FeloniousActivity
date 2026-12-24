@@ -81,9 +81,9 @@ LAMP_BURN_CM = 25.0        # DT_Equipment, Lamp_GC75: BurnDistanceCm
 # Lamp heights are measured from the soil's top to the lamp's pivot (its top, where it
 # hangs), the way build week 9's BP_GrowLamp tells the plant model. The lit face is
 # 6.55 cm lower (SM_GrowLamp_GC75).
-LAMP_START_CM = 80.0       # docs/first-ten-minutes.md: the lamp starts 80 cm above the soil
+LAMP_START_CM = 80.0       # docs/demo/first-ten-minutes.md: the lamp starts 80 cm above the soil
 LAMP_TRAVEL_CM = (25.0, 140.0)  # build week 9's chain: lowest and highest notch above the soil
-LAMP_TRAVEL_NEEDED = (25.0, 110.0)  # docs/first-ten-minutes.md: the travel it needs at least
+LAMP_TRAVEL_NEEDED = (25.0, 110.0)  # docs/demo/first-ten-minutes.md: the travel it needs at least
 SOIL_TOP = 19.0            # SM_Pot_Fabric11L: the soil's top
 PLANT_HEIGHTS = {"Seedling": 7.0, "Vegetative": 33.0, "Flowering": 51.0, "Ripe": 60.0}
 CHAIN_LENGTH = 20.0        # SM_DoorChain

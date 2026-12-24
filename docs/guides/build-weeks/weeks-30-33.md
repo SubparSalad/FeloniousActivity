@@ -30,7 +30,7 @@ From inside, version one only ever showed a strip of the hallway. The peephole s
    - Add a **Timeline** called `Dip`, 0.6 seconds long, with one float track: 1 at 0, 0.6 at 0.3, 1 at 0.6.
    - **Update** → **Set Intensity** on `Tube` with 400 × the track's value.
    - **Event BeginPlay** → a custom event `NextDip`: **Delay** with **Random Float in Range** 4 to 20 → play `Dip` from the start → `NextDip` again.
-   - It never goes dark and never dips twice in a second. That's a rule, for people who can't take [flashing](../../settings-and-accessibility.md#motion-and-flashing).
+   - It never goes dark and never dips twice in a second. That's a rule, for people who can't take [flashing](../../demo/settings-and-accessibility.md#motion-and-flashing).
 
 ### Part 2: The peephole
 
@@ -123,7 +123,7 @@ One small Blueprint does it: an invisible box on the inside of the door that you
 
 ### What a StateTree is
 
-It's the chart from [People at the door](../../people-at-the-door.md#doreen-4a), drawn in the editor. A person is in one box at a time. Something happens, and they go to another box. What they do in a box is a list of **tasks**.
+It's the chart from [People at the door](../../demo/people-at-the-door.md#doreen-4a), drawn in the editor. A person is in one box at a time. Something happens, and they go to another box. What they do in a box is a list of **tasks**.
 
 | Piece | In plain words |
 | --- | --- |
@@ -148,7 +148,7 @@ Four rules that save hours, all found the hard way by other people:
 
 1. Paste:
 
-   > Build weeks 31 and 32 of docs/guides/build-weeks, part 2. Follow "Version two: when it's worth learning StateTree" and "The planner" in docs/people-at-the-door.md.
+   > Build weeks 31 and 32 of docs/guides/build-weeks, part 2. Follow "Version two: when it's worth learning StateTree" and "The planner" in docs/demo/people-at-the-door.md.
    >
    > A server-only Hallway component in the FeloniousSim plugin for BP_GameState, wrapping HallwaySim. Its Details: Game Rules, People, Routines, Visits, Reactions. It takes over the line at the door from BP_Visitor's own code of weeks 15 and 16, with exactly the same behavior, after a load too (whoever had knocked is already standing there and doesn't knock anew), and the same seed the economy and heat use (Run info). Each game minute it works out WhereIs for everybody who lives on the floor.
    >
@@ -257,7 +257,7 @@ Set `RealMinutesPerGameDay` to `12` in the `VersionTwo` row while you watch, che
 
 1. Type `fa.Hall`. It prints where Doreen is and her next three times.
 2. Stand at the peephole. `fa.HallGo Doreen Hallway`: her door opens, and she steps out and stands there. `fa.HallGo Doreen Home`: she walks back in, in plain sight, and it shuts behind her. Then `fa.HallGo Doreen Peephole`: the door doesn't move.
-3. **A day at the peephole.** Start at 7 a.m. with no orders accepted. Write down what you see and when. Compare it with [her table](../../people-at-the-door.md#doreen-4a). Do it a second day: the same order, a few minutes different.
+3. **A day at the peephole.** Start at 7 a.m. with no orders accepted. Write down what you see and when. Compare it with [her table](../../demo/people-at-the-door.md#doreen-4a). Do it a second day: the same order, a few minutes different.
 4. **Nights:** at 11:15 p.m. the light under her door goes out.
 5. **Save** while she's out on her walk, stop, **Continue**: she's still out, and she comes home at her time.
 6. **See inside the tree.** Open `ST_Neighbor` while the game runs and choose the running one to debug: the active box is highlighted. For later, **Window → Debugger** in the tree's editor can record what happened and play it back.
@@ -300,7 +300,7 @@ Set `RealMinutesPerGameDay` to `12` in the `VersionTwo` row while you watch, che
 
 ### Part 1: The visitor's tree
 
-Everybody who knocks runs [the same chart](../../people-at-the-door.md#the-visitors-state-chart). It replaces the enum from week 15.
+Everybody who knocks runs [the same chart](../../demo/people-at-the-door.md#the-visitors-state-chart). It replaces the enum from week 15.
 
 1. Ask Claude first, because `BP_Visitor` changes its parent:
 
@@ -344,7 +344,7 @@ Nobody can come in while the chain is on, and until now it always was.
 
 1. Ask Claude:
 
-   > Part 4. In version two, rent day works as docs/people-at-the-door.md says: Pruitt_Rent brings Mr. Pruitt between 4:15 and 4:35 p.m., and Visitor.Arrived.Pruitt plays Pruitt_FirstRent or Pruitt_FirstShort by Cash.Enough.Rent and Cash.Short.Rent, read once when he arrives. (Pay {Rent}) takes the rent from the jar then, as one save action, and midnight takes nothing more. Nobody opens: he leaves, and midnight takes it as before. The first time he comes with smell in the hallway, add LandlordSmellsGrow once for that visit, through Get Room Readings. Rent.Late with a short jar: version two's preset evicts at midnight as version one does (EvictionDaysLate is 0), so tell me if his line about the grace day would be a lie, and propose the smallest fix.
+   > Part 4. In version two, rent day works as docs/demo/people-at-the-door.md says: Pruitt_Rent brings Mr. Pruitt between 4:15 and 4:35 p.m., and Visitor.Arrived.Pruitt plays Pruitt_FirstRent or Pruitt_FirstShort by Cash.Enough.Rent and Cash.Short.Rent, read once when he arrives. (Pay {Rent}) takes the rent from the jar then, as one save action, and midnight takes nothing more. Nobody opens: he leaves, and midnight takes it as before. The first time he comes with smell in the hallway, add LandlordSmellsGrow once for that visit, through Get Room Readings. Rent.Late with a short jar: version two's preset evicts at midnight as version one does (EvictionDaysLate is 0), so tell me if his line about the grace day would be a lie, and propose the smallest fix.
 
 2. Read what Claude says about the last part carefully. His line promises a day of grace. The rule must match what he says. Either `EvictionDaysLate` in the `VersionTwo` row goes up, or that scene waits for a preset with a grace day. That's your choice as the director. The recommendation: let `VersionTwo` have the grace that `FullDemo` has, `3`.
 
@@ -352,7 +352,7 @@ Nobody can come in while the chain is on, and until now it always was.
 
 1. **One task for all of them.** Ask Claude:
 
-   > Part 5: signs, as docs/people-at-the-door.md says. A StateTree task STT_ShowSign that asks React for the sign that applies now, with the scene from Get Room Readings, who else is waiting and whether a deputy is on the floor; sets the person's replicated Gesture to the reaction's Action; shows its Caption to players near the door or at the peephole; says its Says line when the door is open; and remembers it's done for this visit. Never finish the task. On BP_HallPerson give me an On Gesture event with the gesture's name, on every PC. Send DarkensPeephole to Doreen's door as Eye Dark, and OpensOnChain as Set Open to a crack.
+   > Part 5: signs, as docs/demo/people-at-the-door.md says. A StateTree task STT_ShowSign that asks React for the sign that applies now, with the scene from Get Room Readings, who else is waiting and whether a deputy is on the floor; sets the person's replicated Gesture to the reaction's Action; shows its Caption to players near the door or at the peephole; says its Says line when the door is open; and remembers it's done for this visit. Never finish the task. On BP_HallPerson give me an On Gesture event with the gesture's name, on every PC. Send DarkensPeephole to Doreen's door as Eye Dark, and OpensOnChain as Set Open to a crack.
 
 2. In `ST_Visitor`, add `STT_ShowSign` to `Waiting`, `Knocking`, `At The Door` and `Inside`. In `ST_Neighbor`, add it to every state except `Asleep` and `Out`.
 3. **Six gestures in gray box.** In `BP_HallPerson`, on **On Gesture**, a **Switch on Name**. Each one is a **Timeline** of about a second that turns or moves `Head` or `Body` and comes back:

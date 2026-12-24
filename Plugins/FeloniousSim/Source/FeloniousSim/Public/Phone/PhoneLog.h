@@ -8,7 +8,7 @@
 //
 // It never holds a finished sentence. A text is the row of its line and the raw values that the
 // line's {Tokens} need, and each player's own PC writes the sentence when it draws the bubble, in
-// that player's language (docs/translation.md).
+// that player's language (docs/translation/README.md).
 //
 // How the game uses it, on the server:
 //   1. After every call of the selling model, hand each event to Heard, in order. It opens the
@@ -45,7 +45,7 @@ namespace PhoneSim
 	// the save holds them, so it is a technical limit and not a balance number.
 	inline constexpr std::size_t MostTexts = 60;
 
-	// What a raw value is, so that each PC knows how to write it (docs/translation.md, "Filling in
+	// What a raw value is, so that each PC knows how to write it (docs/translation/README.md, "Filling in
 	// the words"). Saved by name.
 	enum class EValueKind : std::uint8_t
 	{

@@ -61,7 +61,7 @@ LOGO_WIDE = 1280        # the library logo's width
 SMALLEST = (120, 45)    # the small capsule, as small as Steam ever shows it
 READABLE = 4.5          # the contrast the name needs there: WCAG 2.2 AA, as in Tools/make-style-sheet.py
 
-# From docs/visual-style.csv.
+# From docs/look/visual-style.csv.
 NIGHT, PAPER, AMBER, INK, PANEL = "#0d0e10", "#f3f1ec", "#f2b134", "#26221c", "#101215"
 # Only for the store art: police lights have to be stronger than the game's own red and blue.
 RED, BLUE = "#e5392c", "#2f7bff"

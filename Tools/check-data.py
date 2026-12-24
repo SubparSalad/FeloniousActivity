@@ -175,7 +175,7 @@ RECIPE_LEARNED_FROM = ["Start", "Room", "Person"]
 # Laws the money model applies, the Rule column of DT_MoneyLaws. Each needs code in
 # Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h (ELaw).
 MONEY_LAWS = ["CashDepositReport", "Structuring", "CashPurchaseReport", "IncomeTax"]
-# The crew (Data/Crew, docs/crew.md). Each role, loyalty event and way of leaving needs code in
+# The crew (Data/Crew, docs/design/crew.md). Each role, loyalty event and way of leaving needs code in
 # Plugins/FeloniousSim/Source/FeloniousSim/Public/Crew/CrewModel.h. A new one is a job for Claude:
 # the name goes there and here in the same commit. Hires and mistakes are data only.
 CREW_ROLES = [
@@ -189,7 +189,7 @@ CREW_LOYALTY = [
 ]
 MAX_HIRES = 48
 MAX_MISTAKES = 64
-# The road (Data/Road, docs/vehicles.md). Every name here needs code in Plugins/FeloniousSim/Source/
+# The road (Data/Road, docs/design/vehicles.md). Every name here needs code in Plugins/FeloniousSim/Source/
 # FeloniousSim/Public/Road/RoadModel.h, in the same order. A new one is a job for Claude: the name
 # goes there and here in the same commit. Vehicles and answers are data only.
 ROAD_PLACES = ["OnYou", "Bag", "Loose", "Trunk", "Compartment"]
@@ -208,7 +208,7 @@ DEMO_PRESETS = ["VersionOne", "GrowersCut", "FullDemo", "Phone"]
 # The Phone preset is GrowersCut, the browser game's new runs, at a phone's pace: these columns may differ, and no others.
 PHONE_PACE = ["RealMinutesPerGameDay", "DoorWaitMinutes", "FirstVisitHoursAfterText", "Notes"]
 
-# Progression (Data/Progression, docs/progression.md).
+# Progression (Data/Progression, docs/design/progression.md).
 # Release: when the full game first uses a row, in roadmap order. Version is the demo
 # version (1 to 6) that loads it, or 0 for rows the 14-day demo never loads.
 RELEASES = ["Stage1", "Stage2", "Stage3", "Stage4", "Update1", "Update2", "Update3", "Update4", "Update5", "Later"]
@@ -218,7 +218,7 @@ DEMO_VERSION = ("int", 0, 6)
 VERSION_FOLDS = {1: "Stage1", 2: "Stage2", 3: "Stage3", 4: "Stage3", 5: "Stage3", 6: "Stage4"}
 SKILL_GROUPS = ["Grow", "Make", "Street", "Business", "Law"]
 XP_KINDS = ["Event", "Recipe", "Study", "Lesson", "Teach"]
-SKILLS_GROW_FROM_VERSION = 4  # the first demo version where skills grow (docs/progression.md)
+SKILLS_GROW_FROM_VERSION = 4  # the first demo version where skills grow (docs/design/progression.md)
 MILESTONE_EFFECTS = [
     "RevealInfo", "EarlierWarning", "BetterEstimate", "BetterPrice", "FasterWork", "FewerFailures",
     "DialogueOption", "MoreReferrals", "UnlockRoute", "CanTeach",
@@ -247,7 +247,7 @@ MILESTONES_READ = ["Hort_Thirst", "Hort_Yield", "Hort_Trouble", "Hort_RipeByEye"
 HOLDINGS = ["Skills", "Unlocks", "Contacts", "Regulars", "Standing", "DirtyCash", "SecureStash", "CleanMoney",
             "Product", "RoomsAndGear", "Vehicles", "Crew", "Fronts", "Turf", "Record", "OpenCases"]
 OUTCOMES = ["Warning", "Raid", "Bail", "Jail", "Prison", "NewName", "Season", "NextRun"]
-# The people outside the door (Data/Hallway, docs/people-at-the-door.md). The words the
+# The people outside the door (Data/Hallway, docs/demo/people-at-the-door.md). The words the
 # hallway model acts on, in the same order as Plugins/FeloniousSim/Source/FeloniousSim/
 # Public/Hallway/HallwayModel.h: a new one needs code, so it's a job for Claude.
 HALL_FROM = ["Stairs", "Unit4A"]
@@ -284,7 +284,7 @@ PLACE_KINDS = [
 ]
 PROPERTY_KINDS = ["Home", "Front", "Garage", "GrowSite", "Stash", "Land"]
 TENURES = ["Rent", "Buy", "Either", "Assigned"]
-# Where a property's opening price lives. One price for one thing (docs/progression.md):
+# Where a property's opening price lives. One price for one thing (docs/design/progression.md):
 # Here is this table, Unlock is DT_Unlocks, FrontType is DT_FrontTypes, Bills is DT_Bills.
 PRICE_SOURCES = ["None", "Here", "Unlock", "FrontType", "Bills"]
 RELEASE_OR_NEVER = ("enum", RELEASES + ["Never"])
@@ -296,7 +296,7 @@ EVENT_TAG = re.compile(r"^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9_]*)+$")
 NO_PRACTICE_FROM = ("Use.", "Consume.", "Smoke.", "Dose.", "High.", "Product.Used")
 SKILL_LEVEL = ("int", 0, 10)
 
-# After an arrest (Data/Custody, docs/after-the-arrest.md). Each phone effect, place and
+# After an arrest (Data/Custody, docs/design/after-the-arrest.md). Each phone effect, place and
 # kind below is a word the custody code will know, so a new one is a job for Claude.
 CUSTODY_CALENDAR = ["TheOffer", "RulingsCall", "CourtDay"]  # events the custody code acts on by itself
 CUSTODY_PHASES = ["Custody", "Court", "Prison"]
@@ -316,7 +316,7 @@ TRADE_SHELVES = ["Canteen", "Swap", "Contraband"]
 # Phone numbers the player dials are from the block kept for fiction (555-0100 to 555-0199).
 PHONE_NUMBER = re.compile(r"^555-01\d\d$")
 
-# Achievements and the stats behind them (docs/achievements.md).
+# Achievements and the stats behind them (docs/design/achievements.md).
 # Steam gives a new game room for 100 achievements until it has sold enough to get profile features.
 STEAM_ACHIEVEMENTS = 100
 LAUNCH_ACHIEVEMENTS = 60        # by Early Access, so every update has room for its own
@@ -329,7 +329,7 @@ STAT_UNITS = ["Bags", "Days", "Grade", "Heat", "HeatLevel", "People", "Plants", 
 SIM_HEADERS = ROOT / "Plugins/FeloniousSim/Source/FeloniousSim/Public"
 RECORDED_IN_CODE = re.compile(r"^([A-Z][A-Za-z]*/[A-Z][A-Za-z]*\.h):([A-Za-z_]\w*)$")
 RECORDED_IN_STORY = re.compile(r"^Story:([A-Z]\w*(?:\.[A-Z]\w*)+)$")
-# Nothing pays for cheating people, selling to someone in trouble or losing the place (docs/achievements.md).
+# Nothing pays for cheating people, selling to someone in trouble or losing the place (docs/design/achievements.md).
 NEVER_REWARDED = ("LightBag", "SoldBadBatch", "UndercoverSale", "Story.Lenny.SoldAnyway", "Product.Batch.Kept")
 # Steam asks for names and icons that suit all ages. The description sits right next to the name, so it follows too.
 NOT_ALL_AGES = re.compile(r"\b(weed|drugs?|dope|cannabis|marijuana|joints?|blunts?|bongs?|stoned|high|kush|buds?|pots?|dealers?|dealing|"
@@ -1720,7 +1720,7 @@ LOOK_COLORS = {"SkinTone": "Skin", "HairColor": "Hair", "EyeColor": "Eyes",
 HEX_COLOR = re.compile(r"^[0-9A-Fa-f]{6}$")
 PRONOUN_FORMS = ["Subject", "Object", "PossessiveAdjective", "PossessivePronoun", "Reflexive"]
 
-# Rival crews and territory (Data/Rivals, docs/rivals.md). Their links and design rules
+# Rival crews and territory (Data/Rivals, docs/design/rivals.md). Their links and design rules
 # are in check_rivals() below; Tools/turf.py plays them for twelve weeks.
 WORLD_BLOCKS = "World/DT_Blocks.csv"
 WORLD_PLACES = "World/DT_Places.csv"
@@ -1921,7 +1921,7 @@ TABLES.update({
     },
 })
 
-# The invented product line (Data/Products, docs/products.md). Links and design rules are in
+# The invented product line (Data/Products, docs/design/products.md). Links and design rules are in
 # check_products() below; Tools/products.py plays the numbers.
 DEPUTY_SPOT = row_of("DT_DeputySpots", none=False)
 TABLES.update({     # the one-hour deputy test
@@ -2009,7 +2009,7 @@ TABLES.update({     # the one-hour deputy test
 
 PRODUCT_FAMILIES = ["Plant", "Riverwork", "Cellar"]
 # How a customer uses a product. Everything invented is worn, held, lit, hung, opened or watched:
-# never eaten, smoked or injected (docs/products.md, "The rules every product keeps").
+# never eaten, smoked or injected (docs/design/products.md, "The rules every product keeps").
 PLANT_USES = ["Plant", "Eaten"]
 INVENTED_USES = ["Worn", "Held", "Lit", "Hung", "Opened", "Watched"]
 PRODUCT_PROBLEMS = ["Yardstick", "Practice", "Loud", "Compact", "Fake", "Bulky", "Law", "Patience", "Nights"]
@@ -2247,7 +2247,7 @@ TABLES.update({
     },
 })
 
-# Running a front business (Data/Fronts, docs/fronts.md). Links and design rules are in check_fronts() below;
+# Running a front business (Data/Fronts, docs/design/fronts.md). Links and design rules are in check_fronts() below;
 # Tools/fronts.py plays the numbers through the money code.
 FRONT_FIND_PLACES = ["Drain", "Dryer", "CoinSlot", "Pocket"]
 # What the investigator can see, which is what decides whether an answer holds up (Data/Fronts/README.md, "Conditions").
@@ -2429,7 +2429,7 @@ TABLES.update({
     "Fronts/DT_FrontPlans.csv": {"Release": RELEASE, **TABLES["Money/DT_FrontTypes.csv"]},
 })
 
-# The settings screen and sound captions (Data/UI, docs/settings-and-accessibility.md).
+# The settings screen and sound captions (Data/UI, docs/demo/settings-and-accessibility.md).
 # A new Kind or Store needs code in the settings screen, so it's a job for Claude.
 SETTING_TABS = ["Controls", "Sound", "Display", "Captions"]
 SETTING_KINDS = ["Slider", "Switch", "Choice", "ChoiceFromPC", "Page"]
@@ -2476,7 +2476,7 @@ TABLES.update({
 })
 
 # Names a player may not give their product (version one, feature 10), and the nudges for a
-# player who stalls (docs/first-ten-minutes.md). The name check itself is NameSim, in
+# player who stalls (docs/demo/first-ten-minutes.md). The name check itself is NameSim, in
 # Plugins/FeloniousSim/Source/FeloniousSim/Public/Naming/ProductName.h: REFUSED_MATCHES are
 # its EMatch, and CONTAINS_KEY_MIN is its ContainsKeyMin.
 REFUSED_NAMES = "Core/DT_RefusedNames.csv"
@@ -2894,7 +2894,7 @@ CAUGHT_CAST, CAUGHT_SCENES, CAUGHT_LINES = (f"Story/DT_Caught{part}.csv" for par
 CAUGHT_CHANNELS = [*STORY_CHANNELS, "Talk"]      # face to face, away from the player's own door
 CAUGHT_SPEAKER = row_of("DT_Characters", "DT_CaughtCast", none=False, any_time=True)
 CAUGHT_LINE = ("maybe", row_of("DT_CaughtScenes", none=False, any_time=True))
-CAUGHT_BUILD = ("enum", ["Smallest", "Full"])   # section 10 of docs/after-the-arrest.md
+CAUGHT_BUILD = ("enum", ["Smallest", "Full"])   # section 10 of docs/design/after-the-arrest.md
 TABLES.update({
     CAUGHT_CAST: {
         "DisplayName": ("text",),
@@ -5510,7 +5510,7 @@ def not_recorded(source, tags):
 
 
 def check_achievements(rows_of):
-    """The stats the game keeps and the achievements made from them (docs/achievements.md)."""
+    """The stats the game keeps and the achievements made from them (docs/design/achievements.md)."""
     stats, achievements = rows_of("Progression/DT_TrackedStats.csv"), rows_of("Progression/DT_Achievements.csv")
     if not stats or not achievements:
         return
@@ -5552,7 +5552,7 @@ def check_achievements(rows_of):
             for source in stat["RecordedBy"].split(" + "):
                 last = source.rpartition(":")[2]
                 if last in NEVER_REWARDED or last.startswith(NO_PRACTICE_FROM):
-                    problem(f"{where}, Stat", f"counts {last}, and no achievement is ever given for that (docs/achievements.md, the rules).")
+                    problem(f"{where}, Stat", f"counts {last}, and no achievement is ever given for that (docs/design/achievements.md, the rules).")
         other = names.setdefault(row["DisplayName"].casefold(), name)
         if other != name:
             problem(f"{where}, DisplayName", f'"{row["DisplayName"]}" is also the name of {other}. Give one of them another name.')
@@ -6420,7 +6420,7 @@ def check_law(game_rules, evidence, feeds, warrants, charges, rules):
 
 
 def check_crew(rows_of):
-    """Links and design rules for the crew's tables in Data/Crew (Update 2; docs/crew.md)."""
+    """Links and design rules for the crew's tables in Data/Crew (Update 2; docs/design/crew.md)."""
     folder = "Data/Crew/"
     rules, roles, hires = (rows_of(f"Crew/DT_Crew{name}.csv") for name in ("Rules", "Roles", "Hires"))
     loyalty, mistakes = (rows_of(f"Crew/DT_Crew{name}.csv") for name in ("Loyalty", "Mistakes"))
@@ -6529,7 +6529,7 @@ def check_crew(rows_of):
 
 
 def check_road(rows_of):
-    """Links and design rules for the road's tables in Data/Road (stage 3; docs/vehicles.md)."""
+    """Links and design rules for the road's tables in Data/Road (stage 3; docs/design/vehicles.md)."""
     folder = "Data/Road/"
     rules, vehicles, places, reasons, answers = (
         rows_of(f"Road/DT_{name}.csv") for name in ("RoadRules", "Vehicles", "CarryPlaces", "StopReasons", "StopAnswers"))
@@ -6676,7 +6676,7 @@ def check_visit_clash(spot, visit, routine, person, away):
 
 
 def check_hallway(rows_of):
-    """Links between the hallway tables and the story, heat, bills and customers (docs/people-at-the-door.md), and nobody
+    """Links between the hallway tables and the story, heat, bills and customers (docs/demo/people-at-the-door.md), and nobody
     in two places at once."""
     people = rows_of("Hallway/DT_HallPeople.csv")
     visits = rows_of("Hallway/DT_HallVisits.csv") or {}
@@ -6855,7 +6855,7 @@ def check_deputy(rows_of):
 
 
 def check_rivals(rows_of):
-    """Links and design rules for the rival crews in Data/Rivals (docs/rivals.md)."""
+    """Links and design rules for the rival crews in Data/Rivals (docs/design/rivals.md)."""
     folder = "Rivals/DT_Rival"
     crews, held, steps, moves, deals, extra = (
         rows_of(f"{folder}{name}.csv") or {} for name in ("Crews", "Blocks", "Steps", "Moves", "Deals", "Evidence"))
@@ -6959,7 +6959,7 @@ def check_rivals(rows_of):
 
 
 def check_fronts(rows_of):
-    """Links and design rules for running a front business in Data/Fronts (docs/fronts.md)."""
+    """Links and design rules for running a front business in Data/Fronts (docs/design/fronts.md)."""
     rules, hours, chores, faults, finds, regulars, weeks, lines, visits, stops, questions, plans = (
         rows_of(f"Fronts/DT_Front{name}.csv") or {}
         for name in ("Rules", "Hours", "Chores", "Faults", "Finds", "Regulars", "Weeks", "Lines", "VisitRules", "Visit", "Questions", "Plans"))
@@ -7079,7 +7079,7 @@ def check_fronts(rows_of):
 
 
 def check_products(rows_of):
-    """Links and design rules for the invented product line in Data/Products (docs/products.md).
+    """Links and design rules for the invented product line in Data/Products (docs/design/products.md).
     Tools/products.py plays the numbers; this only checks that the tables fit together."""
     names = ("Products", "ProductEffects", "ProductBuyers", "ProductRivals", "ProductEvidence", "ProductListing", "ProductAging",
              "LabItems", "LabStations", "LabRecipes", "LabSteps", "LabHazards", "LabSources", "LabBatches", "LabRules")
@@ -7106,7 +7106,7 @@ def check_products(rows_of):
                 word = NOT_IN_PRODUCTS.search(text) if column != "Notes" else None
                 if word:
                     problem(spot(table, name, column), f"says '{word.group(0)}'. Invented products never look like, get taken like or get made "
-                                                       "like a real drug, so find another word (docs/products.md).")
+                                                       "like a real drug, so find another word (docs/design/products.md).")
 
     made = {row.get("Product") for row in recipes.values()} | {row.get("BecomesProduct") for row in hazards.values()}
     supplied = {row.get("Product") for row in rivals.values() if row.get("Does") == "Supplies"}
@@ -7268,7 +7268,7 @@ def check_condition_hours(conditions):
 
 
 def check_custody(rows_of):
-    """Links and design rules for what happens after an arrest (Data/Custody, docs/after-the-arrest.md).
+    """Links and design rules for what happens after an arrest (Data/Custody, docs/design/after-the-arrest.md).
     Tools/caught.py plays the numbers; this only checks that the tables fit together."""
     folder = "Data/Custody/"
 

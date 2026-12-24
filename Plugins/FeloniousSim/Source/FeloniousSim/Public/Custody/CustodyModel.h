@@ -1,6 +1,6 @@
 // After the arrest, in plain C++: booking, bail, the week out on bail, the court
 // morning and the sentence. Stage 2 of the roadmap; the design is
-// docs/after-the-arrest.md. Before then it stays switched off: with no
+// docs/design/after-the-arrest.md. Before then it stays switched off: with no
 // DT_CustodyRules row in use, an arrest books nobody and nothing here does anything.
 //
 // Like the other models, this file and CustodyModel.cpp include no Unreal headers, so

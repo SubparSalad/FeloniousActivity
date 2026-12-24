@@ -4,7 +4,7 @@ Four tabs and one kind of row. The 21 settings come from a table, so you build o
 
 ![Settings](../../ui/wireframes/v1-11-settings.svg)
 
-**Build week:** [23](../build-weeks/weeks-23-26.md#settings-before-the-testers-come). **Design:** [screen 11](../../ui/README.md#11-settings) and [settings and accessibility](../../settings-and-accessibility.md). **Needs:** [the shared pieces](shared-pieces.md) and `WBP_Confirm` from [the title screen](title.md#part-2-wbp_confirm). **Time:** an evening.
+**Build week:** [23](../build-weeks/weeks-23-26.md#settings-before-the-testers-come). **Design:** [screen 11](../../ui/README.md#11-settings) and [settings and accessibility](../../demo/settings-and-accessibility.md). **Needs:** [the shared pieces](shared-pieces.md) and `WBP_Confirm` from [the title screen](title.md#part-2-wbp_confirm). **Time:** an evening.
 
 ## Part 1: Tell Claude the names
 

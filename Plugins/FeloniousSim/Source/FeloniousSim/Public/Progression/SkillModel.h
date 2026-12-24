@@ -1,6 +1,6 @@
 // Skills that improve by doing, in plain C++: eleven skills from 0 to 10, each
 // grown by the work it covers and each giving information rather than power.
-// Demo version 4 and stage 3 of the roadmap (docs/progression.md).
+// Demo version 4 and stage 3 of the roadmap (docs/design/progression.md).
 //
 // Like the other models, this file and SkillModel.cpp include no Unreal headers,
 // so the automated tests (Plugins/FeloniousSim/Tests) play years of practice in

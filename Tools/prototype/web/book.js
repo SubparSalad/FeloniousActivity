@@ -1,5 +1,5 @@
 // The sticker book: the jobs still to do, the stickers for the ones done, and every name you
-// made up with its best harvest (docs/mobile-game.md, step 4). The game core counts and decides;
+// made up with its best harvest (docs/browser/mobile-game.md, step 4). The game core counts and decides;
 // this only draws what it reports. A sticker goes in at the end of the day it was earned.
 import { setHtml } from './dom.js';
 import { escapeHtml, gramsText } from './words.js';

@@ -4,8 +4,8 @@
 
 | | |
 | --- | --- |
-| **Fits** | Nothing in the Unreal version one. It starts counting in demo version 6, with the end-of-demo stats (#230). Steam achievements arrive with stage 4. The browser game counts version one's eleven already, as [jobs and a sticker book](mobile-game.md#the-build-order) |
-| **What exists** | This page, 58 achievements in [DT_Achievements](../Data/Progression/DT_Achievements.csv), the 62 numbers behind them in [DT_TrackedStats](../Data/Progression/DT_TrackedStats.csv), and a check that both hold together |
+| **Fits** | Nothing in the Unreal version one. It starts counting in demo version 6, with the end-of-demo stats (#230). Steam achievements arrive with stage 4. The browser game counts version one's eleven already, as [jobs and a sticker book](../browser/mobile-game.md#the-build-order) |
+| **What exists** | This page, 58 achievements in [DT_Achievements](../../Data/Progression/DT_Achievements.csv), the 62 numbers behind them in [DT_TrackedStats](../../Data/Progression/DT_TrackedStats.csv), and a check that both hold together |
 | **What doesn't** | Any code in the Unreal game. Nothing adds these numbers up there yet, and its save has no place for them |
 
 ## The short version
@@ -28,10 +28,10 @@ What an achievement may be for:
 
 What no achievement is ever for:
 
-- **Using product**, by the player or anyone else ([content rule 3](content-rules.md#the-rules)). Australia refuses games that reward it.
+- **Using product**, by the player or anyone else ([content rule 3](../content-rules.md#the-rules)). Australia refuses games that reward it.
 - **Cheating people or selling to someone in trouble.** *Not Tonight* is for looking after Lenny. There is nothing for the other choice.
 - **Betting.** No wins, no streaks.
-- **Fast hands or good hearing.** The [accessibility settings](settings-and-accessibility.md) never switch achievements off.
+- **Fast hands or good hearing.** The [accessibility settings](../demo/settings-and-accessibility.md) never switch achievements off.
 
 `python3 Tools/check-data.py` holds the table to most of this: the limits, the balance between the eight ways to play, names that suit all ages, and no stat that counts something on the second list.
 
@@ -148,7 +148,7 @@ Four are marked as spoilers. Steam hides those until they're earned: *Kevin*, *T
 
 ## Can they be earned?
 
-The simulated players from the [week](balance/week-one.md), the full demo and the [long game](balance/long-game.md) played these on December 22, 2026: 300 first weeks, more than 2,000 14-day demos and 320 long games. They don't play the story, so the ones about people's scenes, the inspection and the knock weren't tried. A day below is the middle one of forty games.
+The simulated players from the [week](../balance/week-one.md), the full demo and the [long game](../balance/long-game.md) played these on December 22, 2026: 300 first weeks, more than 2,000 14-day demos and 320 long games. They don't play the story, so the ones about people's scenes, the inspection and the knock weren't tried. A day below is the middle one of forty games.
 
 | Achievement | What happened |
 | --- | --- |
@@ -164,7 +164,7 @@ The simulated players from the [week](balance/week-one.md), the full demo and th
 | Small Circle, One at a Time | Every run with Maui Wowie and the better lamp, on Lenny, Kai and Nadia alone |
 | Small Business, A Hundred Days | A careful player with two plants was never evicted and never arrested in eleven months |
 | Ten Grand | Around day 56 for a careful player, with one plant, two or twelve |
-| Paid by Check | Around day 57 to 71, the week after buying [the laundromat](balance/long-game.md#the-laundromat). The careless player gets there in about one game in four |
+| Paid by Check | Around day 57 to 71, the week after buying [the laundromat](../balance/long-game.md#the-laundromat). The careless player gets there in about one game in four |
 | The Numbers Add Up | Around day 106 to 127, once eight honest weeks are in the books. A player with one or two plants gets there first |
 | Mirror, Signal | Nearly every careful or casual player, a careful one around day 96. About one in three of the Steady and Hustler players. Runs on foot don't count, because nearly every one of them is clean |
 | Cold Case | Only by hardly selling for weeks. The careless player gets there in about half of the games. Everyone else keeps selling, and an open case stays open |
@@ -189,7 +189,7 @@ The smaller gaps come in a few kinds:
 - **How many pots are in use.** Two achievements need it.
 - **The last harvest's score**, and the list of strains harvested.
 - **How the last run ended**, kept with the player, not with the run.
-- **One event.** The last line of `Kai_Sunday` in [the story tables](../Data/Story/README.md) sends nothing. It's a one-cell change, for when version 5 is built.
+- **One event.** The last line of `Kai_Sunday` in [the story tables](../../Data/Story/README.md) sends nothing. It's a one-cell change, for when version 5 is built.
 
 ## How it gets built
 
@@ -202,7 +202,7 @@ Nothing now. Version one stays as it is, so the fun check tests the game and not
 | Stage 4 | **Steam**: the names, lines and icons, and one small piece that tells Steam what was earned | Earned offline, it shows up on Steam at the next start with a connection |
 | Each update | Its own rows | The check passes, and a simulated player earns each one that can be simulated |
 
-**In co-op the server keeps the tally**, like everything else ([the one rule](multiplayer.md#the-one-rule)). At the end of the day it tells each player only what they earned, never the heat or the true weight behind it. Most go to everybody who was there. Four go only to the hands that did it: *Steady Hands*, *To the Gram*, *Twenty-Five Straight* and *Mirror, Signal*.
+**In co-op the server keeps the tally**, like everything else ([the one rule](../multiplayer.md#the-one-rule)). At the end of the day it tells each player only what they earned, never the heat or the true weight behind it. Most go to everybody who was there. Four go only to the hands that did it: *Steady Hands*, *To the Gram*, *Twenty-Five Straight* and *Mirror, Signal*.
 
 **The end card's eight:** days in business, plants harvested, bags sold, people you sold to, money from sales, rents paid on time, the most attention you drew (as a word, never a number) and your best grade. Bags sold to Mitch never goes on it. Their words are the `EndCard_` rows of `DT_ScreenText`.
 
@@ -232,4 +232,4 @@ Two habits to keep:
 4. Add it to the list on this page.
 5. Run `python3 Tools/check-data.py`. It says which cell to fix and what to put there.
 
-Every column is explained in [row-structs.md](../Data/row-structs.md#progressionprogressionrowsh).
+Every column is explained in [row-structs.md](../../Data/row-structs.md#progressionprogressionrowsh).

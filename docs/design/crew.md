@@ -4,9 +4,9 @@
 
 | | |
 | --- | --- |
-| **Fits** | Update 2, the first stage with a crew (AI crew, #120 and #159, in the [roadmap](roadmap.md#after-launch)) |
-| **Builds on** | [Hours in the day](mechanics/08-hours-in-the-day.md) (a hire is a rung on the chore ladder), [the skills and unlocks](progression.md), the case file, heat, and the four-player co-op plan |
-| **What exists** | The numbers in [Data/Crew](../Data/README.md#the-crew-update-2-switched-off-until-then), and the rules in plain C++ with tests, in the [simulation plugin](../Plugins/FeloniousSim/README.md#how-the-crew-works-in-short) |
+| **Fits** | Update 2, the first stage with a crew (AI crew, #120 and #159, in the [roadmap](../roadmap.md#after-launch)) |
+| **Builds on** | [Hours in the day](../mechanics/08-hours-in-the-day.md) (a hire is a rung on the chore ladder), [the skills and unlocks](progression.md), the case file, heat, and the four-player co-op plan |
+| **What exists** | The numbers in [Data/Crew](../../Data/README.md#the-crew-update-2-switched-off-until-then), and the rules in plain C++ with tests, in the [simulation plugin](../../Plugins/FeloniousSim/README.md#how-the-crew-works-in-short) |
 | **What doesn't** | Anything you can see. The crew is switched off in both one-room demo presets, and a test checks that both demos play exactly the same with it wired in |
 
 ## How it plays
@@ -21,7 +21,7 @@ Then police come through the door of the grow house one afternoon while you're o
 
 She comes back the next morning. That's early. Sometimes nothing sticks and people come back early. Sometimes that isn't why.
 
-You never see a loyalty bar. You see what people do, and [how they write to you](story/crew-story.md).
+You never see a loyalty bar. You see what people do, and [how they write to you](../story/crew-story.md).
 
 ## Who can be hired
 
@@ -30,25 +30,25 @@ Eighteen rows in `DT_CrewHires`: seven people you already know from the demo, an
 | Who | Age | Job | What they're like to work with |
 | --- | --- | --- | --- |
 | Kai | 26 | Runner | Loyal, knows everybody, tells everybody. The one who can grow into a manager, or turn if he stalls (#201, #123). |
-| Lenny | 58 | Handyman | Good hands, bad weeks. His using never makes him better at anything ([content rule 3](content-rules.md)). |
+| Lenny | 58 | Handyman | Good hands, bad weeks. His using never makes him better at anything ([content rule 3](../content-rules.md)). |
 | Doreen | 67 | Lookout | Cheap, steady and honest. Hired as your lookout, she stops being a witness against you. |
 | Wren | 33 | Runner | Careful, on time, and the first to crack if she's held. |
 | Tobes | 29 | Runner | Friendly and full of questions. Left ambiguous on purpose. |
 | Sal | 51 | Handyman | The best there is, and loyal to the money. |
 | Mitch | 38 | Runner | Cheap, never late, never short, wants to meet everyone. He's an undercover officer from the first day, and the tell is that nothing ever goes wrong. |
 
-The regulars and neighbors need to trust you first (`MinTrust`). Everyone else comes through a contact: the Plumber knows trimmers, the garden store clerk knows growers, the old head knows runners, lookouts and door hands, the accountant knows counter staff and bookkeepers, the electrician, the mechanic, the retired cook and the seed breeder each know their own kind. The routes are rows in [DT_Unlocks](../Data/Progression/DT_Unlocks.csv), like every other unlock.
+The regulars and neighbors need to trust you first (`MinTrust`). Everyone else comes through a contact: the Plumber knows trimmers, the garden store clerk knows growers, the old head knows runners, lookouts and door hands, the accountant knows counter staff and bookkeepers, the electrician, the mechanic, the retired cook and the seed breeder each know their own kind. The routes are rows in [DT_Unlocks](../../Data/Progression/DT_Unlocks.csv), like every other unlock.
 
-**Nobody joins before you have 100 customers.** That goes for every job, and for the people you already know. The director chose it on 22 December 2026, so the first hire comes near day 130, where [the climb](progression.md) puts the Operator rung. In [the long game's playthrough](balance/long-game.md) no crew pays for itself yet, whenever it starts. A player who stays small, with 30 or 40 regulars, never has a crew. The number is `ReqAmount` in the `Runner_Hire` row, and the other rows' own requirements, such as a car for a driver, come on top.
+**Nobody joins before you have 100 customers.** That goes for every job, and for the people you already know. The director chose it on 22 December 2026, so the first hire comes near day 130, where [the climb](progression.md) puts the Operator rung. In [the long game's playthrough](../balance/long-game.md) no crew pays for itself yet, whenever it starts. A player who stays small, with 30 or 40 regulars, never has a crew. The number is `ReqAmount` in the `Runner_Hire` row, and the other rows' own requirements, such as a car for a driver, come on top.
 
-**Nobody starts without a week's wage up front.** It's at the wage they ask, on top of their pay, and about $600 for a runner. Together with the price of [cutting somebody's pay](#what-moves-loyalty) it ends an easy trick: hiring a crew, dropping them to $1 a shift, and replacing whoever leaves. Somebody who pays fairly hardly notices ([the long game](balance/long-game.md#two-loopholes-closed)).
+**Nobody starts without a week's wage up front.** It's at the wage they ask, on top of their pay, and about $600 for a runner. Together with the price of [cutting somebody's pay](#what-moves-loyalty) it ends an easy trick: hiring a crew, dropping them to $1 a shift, and replacing whoever leaves. Somebody who pays fairly hardly notices ([the long game](../balance/long-game.md#two-loopholes-closed)).
 
 **Who never works for you, and why.**
 
 - **Nadia** is a paralegal who reads case files all day. She knows exactly what working for you would be called.
 - **Mom** is the reason you're doing this. The game never lets you put her in the case file.
 - **Mr. Pruitt** wants rent, and doesn't want to know.
-- **Anyone under 18.** The data check refuses the row, and so does the game code ([content rule 5](content-rules.md)).
+- **Anyone under 18.** The data check refuses the row, and so does the game code ([content rule 5](../content-rules.md)).
 - **Other players.** See [the crew in co-op](#the-crew-in-co-op).
 
 ## The jobs
@@ -72,7 +72,7 @@ Twelve rows in `DT_CrewRoles`. Wages are for a beginner and rise 6% per skill le
 
 The manager is a promotion, never a stranger: someone who reaches level 3 in their job, one at a time.
 
-A worker's **post** is the house, front or block they work. Every property in [the town](world/README.md) has a number of people who can come and go in a day before it looks odd (`CrewSlots` in `DT_Properties`): none in your studio, two in the house on Calder, eight in the Ropewalk warehouse. Past that, and at night anywhere, the street notices. Runners and lookouts give presence on their block, which counts toward [who holds it](rivals.md). Handymen and anyone else can be given less work than they could do, so a trimmer with nothing to trim costs a wage and does nothing, and that's your scheduling problem.
+A worker's **post** is the house, front or block they work. Every property in [the town](../world/README.md) has a number of people who can come and go in a day before it looks odd (`CrewSlots` in `DT_Properties`): none in your studio, two in the house on Calder, eight in the Ropewalk warehouse. Past that, and at night anywhere, the street notices. Runners and lookouts give presence on their block, which counts toward [who holds it](rivals.md). Handymen and anyone else can be given less work than they could do, so a trimmer with nothing to trim costs a wage and does nothing, and that's your scheduling problem.
 
 ## Four things you're never told
 
@@ -147,7 +147,7 @@ This is the price of the crew, and it follows one rule: **a person can only tell
 
 **Who they've met** is you, if you hired them, met them or dropped something off. If a manager did the hiring, they've met the manager. They can describe the house they work in. They can't say whose it is.
 
-The crew sends the [case file](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) four plain facts, and the case file decides what they're worth:
+The crew sends the [case file](../../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) four plain facts, and the case file decides what they're worth:
 
 | Fact | When | What it adds to the case |
 | --- | --- | --- |
@@ -218,7 +218,7 @@ Everything else about your arrest (the cell, bail, the hearing, the week you get
 ## The crew in co-op
 
 - **Players are partners, not employees.** Another player never has a wage, loyalty, a skill cap or a boss. They take a cut that the players agree on (#51). Nothing here ever runs on a person.
-- **One crew for the run.** (The multiplayer plan says "crew" for the players themselves. On this page it's the people who work for them.) The workers belong to the host's run, like the jar and the rent, and are saved with it ([saves belong to a crew](multiplayer.md#saves-belong-to-a-crew)). Any player can hire, pay and talk to them.
+- **One crew for the run.** (The multiplayer plan says "crew" for the players themselves. On this page it's the people who work for them.) The workers belong to the host's run, like the jar and the rent, and are saved with it ([saves belong to a crew](../multiplayer.md#saves-belong-to-a-crew)). Any player can hire, pay and talk to them.
 - **Each worker remembers which players they've met.** That's the whole co-op rule. If two of you drop off product at the house and two never go near it, the grower can name two of you. Police keep one case per player, so the same arrest can sink one player and miss another.
 - **So splitting the work means something.** One player can be the face the crew knows, and the others stay out of the room. That player carries the risk for everyone, and the cut should show it.
 - **Bail and wages** come from the shared jar. Any player can post bail, and the worker remembers it as the crew's.
@@ -248,13 +248,13 @@ A worker needs a body, a walk and a place to stand, which are the character and 
 | What evidence is worth | The case file | Four plain facts, with who was met and where they work |
 | Blocks and rivals | [Rival crews](rivals.md) | Presence per block, and an answer when a rival makes an offer |
 | Arrest, bail and prison | [After the arrest](after-the-arrest.md) | Who stays, and how the crew runs while you're away |
-| Houses, fronts and blocks | [The town](world/README.md) | Each worker's post, and a heat event when too many people come and go |
+| Houses, fronts and blocks | [The town](../world/README.md) | Each worker's post, and a heat event when too many people come and go |
 | Practice and teaching | [Progression](progression.md) | Workers use the same skills and the same curve |
 
 ## Later, not now
 
 - Three smaller fixes from [issue 95](https://github.com/SubparSalad/FeloniousActivity/issues/95), before Update 2: nobody practices or makes mistakes on a shift with no work, a new name that nobody follows doesn't leave the undercover officer standing there alone, and a new shift hour starts tomorrow instead of cancelling today's.
-- Workers' own story arcs (#153). Seven people have one small favor to ask so far, in [the crew's story](story/crew-story.md).
+- Workers' own story arcs (#153). Seven people have one small favor to ask so far, in [the crew's story](../story/crew-story.md).
 - A front's schedules, sick days and bills in depth (#174), with [the front businesses](fronts.md#update-2-other-people-run-it).
 - Prison friends who join the crew, with the prison game in Update 3.
 - Player cops running informants of their own, in Update 5.

@@ -15,7 +15,7 @@ These steps were written ahead, without an editor to test them in. See [the note
 - [ ] The [fun check](weeks-23-26.md#week-24-the-fun-check) passed, and the roadmap says version 2 is next. If you chose a different order there, do that first: these weeks wait
 - [ ] Weeks 1 to 26 are merged, `main` builds, and `bash Tools/check-repo.sh` says *All clean*
 - [ ] Version one has its tag on GitHub, so you can always go back to the build your testers liked
-- [ ] You've read [People at the door](../../people-at-the-door.md) and [What version two needs](../../story/demo-story.md#what-version-two-needs) once. About half an hour. They're the story of the next 12 weeks
+- [ ] You've read [People at the door](../../demo/people-at-the-door.md) and [What version two needs](../../story/demo-story.md#what-version-two-needs) once. About half an hour. They're the story of the next 12 weeks
 
 **Your version one save won't carry on.** A run keeps the rules it started with, and version two starts with new ones. Press **New run** once at the start of week 27. Your tagged build keeps its own save.
 

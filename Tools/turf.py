@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays twelve weeks beside each rival crew and shows what each way of answering them costs.
 
-It reads the rival tables in Data/Rivals (docs/rivals.md explains them), the delivery
+It reads the rival tables in Data/Rivals (docs/design/rivals.md explains them), the delivery
 rung's money from DT_Rungs, the police lines from DT_CaseRules and each neighborhood's
 customers from Data/World/DT_Blocks, and simulates one in-game day at a time:
 
@@ -387,7 +387,7 @@ def answers_in(rules):
 
 
 def check(tables, results, loud, alone):
-    """The design rules of docs/rivals.md, tested on the tables."""
+    """The design rules of docs/design/rivals.md, tested on the tables."""
     found = []
 
     def rule(holds, message):
@@ -484,7 +484,7 @@ def table(header, body, markdown):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if a design rule is broken")
-    parser.add_argument("--markdown", action="store_true", help="print markdown tables for docs/rivals.md")
+    parser.add_argument("--markdown", action="store_true", help="print markdown tables for docs/design/rivals.md")
     parser.add_argument("--shake", action="store_true", help="change the loud crew's numbers one at a time")
     args = parser.parse_args()
     try:
@@ -551,7 +551,7 @@ def main():
     for line in broken:
         print(f"  ✗ Turf: {line}")
     if args.check and not broken:
-        print(f"  ✓ Turf: {len(SCENES)} crews played for twelve weeks, and every design rule in docs/rivals.md holds.")
+        print(f"  ✓ Turf: {len(SCENES)} crews played for twelve weeks, and every design rule in docs/design/rivals.md holds.")
     return 1 if args.check and broken else 0
 
 

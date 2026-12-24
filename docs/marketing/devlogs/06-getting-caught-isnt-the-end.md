@@ -41,6 +41,6 @@ This is designed and the numbers are tested, but it isn't built. The one-room ve
 ## Before you publish
 
 - [ ] You still like the phone call. It comes from the list of ideas you hadn't picked from yet, so posting it is close to promising it. The same goes for the bail week.
-- [ ] The minutes still match [After the arrest](../../after-the-arrest.md) (`python3 Tools/caught.py`).
+- [ ] The minutes still match [After the arrest](../../design/after-the-arrest.md) (`python3 Tools/caught.py`).
 - [ ] Add one honest line to the footer on what people can play by then.
 - [ ] It's a game with an invented court. Don't answer real legal questions in the replies.

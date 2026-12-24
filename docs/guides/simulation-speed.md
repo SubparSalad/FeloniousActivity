@@ -74,7 +74,7 @@ It changes one file, `Tools/speed/simulation.csv`. Commit it together with the c
 bash Tools/sim-speed.sh --time
 ```
 
-This one uses a clock, and shows milliseconds on your own PC. Close the editor and the browser first. It's only for looking: it never says ✓ or ✗. A whole picture on your screen has 12.5 milliseconds ([the targets](../builds-and-releases.md#speed)), so an hour of work should stay far below that.
+This one uses a clock, and shows milliseconds on your own PC. Close the editor and the browser first. It's only for looking: it never says ✓ or ✗. A whole picture on your screen has 12.5 milliseconds ([the targets](builds-and-releases.md#speed)), so an hour of work should stay far below that.
 
 What it said on the computer Claude works on, in December 2026:
 

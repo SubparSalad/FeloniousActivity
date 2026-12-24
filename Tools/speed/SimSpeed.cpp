@@ -468,7 +468,7 @@ namespace SimSpeed
 			}
 			for (int Front = 0; Front < Size; ++Front)
 			{
-				// About 300 visits a week (docs/fronts.md): three an hour while it's open.
+				// About 300 visits a week (docs/design/fronts.md): three an hour while it's open.
 				for (int Visit = 0; Visit < 3 && Clock >= 8 && Clock < 22; ++Visit)
 				{
 					RecordRealSales(Money, Setup, Front, Usd(8.0));

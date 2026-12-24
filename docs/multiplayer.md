@@ -337,7 +337,7 @@ Anything the server already knows, it never takes from the player. A bag's weigh
 - **Server:** the in-game minute, counted from midnight on day 1, as the save system defines it ([Saving and loading](../Plugins/FeloniousSim/Saving.md#time-in-the-save)). Every system ticks from this one clock.
 - **Every player gets:** not a tick every second, but three numbers on the game state: the in-game minute at a moment of server time, the rate (15 real minutes per in-game day in version one) and whether time is running. Each player's game works out the wall clock from those and the game state's server time, so the clock is smooth on every screen and costs nothing to send. The three numbers change only when time jumps or stops.
 - **Sleep:** the night skips only when **every** player has chosen to sleep. The screen shows how many are lying down. A player who joins during a sleep arrives awake, and the sleep waits for them. While time jumps, each system still runs every skipped hour in order, as the save code promises.
-- **The full game doesn't skip the night.** Its clock is Real pace in solo, co-op and on community servers: a 48-minute day that nobody skips (`RealPace` in `DT_Pacing`, see [progression](progression.md)). So the sleep rule above is for the one-room demo's clocks in `DT_GameRules` (15 and 24 real minutes a day), and in the full game the clock only runs or stops.
+- **The full game doesn't skip the night.** Its clock is Real pace in solo, co-op and on community servers: a 48-minute day that nobody skips (`RealPace` in `DT_Pacing`, see [progression](design/progression.md)). So the sleep rule above is for the one-room demo's clocks in `DT_GameRules` (15 and 24 real minutes a day), and in the full game the clock only runs or stops.
 - **No pause with company.** Solo can pause. With two or more players nobody can pause, because the server can't stop for one person. The knock's thirty seconds to hide (version 2) count in real seconds on the server.
 
 ### The plant (feature 4 to 7)
@@ -378,7 +378,7 @@ Built in `UEconomyComponent`, which goes on the game state.
 
 - **Server:** the economy model: who texts when, budgets, patience, the random stream.
 - **Every player gets:** `FEconomyView` (cash, price, open orders, yesterday's summary) whenever it changes, and each thing that happens (a buzz, a knock, a sale) as a one-off message.
-- **The phone needs a history.** Texts arrive only as one-off messages, and an order leaves the view once it ends, so a player who joins late, or anyone after a reload, sees an empty phone. So the server keeps a phone log: the newest texts, from selling and from the story, which were read, and how each order ended, copied to every player and saved. It is written and tested without Unreal (`Phone/PhoneLog.h` in the plugin), and build week 14 connects it. It keeps each text's row name and its raw values, and each player's own PC writes the sentence, so a French guest can read French on an English host's phone ([why](translation.md#the-phone-log-keeps-the-line-not-the-sentence)). See [changes the code needs](#changes-the-existing-code-needs).
+- **The phone needs a history.** Texts arrive only as one-off messages, and an order leaves the view once it ends, so a player who joins late, or anyone after a reload, sees an empty phone. So the server keeps a phone log: the newest texts, from selling and from the story, which were read, and how each order ended, copied to every player and saved. It is written and tested without Unreal (`Phone/PhoneLog.h` in the plugin), and build week 14 connects it. It keeps each text's row name and its raw values, and each player's own PC writes the sentence, so a French guest can read French on an English host's phone ([why](translation/README.md#the-phone-log-keeps-the-line-not-the-sentence)). See [changes the code needs](#changes-the-existing-code-needs).
 - **A one-off message can arrive before the state it belongs to.** A client may hear "sale" before its copy of the cash has changed. So screens update from **On View Changed**, and an event handler uses only what is inside the event (the event already carries the amount and the grams).
 - **Two players, one phone:** version one has one phone on the table, so one player holds it at a time and the other sees it in their hand ([the phone screen](ui/README.md) works this way). Whoever holds it answers. From stage 3, when each player has a phone, the first answer the server reads stands and the other phone shows it. The player standing at the chain hands over the bag and answers the haggle.
 - **A bag on offer is in the customer's hand.** The selling model can't tell two bags apart: it keeps the numbers of the bag it was offered, and bags carry no id. So from the moment an offer comes back **Haggling**, the server takes that bag out of the player's hands and holds it with the order. Nobody can offer, stash, sample or sell it again. It goes with the sale, or comes back when the order ends without one (Walked Away, Visitor Left, Got Sick or Evicted, which all carry the order's id). Left in a hand, one bag could be paid for twice: by the customer who countered, and by the next one at the door. The selling model now closes that itself: while one customer is still thinking, an offer to another comes back **Answer First** and nothing changes. The server still holds the bag, because a sample or the stash could take it. The bag is saved too, in a container of its own (`OnOffer`), and after loading, when nobody in the room has handed one over, the first player who walks up and looks at that customer gets the choices.
@@ -457,7 +457,7 @@ The server cleans up straight away, so nothing is lost or duplicated:
 - **Handing a run to a crewmate** is a menu button in stage 3: export the run to a file, the crewmate imports it and hosts. Steam Cloud only syncs each player's own files, so it can't share a run on its own.
 - When a known member joins, they get their entry back. A new face gets a fresh entry.
 - The [save code](../Plugins/FeloniousSim/Saving.md) already sets the rules this needs: sections, as-it-happens journaling, and all-or-nothing actions. Stage 3 adds a crew section and one member section per player.
-- **Hired workers are something else.** From Update 2 the run also holds the people who work for the players, with rules for co-op of their own: see [the crew](crew.md#the-crew-in-co-op).
+- **Hired workers are something else.** From Update 2 the run also holds the people who work for the players, with rules for co-op of their own: see [the crew](design/crew.md#the-crew-in-co-op).
 
 ## Hosting on Linux and Steam
 
@@ -513,7 +513,7 @@ sudo ufw allow 7777/udp
   `480` is the test app ID every developer shares. The game's own app ID replaces it before anyone outside the project plays.
 - **Test Steam in Standalone or a packaged build**, not the editor's play windows. **The Steam client must be running**, on Linux too. While testing, Unreal writes `steam_appid.txt` next to the game; it must never be uploaded to Steam.
 - **One Steam account per machine.** Steam runs one client per computer, so testing two players through Steam needs a second machine: a second PC, a Steam Deck (the Linux build runs on it), or a friend.
-- **Host and guest must run the same build.** Unreal compares a network version when a player joins and refuses a mismatch, so both need the same commit and the same Unreal hotfix version. Raise **Project Version** (Project Settings, Description) for every build that goes to a friend, so an old build gets a clear refusal instead of strange bugs. `python3 Tools/versions.py` says [what it can be called](builds-and-releases.md#versions-and-saves). A Linux host and a Windows guest on the same build can play together.
+- **Host and guest must run the same build.** Unreal compares a network version when a player joins and refuses a mismatch, so both need the same commit and the same Unreal hotfix version. Raise **Project Version** (Project Settings, Description) for every build that goes to a friend, so an old build gets a clear refusal instead of strange bugs. `python3 Tools/versions.py` says [what it can be called](guides/builds-and-releases.md#versions-and-saves). A Linux host and a Windows guest on the same build can play together.
 - **Known trouble in recent versions, to check early in stage 3** (each one is from a 5.6 or 5.7 report; whether 5.9.0 has the fixes is unconfirmed):
   - Steam Sockets failed to open a listen socket on non-seamless travel from a menu to the game map (UE-239936, marked resolved on December 1, 2026). Use seamless travel from the menu, or host straight into the studio, and test the host flow in a packaged build in the first week of stage 3.
   - Some 5.6 and 5.7 users had to call `Listen` on the world themselves after creating the session.
@@ -521,7 +521,7 @@ sudo ufw allow 7777/udp
 
 ### Update 4: dedicated Linux servers
 
-- **A dedicated server needs Unreal built from source.** Epic's 5.9 page on dedicated servers says so, and the ready-made Linux engine in `$UE_ROOT` can't make one. The tech plan's line that the dedicated server is "already a Linux program" holds for running it, but building it needs a source build of Unreal 5.9 on CachyOS first. That step is on the [roadmap](roadmap.md#after-launch), and [Builds and releases](builds-and-releases.md#when-unreal-has-to-be-built-from-source) says what it costs.
+- **A dedicated server needs Unreal built from source.** Epic's 5.9 page on dedicated servers says so, and the ready-made Linux engine in `$UE_ROOT` can't make one. The tech plan's line that the dedicated server is "already a Linux program" holds for running it, but building it needs a source build of Unreal 5.9 on CachyOS first. That step is on the [roadmap](roadmap.md#after-launch), and [Builds and releases](guides/builds-and-releases.md#when-unreal-has-to-be-built-from-source) says what it costs.
 - Community servers then add relevancy (players only get what's near them), dormancy for objects that change once an hour, bots for load tests, and a trial of Iris behind a switch. Iris is still off by default in 5.9.
 
 ## Beginner mistakes in Unreal replication, and how to avoid them
@@ -559,7 +559,7 @@ Version one's week 1 ("the game rules run on the server even in solo") becomes t
 4. Two player starts in the studio, tagged `Host` and `Guest`, and the game mode picks by tag.
 5. A note in each Blueprint's description of whether it replicates.
 
-**Done when** (adds to the groundwork week's test in the [build order](one-room-demo.md)): in the two-player test both players spawn at their own start, the console command `net.IsPushModelEnabled` prints 1, and the log has no "No owning connection" warnings.
+**Done when** (adds to the groundwork week's test in the [build order](demo/one-room-demo.md)): in the two-player test both players spawn at their own start, the console command `net.IsPushModelEnabled` prints 1, and the log has no "No owning connection" warnings.
 
 ## Every feature's network check
 
@@ -572,7 +572,7 @@ Add these to the testing checklist for each feature, on top of the two-player te
 
 ## Changes the existing code needs
 
-Found while writing this plan. Each is filed as an issue for the code that owns it, rather than fixed here. Since then #20, #21, #22 and #25 have been fixed, each with tests where the code can run without Unreal; #23, #24 and #26 wait for the week in their last column (#24 is now part of week 1 in the [build order](one-room-demo.md#the-features)).
+Found while writing this plan. Each is filed as an issue for the code that owns it, rather than fixed here. Since then #20, #21, #22 and #25 have been fixed, each with tests where the code can run without Unreal; #23, #24 and #26 wait for the week in their last column (#24 is now part of week 1 in the [build order](demo/one-room-demo.md#the-features)).
 
 | Issue | Code | Problem | Fix | When |
 | --- | --- | --- | --- | --- |

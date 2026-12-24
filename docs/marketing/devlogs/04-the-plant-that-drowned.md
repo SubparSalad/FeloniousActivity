@@ -35,6 +35,6 @@ What stays with me is that the plant was right the whole time. The first five mi
 ## Before you publish
 
 - [ ] **[confirm]** "What stays with me" is how you see it.
-- [ ] The 0.2 g and 12 g still match [the measurements](../../first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest).
+- [ ] The 0.2 g and 12 g still match [the measurements](../../demo/first-ten-minutes.md#measured-what-first-timer-habits-do-to-the-first-harvest).
 - [ ] By build week 8 you can play the plant, so change "It isn't playable yet" in the footer to say what is.
 - [ ] Keep it about the game. If somebody asks for real growing advice in the replies, don't give any (content rule 1, and YouTube doesn't pay for it).

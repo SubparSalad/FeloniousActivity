@@ -192,7 +192,7 @@ namespace SessionSim
 	// A player looked at the plant for a moment. The game decides what counts as a look.
 	FLine PlantChecked(const std::string& Pot);
 	FLine ClosetOpened();
-	// Nudge is the row or line that played, such as the ones in docs/first-ten-minutes.md.
+	// Nudge is the row or line that played, such as the ones in docs/demo/first-ten-minutes.md.
 	FLine Nudged(const std::string& Nudge);
 
 	// The line for something the selling model says happened: a text, a knock, a sale, rent.

@@ -696,7 +696,7 @@ class NotTooStrict(Workshop):
 
 
 class StatsAndAchievements(Workshop):
-    """docs/achievements.md: what the game counts, and what it gives an achievement for."""
+    """docs/design/achievements.md: what the game counts, and what it gives an achievement for."""
 
     STATS = "Progression/DT_TrackedStats.csv"
     ACHIEVEMENTS = "Progression/DT_Achievements.csv"
@@ -713,9 +713,9 @@ class StatsAndAchievements(Workshop):
         path.write_text(path.read_text(encoding="utf-8") + out.getvalue(), encoding="utf-8")
 
     def test_the_design_page_lists_every_achievement_as_the_table_has_it(self):
-        page = (REPO / "docs/achievements.md").read_text(encoding="utf-8")
+        page = (REPO / "docs/design/achievements.md").read_text(encoding="utf-8")
         for name, row in check_data.read_table(REPO / "Data" / self.ACHIEVEMENTS).rows.items():
-            self.assertIn(f"| {row['DisplayName']} | {row['Description']} |", page, f"{name} in docs/achievements.md")
+            self.assertIn(f"| {row['DisplayName']} | {row['Description']} |", page, f"{name} in docs/design/achievements.md")
 
     def test_a_title_about_a_stat_nobody_keeps(self):
         self.set_cell("Progression/DT_Titles.csv", "FairWeight", "Stat", "FullBagsShare")

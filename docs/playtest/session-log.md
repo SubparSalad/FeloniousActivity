@@ -154,7 +154,7 @@ Version 3's regulars add `Visitor.Waiting`, `Sale.Tipped`, `Sale.Credit.Repaid`,
 | --- | --- | --- |
 | `Grow.Plant.Checked` | The player's look-at code on the server: within reach of the pot, looking at the plant for a full second. Once per look | 9 |
 | `Room.Closet.Opened` | The closet door | 9 |
-| `Teach.Nudge.Played` | Whatever plays the [nudges](../first-ten-minutes.md#nudges-for-a-player-who-stalls), with the step's name. The day summary writes one too when it shows a plant line, with the line's situation (`Summary_Thirsty`), before the player wakes. Money lines don't count | whichever week adds the nudge; 21 for the summary |
+| `Teach.Nudge.Played` | Whatever plays the [nudges](../demo/first-ten-minutes.md#nudges-for-a-player-who-stalls), with the step's name. The day summary writes one too when it shows a plant line, with the line's situation (`Summary_Thirsty`), before the player wakes. Money lines don't count | whichever week adds the nudge; 21 for the summary |
 
 A line the replay doesn't know is kept and ignored, so you can log anything else from the shared event list that you're curious about.
 

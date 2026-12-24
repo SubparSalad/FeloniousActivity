@@ -1,7 +1,7 @@
 // The selling and money model, in plain C++: regulars who text orders, the
 // knock at the door, your price and one round of haggling, the cash jar,
 // weekly rent and the day's money for the summary. Demo version one,
-// features 11 to 16 of docs/one-room-demo.md.
+// features 11 to 16 of docs/demo/one-room-demo.md.
 //
 // Like the plant model, this file and EconomyModel.cpp include no Unreal
 // headers, so the automated tests (Plugins/FeloniousSim/Tests) run weeks of

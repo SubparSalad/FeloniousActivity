@@ -1,7 +1,7 @@
 // The skills that improve by doing: practice, repeats, the self-taught cap, lessons,
 // rust, prison routines, what each level gives, how the growing, crafting and selling
 // models feed them, and what getting caught keeps. Demo version 4 and stage 3
-// (docs/progression.md). Run with: bash Tools/test-sim.sh
+// (docs/design/progression.md). Run with: bash Tools/test-sim.sh
 //
 // Most checks read their numbers from Data/Progression, so retuning a number only
 // fails a test when it breaks a rule of the design.

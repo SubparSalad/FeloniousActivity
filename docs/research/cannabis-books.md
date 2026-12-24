@@ -181,7 +181,7 @@ The developer asked on 23 December 2026 what regular, feminized, autoflower and 
 | --- | --- | --- | --- | --- | --- | --- |
 | **Autoflower:** Northern Lights Auto | $12 | 1 in 100 | By age, under any light | 75 | The first cross with another strain always needs the timer. A quarter of the one after flowers by age again | Day 1 |
 | **Feminized:** Maui Wowie | $20 | 1 in 100 | When the nights turn long, so by your timer | 70 | You need pollen from another plant | The second packet, day 3 |
-| **Bag seed** | Free | Half | By your timer | 30 | Anything | After week two, [step B7](../mobile-game.md#the-slices) |
+| **Bag seed** | Free | Half | By your timer | 30 | Anything | After week two, [step B7](../browser/mobile-game.md#the-slices) |
 | **Regular:** Afghan Kush | $8 | Half | By your timer | 85 | This is what it's for: a male of a strain you know | Step B7 |
 | **F1:** Northern Lights x Maui Wowie | $20 | 1 in 100 | By your timer | 100 | They grow, but no two alike | Step B7b, once you've bred a cross of your own |
 | **Triploid:** the same F1 | $36 | 1 in 100 | By your timer | 100 | There are hardly any | Step B7b |

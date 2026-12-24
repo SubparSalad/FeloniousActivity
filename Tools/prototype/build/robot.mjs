@@ -65,7 +65,7 @@ const WEEKS = [
   // taller here: nothing turns the lamp's timer yet, so they never flower.
   { style: 'Careful', seed: 9, days: 14, reopen: [4, 6], packet: true },
   { style: 'Careful', seed: 10, days: 14, reopen: [6, 9], packet: true, dial: true },
-  // The browser game's pace, the Phone row of DT_GameRules (docs/mobile-game.md, step 6). A Casual
+  // The browser game's pace, the Phone row of DT_GameRules (docs/browser/mobile-game.md, step 6). A Casual
   // week leaves a knock, so somebody waits that row's time at the door. Each time it is opened again
   // the game's own row is loaded first, as on a fresh page, and the save has to bring its own back.
   { style: 'Casual', seed: 8, days: 9, reopen: [2, 5], pace: 'Phone' },

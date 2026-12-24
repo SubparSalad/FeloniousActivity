@@ -117,7 +117,7 @@ ENDING_LINES = ("GoalMoveUp", "Summary_SavingsOnTrack", "Summary_SavingsShort", 
 EARLY_TABLES = ("Story/DT_Characters.csv", "UI/DT_ScreenText.csv", "UI/DT_Settings.csv", "UI/DT_SettingOptions.csv",
                 "Audio/DT_Soundscape.csv", "Progression/DT_TrackedStats.csv", "Progression/DT_Achievements.csv")
 TRACKED_STATS = "Progression/DT_TrackedStats.csv"
-# The numbers on the end card (docs/achievements.md), each a row EndCard_<stat> of DT_ScreenText.
+# The numbers on the end card (docs/design/achievements.md), each a row EndCard_<stat> of DT_ScreenText.
 END_CARD = "EndCard_"
 END_CARD_STATS = ("DaysInBusiness", "PlantsHarvested", "BagsSold", "CustomersServed",
                   "MoneyEarned", "RentsPaidOnTime", "HighestHeat", "BestGrade")
@@ -599,7 +599,7 @@ def check_endings(speakers, by_scene, barks) -> None:
     screens, stats = check_data.tables_read[SCREEN_TEXT].rows, check_data.tables_read[TRACKED_STATS].rows
     for stat in END_CARD_STATS:
         if END_CARD + stat not in screens:
-            problem(f"Data/{SCREEN_TEXT}", f"has no row {END_CARD}{stat}. The end card shows it (docs/achievements.md)")
+            problem(f"Data/{SCREEN_TEXT}", f"has no row {END_CARD}{stat}. The end card shows it (docs/design/achievements.md)")
     for name, row in screens.items():
         stat = name.removeprefix(END_CARD)
         if stat != name and "{" in row["Text"]:
@@ -819,7 +819,7 @@ def script_md(characters, scenes, barks, tokens) -> str:
       "Don't edit this file: change the tables and run the build again.*")
     w("")
     w("Every line of dialogue in the one-room demo. **v1** to **v6** say which version of the "
-      "[demo plan](../one-room-demo.md) first needs a scene or line. Words in braces, like {Rent}, "
+      "[demo plan](../demo/one-room-demo.md) first needs a scene or line. Words in braces, like {Rent}, "
       "are filled in by the game; the list is at the end.")
     w("")
     counts = Counter(row["Version"] for row in scenes)

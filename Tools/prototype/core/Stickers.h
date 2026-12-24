@@ -1,8 +1,8 @@
-// The sticker book (docs/mobile-game.md, step 4): the version-one achievements as jobs, and the
+// The sticker book (docs/browser/mobile-game.md, step 4): the version-one achievements as jobs, and the
 // names you made up, each with its best batch.
 //
 // The list of jobs is DT_Achievements and DT_TrackedStats; this file only counts the numbers they
-// name. A sticker is stuck in at the end of a day, as docs/achievements.md says, so a tick never
+// name. A sticker is stuck in at the end of a day, as docs/design/achievements.md says, so a tick never
 // gives away a bag's true weight.
 //
 // The book lasts from run to run: the stickers, the names and, for the jobs counted over all runs,

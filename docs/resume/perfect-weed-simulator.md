@@ -4,7 +4,7 @@
 
 **Decisions:** all of M1 to M8, about 12 build weeks, built after version one's fun check. Version one stays the early private build. Specials not picked yet.
 
-**Done:** `docs/proposals/perfect-weed-simulator.md` marked decided; the grower's cut section in `docs/one-room-demo.md`; one line in `CLAUDE.md`; index row, status part, change note.
+**Done:** `docs/proposals/perfect-weed-simulator.md` marked decided; the grower's cut section in `docs/demo/one-room-demo.md`; one line in `CLAUDE.md`; index row, status part, change note.
 
 **Open questions:** which specials, if any (not asked; the developer can pick any time).
 

@@ -38,5 +38,5 @@ Right now none of it is playable. What exists is a measured floor plan, the dial
 ## Before you publish
 
 - [ ] **[confirm]** "My first game" and "the hard one to cut" are true for you.
-- [ ] The rent, the $60 and the 17 features still match [the build order](../../one-room-demo.md) and [the game data](../../../Data/README.md).
+- [ ] The rent, the $60 and the 17 features still match [the build order](../../demo/one-room-demo.md) and [the game data](../../../Data/README.md).
 - [ ] The fun check is still three testers ([fun check](../../playtest/fun-check.md)).

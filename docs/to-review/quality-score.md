@@ -1,6 +1,6 @@
 # To review: the command that scores the browser game
 
-The command and what it measures are on [the quality page](../mobile-quality.md#how-the-score-was-taken). These are the choices
+The command and what it measures are on [the quality page](../browser/mobile-quality.md#how-the-score-was-taken). These are the choices
 made on the way. Work carries on with the picks, so nothing waits on this.
 
 | Choice | Picked | Why | The other way |

@@ -1,6 +1,6 @@
 # To review: growing bigger, the ladder
 
-Picked without you while putting every design for the one-room demo in [one order](../growing-bigger.md). Nothing is built, so changing any of these is cheap, and each is one line or one number.
+Picked without you while putting every design for the one-room demo in [one order](../demo/growing-bigger.md). Nothing is built, so changing any of these is cheap, and each is one line or one number.
 
 **You already picked, on cards:** gear is on sale at any time if you can pay, regulars order bigger bags once a grow outgrows them, with Val staying at 28 grams for $4, and moving up costs its $4,000, paid out of the jar (24 December 2026). The other ways for the last one were a weekly bill that grows with the room, or leaving the jar to fill.
 

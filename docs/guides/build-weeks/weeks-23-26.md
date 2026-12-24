@@ -10,7 +10,7 @@ Apart from the settings screen, nothing new gets built in these weeks. That's th
 
 ## Week 23: Tuning
 
-**Goal:** play at normal speed and change only data-table numbers. Three targets from the [demo plan](../../one-room-demo.md): **the first sale on day 1, from the stash jar**, **the first sale from your own harvest within 45 minutes of play**, and **a first rent that is tight but payable**.
+**Goal:** play at normal speed and change only data-table numbers. Three targets from the [demo plan](../../demo/one-room-demo.md): **the first sale on day 1, from the stash jar**, **the first sale from your own harvest within 45 minutes of play**, and **a first rent that is tight but payable**.
 
 **Before you start:** weeks 1 to 22 are merged. In `BP_GameState`, set the Economy component's **Seed** back to `0`, so every run is a different week. Check `RealMinutesPerGameDay` is `15`. Branch `balance/tuning-week`.
 
@@ -51,23 +51,23 @@ Every one of these is a number in a CSV in `Data/`. Change one at a time, check,
 
 ### Settings, before the testers come
 
-Testers will want to change the look speed and the volume, and some will need bigger text or captions for sounds. The [settings screen](../../ui/README.md#11-settings) is built now, on its own branch, `mcp/settings`, so it doesn't mix with the balance commits. The whole list, with what each one does in Unreal, is in [Settings and accessibility](../../settings-and-accessibility.md#every-setting).
+Testers will want to change the look speed and the volume, and some will need bigger text or captions for sounds. The [settings screen](../../ui/README.md#11-settings) is built now, on its own branch, `mcp/settings`, so it doesn't mix with the balance commits. The whole list, with what each one does in Unreal, is in [Settings and accessibility](../../demo/settings-and-accessibility.md#every-setting).
 
 The settings are rows in a table, so you build one row widget, not 21 rows.
 
 1. Ask Claude:
 
-   > Build the version one settings screen from docs/settings-and-accessibility.md and docs/ui/README.md screen 11. The row structs for DT_Settings and DT_SettingOptions are in the plugin's UI/SettingsRows.h. WBP_Settings has four tabs and adds one WBP_SettingRow for each row of DT_Settings with that Tab whose Version is no higher than DemoVersion in DT_GameRules; WBP_SettingRow shows a slider, a choice or a button depending on Kind. Every change applies at once through one Apply Setting function with a case for each row, and prints a red warning for a row it doesn't know. Values are saved where the Store column says: in SG_Settings from weeks 20 and 21, or in Get Game User Settings, never in the run's save. A window or resolution change undoes itself after 10 seconds unless I keep it. TextSize changes every WBP_Text at once, and the five volumes move their Sound Classes from week 22. For upscaling leave Unreal's own TSR on, as the doc explains; nothing NVIDIA-only. Make the parts work and leave the layout to me.
+   > Build the version one settings screen from docs/demo/settings-and-accessibility.md and docs/ui/README.md screen 11. The row structs for DT_Settings and DT_SettingOptions are in the plugin's UI/SettingsRows.h. WBP_Settings has four tabs and adds one WBP_SettingRow for each row of DT_Settings with that Tab whose Version is no higher than DemoVersion in DT_GameRules; WBP_SettingRow shows a slider, a choice or a button depending on Kind. Every change applies at once through one Apply Setting function with a case for each row, and prints a red warning for a row it doesn't know. Values are saved where the Store column says: in SG_Settings from weeks 20 and 21, or in Get Game User Settings, never in the run's save. A window or resolution change undoes itself after 10 seconds unless I keep it. TextSize changes every WBP_Text at once, and the five volumes move their Sound Classes from week 22. For upscaling leave Unreal's own TSR on, as the doc explains; nothing NVIDIA-only. Make the parts work and leave the layout to me.
 
 2. Import `DT_Settings` (row type `SettingRow`) and `DT_SettingOptions` (`SettingOptionRow`) from `Data/UI/`.
 3. Lay out `WBP_Settings` and `WBP_SettingRow` from the picture, [piece by piece](../demo-screens/settings.md), and show **Settings** on the pause menu and the title screen: it's already on both, so click it and set **Visibility** to **Visible**.
-4. **Test it** with [the settings doc's list](../../settings-and-accessibility.md#how-to-test-it). The ones not to skip:
+4. **Test it** with [the settings doc's list](../../demo/settings-and-accessibility.md#how-to-test-it). The ones not to skip:
    - Each setting changes something you can see or hear, and survives a restart and a **New run**.
    - Pick another resolution and touch nothing: it goes back after 10 seconds.
    - **Text size: Largest**, then open every screen. Nothing is cut off and nothing overlaps.
    - **Press on and off**: water the plant, seal a bag and go to sleep without holding a button.
    - Two players: changing a setting in one window leaves the other alone.
-5. Now that every menu exists, run [the ten-minute translation check](../../translation.md#week-14-a-ten-minute-check-that-everything-has-a-key) again, and once [play the game stretched](../../translation.md#week-23-play-it-stretched), in made-up text as long as another language gets.
+5. Now that every menu exists, run [the ten-minute translation check](../../translation/README.md#week-14-a-ten-minute-check-that-everything-has-a-key) again, and once [play the game stretched](../../translation/README.md#week-23-play-it-stretched), in made-up text as long as another language gets.
 
 **If it doesn't work:**
 
@@ -75,7 +75,7 @@ The settings are rows in a table, so you build one row widget, not 21 rows.
 | --- | --- |
 | A red warning naming a setting | `Apply Setting` has no case for that row. Give Claude the name |
 | The music, or room and street, slider does nothing | No sound uses that group yet: they come with [week 22's optional Part 6](weeks-19-22.md#week-22-satisfying-sounds). Until then, set that row's `Version` to 2 in `Data/UI/DT_Settings.csv` and reimport, and the slider goes away |
-| Brightness does nothing | Expected: it's the one setting nobody has been able to confirm in 5.9. The doc has [a second way to try](../../settings-and-accessibility.md#what-hasnt-been-tested) |
+| Brightness does nothing | Expected: it's the one setting nobody has been able to confirm in 5.9. The doc has [a second way to try](../../demo/settings-and-accessibility.md#what-hasnt-been-tested) |
 | Fullscreen flickers or goes black | Delete the `WindowMode_Fullscreen` row from `Data/UI/DT_SettingOptions.csv` and reimport. Borderless is enough |
 | One piece of text ignores Text size | It's a plain Text block. Swap it for `WBP_Text` |
 
@@ -149,7 +149,7 @@ Every plan needs slack, and this one has two weeks of it. Use them in this order
 4. **The first build's notes.** Version one is the game's first playable build. If the build the testers played is the one you're keeping, it's 0.1.0. If you fixed something since, make [a new build](../making-a-build.md#part-4-a-build-for-somebody-else): `python3 Tools/versions.py` says what it can be called. The same page has the changelog, the [patch notes](../../patch-notes/README.md) and [the tag on GitHub](../making-a-build.md#mark-it-on-github).
 5. **Decide what comes next.** The [roadmap](../../roadmap.md) says the later demo versions are decided at the fun check: fold each into the roadmap stage it matches (the recommendation, so stage 2 stays on time), or build them straight after version one. Ask Claude:
 
-   > Version one passed the fun check. Here are the testers' notes: (paste). Read docs/roadmap.md and docs/one-room-demo.md and lay out both options for the later versions, with what each does to the dates. Recommend one.
+   > Version one passed the fun check. Here are the testers' notes: (paste). Read docs/roadmap.md and docs/demo/one-room-demo.md and lay out both options for the later versions, with what each does to the dates. Recommend one.
 
 **Done when:**
 

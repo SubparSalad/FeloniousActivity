@@ -1,8 +1,8 @@
 # After the arrest
 
-What you do once you're caught: booking, the night in the cell, bail, the week out on bail, court, county jail and, later, prison. This is a design with data tables and a checking tool, and from stage 2's rules the code is written and tested ([how it works](../Plugins/FeloniousSim/README.md#how-it-goes-after-an-arrest-in-short)). It is switched off until stage 2, has nothing in Unreal yet, and changes nothing in version one. It builds on the [law side design](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) (L numbers), [the case file](../Plugins/FeloniousSim/README.md) that stage 2 already has code for, [long-term progression](progression.md) and your ideas (# numbers). "List 312" means number 312 in the 500-idea list; those are still waiting for your pick, so the ones used here are suggestions until you say otherwise.
+What you do once you're caught: booking, the night in the cell, bail, the week out on bail, court, county jail and, later, prison. This is a design with data tables and a checking tool, and from stage 2's rules the code is written and tested ([how it works](../../Plugins/FeloniousSim/README.md#how-it-goes-after-an-arrest-in-short)). It is switched off until stage 2, has nothing in Unreal yet, and changes nothing in version one. It builds on the [law side design](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) (L numbers), [the case file](../../Plugins/FeloniousSim/README.md) that stage 2 already has code for, [long-term progression](progression.md) and your ideas (# numbers). "List 312" means number 312 in the 500-idea list; those are still waiting for your pick, so the ones used here are suggestions until you say otherwise.
 
-What everybody says along the way is [the arrest and court story](story/caught-story.md). What the file, the bail, the ways out and court look like is [drawn screen by screen](ui/README.md#stage-2-after-the-arrest). How to build the smallest version in Unreal is in [build weeks 48 to 52](guides/build-weeks/weeks-48-52.md).
+What everybody says along the way is [the arrest and court story](../story/caught-story.md). What the file, the bail, the ways out and court look like is [drawn screen by screen](../ui/README.md#stage-2-after-the-arrest). How to build the smallest version in Unreal is in [build weeks 48 to 52](../guides/build-weeks/weeks-48-52.md).
 
 **This is a game, not legal advice.** The county, the court and its rules are invented. They borrow the shape of the real US system and bend it wherever that plays better.
 
@@ -23,7 +23,7 @@ Each promise has a way to check it. The ones marked *checked* fail the repositor
 | **Money buys fewer rules, not a better result.** | Paying in full, a bond and supervised release all lead to the same courtroom. |
 | **Nothing is secret.** Every step in bail, the odds and the sentence is on screen as it's added. | The only roll that decides a sentence is the verdict, and you see the odds before you choose it. |
 | **A first arrest never ends in prison,** unless the charge is as serious as trafficking. | *Checked* (`FirstArrestMaxRung`). |
-| **You never lose who you are.** Skills, the secure stash, your home and your phone stay yours. | *Checked* for skills and the stash ([DT_CaughtCarryover](../Data/Progression/DT_CaughtCarryover.csv)). |
+| **You never lose who you are.** Skills, the secure stash, your home and your phone stay yours. | *Checked* for skills and the stash ([DT_CaughtCarryover](../../Data/Progression/DT_CaughtCarryover.csv)). |
 | **There's no one right answer.** Taking the early deal, waiting and fighting are each the best move in some usual case. | *Checked* on four typical cases. |
 
 ## The shape of it
@@ -42,7 +42,7 @@ Each promise has a way to check it. The ones marked *checked* fail the repositor
 
 ## 1. Cuffs to street
 
-Stage 2. Fourteen short scenes on one small set, Corvale County Jail: a booking hall, a holding cell and an interview room. Whoever arrests you, sheriff or city, you're booked here. The order and minutes are in [DT_CustodyScenes](../Data/Custody/DT_CustodyScenes.csv).
+Stage 2. Fourteen short scenes on one small set, Corvale County Jail: a booking hall, a holding cell and an interview room. Whoever arrests you, sheriff or city, you're booked here. The order and minutes are in [DT_CustodyScenes](../../Data/Custody/DT_CustodyScenes.csv).
 
 **The arrest and the ride (1 minute).** Deputy Coombs reads the card in a voice that has read it before. You come quietly or say one thing, and whatever you say is written down. No fight and no chase in stage 2. Then a small window in a van, your own street going by, and a song you like on the radio.
 
@@ -52,7 +52,7 @@ Stage 2. Fourteen short scenes on one small set, Corvale County Jail: a booking 
 
 **The photo (30 seconds).** Stand on the painted feet, face front, and hold a face for a count of three. Blank, tired, smiling, sorry. **That picture is this run's picture from now on:** on the load menu, on the court papers, and on page six of the Corvale paper, which Lenny cuts out (list 311).
 
-**The questions (75 seconds).** A detective with a folder and all day. Three questions. Four answers each time: *I want a lawyer*, answer, dodge, or lie. The lawyer answer is first in the list, always there, for everyone, and it costs nothing. The others are tempting for a reason: a dodge can show you what they already know, because the next question gives it away. A lie is written down and checked during the week ([lies are inventory](mechanics/10-lies-are-inventory.md)). Keeping quiet counts toward the Stand Up title.
+**The questions (75 seconds).** A detective with a folder and all day. Three questions. Four answers each time: *I want a lawyer*, answer, dodge, or lie. The lawyer answer is first in the list, always there, for everyone, and it costs nothing. The others are tempting for a reason: a dodge can show you what they already know, because the next question gives it away. A lie is written down and checked during the week ([lies are inventory](../mechanics/10-lies-are-inventory.md)). Keeping quiet counts toward the Stand Up title.
 
 **One phone call (75 seconds).** Your phone is in the tray, with everyone's number in it. **You dial by hand, from memory** (list 312, one of the list's own top picks). Two numbers are painted on the wall, the public defender and Night Heron Bail Bonds. For anyone else you have to know the number yourself: you, the player. A wrong digit gets a stranger who has a minute.
 
@@ -67,7 +67,7 @@ Stage 2. Fourteen short scenes on one small set, Corvale County Jail: a booking 
 | Lenny | Stays on the line until the time runs out. It doesn't fix anything. |
 | Plumber (from stage 3) | "wrong number" |
 
-Writing one number on your hand in the days before is allowed, and it's the kind of thing players will tell each other. Settings has **Remember numbers for me**, for anyone who needs it or just wants it. The numbers and lines are in [DT_PhoneCalls](../Data/Custody/DT_PhoneCalls.csv).
+Writing one number on your hand in the days before is allowed, and it's the kind of thing players will tell each other. Settings has **Remember numbers for me**, for anyone who needs it or just wants it. The numbers and lines are in [DT_PhoneCalls](../../Data/Custody/DT_PhoneCalls.csv).
 
 **The cell, in three beats (2½ minutes).** *Evening:* someone else is already here. Talk, listen or lie down. Some cellmates give good advice; one is fishing for a story to trade, and listening first is how you tell (list 313). Your tally marks from earlier arrests are still on the wall. *The small hours:* on your back, moments from your last weeks come back one at a time, a knock, the lamp in the window, a smell on the stairs, a buyer who never haggled. **You get one guess at what gave you away.** *Morning:* breakfast through a slot, and somebody who'd like your orange.
 
@@ -78,7 +78,7 @@ Writing one number on your hand in the days before is allowed, and it's the kind
 
 **The hearing (75 seconds).** By video link from the same interview room, so stage 2 needs no courtroom. The judge is slightly out of sync. Bail is added up in front of you, line by line: the charges, half again for each earlier arrest, double if you've ever missed court, and a tenth off for each tie to the town, up to three (rent paid on time, a job, someone who'd speak for you).
 
-**The ways out (45 seconds).** Side by side, with today's price, the later price and the rules each one brings ([DT_ReleaseRoutes](../Data/Custody/DT_ReleaseRoutes.csv), and today's deal from [DT_Deals](../Data/Custody/DT_Deals.csv)). For a first raid, with bail at $15,000 before any ties:
+**The ways out (45 seconds).** Side by side, with today's price, the later price and the rules each one brings ([DT_ReleaseRoutes](../../Data/Custody/DT_ReleaseRoutes.csv), and today's deal from [DT_Deals](../../Data/Custody/DT_Deals.csv)). For a first raid, with bail at $15,000 before any ties:
 
 | Way out | Now | Before court | Back afterwards | What it's like |
 | --- | --- | --- | --- | --- |
@@ -104,7 +104,7 @@ Each day holds two, one in the morning and one in the afternoon, and one on the 
 
 **Each takes two in-game hours,** there and back (`AppointmentHours`), four real minutes on Real pace. The plants grow, and texts wait on your phone until six, when the first knock can come. If the bondsman calls while you're out, the phone rings in your pocket, so going out never costs you a call. Two hours is the most that works: with three, a class you leave for just before eight would end after the ten o'clock curfew, and two appointments would eat more than half of the day before customers come.
 
-What a slot buys ([DT_DefenseWork](../Data/Custody/DT_DefenseWork.csv), [DT_WeakSpots](../Data/Custody/DT_WeakSpots.csv)):
+What a slot buys ([DT_DefenseWork](../../Data/Custody/DT_DefenseWork.csv), [DT_WeakSpots](../../Data/Custody/DT_WeakSpots.csv)):
 
 - **Work a weak spot** in the file, below.
 - **Look better to the judge:** ask someone to speak for you, take a class, help paint the stairwell (some of the graffiti is about you), buy one decent jacket, write what you'll say.
@@ -142,7 +142,7 @@ A sheet with your name on it, visible all week, with a point for each good mark 
 
 ### The rules
 
-One list of rules covers bail, probation, house arrest and parole, so each is built once ([DT_Conditions](../Data/Custody/DT_Conditions.csv)).
+One list of rules covers bail, probation, house arrest and parole, so each is built once ([DT_Conditions](../../Data/Custody/DT_Conditions.csv)).
 
 | Rule | Paid in full | Bond | Supervised | In play |
 | --- | --- | --- | --- | --- |
@@ -156,7 +156,7 @@ Broken rules only count when someone notices. One strike is a warning, two is a 
 
 ### The calendar
 
-A few things always happen, so the week has a shape ([DT_CustodyEvents](../Data/Custody/DT_CustodyEvents.csv)). Between them come smaller ones picked at random.
+A few things always happen, so the week has a shape ([DT_CustodyEvents](../../Data/Custody/DT_CustodyEvents.csv)). Between them come smaller ones picked at random.
 
 | Day | What happens |
 | --- | --- |
@@ -189,7 +189,7 @@ Stage 2 plays court on the interview room set with the flag moved. The courthous
 3. **Make them prove it.** The odds are on screen, worked out from what's left of the case: 35% to lose at probable cause, 90% at beyond a reasonable doubt. Win and you walk. Lose and it's one rung worse.
 4. **The ladder.** The sentence is a marker on a ladder, and every step is named as it moves. Your last word comes from the lines you wrote in the week.
 
-**The ladder** ([DT_SentenceLadder](../Data/Custody/DT_SentenceLadder.csv)). The most serious charge sets the rung you start on (possession 1, a grow 3, selling 5, trafficking 7). [Every step](../Data/Custody/DT_SentenceFactors.csv) from there is one rung: up for a second charge, each earlier conviction (three at most), being arrested while on bail, a bad week, and losing at trial. Down for the judge's view and for a deal.
+**The ladder** ([DT_SentenceLadder](../../Data/Custody/DT_SentenceLadder.csv)). The most serious charge sets the rung you start on (possession 1, a grow 3, selling 5, trafficking 7). [Every step](../../Data/Custody/DT_SentenceFactors.csv) from there is one rung: up for a second charge, each earlier conviction (three at most), being arrested while on bail, a bad week, and losing at trial. Down for the judge's view and for a deal.
 
 | Rung | Sentence | From | In-game days | Real minutes inside |
 | --- | --- | --- | --- | --- |
@@ -206,7 +206,7 @@ Until Update 3 the ladder stops at rung 6, and anything higher becomes a month i
 
 **The bill.** Every case ends with $300 in court costs, for the prints, the photo and the bus, even one that's dropped. It's paid like a fine, in five weekly parts. Miss a part and it's a phone call and 10% more. A week later somebody comes and takes it, from the bank first and the jar last, and never the last $260, so it doesn't cost you the rent. Whatever was left to pay on a bond is collected the same way. None of it is ever a new arrest.
 
-**Your own lawyer** ($3,300, the route in [DT_Unlocks](../Data/Progression/DT_Unlocks.csv)) argues four weak spots instead of two and takes 12 points off the chance of losing. The public defender is good at the job. What she hasn't got is time.
+**Your own lawyer** ($3,300, the route in [DT_Unlocks](../../Data/Progression/DT_Unlocks.csv)) argues four weak spots instead of two and takes 12 points off the chance of losing. The public defender is good at the job. What she hasn't got is time.
 
 **Stage 3 adds** the walk home from the bus, the courthouse, house arrest, weak spots for the money evidence, and a hearing to win back what was seized. **Update 3 adds** the trial you play, five to ten minutes: pick from the jury pool, question two witnesses, choose when to object, and watch the odds move with each good question (list 576, 577). It also adds the hardest offer, giving someone up, which works on any case and follows you everywhere.
 
@@ -214,7 +214,7 @@ Until Update 3 the ladder stops at rung 6, and anything higher becomes a month i
 
 ## 4. County jail
 
-Stage 2, and short on purpose. Your stay is three to ten minutes: a handful of moments with the days sliding past between them, not days you sit through. At each stop you pick one thing ([DT_InsideRoutines](../Data/Custody/DT_InsideRoutines.csv)):
+Stage 2, and short on purpose. Your stay is three to ten minutes: a handful of moments with the days sliding past between them, not days you sit through. At each stop you pick one thing ([DT_InsideRoutines](../../Data/Custody/DT_InsideRoutines.csv)):
 
 - **Push the cart.** One tray through each slot, no spilling. People tell things to whoever brings the coffee.
 - **The phone line.** Four recorded minutes to steer things at home.
@@ -250,7 +250,7 @@ By way out, for somebody with five regulars who keeps their money:
 The first two look worst because those players had $30,000 in the bank, and a stay in county takes a tenth of it for lawyers. **Who loses the room.** Nobody who sells and keeps their money lost it because of an arrest, and neither did anybody with five regulars. One regular is enough: in 480 arrests of a player with a single regular and $300 or nothing saved, every one kept the room for twelve weeks. Two kinds of player do lose it:
 
 - **Somebody who sells nothing.** Two shifts are $20 short of the rent every week. With $300 or more, and careful with it, they last the twelve weeks if they're never caught. After supervised release 1 in 6 lose the room, and after waiting inside more than half do. With nothing saved they lose it in the first week, unless an arrest gets in first.
-- **Somebody with $30,000 in the bank,** two or three regulars, who spends down to $189 every night. That's too rich for day work, and these players never used the cash machine, which came later. Taking out the rent there saves them: in the [long game](balance/long-game.md), 7 in 80 steady players and 33 in 80 hustlers lost the room after an arrest without it, and 0 and 2 with it.
+- **Somebody with $30,000 in the bank,** two or three regulars, who spends down to $189 every night. That's too rich for day work, and these players never used the cash machine, which came later. Taking out the rent there saves them: in the [long game](../balance/long-game.md), 7 in 80 steady players and 33 in 80 hustlers lost the room after an arrest without it, and 0 and 2 with it.
 
 The court only collects from somebody who holds more than $260. A player who sells little or nothing and never holds that much can be up to $300 ahead in hand after one arrest, with the court still owed. It doesn't build up: caught every three weeks for half a year, somebody who sells nothing always ends behind, and somebody with one regular was $15 ahead in hand at best.
 
@@ -316,28 +316,28 @@ A storefront office on Calder Street, an officer with ninety cases, and a form w
 - Everyone in custody is an adult (content rule 5).
 - Contraband and code talk stay at the level of a news story (content rule 10). How a phone got in happens off screen.
 - Guards, officers, defenders and judges are people. One's kind, one's tired, one's bored. So is everybody in the cells.
-- The [content toggles](roadmap.md) (#226) planned for stage 4 can shorten custody to the file, the hearing and the ways out.
+- The [content toggles](../roadmap.md) (#226) planned for stage 4 can shorten custody to the file, the hearing and the ways out.
 
 ## 8. The tables
 
-Fourteen tables in `Data/Custody/`, each row marked with the stage or update that first uses it. Column meanings are in [row-structs.md](../Data/row-structs.md#custodycustodyrowsh).
+Fourteen tables in `Data/Custody/`, each row marked with the stage or update that first uses it. Column meanings are in [row-structs.md](../../Data/row-structs.md#custodycustodyrowsh).
 
 | Table | What it holds |
 | --- | --- |
-| [DT_CustodyRules](../Data/Custody/DT_CustodyRules.csv) | The main numbers: days on bail, appointments, day-work pay, how bail adds up, the odds in court, strikes, prison time. One row for each row of `DT_CaseRules`, same name. |
-| [DT_CustodyScenes](../Data/Custody/DT_CustodyScenes.csv) | Every scene in order, its set, its minutes the first time and later, and what you do, choose and change. |
-| [DT_PhoneCalls](../Data/Custody/DT_PhoneCalls.csv) | Who your one call can reach, their number and what they do. |
-| [DT_ReleaseRoutes](../Data/Custody/DT_ReleaseRoutes.csv) | The ways out and what each costs. |
-| [DT_Conditions](../Data/Custody/DT_Conditions.csv) | The rules, and which of bail, probation, house arrest and parole use each. |
-| [DT_WeakSpots](../Data/Custody/DT_WeakSpots.csv) | One row for every kind of evidence in the case file: the work, the cost, and how much of it is left afterwards. |
-| [DT_DefenseWork](../Data/Custody/DT_DefenseWork.csv) | Other uses of an appointment, and what the judge notices without being told. |
-| [DT_Lawyers](../Data/Custody/DT_Lawyers.csv) | What each lawyer has time for. |
-| [DT_Deals](../Data/Custody/DT_Deals.csv) | The offers, when they come and when they end. |
-| [DT_SentenceLadder](../Data/Custody/DT_SentenceLadder.csv) | The rungs. |
-| [DT_SentenceFactors](../Data/Custody/DT_SentenceFactors.csv) | Where a charge starts, and every step up or down. |
-| [DT_CustodyEvents](../Data/Custody/DT_CustodyEvents.csv) | What happens in the week, in county, in prison and on parole. |
-| [DT_InsideRoutines](../Data/Custody/DT_InsideRoutines.csv) | What to do with a block of time inside. |
-| [DT_InsideTrade](../Data/Custody/DT_InsideTrade.csv) | What soup buys. |
+| [DT_CustodyRules](../../Data/Custody/DT_CustodyRules.csv) | The main numbers: days on bail, appointments, day-work pay, how bail adds up, the odds in court, strikes, prison time. One row for each row of `DT_CaseRules`, same name. |
+| [DT_CustodyScenes](../../Data/Custody/DT_CustodyScenes.csv) | Every scene in order, its set, its minutes the first time and later, and what you do, choose and change. |
+| [DT_PhoneCalls](../../Data/Custody/DT_PhoneCalls.csv) | Who your one call can reach, their number and what they do. |
+| [DT_ReleaseRoutes](../../Data/Custody/DT_ReleaseRoutes.csv) | The ways out and what each costs. |
+| [DT_Conditions](../../Data/Custody/DT_Conditions.csv) | The rules, and which of bail, probation, house arrest and parole use each. |
+| [DT_WeakSpots](../../Data/Custody/DT_WeakSpots.csv) | One row for every kind of evidence in the case file: the work, the cost, and how much of it is left afterwards. |
+| [DT_DefenseWork](../../Data/Custody/DT_DefenseWork.csv) | Other uses of an appointment, and what the judge notices without being told. |
+| [DT_Lawyers](../../Data/Custody/DT_Lawyers.csv) | What each lawyer has time for. |
+| [DT_Deals](../../Data/Custody/DT_Deals.csv) | The offers, when they come and when they end. |
+| [DT_SentenceLadder](../../Data/Custody/DT_SentenceLadder.csv) | The rungs. |
+| [DT_SentenceFactors](../../Data/Custody/DT_SentenceFactors.csv) | Where a charge starts, and every step up or down. |
+| [DT_CustodyEvents](../../Data/Custody/DT_CustodyEvents.csv) | What happens in the week, in county, in prison and on parole. |
+| [DT_InsideRoutines](../../Data/Custody/DT_InsideRoutines.csv) | What to do with a block of time inside. |
+| [DT_InsideTrade](../../Data/Custody/DT_InsideTrade.csv) | What soup buys. |
 
 `python3 Tools/caught.py` plays the numbers and prints what they give; change one, run it again, and see how the weeks end. `--check` tests the promises above, and the repository check runs it on every push.
 
@@ -437,5 +437,5 @@ None of these block anything, and each is a row or a cell to change.
 - **You can sell while on bail.** It's risky rather than forbidden, because a week without the core game would be a punishment.
 - **Rent after a stay is one week,** however long the stay was.
 - **The $300 in court costs, the late fee and the limits on day work** keep an arrest from paying. Without them, a broke player who was arrested earned more from day work than from selling. They were added here: `CourtCostsUSD`, `FineLateFeePercent` and `BrokeBelowUSD` in `DT_CustodyRules`, and `MaxTimes` for `OddJob`.
-- **Day work for every broke player,** from stage 2 on, is `DayWorkPerWeek`. It's two shifts a week, so the rent stays a real threat: $140 against $160. One steady customer covers the rest, and somebody who sells nothing can lose the room. Three would cover the rent without selling. The [long-game report](balance/long-game.md#what-id-change-next) asked for the same thing, because the rent and the first debt fall due before the first crop.
+- **Day work for every broke player,** from stage 2 on, is `DayWorkPerWeek`. It's two shifts a week, so the rent stays a real threat: $140 against $160. One steady customer covers the rest, and somebody who sells nothing can lose the room. Three would cover the rent without selling. The [long-game report](../balance/long-game.md#what-id-change-next) asked for the same thing, because the rent and the first debt fall due before the first crop.
 - **Regulars come back,** one a week with half their trust. `RegularBackDays` 0 makes them leave for good.

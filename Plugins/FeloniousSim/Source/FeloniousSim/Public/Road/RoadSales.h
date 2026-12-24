@@ -1,4 +1,4 @@
-// Joins the road to the selling model: "bring it" orders (docs/vehicles.md, "The
+// Joins the road to the selling model: "bring it" orders (docs/design/vehicles.md, "The
 // run"). The selling model holds the order, the road holds the delivery, and these
 // calls change both or neither. Keep both clocks in step (AdvanceTo each to the same
 // minute); they then give up on the same minute. With the road switched off, every

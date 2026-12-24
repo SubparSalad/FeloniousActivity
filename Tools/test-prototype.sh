@@ -10,7 +10,7 @@
 #      Some days the player comes back after a real day away ('back'), so a text that
 #      comes before its time and a regular's hello are compared as well. An eighth
 #      week is played at the phone's pace, by the Phone row of DT_GameRules
-#      (docs/mobile-game.md, "The phone's pace"). It is closed and opened again twice, with
+#      (docs/browser/mobile-game.md, "The phone's pace"). It is closed and opened again twice, with
 #      the PC demo's row loaded in between, so its save has to bring its own row back.
 #   2. Each sitting's session log is played again from its text alone, by the row of
 #      DT_GameRules that its first line names. The replay may not differ anywhere, and has

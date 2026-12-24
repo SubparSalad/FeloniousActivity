@@ -66,11 +66,11 @@ Every idea in this list is *(our guess)*: a lesson we drew from those findings. 
 | L4 | **An angry customer has a way back.** | Schedule I's guide knows no way to win back a hostile customer. | Version 3, with [the diary](../mechanics/07-regulars-keep-a-diary.md) |
 | L5 | **Trust is the reason a regular returns,** earned by fair weight, time and price. Schedule I also tracks how hooked a customer is. Check that half against the content rules and the [ratings page](age-ratings-and-stores.md) before picking it. | Schedule I's loyalty guide. | Version 3 |
 | L6 | **A supplier's credit limit that reopens when you pay.** A second deadline next to rent. | Drug Dealer Simulator 1. Schedule I fronts the first seeds. | Version 4 |
-| L7 | **One readable balance between the front and the shady side,** and a daily cap on what each front can clean. | I Know a Guy's meter. Schedule I's deposit cap. | [Fronts](../fronts.md) |
+| L7 | **One readable balance between the front and the shady side,** and a daily cap on what each front can clean. | I Know a Guy's meter. Schedule I's deposit cap. | [Fronts](../design/fronts.md) |
 | L8 | **Keep the best hand skills worth doing yourself** once there is crew. | Schedule I's late game. | Crew, with [hours in the day](../mechanics/08-hours-in-the-day.md) |
 | L9 | **Co-op by role:** one grows, one sells, one watches. | I Know a Guy: one player out front, one out back. | Co-op |
-| L10 | **A table of who thinks what of you:** an act toward one group shifts how others see you. | Endless Sky's politics (learn only, GPL). | [Rivals](../rivals.md) and police |
-| L11 | **Court as play, with several outcomes.** | Daggerfall Unity's court screen (learn only). | [After the arrest](../after-the-arrest.md), which already plans this |
+| L10 | **A table of who thinks what of you:** an act toward one group shifts how others see you. | Endless Sky's politics (learn only, GPL). | [Rivals](../design/rivals.md) and police |
+| L11 | **Court as play, with several outcomes.** | Daggerfall Unity's court screen (learn only). | [After the arrest](../design/after-the-arrest.md), which already plans this |
 | L12 | **Decide early whether demo saves carry into the paid game, and say so.** | Schedule I's free demo came out three months before the game. Its saves reportedly did not carry over. | Version 6 |
 | L13 | **Free plugins for later:** SUQS for orders and jobs, SUDS or Flow Graph for conversations, Advanced Sessions for Steam invites. All MIT. | [Open source, part A](#a-plugins-and-samples-we-could-put-in-our-unreal-game). | Versions 3 to 6 |
 

@@ -2,7 +2,7 @@
 
 These walkthroughs pick up where [your first month](../first-month/README.md) ends, and say click by click how to turn the simulation code into a game you can play: switch the plugin on, import the data tables and gray-box models, put each system on an actor, and wire it up in Blueprints.
 
-- **Weeks 1 to 26** are [version one of the one-room demo](../../one-room-demo.md), from groundwork to the fun check. That's stage 1.
+- **Weeks 1 to 26** are [version one of the one-room demo](../../demo/one-room-demo.md), from groundwork to the fun check. That's stage 1.
 - **Weeks 27 to 52** are [stage 2](../../roadmap.md#stage-2-heat-and-ai-cops): somebody's watching, the street outside, the case police build, and what happens after an arrest. Start them only when the fun check has passed.
 
 > **Written ahead, not yet tried in the editor.** Every step here was written without Unreal to test it in. The C++ code underneath (the plant, selling, saving, trimming and bagging, heat, the hallway, the case file and what follows an arrest, in `Plugins/FeloniousSim`) passes its automated tests, but none of it has been built in Unreal yet, and the Unreal-side pieces each week asks Claude for don't exist yet. Menu names were checked against Epic's documentation for Unreal 5.8 and 5.9 where it says ([sources](#sources)). Expect the odd button to sit somewhere slightly different, and expect Claude to fix first-build errors. When a step doesn't match what you see, tell Claude what you do see, and fix the guide in the same pull request, so the next reader gets it right.
@@ -48,7 +48,7 @@ If the first month took longer, that's fine. These weeks wait for it.
 
 The fun check comes first. If selling the first harvest isn't fun yet, police don't fix it. The [checklist is at the top of week 27](weeks-27-29.md#before-week-27).
 
-**The dates.** These weeks fold demo version 2 into stage 2, as the [demo plan](../../one-room-demo.md#later-versions) recommends. Weeks 27 to 38 are demo version 2's 12 weeks. Weeks 39 to 52 are the 14 that are left until month 15. The street is about four and a half weeks in the [town's build plan](../../world/README.md) and the arrest is four in [its smallest version](../../after-the-arrest.md#10-what-to-build-and-when), so there's no slack in them. If you're a month late by week 43, look at [what stage 2 can leave out](#if-stage-2-runs-late).
+**The dates.** These weeks fold demo version 2 into stage 2, as the [demo plan](../../demo/one-room-demo.md#later-versions) recommends. Weeks 27 to 38 are demo version 2's 12 weeks. Weeks 39 to 52 are the 14 that are left until month 15. The street is about four and a half weeks in the [town's build plan](../../world/README.md) and the arrest is four in [its smallest version](../../design/after-the-arrest.md#10-what-to-build-and-when), so there's no slack in them. If you're a month late by week 43, look at [what stage 2 can leave out](#if-stage-2-runs-late).
 
 ### If stage 2 runs late
 
@@ -67,12 +67,12 @@ Every week has the same parts:
 3. **Your steps in the editor.** Placing, importing, dressing gray boxes and wiring Blueprints. These are yours, the same as in the first month: the editor sticks by doing it.
 4. **What you should see** when it works.
 5. **If it doesn't work.** The usual causes, most likely first.
-6. **Done when.** The test from the [demo plan](../../one-room-demo.md), as a checklist, with the two-player test and the network check below wherever anything is networked.
+6. **Done when.** The test from the [demo plan](../../demo/one-room-demo.md), as a checklist, with the two-player test and the network check below wherever anything is networked.
 7. **Commits**, in the project's format.
 
 Two plans sit behind every week, and the weeks follow them: the [screen design](../../ui/README.md) for every widget, key and caption, and the [multiplayer plan](../../multiplayer.md) for what the server keeps and what each player gets. For the screens, [Demo screens](../demo-screens/README.md) lists every piece to place, with each click spelled out. When a week and those plans disagree, the plans win: tell Claude, and fix the week in the same pull request.
 
-Two more pages add detail the weeks don't spell out in full. The [studio layout](../../level/studio-layout.md) has the measured place of every prop, and the [first ten minutes](../../first-ten-minutes.md#what-this-adds-to-the-build-order) lists what each feature needs so a new player can teach themselves the game, such as the soil that goes in before the seed, the drip when the pot is full, and the knock that repeats. Read your feature's row there before you start its week.
+Two more pages add detail the weeks don't spell out in full. The [studio layout](../../level/studio-layout.md) has the measured place of every prop, and the [first ten minutes](../../demo/first-ten-minutes.md#what-this-adds-to-the-build-order) lists what each feature needs so a new player can teach themselves the game, such as the soil that goes in before the seed, the drip when the pot is full, and the knock that repeats. Read your feature's row there before you start its week.
 
 **When a Blueprint takes the place of a model.** In the first month you placed plain models in the room by hand: the door, the pot, the lamp, the scale and so on. The build weeks replace them one by one with Blueprints that do something. Each time you put a Blueprint in the room, use the place in the studio layout, and delete the hand-placed model of the same thing. Two of one thing in the same spot flicker, and the leftover one does nothing when you press E.
 

@@ -65,7 +65,7 @@ python3 Tools/make-store-art.py --png
 
 It draws the vector files in `docs/marketing/store-art/`, the pictures on this page, and a PNG of everything at Steam's sizes in `Saved/StoreArt/`, which stays on your PC. It needs `python-fonttools` and `chromium`, both from `pacman`, and takes about 20 seconds.
 
-**The colors** are the [style guide's](../visual-style.md), plus a stronger red and blue for police lights. Those two are only for store art.
+**The colors** are the [style guide's](../look/visual-style.md), plus a stronger red and blue for police lights. Those two are only for store art.
 
 **The fonts** are all free to use for a logo that's sold, with no credit needed ([the license's own answers](https://openfontlicense.org/ofl-faq/), 1.1). They're in `SourceArt/Marketing/Fonts/` with their licenses, the three for the other ideas in `not-chosen` there, and none of them ships in the game:
 

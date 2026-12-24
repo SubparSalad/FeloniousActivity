@@ -161,7 +161,7 @@ A web search shows what's similar. It can't prove a name is free, so before the 
 | Hillcrest Care Home | **Pellbank Care Home** | The care home on the Hill | Several real care homes are called Hillcrest | `DT_Places`, `DT_Signs` |
 | Far and Away Travel | **Wish You Were Travel** | The travel agent | A real travel company has almost the same name | `DT_Places`, `DT_Brands`, `DT_Signs`, `DT_RadioLines` |
 | Packrat | **Keepmost** | The brand on your bags and rubber bands | A real moving company has almost the same name | `DT_Equipment`, `DT_Brands` |
-| The Cannery | **The Second Sardine** | The Twofers' bar | Real bars in several cities have the name | `DT_Places`, `DT_Brands`, `DT_Signs`, `DT_RivalCrews`, `DT_ProductRivals`, [rivals](../rivals.md) |
+| The Cannery | **The Second Sardine** | The Twofers' bar | Real bars in several cities have the name | `DT_Places`, `DT_Brands`, `DT_Signs`, `DT_RivalCrews`, `DT_ProductRivals`, [rivals](../design/rivals.md) |
 | The Cannery | **Sardine Flats** | The block the bar is on | It had the bar's old name | `DT_Blocks`, `DT_ProductBuyers`, [the world plan](README.md) |
 | The Marquee | **The Long Matinee** | The casino in the old theater | Real nightclubs have the name | `DT_Places`, `DT_Brands`, `DT_Signs`, [the build plan](build-plan.csv) |
 

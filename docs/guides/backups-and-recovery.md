@@ -81,7 +81,7 @@ About ten minutes, mostly waiting. Pick a fixed day, such as Sunday evening.
 
 **Which to keep:** the newest four, plus one from each month. Delete the rest in Dolphin when space runs low.
 
-**After every build you give to somebody,** copy its whole folder, such as `Dev/Builds/0.1.0`, onto the drive too. You only need to do it once per build. Without its `Symbols` folder, [a crash in that build can't be read](../builds-and-releases.md#crash-reports).
+**After every build you give to somebody,** copy its whole folder, such as `Dev/Builds/0.1.0`, onto the drive too. You only need to do it once per build. Without its `Symbols` folder, [a crash in that build can't be read](builds-and-releases.md#crash-reports).
 
 ## Your game's save
 

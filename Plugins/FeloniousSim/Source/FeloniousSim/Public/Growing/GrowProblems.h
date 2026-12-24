@@ -21,7 +21,7 @@
 //   model does the rest: whatever is most wrong sets the pace, below a line it stresses
 //   the plant, and below another it injures it.
 // - Every problem changes the plant's shape, never only its color, so a player who can't
-//   tell the colors apart still sees it (docs/settings-and-accessibility.md).
+//   tell the colors apart still sees it (docs/demo/settings-and-accessibility.md).
 // - The server keeps the real numbers. A client is told what can be seen, and only once it
 //   can be seen.
 //

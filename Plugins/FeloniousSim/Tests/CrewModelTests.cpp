@@ -1,5 +1,5 @@
 // Automated tests for the crew. They read the real data tables in Data/Crew, so
-// they also check that the tuned numbers play the way docs/crew.md wants: every
+// they also check that the tuned numbers play the way docs/design/crew.md wants: every
 // hire pays for itself and adds a person who knows, people who are paid and
 // looked after stay and keep quiet, people who aren't don't, and one crew member
 // talking is never enough for police on its own.

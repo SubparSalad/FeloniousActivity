@@ -1,5 +1,5 @@
 // The row type of DT_Onboarding: the nudges for a player who stalls in the first ten
-// minutes (docs/first-ten-minutes.md, "Nudges for a player who stalls").
+// minutes (docs/demo/first-ten-minutes.md, "Nudges for a player who stalls").
 //
 // The CSV source is Data/Core/DT_Onboarding.csv at the top of the repository. Import it
 // in the Content Browser (Import, pick the CSV, choose Onboarding Row) into

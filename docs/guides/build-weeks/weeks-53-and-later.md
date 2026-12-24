@@ -176,7 +176,7 @@ Branch `mcp/county`. Leave this one for last. The rules for it (the routines, th
 
 ### Part 1: Ask Claude
 
-> Build week E of docs/guides/build-weeks/weeks-53-and-later.md, following section 4 of docs/after-the-arrest.md. First the rules in plain C++ with tests, no graphics: how many stops a stay has from its RealMinutes, one routine at each from DT_InsideRoutines, one event between them, soups as a small number that ends when you leave, and the two-for-one debt. Then the scenes. Lie low always skips and never costs anything. Nothing from section 7 ever happens here.
+> Build week E of docs/guides/build-weeks/weeks-53-and-later.md, following section 4 of docs/design/after-the-arrest.md. First the rules in plain C++ with tests, no graphics: how many stops a stay has from its RealMinutes, one routine at each from DT_InsideRoutines, one event between them, soups as a small number that ends when you leave, and the two-for-one debt. Then the scenes. Lie low always skips and never costs anything. Nothing from section 7 ever happens here.
 
 ### Part 2: Your parts
 

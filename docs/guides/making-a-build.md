@@ -1,6 +1,6 @@
 # Making a build
 
-A *build* is the game as a folder of its own, which runs without Unreal. This guide makes one, checks it, and gives it to somebody. The why behind it is in [Builds and releases](../builds-and-releases.md).
+A *build* is the game as a folder of its own, which runs without Unreal. This guide makes one, checks it, and gives it to somebody. The why behind it is in [Builds and releases](builds-and-releases.md).
 
 **Before you start:** the project opens in the editor, and pressing **Play** works. If the project doesn't compile yet, start with [Your first build](first-build.md).
 
@@ -92,7 +92,7 @@ A test build and a build for somebody else save in different places. This is wor
 2. Open **Dolphin**: press the Windows key, type `dolphin`, press Enter.
 3. Click **Home** on the left, then open `Dev`, `Builds`, your `test-…` folder, `Linux`, `FeloniousActivity`.
 4. There should be a `Saved` folder now. Inside are `Logs`, `Config` and, once saving is switched on in build week 20, `SaveGames`.
-5. Now press **Ctrl+H**. Hidden folders appear, the ones whose names start with a dot. Go to **Home**, `.config`, `Epic`. If there's a `FeloniousActivity` folder there with today's date, tell Claude: then the table in [Builds and releases](../builds-and-releases.md#two-kinds-of-build) is wrong and has to be fixed before the fun check.
+5. Now press **Ctrl+H**. Hidden folders appear, the ones whose names start with a dot. Go to **Home**, `.config`, `Epic`. If there's a `FeloniousActivity` folder there with today's date, tell Claude: then the table in [Builds and releases](builds-and-releases.md#two-kinds-of-build) is wrong and has to be fixed before the fun check.
 6. Press **Ctrl+H** again to hide them.
 
 Delete old `test-…` folders in `Dev/Builds` whenever you like: each is a few gigabytes. Their saves go with them.
@@ -219,10 +219,10 @@ Put what they send in `~/Dev/Playtests/`, never in the repository, and ask Claud
 | *Unreal couldn't package the game* | The last line says where the log is, and what to paste to Claude |
 | A black screen, but it doesn't crash | **Game Default Map** isn't set. Part 1 |
 | Something is missing that's there in the editor | Nothing in the maps points at it, so Unreal left it out. Ask Claude to add its folder to **Additional Asset Directories to Cook** in Project Settings → Packaging |
-| It closes at once | Start it from a terminal and read the last lines. With `store_deref` in them, it's the [AMD trouble from 5.8](../builds-and-releases.md#known-trouble-in-recent-unreal-versions): ask Claude to put `r.PSOPrecaching=0` under `[ConsoleVariables]` in the project's Linux engine settings, and package again |
+| It closes at once | Start it from a terminal and read the last lines. With `store_deref` in them, it's the [AMD trouble from 5.8](builds-and-releases.md#known-trouble-in-recent-unreal-versions): ask Claude to put `r.PSOPrecaching=0` under `[ConsoleVariables]` in the project's Linux engine settings, and package again |
 | Double-clicking the `.sh` opens a text editor | Right-click it and choose **Run in Konsole** |
 | Red debug text in a Shipping build | Project Settings → **Cooker**, untick **Compile Blueprints in development mode**, and package again |
 
 ---
 
-[Builds and releases](../builds-and-releases.md) · [Measuring speed →](measuring-speed.md)
+[Builds and releases](builds-and-releases.md) · [Measuring speed →](measuring-speed.md)

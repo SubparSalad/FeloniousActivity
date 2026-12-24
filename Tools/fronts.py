@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays twelve weeks of owning the laundromat, and shows what each way of running it is worth.
 
-It reads the tables in Data/Fronts (docs/fronts.md explains them). Customers come by the hour, find a
+It reads the tables in Data/Fronts (docs/design/fronts.md explains them). Customers come by the hour, find a
 machine that works or leave, and tell people about it. Every week's books go through the game's own
 money code, by way of the small program in Tools/fronts.cpp, so the money can't drift from the game.
 It works out:
@@ -20,7 +20,7 @@ Run it from anywhere:   python3 Tools/fronts.py
 Check the design rules: python3 Tools/fronts.py --check
   (listed in check() below. Tools/check-repo.sh runs this, so GitHub does too.)
 Update the page:        python3 Tools/fronts.py --write
-  (rewrites the tables between the fronts: markers in docs/fronts.md. --check fails if they're old.)
+  (rewrites the tables between the fronts: markers in docs/design/fronts.md. --check fails if they're old.)
 Only the Python standard library is used, and the dice are seeded, so the same tables
 always give the same numbers.
 """
@@ -39,7 +39,7 @@ from statistics import mean
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "Data"
-PAGE = ROOT / "docs" / "fronts.md"
+PAGE = ROOT / "docs" / "design" / "fronts.md"
 SIM = ROOT / "Plugins" / "FeloniousSim"
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 WEEKS = 12
@@ -459,7 +459,7 @@ class Results:
 
 
 def page_tables(results):
-    """The tables in docs/fronts.md: name -> (title, header, rows)."""
+    """The tables in docs/design/fronts.md: name -> (title, header, rows)."""
     tables, shown = results.tables, {}
     shown["room"] = ("What a week can hide, with 24 machines working", ["How full", "Real sales", "It can hide", "Soap for that", "Clean money, nothing hidden", "Clean money, everything hidden"],
                      [[percent(busy), usd(row["real"]), usd(row["hides"]), f"{row['hides'] / tables.takings_per_box:.0f} boxes", usd(row["plain"]), usd(row["clean"])]
@@ -519,7 +519,7 @@ def reference_tables(tables):
 
 
 def check(results):
-    """The design rules of docs/fronts.md, tested on the tables and on the twelve weeks."""
+    """The design rules of docs/design/fronts.md, tested on the tables and on the twelve weeks."""
     tables, found = results.tables, []
     rules, visits, clean = tables.rules, tables.visit_rules, results.clean
     never, sundays, every, feel, honest, upgraded, greedy = (name for name in OWNERS if name != MAIN)
@@ -601,7 +601,7 @@ def written(page, name, text):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if a design rule is broken or the page's tables are old")
-    parser.add_argument("--write", action="store_true", help="update the tables in docs/fronts.md")
+    parser.add_argument("--write", action="store_true", help="update the tables in docs/design/fronts.md")
     args = parser.parse_args()
     if not (os.environ.get("CXX") or any(shutil.which(c) for c in ("c++", "g++", "clang++"))):
         print("  - Fronts: no C++ compiler here, so the laundromat's twelve weeks weren't played. On CachyOS: sudo pacman -S --needed base-devel")
@@ -621,14 +621,14 @@ def main():
         result = written(new, name, table(header, body, True))
         if result is None:
             if args.check or args.write:
-                broken.append(f"docs/fronts.md has no place for the '{name}' table. It goes between <!-- fronts:{name} --> and <!-- /fronts:{name} -->.")
+                broken.append(f"docs/design/fronts.md has no place for the '{name}' table. It goes between <!-- fronts:{name} --> and <!-- /fronts:{name} -->.")
         else:
             new = result
     if args.write and new != page:
         PAGE.write_text(new, encoding="utf-8")
-        print("  docs/fronts.md: tables updated.")
+        print("  docs/design/fronts.md: tables updated.")
     elif args.check and new != page:
-        broken.append("the tables in docs/fronts.md are out of date. Run: python3 Tools/fronts.py --write")
+        broken.append("the tables in docs/design/fronts.md are out of date. Run: python3 Tools/fronts.py --write")
 
     if not args.check and not args.write:
         for title, header, body in shown.values():
@@ -638,7 +638,7 @@ def main():
     for line in broken:
         print(f"  \u2717 Fronts: {line}")
     if args.check and not broken:
-        print(f"  \u2713 Fronts: {len(OWNERS)} owners, {WEEKS} weeks and {RUNS} tries each through the game's own money code, and every design rule in docs/fronts.md holds.")
+        print(f"  \u2713 Fronts: {len(OWNERS)} owners, {WEEKS} weeks and {RUNS} tries each through the game's own money code, and every design rule in docs/design/fronts.md holds.")
     return 1 if broken and (args.check or args.write) else 0
 
 

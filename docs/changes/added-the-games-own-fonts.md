@@ -1,5 +1,5 @@
 The browser game brings its own letters, where it used whatever font the phone had. The three fonts of
-[the style guide](../visual-style.md#fonts) are in the page: Inter for the game's own voice, JetBrains Mono for
+[the style guide](../look/visual-style.md#fonts) are in the page: Inter for the game's own voice, JetBrains Mono for
 the landlord's texts and the machines, and Caveat Brush for Ash's hand, which now writes the name on a bag and
 the label off a jar. `Tools/prototype/build/make-fonts.py` cuts each down to the letters the game uses, its
 license sits beside it in `web/fonts/`, and About names all three. Only the two files the title needs come with

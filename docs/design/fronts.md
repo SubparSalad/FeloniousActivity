@@ -1,8 +1,8 @@
 # Running a front business
 
-What it's like to own the laundromat: who comes in, what your hands do, how you write a page nobody questions, what an investigator sees when he does his laundry in your shop, and why it never turns into a second job. Then the fronts that come after it. Numbers like #29 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y), and M numbers are [mechanics](mechanics/README.md).
+What it's like to own the laundromat: who comes in, what your hands do, how you write a page nobody questions, what an investigator sees when he does his laundry in your shop, and why it never turns into a second job. Then the fronts that come after it. Numbers like #29 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y), and M numbers are [mechanics](../mechanics/README.md).
 
-**Status: the rules are written and tested, and switched off until stage 3,** when the laundromat opens ([how they work](../Plugins/FeloniousSim/README.md#how-running-a-front-works-in-short)). Nothing you could see or press is built: no room, no page on a screen. The numbers live in the tables in [`Data/Fronts/`](../Data/Fronts/README.md), and `Tools/fronts.py` plays twelve weeks of owning the place through the game's own money code to check them.
+**Status: the rules are written and tested, and switched off until stage 3,** when the laundromat opens ([how they work](../../Plugins/FeloniousSim/README.md#how-running-a-front-works-in-short)). Nothing you could see or press is built: no room, no page on a screen. The numbers live in the tables in [`Data/Fronts/`](../../Data/Fronts/README.md), and `Tools/fronts.py` plays twelve weeks of owning the place through the game's own money code to check them.
 
 ## The short version
 
@@ -222,7 +222,7 @@ And this is that owner beside seven others:
 - **No chore is worth doing twice in a day,** and none is yours forever. Each has a hands-on version, somebody who'll do it instead, and a point where you stop.
 - **A broken machine is a small puzzle, never a timer.** It won't drain, it eats quarters, the drum won't turn, the door won't lock, or it leaks. Look, find out which, fix it. Or pay the repairman $80 to $140 and wait.
 - **What's inside is the reason to fix the next one.** Twelve finds, and none repeats until they've all turned up: teeth, a harmonica, a letter whose ink ran, somebody's wedding ring. Some have an owner, and giving it back is worth more than keeping it.
-- **Folding does nothing for the business.** It calms you down ([M9](mechanics/09-nerve.md)) and somebody talks to you. It's also the move the investigator's visit ends on, so the scariest scene in the shop uses the coziest thing in it.
+- **Folding does nothing for the business.** It calms you down ([M9](../mechanics/09-nerve.md)) and somebody talks to you. It's also the move the investigator's visit ends on, so the scariest scene in the shop uses the coziest thing in it.
 
 ## The investigator's visit
 
@@ -298,9 +298,9 @@ He leaves a card on the counter, *In order* or *Noted*, and everybody waits unti
 | 3 times what the week could hide | 10.4 | 8.3 | 6.2 | 4.1 | 12.4 | 14.5 |
 <!-- /fronts:visit -->
 
-Those are points in [the case file](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short). A case opens at 10, police can stop you at 20, and an arrest needs 50. Pages can never add more than 30 between them, so **the front alone can't get you arrested. It decides what you're charged with:** at 30, any arrest brings money laundering with it.
+Those are points in [the case file](../../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short). A case opens at 10, police can stop you at 20, and an arrest needs 50. Pages can never add more than 30 between them, so **the front alone can't get you arrested. It decides what you're charged with:** at 30, any arrest brings money laundering with it.
 
-**A story you tell him is one you now own** ([M10](mechanics/10-lies-are-inventory.md)). He remembers it next time.
+**A story you tell him is one you now own** ([M10](../mechanics/10-lies-are-inventory.md)). He remembers it next time.
 
 **Off duty.** Once he's written *In order* twice and the shop is three quarters full, he turns up on a Saturday. *It's Saturday. I'm nobody on a Saturday. Is that one free?* The best thing that can happen to a laundromat in this town is that the investigator does his laundry there.
 
@@ -327,13 +327,13 @@ With three visits a week she's paid in about 17 weeks, sooner if you put in extr
 
 You can have only one of these on terms. A second one on terms is refused. Buying at the whole price is unchanged.
 
-**When it comes.** In [the long game's playthrough](balance/long-game.md) a player with $1,200 a month to explain has the $500 after about 46 to 58 real hours, where the economy design hoped for 40 to 55. That also needs the quicker start it plays with: the Plumber's ounce at $120 and a first car at $600. If either of those changes, the down payment needs another look.
+**When it comes.** In [the long game's playthrough](../balance/long-game.md) a player with $1,200 a month to explain has the $500 after about 46 to 58 real hours, where the economy design hoped for 40 to 55. That also needs the quicker start it plays with: the Plumber's ounce at $120 and a first car at $600. If either of those changes, the down payment needs another look.
 
 You get your first clean pay in the second week, there's a number that goes down every Sunday, and the day it reaches zero, she gives you the keys she's been carrying.
 
 ## Upgrades
 
-Each one says what it saves, what it costs besides money and how it fails, by the rule in [M8](mechanics/08-hours-in-the-day.md). The sign and the shelf don't save time. They bring people in.
+Each one says what it saves, what it costs besides money and how it fails, by the rule in [M8](../mechanics/08-hours-in-the-day.md). The sign and the shelf don't save time. They bring people in.
 
 <!-- fronts:upgrades -->
 | Upgrade | Price | Customers | What it saves | What else it costs | How it fails | Release |
@@ -391,7 +391,7 @@ So staying open until midnight is worth it for a shop that's already full, and o
 
 ## The fronts after it
 
-Seven more are on [the map](world/README.md#the-fronts) for Update 2. They run on the same rules and the same books, but none of them is a laundromat with a different sign. What makes each one its own is this:
+Seven more are on [the map](../world/README.md#the-fronts) for Update 2. They run on the same rules and the same books, but none of them is a laundromat with a different sign. What makes each one its own is this:
 
 > **Every front has its own soap.** To write in a customer who never came, you have to use up what they would have used, and it leaves something behind that a visitor can see.
 
@@ -421,7 +421,7 @@ The empty shop on Calder Street. The best place in town to hide money, because n
 The cheapest one, and nearly honest: people can count buns. What it's good for is standing somewhere.
 
 - **Where you park decides the week.** Office doors, the docks, outside the bar at midnight. Each block has its own hungry hours.
-- **It sees things.** A truck on a corner is the most ordinary thing in the world, and you're in it. What it notices goes to [the grapevine](mechanics/03-the-grapevine.md) and the crew.
+- **It sees things.** A truck on a corner is the most ordinary thing in the world, and you're in it. What it notices goes to [the grapevine](../mechanics/03-the-grapevine.md) and the crew.
 - **What goes wrong:** a parking ticket, an empty propane tank, and another truck in your spot, whose owner has been there for twenty years.
 
 ### Car wash: money that needs the sun
@@ -488,7 +488,7 @@ The money model does the books, the tax and what's believable. The front model, 
 
 ## The smallest version
 
-One feature at a time, each with a test. The rules under all six are written, so what's left is the room, the screens and the words, and the sizes below should come down a little. Sizes are guesses in build weeks for one person, on top of the week [the town design](world/README.md#every-item) gives the room itself.
+One feature at a time, each with a test. The rules under all six are written, so what's left is the room, the screens and the words, and the sizes below should come down a little. Sizes are guesses in build weeks for one person, on top of the week [the town design](../world/README.md#every-item) gives the room itself.
 
 | # | Build | Done when | Weeks |
 | --- | --- | --- | --- |
@@ -507,7 +507,7 @@ The table holds a first set of lines, one fold for each regular. Everything in t
 
 ## Data tables
 
-All in [`Data/Fronts/`](../Data/Fronts/README.md), where every column is explained.
+All in [`Data/Fronts/`](../../Data/Fronts/README.md), where every column is explained.
 
 | Table | What it holds |
 | --- | --- |

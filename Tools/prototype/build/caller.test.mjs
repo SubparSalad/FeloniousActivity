@@ -104,7 +104,7 @@ const tests = {
       const { pace, breath, blink, every } = PEOPLE[who];
       for (const [how, bag] of HOWS) check(length(goodbye(who, how, bag)) * pace < 5000, `${who} takes ${length(goodbye(who, how, bag)) * pace} ms to leave (${how})`);
       check(length(turnToYou()) * pace < 1200, `${who} faces you within about a second`);
-      // docs/mobile-quality.md, M2: anybody on screen breathes, blinks or shifts at least every 5 seconds.
+      // docs/browser/mobile-quality.md, M2: anybody on screen breathes, blinks or shifts at least every 5 seconds.
       check(breath / 2 < 5 && blink[1] < 7 && every[1] < 7, `${who} stands still for too long`);
       check(blink[0] < blink[1] && every[0] < every[1], `${who}: the least comes before the most`);
     }

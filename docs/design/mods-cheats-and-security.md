@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | **Fits** | Nothing in the one-room demo. The sandbox run is version 6 work, mods come after the Early Access launch, and anti-cheat is a question for Update 4. [The order](#recommended-order) |
-| **What exists** | This page. Under it: the rule that [the server decides](multiplayer.md#the-one-rule), numbers in tables, saves that find table rows by name and refuse what they can't read, and [the debug room's](guides/debug-room.md) commands |
+| **What exists** | This page. Under it: the rule that [the server decides](../multiplayer.md#the-one-rule), numbers in tables, saves that find table rows by name and refuse what they can't read, and [the debug room's](../guides/debug-room.md) commands |
 | **What doesn't** | Any code for mods or a sandbox run. No guest request has been written yet, so nothing checks one |
 
 Checked on 23 December 2026 against Epic's license, Valve's Workshop pages and the plugin's code. What couldn't be confirmed is [listed](#what-couldnt-be-confirmed), and nothing here is legal advice.
@@ -20,17 +20,17 @@ Checked on 23 December 2026 against Epic's license, Valve's Workshop pages and t
 
 | Decision | Where | What it means here |
 | --- | --- | --- |
-| The server decides, guests ask | [Multiplayer plan](multiplayer.md#the-one-rule) | A guest's changed game can only ask. The host's checks are the whole defence |
-| The simulation's inner numbers stay on the server | [Where each kind of state lives](multiplayer.md#where-each-kind-of-state-lives) | A guest can't read heat, true weights or budgets out of memory, as long as they are never sent |
-| A run lives on the host's PC, and what's earned in a friend's run stays in it | [Saves belong to a crew](multiplayer.md#saves-belong-to-a-crew) | Cheating in one run can't leak into another. Nothing needs guarding between runs |
+| The server decides, guests ask | [Multiplayer plan](../multiplayer.md#the-one-rule) | A guest's changed game can only ask. The host's checks are the whole defence |
+| The simulation's inner numbers stay on the server | [Where each kind of state lives](../multiplayer.md#where-each-kind-of-state-lives) | A guest can't read heat, true weights or budgets out of memory, as long as they are never sent |
+| A run lives on the host's PC, and what's earned in a friend's run stays in it | [Saves belong to a crew](../multiplayer.md#saves-belong-to-a-crew) | Cheating in one run can't leak into another. Nothing needs guarding between runs |
 | A run can be handed to a crewmate as a file (stage 3) | Same section | Saves will travel between PCs, so a save is a file from somebody else |
-| Every tunable number lives in a table | [Game data](../Data/README.md) | A mod that changes numbers needs no code |
-| Saves keep state, never numbers, and find rows by name | [Saving](../Plugins/FeloniousSim/Saving.md#rules-for-every-section) | A changed price reaches old saves, and a row that is gone can be noticed by name |
-| A save that can't be read is never overwritten | [Saving](../Plugins/FeloniousSim/Saving.md#how-a-save-works-in-plain-words) | The rule for a run whose mods are missing is already written |
-| Difficulty is a rule of the run, one `DT_GameRules` row picked on **New run** (version 6) | [Settings](settings-and-accessibility.md#difficulty-and-pacing-rules-of-the-run-not-settings) | Sandbox is the same kind of choice, on the same screen |
-| Debug commands run on the server only and aren't in a Shipping build | [The debug room](guides/debug-room.md) | Testers and players can't reach them today |
-| The player license doesn't mention mods, on purpose (L5) | [Legal](legal/README.md#decisions-for-you) | Still open. This page is what that decision needs |
-| Community servers in Update 4, player cops in Update 5 | [Roadmap](roadmap.md#after-launch) | The first time strangers, and then players on opposite sides, share a game |
+| Every tunable number lives in a table | [Game data](../../Data/README.md) | A mod that changes numbers needs no code |
+| Saves keep state, never numbers, and find rows by name | [Saving](../../Plugins/FeloniousSim/Saving.md#rules-for-every-section) | A changed price reaches old saves, and a row that is gone can be noticed by name |
+| A save that can't be read is never overwritten | [Saving](../../Plugins/FeloniousSim/Saving.md#how-a-save-works-in-plain-words) | The rule for a run whose mods are missing is already written |
+| Difficulty is a rule of the run, one `DT_GameRules` row picked on **New run** (version 6) | [Settings](../demo/settings-and-accessibility.md#difficulty-and-pacing-rules-of-the-run-not-settings) | Sandbox is the same kind of choice, on the same screen |
+| Debug commands run on the server only and aren't in a Shipping build | [The debug room](../guides/debug-room.md) | Testers and players can't reach them today |
+| The player license doesn't mention mods, on purpose (L5) | [Legal](../legal/README.md#decisions-for-you) | Still open. This page is what that decision needs |
+| Community servers in Update 4, player cops in Update 5 | [Roadmap](../roadmap.md#after-launch) | The first time strangers, and then players on opposite sides, share a game |
 
 No page or code mentioned mods, cheats or anti-cheat before this one, apart from L5.
 
@@ -62,7 +62,7 @@ Security starts from this list, not from "stop cheaters".
 
 ### Step 1: table mods
 
-**What the player does and feels.** Somebody opens a spreadsheet, copies the row of `ShortNotice` in `DT_PlantStrains`, changes the name and a few numbers, and that evening their friends are growing a strain they invented. Or they write a rule preset with a two-hour day and brutal rent and dare the crew to survive a week. It's the same thing the developer does in [Changing numbers](guides/changing-numbers.md), which is why this step suits this game: its tables already are the mod format.
+**What the player does and feels.** Somebody opens a spreadsheet, copies the row of `ShortNotice` in `DT_PlantStrains`, changes the name and a few numbers, and that evening their friends are growing a strain they invented. Or they write a rule preset with a two-hour day and brutal rent and dare the crew to survive a week. It's the same thing the developer does in [Changing numbers](../guides/changing-numbers.md), which is why this step suits this game: its tables already are the mod format.
 
 **The risk to them** is small and stays inside the run: a silly number makes a silly game. The run is marked as modded, and a copy is kept before a mod first touches it.
 
@@ -95,7 +95,7 @@ The automated tests already read the CSV files into the models without Unreal, t
 
 **In the debug room.** `fa.Look` gains a line that lists the mods in use, and a command lists every row a mod added or changed with the value before and after. Everything a mod does can be inspected in `L_Studio`.
 
-**Links to other systems.** Saving ([below](#saves-and-mods)), co-op ([below](#co-op-and-mods)), achievements (a modded run earns none, [a decision for you](#decisions-for-you)), translation (a mod's text is only in the language its author wrote), and the [content rules](content-rules.md): the adult check is enforced by the loader, and the rest become the Workshop page's rules.
+**Links to other systems.** Saving ([below](#saves-and-mods)), co-op ([below](#co-op-and-mods)), achievements (a modded run earns none, [a decision for you](#decisions-for-you)), translation (a mod's text is only in the language its author wrote), and the [content rules](../content-rules.md): the adult check is enforced by the loader, and the rest become the Workshop page's rules.
 
 ### Step 2: pictures and sounds from plain files
 
@@ -156,13 +156,13 @@ Look at this again after Update 4, when the engine is built from source anyway, 
 | Does it work for a demo or Early Access, on Linux and the Deck, and what are the size limits? | Not on the pages that could be read. From memory it works in Early Access and on Linux, and Steam hands every system the same files, which is one more reason for table mods | Not confirmed |
 | Is there another way than the Workshop? | mod.io works across stores and has an Unreal plugin. Deep Rock Galactic chose it for that plugin. Its price and its Linux support weren't confirmed | Not confirmed |
 
-**Recommendation:** ready-to-use Workshop for table mods, with the game's [content rules](content-rules.md) as the Workshop's rules and a way to report an item. A mod that names a real brand or carries real instructions is taken down. That is moderation work for one person, so it's a reason to start small.
+**Recommendation:** ready-to-use Workshop for table mods, with the game's [content rules](../content-rules.md) as the Workshop's rules and a way to report an item. A mod that names a real brand or carries real instructions is taken down. That is moderation work for one person, so it's a reason to start small.
 
 ## Built-in cheats: the sandbox run
 
 **What the player does and feels.** On **New run**, next to the difficulties, there's **Sandbox**. Inside it, a panel in the pause menu grows the plant, sets the cash, skips hours and brings the next order. It's for trying a strain before spending a real week on it, for showing a friend the game in ten minutes, for taking screenshots, and for anyone who just wants to mess about. Nothing is at risk in it, and that is the point of keeping it apart: the normal run keeps its stakes.
 
-**It's the debug room with a door for players.** [Its commands](guides/debug-room.md#the-commands) are `fa.Look`, `fa.SkipHours`, `fa.Grow`, `fa.Plant`, `fa.Cash` and `fa.NextOrder`. They are compiled out of Shipping builds (`FA_WITH_DEBUG_ROOM`), and a client that types one is refused.
+**It's the debug room with a door for players.** [Its commands](../guides/debug-room.md#the-commands) are `fa.Look`, `fa.SkipHours`, `fa.Grow`, `fa.Plant`, `fa.Cash` and `fa.NextOrder`. They are compiled out of Shipping builds (`FA_WITH_DEBUG_ROOM`), and a client that types one is refused.
 
 | Part | Today | For the sandbox run |
 | --- | --- | --- |
@@ -176,7 +176,7 @@ Look at this again after Update 4, when the engine is built from source anyway, 
 - **Sandbox is chosen when the run starts** and is saved in the run's own section, beside the rule preset it already stores. A run without the mark saves exactly as today.
 - **One way only.** A normal run can be copied into a sandbox run ("try something in a copy"), and the original stays as it was. A sandbox run never becomes a normal one.
 - **What the mark does:** no Steam achievements and no tracked stats, the word **Sandbox** on the load screen and on the day's summary, and the same word in a playtest's session log and in a bug report.
-- **Development builds mark too.** When a debug command that changes the game is used in a normal run, the run gets a second mark, "debug tools used". [The debug room's guide](guides/debug-room.md#good-to-know) already says such a session isn't a playtest. The mark makes the save say so by itself, and tells whoever reads a bug report why the cash looks odd.
+- **Development builds mark too.** When a debug command that changes the game is used in a normal run, the run gets a second mark, "debug tools used". [The debug room's guide](../guides/debug-room.md#good-to-know) already says such a session isn't a playtest. The mark makes the save say so by itself, and tells whoever reads a bug report why the cash looks odd.
 - **Can a player edit the mark out of the save?** Yes. See [the principle](#who-could-hurt-whom).
 
 **In co-op** the host decides who may use the panel, and every use is shown to everybody ("Dana skipped 8 hours"), so a tool is never a prank that nobody can trace.
@@ -187,7 +187,7 @@ Look at this again after Update 4, when the engine is built from source anyway, 
 
 ### What the host checks from a guest
 
-No guest request exists in the plugin yet, so this is the checklist for the first one and every one after. The [multiplayer plan](multiplayer.md#how-players-ask-abilities) already says each ability sends what the player is aiming at and the server checks it again.
+No guest request exists in the plugin yet, so this is the checklist for the first one and every one after. The [multiplayer plan](../multiplayer.md#how-players-ask-abilities) already says each ability sends what the player is aiming at and the server checks it again.
 
 1. **Who is asking,** and is the thing theirs to use: their own pockets, a scale nobody else is using.
 2. **Where they are.** Close enough to the pot, and on the right side of the door.
@@ -213,7 +213,7 @@ For saves, handed-over runs and table mods alike:
 - **All or nothing.** If one part of a run is refused, the whole run stays closed and untouched, with a message that says which part.
 - **A file can only name things inside its own folder.** No paths that climb out, no links.
 - **Text from a file is shown as plain text.** No markup, no clickable links.
-- **Each new kind of file gets hostile examples** in the [save stress test](../Tools/stress-saves/README.md), which today damages good saves but doesn't build crafted ones.
+- **Each new kind of file gets hostile examples** in the [save stress test](../../Tools/stress-saves/README.md), which today damages good saves but doesn't build crafted ones.
 
 The save code already does much of this: reads can't run past the end of the file, sections and records have size limits, and numbers, slots and choices from a save are range-checked, not-a-number included.
 
@@ -254,14 +254,14 @@ Paths are inside `Plugins/FeloniousSim/Source/FeloniousSim/`. Not looked at: Blu
 | When | What | Why then |
 | --- | --- | --- |
 | **Now** | The [habits](#habits-to-keep-now) below, and the gaps above through their own threads | They cost nothing now and a rewrite later |
-| Stage 3, with the first guest request | The host's checklist, as part of each feature's [network check](multiplayer.md#every-features-network-check). The handed-over run goes through the hostile-file rules | Co-op becomes real, and saves start to travel |
+| Stage 3, with the first guest request | The host's checklist, as part of each feature's [network check](../multiplayer.md#every-features-network-check). The handed-over run goes through the hostile-file rules | Co-op becomes real, and saves start to travel |
 | Version 6, stage 4 | The sandbox run and its mark | Difficulty presets arrive on the same **New run** screen, and strangers start playing |
 | Before the Steam page | Decide L5, and take the questions below to the lawyer hour that is already planned | The player license and the store page have to say something about mods |
 | After the Early Access launch | Table mods from a folder, solo first. Then the co-op match. Then the Workshop | The tables have stopped changing shape by then, and there are players to make mods |
 | When players ask | Pictures and sounds, then cooked packs | Both need tests in Unreal first, and packs need the kit question answered |
 | Update 4 | Decide on anti-cheat for community servers. Look at code mods again | Strangers arrive, and the engine is built from source |
 
-The sandbox run and mods are on the [roadmap](roadmap.md#after-launch) as proposed places, not as decisions. They stay pencilled in until you say yes or move them.
+The sandbox run and mods are on the [roadmap](../roadmap.md#after-launch) as proposed places, not as decisions. They stay pencilled in until you say yes or move them.
 
 ## Habits to keep now
 
@@ -320,4 +320,4 @@ Read on 23 December 2026. Epic's and Valve's pages came back as stored copies, s
 - Deep Rock Galactic: [the developers on update 34.5](https://devtrackers.gg/deep-rock-galactic/p/511390c4-update-34-5-modding-support) (2021), [PC Gamer](https://www.pcgamer.com/deep-rock-galactic-digs-up-official-mod-support)
 - Schedule I: [a community mod on Nexus](https://www.nexusmods.com/schedule1/mods/2232), as an example of where its mods live
 - Satisfactory: [PC Gamer on its mod manager](https://pcgamer.com/games/sim/satisfactory-1-0-finally-has-mod-support-and-the-revamped-mod-manager-now-supports-dedicated-servers-too)
-- The project: the [multiplayer plan](multiplayer.md), [Saving](../Plugins/FeloniousSim/Saving.md), [Game data](../Data/README.md), and the code under `Plugins/FeloniousSim/`
+- The project: the [multiplayer plan](../multiplayer.md), [Saving](../../Plugins/FeloniousSim/Saving.md), [Game data](../../Data/README.md), and the code under `Plugins/FeloniousSim/`

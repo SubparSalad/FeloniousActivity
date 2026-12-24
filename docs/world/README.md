@@ -7,7 +7,7 @@ The town lives in tables, in [Data/World](../../Data/World/README.md). The maps 
 ## The short version
 
 - **The place is Corvale, an invented city in an invented county.** It has six districts and 24 blocks, about 1.1 by 1.3 km, plus a farm valley and a prison outside town. Apartment 4B is the center of the map.
-- **The city line runs along a railway viaduct, right beside your building.** Your side is county land, so the sheriff polices it. Walk under the bridge and it's the city police. That's why the [ladder](../progression.md) swaps agencies when you move up from the door to the road.
+- **The city line runs along a railway viaduct, right beside your building.** Your side is county land, so the sheriff polices it. Walk under the bridge and it's the city police. That's why the [ladder](../design/progression.md) swaps agencies when you move up from the door to the road.
 - **It opens a slice at a time:** your own block in stage 2, half a neighborhood in stage 3, the other half in stage 4, then a district with each of the first four updates.
 - **There are 19 places to rent, buy or be given,** from 4B to a farm. The house is the hinge of stage 3, and the laundromat is the one the money-washing code already knows.
 - **It costs about 26.5 build weeks before Early Access,** and about 73 in all. No stage spends more than 30% of its time on the town.
@@ -19,14 +19,14 @@ The town lives in tables, in [Data/World](../../Data/World/README.md). The maps 
 
 | District | What it's for | What changes when you get there |
 | --- | --- | --- |
-| **Kilnside** (stage 2) | Home, the first regulars and the first time you're watched. | [A deputy on the street](../street-deputy.md) can see your window, and what you carry. |
+| **Kilnside** (stage 2) | Home, the first regulars and the first time you're watched. | [A deputy on the street](../design/street-deputy.md) can see your window, and what you carry. |
 | **Calder** (stage 3) | The neighborhood you learn by heart: a house, a front, shops and a rival. | City police, a rival crew, and a car worth having. |
 | **Ropewalk** (Update 1) | The port. Wholesale costs 20% less here (DT_Backgrounds, `PortTown`). | One bridge in and out, so a checkpoint means something. |
 | **Pellmoor** (Update 2) | The suburb: quiet houses to hide things in, and customers with money. | Low patrols, but neighbors who write things down. |
 | **The Exchange** (Updates 3 and 4) | Court and jail first, then downtown for full servers. | The law's own ground, and the crowds. |
 | **Harrow Valley** (later) | Land, greenhouses and the county line. | Free sunlight that anyone can see from the air (#18). |
 
-Risk follows #115: the suburb is low risk with few customers, and the port and downtown are high risk with many. Each district uses a starting place that [character creation](../progression.md) already has, so a player from the port town comes from Ropewalk.
+Risk follows #115: the suburb is low risk with few customers, and the port and downtown are high risk with many. Each district uses a starting place that [character creation](../design/progression.md) already has, so a player from the port town comes from Ropewalk.
 
 **Licensed shops (#26) are over the county line.** The state allows them, but Corvale County never did. That keeps your market yours, and gives the endgame a line to cross (#236).
 
@@ -126,7 +126,7 @@ Each property differs in things you can feel, and all of them are columns in the
 - **Shared walls** carry noise and smell. 4B has two, the bungalow has none.
 - **The power supply** caps how much you can grow: 1,440 W in 4B, 19,200 W in the house, 38,400 W in the grow house.
 - **Exits** decide how a raid goes. 4B has one door.
-- **Crew slots** say how many people can work there in a day before it looks odd ([the crew](../crew.md)).
+- **Crew slots** say how many people can work there in a day before it looks odd ([the crew](../design/crew.md)).
 - **Stash level** runs from 0, a halfway house where rooms get searched, to 4, a garage that shuts (#177).
 
 **Three kinds of money open three kinds of place.** Dirty cash rents a room or a lock-up. Clean cash buys a front. Only income you can prove gets a mortgage on the bungalow, and that's the clearest reason to wash money at all.
@@ -156,13 +156,13 @@ These rules are written and tested ([how they work](../../Plugins/FeloniousSim/R
 
 **What it did to the long climb.** In the [eleven-month playthrough](../balance/long-game.md) the players now rent through these rules. The first car, the laundromat, the first hire and the Boss rung all came within about a week of where they were. A mortgage on the house is possible from about day 220 for the careful player, the earliest. Buying it is a real choice: it pushes the way out from day 267 to about day 323 for that player, and 28 of 80 didn't get there in eleven months. The bank counts a front's pay less the soap its owner bought, which is about a fifth lower, and that moved none of these days: the down payment is what the player waits for.
 
-**What's left open.** Tenants, prices that move with the block, and the four places that aren't in the list or a front: the halfway room, the flat, the boat shed and the farm. They have rows, and wait for their updates. Who holds a block is up to who sells there, never to who owns a house on it ([rivals](../rivals.md)). A house also keeps savings out of the county's reach: a prison stay takes a quarter of the bank and none of a house, and selling costs 8%. That matters from Update 3, and wants another look then.
+**What's left open.** Tenants, prices that move with the block, and the four places that aren't in the list or a front: the halfway room, the flat, the boat shed and the farm. They have rows, and wait for their updates. Who holds a block is up to who sells there, never to who owns a house on it ([rivals](../design/rivals.md)). A house also keeps savings out of the county's reach: a prison stay takes a quarter of the bank and none of a house, and selling costs 8%. That matters from Update 3, and wants another look then.
 
 **One price, one place.** Prices that already live in another table (the house, the stash house, the laundromat, 4B's rent) stay there, and this table points to them. The data check fails if two tables give two prices.
 
 ### The fronts
 
-Bright Side Laundry is the `Laundromat` in [DT_FrontTypes](../../Data/Money/DT_FrontTypes.csv), the front the money-washing code is tested on. Its door hours, 7 am to 9 pm every day, come to the 98 hours a week that table counts on. What it's like to own is in [Running a front business](../fronts.md).
+Bright Side Laundry is the `Laundromat` in [DT_FrontTypes](../../Data/Money/DT_FrontTypes.csv), the front the money-washing code is tested on. Its door hours, 7 am to 9 pm every day, come to the 98 hours a week that table counts on. What it's like to own is in [Running a front business](../design/fronts.md).
 
 Seven more fronts are placed for Update 2, all in the front types the economy design lists. Their first numbers wait in [DT_FrontPlans](../../Data/Fronts/DT_FrontPlans.csv), and move to `DT_FrontTypes` when they're built. Two are shops you'll already know by then: the grocery and the bar.
 
@@ -187,7 +187,7 @@ Seven more fronts are placed for Update 2, all in the front types the economy de
 
 **Fallow Ridge is a separate map.** The van ride there hides the load.
 
-What happens in these rooms is in [After the arrest](../after-the-arrest.md). This page says where they are and when they get built.
+What happens in these rooms is in [After the arrest](../design/after-the-arrest.md). This page says where they are and when they get built.
 
 ## Getting around
 
@@ -207,7 +207,7 @@ What happens in these rooms is in [After the arrest](../after-the-arrest.md). Th
 The times are real seconds, with in-game hours in brackets, on Real pace: the 48-minute day you chose for the full game. One real minute is half an in-game hour.
 
 - **On foot covers everything until Early Access.** The longest walk there and back in the first neighborhood is about two and a half minutes. That's long enough to be seen and short enough not to be a chore.
-- **The car isn't for distance at first.** In stage 3 it's for the trunk and for looking like you belong, and its plates lead back to you. It earns its speed in Update 1, when it halves a delivery run ([vehicles and deliveries](../vehicles.md#what-to-build-first)).
+- **The car isn't for distance at first.** In stage 3 it's for the trunk and for looking like you belong, and its plates lead back to you. It earns its speed in Update 1, when it halves a delivery run ([vehicles and deliveries](../design/vehicles.md#what-to-build-first)).
 - **The bus starts in Update 1.** Inside the first neighborhood it would be slower than walking. You sit in it, look out and answer texts, and nobody can trace a plate to you.
 - **The bridge is the one gate.** Merrow Bridge is the only road to Ropewalk, so it's the only place a checkpoint has to be built (#147).
 - **The farm is the long drive,** about three and a half minutes each way. It's the price of land nobody walks past.
@@ -229,7 +229,7 @@ Nobody can skip time on Real pace, so a bigger map would mean more minutes spent
 | Later | 3,810 | 612 | $35,185 | Boss | $80,000 | 2.3 times it, so most is sold off the map |
 <!-- END GENERATED: demand -->
 
-This checks the map against the [ladder](../progression.md): could the people who live here really buy what each rung sells?
+This checks the map against the [ladder](../design/progression.md): could the people who live here really buy what each rung sells?
 
 - **Kilnside runs out on purpose.** A full week at the door sells to about three quarters of everything its two blocks spend. You feel the ceiling, and that's what sends you under the viaduct.
 - **On the road, you need half of what the neighborhood spends.** The rival crew holds much of the rest, so growing means taking.
@@ -312,7 +312,7 @@ python3 Tools/make-street-kit.py
 | Update 5 | none | none | 3 | **2.25** | no dates yet |
 | Later | 2 | 1 | 3 | **6** | no dates yet |
 
-The whole town is about 73 build weeks, 26.5 of them before Early Access. A build week is about 20 hours, as in the [one-room demo plan](../one-room-demo.md).
+The whole town is about 73 build weeks, 26.5 of them before Early Access. A build week is about 20 hours, as in the [one-room demo plan](../demo/one-room-demo.md).
 <!-- END GENERATED: weeks -->
 
 These are estimates, and nobody has built a block yet. The first real measurement is stage 2's street and walk-up kits. Write the true number of weeks into the `ActualWeeks` column of [build-plan.csv](build-plan.csv), run the script, and every later slice is rescaled by how far off I was. If that pushes a stage past 30%, the script warns you instead of failing, because the honest number is the useful one.
@@ -336,9 +336,9 @@ Sizing the town meant adding up everything else that lands in the same months. E
 | The town | 6 | 11 |
 | Demo versions folded in by the [roadmap](../roadmap.md) | 12, for version 2 | 21 to 26, for versions 3 and 5 and part of 4 |
 | Getting arrested, booked and bailed | about 8, besides the jail set above | not counted here |
-| The [first rival crew](../rivals.md) | none | 3 to 4, and the month stage 3 gained for it |
+| The [first rival crew](../design/rivals.md) | none | 3 to 4, and the month stage 3 gained for it |
 | **Left for the rest** | **none** | **2 to 8** |
-| What the rest is | The patrolling officer, witnesses, the warrant and the raid | [Deliveries and the car](../vehicles.md) (1 to 4 weeks), the front, residents with routines, co-op for four, saves that hold and character creation |
+| What the rest is | The patrolling officer, witnesses, the warrant and the raid | [Deliveries and the car](../design/vehicles.md) (1 to 4 weeks), the front, residents with routines, co-op for four, saves that hold and character creation |
 
 **What I'd do in stage 2: build the smallest version of the arrest first.** Its design sizes that at about 4 weeks. Version 2 already brings heat and a first knock, so the 4 weeks this frees can go to the patrol and the raid.
 
@@ -494,7 +494,7 @@ None of these is urgent. I've designed for the recommended answer each time, and
 
 **Ideas:** #18, #26, #29, #31, #41, #42, #45, #47, #49, #50, #61, #65, #115, #141, #142, #147, #149, #156, #160, #177, #199, #208, #236, #247, #249 and #252. No new idea list was made for this.
 
-**From this repository:** the [roadmap](../roadmap.md) for when things open, the [progression ladder](../progression.md) for rungs, contacts and unlocks, the [studio layout](../level/studio-layout.md) for every measurement, and the [money tables](../../Data/README.md#money-stage-3-switched-off-in-the-demo) for the laundromat.
+**From this repository:** the [roadmap](../roadmap.md) for when things open, the [progression ladder](../design/progression.md) for rungs, contacts and unlocks, the [studio layout](../level/studio-layout.md) for every measurement, and the [money tables](../../Data/README.md#money-stage-3-switched-off-in-the-demo) for the laundromat.
 
 **From outside:** the mortgage's 7% is close to the US average for a 30-year loan, 7.15% on December 17, 2026 ([Freddie Mac](https://www.freddiemac.com/pmms)). Real lenders generally want two years of history from somebody who works for themselves, and sometimes accept one ([Fannie Mae](https://selling-guide.fanniemae.com/sel/b3-3.5-01/underwriting-factors-and-documentation-self-employed-borrower)). The game asks for eight weeks, because a whole playthrough is about eleven months. The rest of the numbers are mine.
 

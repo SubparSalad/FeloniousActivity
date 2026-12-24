@@ -2,7 +2,7 @@
 
 *Made by `python3 Tools/story.py build` from the tables in [Data/Story](../../Data/Story/README.md). Don't edit this file: change the tables and run the build again.*
 
-Every line of dialogue in the one-room demo. **v1** to **v6** say which version of the [demo plan](../one-room-demo.md) first needs a scene or line. Words in braces, like {Rent}, are filled in by the game; the list is at the end.
+Every line of dialogue in the one-room demo. **v1** to **v6** say which version of the [demo plan](../demo/one-room-demo.md) first needs a scene or line. Words in braces, like {Rent}, are filled in by the game; the list is at the end.
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
@@ -9115,7 +9115,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - The plant died. You had one job, and it was mostly watering.
 
 **Summary_NothingPlanted** · end-of-day summary · v1  
-*The plant line of the day summary, beside the money line. Shown on day one when nothing is planted. See docs/first-ten-minutes.md.*
+*The plant line of the day summary, beside the money line. Shown on day one when nothing is planted. See docs/demo/first-ten-minutes.md.*
 
 - Day one. You own a lamp, a pot and a packet of seeds that are still seeds.
 - Another day, and the seeds are still in the packet. The rent isn't waiting for them.

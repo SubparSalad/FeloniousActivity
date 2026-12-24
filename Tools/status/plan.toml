@@ -11,7 +11,7 @@ The browser version is one room, one plant, three regulars and a week \
 with rent on Sunday, played in a phone browser. It is private: the developer tests it, and there is no public link.
 
 It runs on the same C++ simulation and data tables the 3D game will use \
-([how it works](Tools/prototype/README.md) and [its plan as a phone game](docs/mobile-game.md)).
+([how it works](Tools/prototype/README.md) and [its plan as a phone game](docs/browser/mobile-game.md)).
 """
 
 # The owner's design docs. The links open only for the project's owner.
@@ -31,9 +31,9 @@ marketing = { title = "Steam page and marketing plan", link = "https://claude.ai
 # A name that ends in / covers everything inside.
 [ignore]
 pages = [
-  "docs/README.md", "docs/roadmap.md", "docs/one-room-demo.md", "docs/content-rules.md",
+  "docs/README.md", "docs/roadmap.md", "docs/demo/one-room-demo.md", "docs/content-rules.md",
   "docs/proposals/roadmap-order.md", "docs/mechanics/README.md", "docs/guides/", "docs/patch-notes/", "docs/changes/", "docs/resume/", "docs/research/similar-games.md",
-  "docs/mobile-game.md", "docs/mobile-quality.md", "docs/demo-readiness.md", "docs/research/cannabis-books.md", "docs/research/free-assets.md", "docs/research/ads-and-visitor-counts.md",
+  "docs/browser/mobile-game.md", "docs/browser/mobile-quality.md", "docs/demo/demo-readiness.md", "docs/research/cannabis-books.md", "docs/research/free-assets.md", "docs/research/ads-and-visitor-counts.md",
   "docs/bug-hunt/",
 ]
 # Headings that sound like a list of choices and aren't one.
@@ -200,7 +200,7 @@ key = "after"
 title = "After launch"
 
 [[list]]
-heading = "docs/first-ten-minutes.md#settled-for-now"
+heading = "docs/demo/first-ten-minutes.md#settled-for-now"
 time = "now"
 note = "Cheap to change until Unreal build weeks 4, 20 and 15."
 
@@ -230,11 +230,11 @@ time = "fun"
 later = { W3 = "4", W4 = "4", W5 = "after" }
 
 [[list]]
-heading = "docs/people-at-the-door.md#choices-for-the-director"
+heading = "docs/demo/people-at-the-door.md#choices-for-the-director"
 time = "2"
 
 [[list]]
-heading = "docs/after-the-arrest.md#12-choices-you-may-want-to-change"
+heading = "docs/design/after-the-arrest.md#12-choices-you-may-want-to-change"
 time = "2"
 
 [[list]]
@@ -242,20 +242,20 @@ heading = "docs/story/demo-story.md#decisions-for-the-director"
 time = "2"
 
 [[list]]
-heading = "docs/rivals.md#decisions-for-the-director"
+heading = "docs/design/rivals.md#decisions-for-the-director"
 time = "3"
 
 [[list]]
-heading = "docs/progression.md#open-questions"
+heading = "docs/design/progression.md#open-questions"
 time = "3"
 later = { P4 = "4" }
 
 [[list]]
-heading = "docs/vehicles.md#questions-worth-playing-before-deciding"
+heading = "docs/design/vehicles.md#questions-worth-playing-before-deciding"
 time = "3"
 
 [[list]]
-heading = "docs/settings-and-accessibility.md#decisions-for-the-director"
+heading = "docs/demo/settings-and-accessibility.md#decisions-for-the-director"
 time = "4"
 
 [[list]]
@@ -268,11 +268,11 @@ heading = "docs/research/age-ratings-and-stores.md#decisions-for-you"
 time = "4"
 
 [[list]]
-heading = "docs/products.md#decisions-for-the-director"
+heading = "docs/design/products.md#decisions-for-the-director"
 time = "after"
 
 [[list]]
-heading = "docs/crew.md#questions-worth-playing-before-deciding"
+heading = "docs/design/crew.md#questions-worth-playing-before-deciding"
 time = "after"
 
 # Choices that no list of choices holds.
@@ -336,8 +336,8 @@ page = "private:ideas"
 title = "What the game is"
 pages = [
   { page = "README.md", why = "The pitch, the stages and where everything is." },
-  { page = "docs/one-room-demo.md", why = "What version one holds, feature by feature, and the test for each." },
-  { page = "docs/first-ten-minutes.md", why = "What playing it is like, beat by beat." },
+  { page = "docs/demo/one-room-demo.md", why = "What version one holds, feature by feature, and the test for each." },
+  { page = "docs/demo/first-ten-minutes.md", why = "What playing it is like, beat by beat." },
 ]
 
 [[read]]
@@ -362,7 +362,7 @@ pages = [
 title = "Where it goes later"
 pages = [
   { page = "docs/roadmap.md", why = "The whole order, stage by stage." },
-  { page = "docs/after-the-arrest.md", why = "What happens when you get caught." },
+  { page = "docs/design/after-the-arrest.md", why = "What happens when you get caught." },
   { page = "docs/world/README.md", why = "The town past the front door, with maps." },
-  { page = "docs/products.md", why = "The invented products, the strangest page here." },
+  { page = "docs/design/products.md", why = "The invented products, the strangest page here." },
 ]

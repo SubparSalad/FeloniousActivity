@@ -2,7 +2,7 @@
 """Works out what happens after an arrest, and checks that getting caught stays fair.
 
 It reads the custody tables in Data/Custody plus the law, bill and gear tables, and
-answers four questions from docs/after-the-arrest.md:
+answers four questions from docs/design/after-the-arrest.md:
 
   1. How long is it from the handcuffs to the street, the first time and later on?
   2. Can a player with no money always get out, pay the rent and start again, without the arrest paying them?
@@ -10,7 +10,7 @@ answers four questions from docs/after-the-arrest.md:
   4. How long is each sentence, in in-game days and real time on the full game's clock?
 
 The typical cases below are the usual arrests from 2,000 simulated stage 2 cases played
-with the case file's own code (docs/after-the-arrest.md, "How the numbers were chosen").
+with the case file's own code (docs/design/after-the-arrest.md, "How the numbers were chosen").
 Their strength is worked out here with the same rule as the case file: each kind up to its
 MaxStrength, plus CorroborationPercent for each independent source past the first.
 
@@ -29,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "Data"
 
-# The promises docs/after-the-arrest.md makes.
+# The promises docs/design/after-the-arrest.md makes.
 FIRST_ARREST_MAX_MINUTES = 12
 REPEAT_ARREST_MAX_MINUTES = 6
 MAX_HOURS_AT_HOME = 6       # the week on bail, or a sentence served at home, on the default clock
@@ -286,7 +286,7 @@ def full_week(tables, case, helped):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if a promise is broken")
-    parser.add_argument("--markdown", action="store_true", help="print markdown tables for docs/after-the-arrest.md")
+    parser.add_argument("--markdown", action="store_true", help="print markdown tables for docs/design/after-the-arrest.md")
     args = parser.parse_args()
     try:
         tables, later = Tables("Stage2"), Tables("Update3")

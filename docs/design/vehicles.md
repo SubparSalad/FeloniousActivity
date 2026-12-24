@@ -4,9 +4,9 @@
 
 | | |
 | --- | --- |
-| **Fits** | Stage 3, the first stage with a road ("one car", #50, in the [roadmap](roadmap.md#stage-3-playable-slice)), with more in Updates 1 and 2 |
-| **Builds on** | [The town](world/README.md), heat, the case file, what regulars remember, and the Driving skill in [progression](progression.md) |
-| **What exists** | The numbers in [Data/Road](../Data/README.md#the-road-stage-3-switched-off-until-then), and the rules in plain C++ with tests, in the [simulation plugin](../Plugins/FeloniousSim/README.md#how-the-road-works-in-short), including "bring it" orders sold at the customer's door |
+| **Fits** | Stage 3, the first stage with a road ("one car", #50, in the [roadmap](../roadmap.md#stage-3-playable-slice)), with more in Updates 1 and 2 |
+| **Builds on** | [The town](../world/README.md), heat, the case file, what regulars remember, and the Driving skill in [progression](progression.md) |
+| **What exists** | The numbers in [Data/Road](../../Data/README.md#the-road-stage-3-switched-off-until-then), and the rules in plain C++ with tests, in the [simulation plugin](../../Plugins/FeloniousSim/README.md#how-the-road-works-in-short), including "bring it" orders sold at the customer's door |
 | **What doesn't** | Anything you can see. The road is switched off in both one-room demo presets, and a test checks that both demos play exactly the same with it wired in |
 
 ## How it plays
@@ -32,7 +32,7 @@ You do.
 | The traffic stop | 1 | The officer at the window | Second. A car without it is still a car |
 | A bike | 0.5 | Speed without plates | First. It needs a riding animation |
 
-**If stage 3 runs late, move the car, the stop and the bike to Update 1.** That's four build weeks, in a stage with [two to eight left over](world/README.md#stages-2-and-3-are-too-full), and the simulation says you'd lose little. In the first neighborhood a car saves about a minute on a run. Once Ropewalk opens across the bridge, it halves the run:
+**If stage 3 runs late, move the car, the stop and the bike to Update 1.** That's four build weeks, in a stage with [two to eight left over](../world/README.md#stages-2-and-3-are-too-full), and the simulation says you'd lose little. In the first neighborhood a car saves about a minute on a run. Once Ropewalk opens across the bridge, it halves the run:
 
 | Four doors and home again | In stage 3 | Late or missed | Across the bridge (Update 1) | Late or missed |
 | --- | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ Speeds, room and plates are in `DT_TravelModes` with the rest of the town. Price
 | You text before the window opens to say you can't | Nothing. You lose the sale |
 | You text after it has opened to say you can't | A missed meeting |
 
-They cost the same trust as at your own door, but they're memories of their own in [`DT_TrustEvents`](../Data/README.md#whats-here), so nobody complains about your door when it was theirs. Your notebook has a line for each. The customers have none yet: those get written when the road is built.
+They cost the same trust as at your own door, but they're memories of their own in [`DT_TrustEvents`](../../Data/README.md#whats-here), so nobody complains about your door when it was theirs. Your notebook has a line for each. The customers have none yet: those get written when the road is built.
 
 **Assumed for now:** what they pay at their door goes straight in the jar, like a sale at yours, and a run counts the order as dropped off once you're there, even if the sale then falls through.
 
@@ -155,7 +155,7 @@ Those are promises, and tests hold them: change a number in `Data/Road` far enou
 
 ## What police write down
 
-The road never decides what evidence is worth. It tells the [case file](../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) what happened, and the case file's own search rules do the rest, so nothing here is a new kind of evidence.
+The road never decides what evidence is worth. It tells the [case file](../../Plugins/FeloniousSim/README.md#how-the-case-file-works-in-short) what happened, and the case file's own search rules do the rest, so nothing here is a new kind of evidence.
 
 - **Every stop in a car writes down whose it is.** From then on the plate is your name.
 - **Something in sight** is evidence before anyone picks it up, and then they weigh it. Together that's enough to arrest you by itself.
@@ -189,7 +189,7 @@ Lights go with distance: one about every seven weeks of stage 3 deliveries in a 
 Each step works without the ones after it.
 
 1. **One door** (1 week). A text with a place and a time, a walk, a knock, a handover, the walk home. **Done when** you deliver an order you could have sold at home, because you wanted to.
-2. **The drive test** (1 day). Two players and the Unreal template's own car, with the Bad [network emulation](multiplayer.md) profile on. **Done when** a guest can park it and neither of you sees it jump.
+2. **The drive test** (1 day). Two players and the Unreal template's own car, with the Bad [network emulation](../multiplayer.md) profile on. **Done when** a guest can park it and neither of you sees it jump.
 3. **The car** (1.5 weeks, after the town's week of streets). Buy it, load the trunk, drive, park, renew the tag, change a bulb. **Done when** you walk around it before a run without being told to.
 4. **The stop** (1 week). One officer, one patrol car on a fixed loop, the lights, the window, three questions. **Done when** a tester who gets stopped can say why before the officer does.
 5. **The bike** (half a week). **Done when** it's the way you'd choose to go somewhere at noon.
@@ -209,7 +209,7 @@ Each step works without the ones after it.
 | --- | --- | --- |
 | What evidence is worth, and arrest | The case file, then [After the arrest](after-the-arrest.md) | Whose car it is, what was found and with what right |
 | Runners and drivers | [The crew](crew.md) | Nothing yet. A hired driver is stopped on 1.5% of runs, more than a careful player and far less than an ordinary one, so hiring is worth it and never beats taking care |
-| Streets, patrols, the bus and the checkpoint | [The town](world/README.md) | How long people take to get anywhere |
+| Streets, patrols, the bus and the checkpoint | [The town](../world/README.md) | How long people take to get anywhere |
 | Which customers buy from you | [Rival crews](rivals.md) and the regulars' memory | On time, late or missed |
 | Prices and practice | [Progression](progression.md) | Clean runs and passed stops |
 
@@ -227,7 +227,7 @@ One thing for progression to change if the car moves to Update 1: the "On the ro
 
 - Is a minute and a half at the curb tense, or just long? `StopMinutes` and `SearchMinutes` in `DT_RoadRules` are the dials.
 - Is an arrest for one bag on the seat fair the first time? It follows from what the case file says those things are worth, and it's the easiest mistake here to never make twice.
-- Do you want the car in Early Access even if it costs something else? The [store page draft](marketing/steam-store-page.md) promises one, so if it moves, that page changes too.
+- Do you want the car in Early Access even if it costs something else? The [store page draft](../marketing/steam-store-page.md) promises one, so if it moves, that page changes too.
 
 ## Sources
 

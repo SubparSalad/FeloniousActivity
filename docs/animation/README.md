@@ -1,6 +1,6 @@
 # Movement and animation
 
-Everything that has to move in version one of the [one-room demo](../one-room-demo.md), the build week that needs it, whether it has to be there, and how you get it for free.
+Everything that has to move in version one of the [one-room demo](../demo/one-room-demo.md), the build week that needs it, whether it has to be there, and how you get it for free.
 
 **Status:** 27 motions are made and waiting in `SourceArt/`, timed to the sounds they go with. Nobody has tried them in Unreal yet. The steps below were written ahead of the editor, like the [build weeks](../guides/build-weeks/README.md).
 
@@ -16,7 +16,7 @@ Everything that has to move in version one of the [one-room demo](../one-room-de
 
 ## The short version
 
-- **Version one needs no character animation at all.** There are [no hands on screen until version 5](../one-room-demo.md#later-versions), so "your hands" are the thing you're holding: the can tips, the scissors shut, the bag moves to the gap. A customer is a gray capsule with a box for a head, seen through a gap of 9.6 cm.
+- **Version one needs no character animation at all.** There are [no hands on screen until version 5](../demo/one-room-demo.md#later-versions), so "your hands" are the thing you're holding: the can tips, the scissors shut, the bag moves to the gap. A customer is a gray capsule with a box for a head, seen through a gap of 9.6 cm.
 - **So every motion is one number changing over time.** A door's angle, a can's tilt, a head's turn. That is a small file of keyframes, and Claude makes it from code. You drag it into Unreal and pick it in a [Timeline](../guides/unreal-words.md).
 - **It costs $0, and there's nothing to download.** No bought packs, no accounts and no AI generator.
 - **The simple version always works first.** Each week's own steps already say how to make a thing move with a plain Timeline. Finish the week that way, tick its **Done when**, then swap the motion in. It takes a few minutes each.
@@ -37,7 +37,7 @@ Everything that has to move in version one of the [one-room demo](../one-room-de
 | The chain follows the door | Must | The door's own angle, times 4.7 | | None. It's one extra node, and without it the door opens past a chain that doesn't move |
 | The front door shuts | Must | `Curve_FrontDoor_Shut` | Shut | Week 2's plain swing |
 | The closet door opens and shuts | Must | `Curve_ClosetDoor_Swing` | Where it's going | Week 2's plain swing |
-| The closet creaks wider by itself ([a nudge](../first-ten-minutes.md#nudges-for-a-player-who-stalls)) | Must | `Curve_ClosetDoor_Creak` | 3 degrees more, about 5 cm at the handle | A 0.5 second Timeline from 0 to 1 |
+| The closet creaks wider by itself ([a nudge](../demo/first-ten-minutes.md#nudges-for-a-player-who-stalls)) | Must | `Curve_ClosetDoor_Creak` | 3 degrees more, about 5 cm at the handle | A 0.5 second Timeline from 0 to 1 |
 
 ### Picking up, planting and watering (weeks 3 to 8)
 
@@ -83,7 +83,7 @@ Everything that has to move in version one of the [one-room demo](../one-room-de
 | They say no | 15 to 17 | Nice | `Curve_Visitor_HeadShake` | 20 degrees of head turn | The caption says it |
 | Cash comes through the gap, and the bag goes back | 15 and 16 | Must | `Curve_HandOver_Reach` | At `Spot_Handover` | A 0.4 second Timeline, forward and then in reverse |
 
-Leaning on the wall, sitting on the floor and checking a watch are [in the plan](../people-at-the-door.md#version-two-when-its-worth-learning-statetree) for each regular, but the door is shut while they do it. Nobody sees them until the peephole arrives in version 2.
+Leaning on the wall, sitting on the floor and checking a watch are [in the plan](../demo/people-at-the-door.md#version-two-when-its-worth-learning-statetree) for each regular, but the door is shut while they do it. Nobody sees them until the peephole arrives in version 2.
 
 ### Money, sleep and the rest (weeks 18 to 24)
 
@@ -217,7 +217,7 @@ The drop falls 99 cm because the can starts at the table's end with its spout pa
    - **The lamp is the one to watch.** It tells the plant how high it hangs the moment the notch changes, and a lamp that glides is still at its old height then. Week 9 works the height out from the chain's new length for that reason. Don't read it from the lamp.
 2. **An OnRep function can't hold a Timeline.** Have it call a custom event, and put the Timeline there, as week 2 does with `UpdateSwing`.
 3. **Your own actions don't wait for the server.** The [multiplayer plan](../multiplayer.md#how-players-ask-abilities) lets your PC play the pour or the snip at once, and cut it short if the server says no.
-4. **None of these move the camera.** That keeps them out of the [Camera movement](../settings-and-accessibility.md) setting, and nobody gets motion sick from a door.
+4. **None of these move the camera.** That keeps them out of the [Camera movement](../demo/settings-and-accessibility.md) setting, and nobody gets motion sick from a door.
 
 ## Free animation, and what its license allows
 
@@ -250,8 +250,8 @@ Two pages would not open when this was checked: the sample's own page on Fab, an
 
 | Version | What it adds | How it would be made |
 | --- | --- | --- |
-| 2 | The peephole, so people need [their gestures](../people-at-the-door.md#version-two-when-its-worth-learning-statetree): a watch, a lean, a sniff | More motions from the same script, still on gray boxes |
-| 5 | [Your hands on screen](../one-room-demo.md#later-versions) for every action | Real arms with bones, so this is the first true character animation |
+| 2 | The peephole, so people need [their gestures](../demo/people-at-the-door.md#version-two-when-its-worth-learning-statetree): a watch, a lean, a sniff | More motions from the same script, still on gray boxes |
+| 5 | [Your hands on screen](../demo/one-room-demo.md#later-versions) for every action | Real arms with bones, so this is the first true character animation |
 | 5 and 6 | Better models for the people at the door | A walking body, from one of the sources above or generated |
 
 **One choice for you, and not yet.** Version 5's hands can use Epic's free first-person arms and animations, or generated ones. The [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt) recommends Epic's and leaves it open. Nothing in version one depends on it.

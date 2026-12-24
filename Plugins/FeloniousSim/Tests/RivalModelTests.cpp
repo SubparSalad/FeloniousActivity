@@ -1,6 +1,6 @@
 // Automated tests for the first rival crew: turf, customers who choose, the notice and the
 // warning, the three small moves and the deal. They read the real data tables in
-// Data/Rivals, so they also check that the tuned numbers play the way docs/rivals.md wants:
+// Data/Rivals, so they also check that the tuned numbers play the way docs/design/rivals.md wants:
 // nothing happens without a sign, there is always a peaceful way out, staying small is quiet,
 // and the richest way to play is never the quietest.
 // Run them with: bash Tools/test-sim.sh
@@ -1345,7 +1345,7 @@ SIM_TEST("twelve weeks play out as the design says: staying small is quiet, and 
 		std::printf("    %-15s $%-6.0f %2.0f%% of the neighborhood, case peaks at %4.1f, %.1f moves\n", Name, Way->Profit, 100.0 * Way->Share, Way->PeakCase, Way->Moves);
 	}
 	std::printf("    saying no: notice on day %.0f, warning on day %.0f, first move on day %.0f\n", No.Notice, No.Warning, No.FirstMove);
-	// Tools/turf.py's numbers for stage 3 ("What it does to a week" in docs/rivals.md).
+	// Tools/turf.py's numbers for stage 3 ("What it does to a week" in docs/design/rivals.md).
 	EXPECT_NEAR(Small.Profit, 2829.0, 500.0, "staying small earns about what the design counted on");
 	EXPECT_NEAR(Side.Profit, 7767.0, 1000.0, "so does keeping to your side");
 	EXPECT_NEAR(No.Profit, 11587.0, 1600.0, "and saying no");

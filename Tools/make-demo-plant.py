@@ -41,7 +41,7 @@ def material(color, rough=0.7, two_sided=True):
     return {"color": (*color, 1), "metal": 0.0, "rough": rough, "two_sided": two_sided}
 
 
-# Dark on purpose, like meshkit's plant colors (docs/visual-style.md, "The plant").
+# Dark on purpose, like meshkit's plant colors (docs/look/visual-style.md, "The plant").
 meshkit.MATERIALS.update({
     "Graybox_Leaf_Pale": material((0.19, 0.23, 0.045), 0.6),
     "Graybox_Leaf_Yellow": material((0.42, 0.34, 0.07), 0.6),

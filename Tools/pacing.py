@@ -161,7 +161,7 @@ def fmt(value, digits=1):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if a target is missed")
-    parser.add_argument("--markdown", action="store_true", help="print markdown tables for docs/progression.md")
+    parser.add_argument("--markdown", action="store_true", help="print markdown tables for docs/design/progression.md")
     args = parser.parse_args()
 
     try:

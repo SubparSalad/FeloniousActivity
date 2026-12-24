@@ -39,7 +39,7 @@ The browser game is moving from flat drawings to pictures made from 3D models wi
 4. **Happy under our one light:** warm from the upper left, dim and cool in the shadows.
 5. **One hand.** Better to take ten things from one library than the best one from each of ten.
 
-The same models can go into Unreal later, so both versions of the game would show the same room. That waits: [gray boxes stay until the fun check](../visual-style.md#the-look-in-five-words).
+The same models can go into Unreal later, so both versions of the game would show the same room. That waits: [gray boxes stay until the fun check](../look/visual-style.md#the-look-in-five-words).
 
 ## The matching set
 

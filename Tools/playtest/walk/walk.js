@@ -60,7 +60,7 @@ const STAGE_NEWS = {
   overripe: 'The plant is past ripe', dead: 'The plant died',
 };
 
-// The hints the game plays for somebody who stalls, by the names in docs/first-ten-minutes.md.
+// The hints the game plays for somebody who stalls, by the names in docs/demo/first-ten-minutes.md.
 // The first four mean they were stuck on a step. The others only offer the bed.
 const HINTS = {
   OpenCloset: ['to open the closet', true], FillPot: ['to fill the pot', true], PlantSeed: ['to plant the seed', true], FirstWatering: ['to water the plant', true],

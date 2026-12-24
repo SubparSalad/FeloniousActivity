@@ -42,7 +42,7 @@ The knocks follow the demo script: Lenny's signature "Knock knock. Knock.", Kai 
 
 ### The first ten minutes
 
-These replace the sounds from [How version one teaches itself](../../docs/first-ten-minutes.md). The lamp's hum is a loop and is prompted with the ambience, not here.
+These replace the sounds from [How version one teaches itself](../../docs/demo/first-ten-minutes.md). The lamp's hum is a loop and is prompted with the ambience, not here.
 
 | File it replaces | Length | Loop | Prompt |
 | --- | --- | --- | --- |

@@ -17,7 +17,7 @@
 // number: the story tables leave such cells blank instead of writing None or 0, and a
 // blank cell only imports cleanly into text. StoryRowName turns one into a name.
 //
-// Every line a player reads is FText, so it can be translated (docs/translation.md).
+// Every line a player reads is FText, so it can be translated (docs/translation/README.md).
 // The {Tokens} in a line are filled with Format Text, never by replacing letters.
 
 #pragma once

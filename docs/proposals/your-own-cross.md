@@ -1,6 +1,6 @@
 # Your own cross
 
-**Status: design version 2, 24 December 2026.** All five rules, R1 to R5, are built, in the simulation only, and nothing can be bred in the game yet. Version 2 keeps home-bred autoflowers small (rule 12) and measures every harvest again. It is the spec for step B7 of [the browser game](../mobile-game.md#the-slices): bag seed, the male, and a strain you bred and named yourself. The developer picked it on two cards: *a simple breeding version in the demo after week two*, and *you name a product only when you breed your own cross*. The simulation can already cross two plants. What's missing is a way to play it.
+**Status: design version 2, 24 December 2026.** All five rules, R1 to R5, are built, in the simulation only, and nothing can be bred in the game yet. Version 2 keeps home-bred autoflowers small (rule 12) and measures every harvest again. It is the spec for step B7 of [the browser game](../browser/mobile-game.md#the-slices): bag seed, the male, and a strain you bred and named yourself. The developer picked it on two cards: *a simple breeding version in the demo after week two*, and *you name a product only when you breed your own cross*. The simulation can already cross two plants. What's missing is a way to play it.
 
 ## The idea
 
@@ -23,7 +23,7 @@ Measured on the browser game's rules (20 plant days pass in one game day), with 
 | Day 5, 9 p.m. | The Maui Wowie is ripe: 26.6 g instead of 34.5, with 28 seeds. Ten go in an envelope marked *Maui Wowie x Afghan Kush* and one goes in the pot |
 | Day 10, 6 a.m. | The cross is ripe. Hung and jarred, it is ready to bag on day 11 or 12, and the first bag asks for a name |
 
-So a name costs about eleven game days, five or six real ones at the pace of [two game days a day](../mobile-game.md#assumptions-yours-to-reverse).
+So a name costs about eleven game days, five or six real ones at the pace of [two game days a day](../browser/mobile-game.md#assumptions-yours-to-reverse).
 
 ## The rules
 
@@ -35,7 +35,7 @@ So a name costs about eleven game days, five or six real ones at the pace of [tw
 6. **Seeds need four weeks to ripen,** counted in the plant's own days: 28 of them, or a day and ten hours in the game. Cut her sooner and the seeds are pale and never sprout. **New.** Without it the best play was to let the male in at the very end, which measured cost about a tenth of the mother's price for a full envelope.
 7. **It takes a male.** Seeds a female made with her own pollen, after [broken nights](broken-nights.md), can't be planted, as [picked before](../to-review/seed-packets-and-nights.md). **New as a rule.** In life they can. Attacked, it was the cheapest trick on this page: one pot, two lights left on, and an envelope of nearly all-female Maui Wowie seeds that would have cost $200.
 8. **An envelope holds ten seeds** of one harvest. The rest go in the trash. The shelf holds three envelopes, and a fourth asks which one to tip out. With no limit, one seeded harvest would end the need for packets.
-9. **Every seed is settled the moment the pollen lands.** The third seed in the envelope is the same plant whenever it is planted, so reloading never rolls the dice again. Going back to a result card is the one exception, since [it draws new luck](../mobile-game.md#four-small-parts): a seed that hasn't shown what it is by that card is drawn afresh.
+9. **Every seed is settled the moment the pollen lands.** The third seed in the envelope is the same plant whenever it is planted, so reloading never rolls the dice again. Going back to a result card is the one exception, since [it draws new luck](../browser/mobile-game.md#four-small-parts): a seed that hasn't shown what it is by that card is drawn afresh.
 10. **What counts as one strain.** Two seeds are the same cross when they have the same two parent strains, whichever was the mother. Two plants of the same strain give that strain again, one generation on, which breeders write F2, F3 and so on. A cross with anything else is a new cross.
 11. **The name.** Until it has one, a cross is called by its parents, mother first: *Maui Wowie x Afghan Kush*. Its first bag opens the naming box that exists today, and waits for a name as it does now, with suggestions on a button. That name goes on every harvest of the cross, now and later, and on all its generations. A strain you bought never asks.
 
@@ -100,7 +100,7 @@ So a line gets better by a little each time and by less and less, as in life. Tw
 | `Strain`, **new** | `DT_Seeds` | The `DT_PlantStrains` row this seed grows | Two packets, feminized and regular, of one strain |
 | `QuietNeighborRegular`, **new row** | `DT_Seeds` | Afghan Kush Regular: $8, half female, sold by Plumber by text like any seed. The full demo has it too, from version 4, when its males arrive | [The seed types](../research/cannabis-books.md#the-seed-types) |
 | `SeedsPerEnvelope`, `EnvelopesKept`, **new** | `DT_GameRules` | 10 and 3 | Rule 8. 0 envelopes: seeds can't be kept |
-| `Breeding` | `Slices` of the run | Added the morning after the second pot arrives | Rows and lines of this step come in by it. The run's own list of slices is new in [step B1](../mobile-game.md#the-slices) |
+| `Breeding` | `Slices` of the run | Added the morning after the second pot arrives | Rows and lines of this step come in by it. The run's own list of slices is new in [step B1](../browser/mobile-game.md#the-slices) |
 
 ## What the player sees
 
@@ -177,9 +177,9 @@ One after another, because all of them change `core/Game.cpp`. They wait for the
 | P5 | **Plant it and name it.** The name belongs to the cross and no longer to the run | P4 | `core/Game.h/.cpp`, `GameSave.cpp`, `GameView.cpp`, `Stickers.h/.cpp`, `interface.md`, `web/cards.js`, `station.js`, `table.js`, `receipt.js`, `book.js`, `scenarios.mjs`, `robot.mjs`, `seats.test.mjs`, `stickers.test.mjs` | Two crosses keep two names on the shelf, at the door and in the book. A bought strain never opens the box. The command `cross` is gone. The old save with a typed name keeps it |
 | P6 | **The family.** F2 on the envelope, and parents on the sticker book's page of names | P5 | `core/Stickers.cpp`, `web/book.js`, `web/envelopes.js` | A line taken to F4 shows its parents and its generation, and still one name |
 
-**Then measure the month.** The robot players of [the block](../mobile-game.md#measured-first-what-a-run-is-short-of) get a third habit, breeding once from the second pot on. Targets, all assumptions until then: the breeder never misses a rent the careful player pays, takes at least nine tenths of their money over the eight weeks, and has a named cross on the shelf within 12 game days of the second pot in 4 runs of 10. With two pots the first male is a coin toss, so that can't go above 5. The rest need a second try, and the measuring says when they have it.
+**Then measure the month.** The robot players of [the block](../browser/mobile-game.md#measured-first-what-a-run-is-short-of) get a third habit, breeding once from the second pot on. Targets, all assumptions until then: the breeder never misses a rent the careful player pays, takes at least nine tenths of their money over the eight weeks, and has a named cross on the shelf within 12 game days of the second pot in 4 runs of 10. With two pots the first male is a coin toss, so that can't go above 5. The rest need a second try, and the measuring says when they have it.
 
-**Size.** The page may send [at most 450 KB before the title](../mobile-quality.md) and is close to it. Every new script here loads at the tap that first needs it, and each step weighs the start with `build/budget.mjs` before it merges.
+**Size.** The page may send [at most 450 KB before the title](../browser/mobile-quality.md) and is close to it. Every new script here loads at the tap that first needs it, and each step weighs the start with `build/budget.mjs` before it merges.
 
 **The first version worth playing** is P5. If that has to come sooner, P6 can wait, and so can P1's gift: a regular packet alone gives the first male.
 

@@ -1,6 +1,6 @@
 # To review: the browser game's graphics
 
-The look and how it is made are in the [style guide](../visual-style.md#the-browser-games-pictures). These are the choices made on the way. Work carries on with the picks, so nothing here waits, except where it says **needs your yes**.
+The look and how it is made are in the [style guide](../look/visual-style.md#the-browser-games-pictures). These are the choices made on the way. Work carries on with the picks, so nothing here waits, except where it says **needs your yes**.
 
 | Choice | Picked | Why | The other way |
 | --- | --- | --- | --- |

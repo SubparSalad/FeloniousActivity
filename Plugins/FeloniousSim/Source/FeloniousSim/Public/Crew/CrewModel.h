@@ -7,7 +7,7 @@
 // FRules::bEnabled is false, and every call below returns EResult::Off (or zero)
 // and changes nothing.
 //
-// The design is docs/crew.md. In short:
+// The design is docs/design/crew.md. In short:
 // - Every hire takes a chore off the player and adds a person who knows.
 // - A shift does some work, loses a little (honest loss), and sometimes goes
 //   wrong (DT_CrewMistakes). Skill makes them faster and more careful.

@@ -208,7 +208,7 @@ Every shot once, with where to stand. Positions are in the [studio layout](../le
 | **EndCard** | The logo, then the tagline |  | Made in the edit | None | The edit |
 | **Photo** | The booking photo: stand on the painted feet and hold a face for a count of three |  | A new set | A first arrest | Booking (#160), stage 2 |
 | **Cell** | The cell door closing, seen from the bunk |  | A new set | The same arrest | The night in the cell (#160), stage 2 |
-| **File** | The lawyer opening the police file on the table: one clue, who saw it and when. Line: `docs/after-the-arrest.md` |  | The game's own screen | The same arrest. Pick the file's best line | The discovery scene (#215), stage 2 |
+| **File** | The lawyer opening the police file on the table: one clue, who saw it and when. Line: `docs/design/after-the-arrest.md` |  | The game's own screen | The same arrest. Pick the file's best line | The discovery scene (#215), stage 2 |
 | **Release** | The door opening onto early light, then the bus stop outside your building |  | A new set | The way out, the next morning | Bail (#160), stage 2 |
 | **Crew** | A friend at the window with one hand up: the patrol car is back | 20, 40 | -6, 122 | Two players. Player 2 at the window | Online co-op (#95), stage 3 |
 | **Street** | Your car outside your front business at dusk, with a patrol car two spaces behind |  | A new set | Drive over at sunset | The neighborhood, the car (#50) and the front business (#29), stage 3 |

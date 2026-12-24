@@ -49,7 +49,7 @@ Those times are the browser game's own. It plays its week at a phone's pace, so 
 - **Where the numbers are:** the `Phone` row of `Data/Core/DT_GameRules.csv`, beside `GrowersCut`, the rules a new run plays by with the switch off. Only three columns may differ between the two: `RealMinutesPerGameDay`, `DoorWaitMinutes` and `FirstVisitHoursAfterText`. `python3 Tools/check-data.py` stops if any other does.
 - **To test the week at the PC demo's pace**, switch Phone pace off first. The pause screen and the playtest report say so when a run is at phone pace.
 
-Why these numbers, what was measured and what to watch for when you play: [the phone's pace](../../docs/mobile-game.md#the-phones-pace).
+Why these numbers, what was measured and what to watch for when you play: [the phone's pace](../../docs/browser/mobile-game.md#the-phones-pace).
 
 ## Kept quick on old phones
 
@@ -57,7 +57,7 @@ Why these numbers, what was measured and what to watch for when you play: [the p
 
 ## The fonts
 
-The page brings the [style guide's three fonts](../../docs/visual-style.md#fonts), so it looks the same on every phone. They are in [`web/fonts/`](web/fonts/), each with its license beside it, and the first lines of [`web/kit.css`](web/kit.css) tell the browser about them. A screen asks for one by its name in the style sheet: `var(--ui)` is Inter, the game's own voice; `var(--mono)` is JetBrains Mono, the landlord and the machines; `var(--hand)` is Caveat Brush, Ash's handwriting, which has one weight.
+The page brings the [style guide's three fonts](../../docs/look/visual-style.md#fonts), so it looks the same on every phone. They are in [`web/fonts/`](web/fonts/), each with its license beside it, and the first lines of [`web/kit.css`](web/kit.css) tell the browser about them. A screen asks for one by its name in the style sheet: `var(--ui)` is Inter, the game's own voice; `var(--mono)` is JetBrains Mono, the landlord and the machines; `var(--hand)` is Caveat Brush, Ash's handwriting, which has one weight.
 
 | File | What is in it | When a phone fetches it |
 | --- | --- | --- |
@@ -155,12 +155,12 @@ Judge the loop here: whether you want to check on the plant, whether a text make
 | Trimming is a short hold-and-click action, still to be designed | A timing game made for this page. The simulation turns your clean cuts into quality, but the timing is a guess |
 | The can is filled at the sink | The can never runs dry |
 | Two players in the same room | One player on `index.html`. [`friends.html`](#friends-in-one-room-two-windows-so-far) shares a run between windows of one browser; [the rest is being built](../../docs/multiplayer.md#friends-in-the-demo-the-browser-game) |
-| The room is quiet: nothing on screen says what to do, and you learn what's in the jar by counting it | A strip at the top says what to do next and shows the jar against the rent, as phone games do ([why](../../docs/mobile-game.md)). **Settings, Controls, Goal strip** turns it off |
-| Nothing keeps score until a later demo | Version one's eleven [achievements](../../docs/achievements.md) are counted as jobs in a sticker book, with a page for the strains you bred and named. A star on the strip and the pause menu open it. A sticker goes in when the day ends and gives nothing. A Sandbox run earns none |
+| The room is quiet: nothing on screen says what to do, and you learn what's in the jar by counting it | A strip at the top says what to do next and shows the jar against the rent, as phone games do ([why](../../docs/browser/mobile-game.md)). **Settings, Controls, Goal strip** turns it off |
+| Nothing keeps score until a later demo | Version one's eleven [achievements](../../docs/design/achievements.md) are counted as jobs in a sticker book, with a page for the strains you bred and named. A star on the strip and the pause menu open it. A sticker goes in when the day ends and gives nothing. A Sandbox run earns none |
 | A sale is cash through the gap and the jar | The cash flies on to the strip and the sum counts up, a finished step gets a tick, a sealed bag a stamp and a plant in a new stage a glint. None of it waits for a touch, and **Camera movement** on Reduced keeps it still |
 | The morning starts at the bed | Straight after sleeping, the plant grows in the closet from last night's height to this morning's. Whoever closed the game at bedtime comes back to a morning card first, with the day stopped behind it until **Get up** |
 | A day is 15 real minutes, and the first customer of a run knocks in the evening like everybody after them | A day is 12 minutes, and the first customer of a run knocks about a minute after their first text, so the first sale fits a short sitting ([Phone pace](#phone-pace)). **Settings, Controls, Phone pace** turns it off for your next new run |
-| Version one pays the same for every bag of a grade | A new run plays by the [grower's cut](../../docs/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator)'s first slice: the price follows the bud. Look closely at a harvest and it says what went well, what didn't and what each mistake costs a bag. Customers say it at the door too. A run started before that goes on by the rules it began with |
+| Version one pays the same for every bag of a grade | A new run plays by the [grower's cut](../../docs/demo/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator)'s first slice: the price follows the bud. Look closely at a harvest and it says what went well, what didn't and what each mistake costs a bag. Customers say it at the door too. A run started before that goes on by the rules it began with |
 | The project's sound files | Free recordings and the project's own sounds, cut for a phone ([what each is made from](web/sounds/CREDITS.md)). The music is our own ([which song is which](web/music/CREDITS.md)) |
 | A product name on the block list, such as a real brand, is refused | Only the name already on the stash jar is refused |
 

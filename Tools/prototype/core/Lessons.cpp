@@ -1,5 +1,5 @@
 // The goal strip's lessons: two steps with a bud that are taught once in a run, by a line on the
-// strip and a light on the thing to touch. See Game.h, and docs/mobile-game.md, "The strip in the grower's cut".
+// strip and a light on the thing to touch. See Game.h, and docs/browser/mobile-game.md, "The strip in the grower's cut".
 //
 // Which line shows is the page's to pick (web/goals.js), because a knock or a text goes before a
 // lesson. What a run remembers is kept here, so that a save has it: which lesson's moment has

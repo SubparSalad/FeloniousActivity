@@ -1,4 +1,4 @@
-// The movements that belong to one thing you do (docs/mobile-quality.md, line M3): the front door
+// The movements that belong to one thing you do (docs/browser/mobile-quality.md, line M3): the front door
 // swings on its hinge, buds fall on the pan, a snipped leaf drops, the notes ripple while you count
 // the jar, and the end of the day comes up card by card as the black lifts.
 //

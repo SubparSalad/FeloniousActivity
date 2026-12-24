@@ -1,4 +1,4 @@
-// After the arrest. See CustodyModel.h for how it goes, and docs/after-the-arrest.md for why.
+// After the arrest. See CustodyModel.h for how it goes, and docs/design/after-the-arrest.md for why.
 
 #include "Custody/CustodyModel.h"
 

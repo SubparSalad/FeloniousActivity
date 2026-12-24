@@ -1,7 +1,7 @@
 // The books behind Tools/fronts.py, which builds and runs this for you.
 //
 // It keeps no rules of its own: every week goes through the game's own money code
-// (Plugins/FeloniousSim, LaunderingModel), so the numbers in docs/fronts.md can't drift
+// (Plugins/FeloniousSim, LaunderingModel), so the numbers in docs/design/fronts.md can't drift
 // from what the game will do. It only passes lines back and forth.
 //
 // Reads one command a line, and answers "open" and "close" with one line. Money is in cents:
@@ -75,7 +75,7 @@ int main(int count, char** words)
 			int Machines = 0, Hours = 0;
 			FCents Real = 0, Supplies = 0;
 			std::cin >> Machines >> Hours >> Real >> Supplies;
-			Money.Fronts[0].Machines = Machines; // machines that work: the proposal in docs/fronts.md
+			Money.Fronts[0].Machines = Machines; // machines that work: the proposal in docs/design/fronts.md
 			bFine = SetOpenHours(Money, Setup, 0, Hours) == EResult::Done;
 			bFine = bFine && (Real <= 0 || RecordRealSales(Money, Setup, 0, Real) == EResult::Done);
 			bFine = bFine && (Supplies <= 0 || BuySupplies(Money, Setup, 0, Supplies) == EResult::Done);

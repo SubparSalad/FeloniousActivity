@@ -57,7 +57,7 @@ These sites put the game on their own pages, so you'd need no web address.
 
 **I'd skip GameMonetize even if it said yes.** It hands games to sites for all ages, and this is a game for adults.
 
-**The catch with itch.io, and any site that shows the game inside its own page:** an iPhone [forgets your run](../mobile-quality.md) when the browser closes. For a game about coming back tomorrow, that hurts. itch also asks you to mark strong adult themes, which hides a game from people who haven't switched adult games on, and to say what AI made.
+**The catch with itch.io, and any site that shows the game inside its own page:** an iPhone [forgets your run](../browser/mobile-quality.md) when the browser closes. For a game about coming back tomorrow, that hurts. itch also asks you to mark strong adult themes, which hides a game from people who haven't switched adult games on, and to say what AI made.
 
 ## Counting players without ads
 
@@ -127,7 +127,7 @@ No ad ever covers a knock at the door or a hand game. That rule was already set.
 
 **Give the game its own web address, count first, and then ask Google.** You picked this one on 23 December 2026, and said to hold off for now.
 
-1. **Now:** nothing goes online. The game isn't public until it passes [the quality bar](../mobile-quality.md) and you say yes. The [groundwork](#groundwork-that-can-be-built-now) can be built.
+1. **Now:** nothing goes online. The game isn't public until it passes [the quality bar](../browser/mobile-quality.md) and you say yes. The [groundwork](#groundwork-that-can-be-built-now) can be built.
 2. **Going public:** an address of its own, GoatCounter, the privacy notice with an Off switch, and our own ad for the PC game in the ad spot. You see visits, plays, first harvests and returns from the first day.
 3. **After a month of real players:** apply to Google for AdSense and its [ads for browser games](https://developers.google.com/ad-placement/docs/signup). If it says no, the spot keeps showing our own ad and nothing breaks. Mantis is the second one to ask.
 4. **Any time:** a copy on itch.io as a second door, because an address of your own brings nobody by itself.
@@ -150,7 +150,7 @@ None of this needs the internet, an account or money. Each step is a small job o
 | 6 | **A folder that's ready to upload. Built on 23 December 2026.** It puts the values of [website.json](../../Tools/prototype/website.json) into the folder's copy of the switches | [`package-web.sh`](../../Tools/package-web.sh) and [how to use it](../../Tools/prototype/README.md#putting-it-on-a-website) | One command builds the game and checks Cloudflare's limits for dragging a folder in: [1,000 files, 25 MB each](https://developers.cloudflare.com/pages/get-started/direct-upload/) |
 | 7 | **Words and pictures for the page. Drafted on 23 December 2026:** a title, two sentences, a share picture, "for adults", and what AI made. Step 6 puts them into the folder once the game has an address | [The page's draft](../marketing/phone-game-page.md) and its [top lines](../marketing/phone-page/head.html) | You've read it and like it |
 
-The icon for the phone's home screen, and playing without a signal, are already planned as [job 7 of the quality bar](../mobile-quality.md). Google's own code waits until Google says yes, because it needs your account number.
+The icon for the phone's home screen, and playing without a signal, are already planned as [job 7 of the quality bar](../browser/mobile-quality.md). Google's own code waits until Google says yes, because it needs your account number.
 
 ### Your own website: the picked route
 

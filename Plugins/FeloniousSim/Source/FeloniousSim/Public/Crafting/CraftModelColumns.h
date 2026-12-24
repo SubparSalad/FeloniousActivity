@@ -83,7 +83,7 @@ namespace CraftSim
 	// The rest of DT_SkillRules: practice limits for skills by doing (repeats, the
 	// self-taught cap, lessons, rust and practice in prison). The skill model reads them
 	// (Progression/SkillModelColumns.h); they are listed here so this header check still
-	// knows every column. docs/progression.md says what each one does.
+	// knows every column. docs/design/progression.md says what each one does.
 	inline constexpr const char* SkillRulesOtherColumns[] = {
 		"RepeatsBeforeFalloff", "RepeatFalloff", "SelfTaughtCap", "AboveCapShare", "LessonCapRaise",
 		"RustAfterDays", "RustPercentPerDay", "InsideDaysPerYear", "SkippedSentenceShare", "Notes",

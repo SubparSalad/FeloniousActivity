@@ -1762,7 +1762,7 @@ namespace Proto
 		Cue(FJson().Object().Str("cue", "PhoneBuzz").Str("contact", R.LastContact).Bool("again", bAgain).Close().Text());
 	}
 
-	// ---- Nudges: the room asks, once a day each, when the player seems stuck (docs/first-ten-minutes.md)
+	// ---- Nudges: the room asks, once a day each, when the player seems stuck (docs/demo/first-ten-minutes.md)
 
 	void FGame::Nudge(std::int64_t Ms)
 	{
