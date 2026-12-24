@@ -1,7 +1,7 @@
 // The row types of the two haggling tables: DT_HaggleReasons and DT_HaggleRules. The tested
 // rules that read them are in Haggle.h, and the haggling columns of a customer are in
-// FCustomerRow in EconomyDataRows.h. Nothing in the game reads these yet: step 5 of
-// docs/mechanics/16-the-price-at-the-door.md puts them to work.
+// FCustomerRow in EconomyDataRows.h. EconomyRows::BuildSetup copies them into the selling
+// model, which only asks them where a preset's bDiscountTries is on. No preset switches it on yet.
 //
 // The CSV sources are in Data/Economy at the top of the repository. Import them in the
 // Content Browser (Import, pick the CSV, choose the row type below) into

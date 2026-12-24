@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "HaggleData.h"
 #include "PlantData.h"
 #include "Core/PresetRows.h"
 
@@ -188,6 +189,7 @@ namespace SimTest
 				Data.Slices = Rules.Text(Row, "Slices");
 			}
 			Out.bPriceFollowsScore = ColumnIndex(Rules.Table, "bPriceFollowsScore") >= 0 && Rules.Text(Row, "bPriceFollowsScore") == "True";
+			Out.bDiscountTries = ColumnIndex(Rules.Table, "bDiscountTries") >= 0 && Rules.Text(Row, "bDiscountTries") == "True";
 			// The same for a moldy bag at the door and the Plumber's branch: none before their columns.
 			Out.RefuseBelowSafety = Rules.NumberOr(Row, "RefuseBelowSafety", 0.f);
 			Out.BranchGrams = Rules.NumberOr(Row, "BranchGrams", 0.f);
@@ -267,6 +269,26 @@ namespace SimTest
 					Problems.push_back("Economy/DT_Customers.csv row " + Row[0] + ": ReferredBy " + Referrer + " isn't a customer in this version");
 				}
 			}
+		}
+
+		// Haggling: the rules, the reasons and five columns of the same customers, whether the preset switches it
+		// on or not. Tables from before it (Tools/replay-session.sh --tables, and the frozen ones in
+		// Tests/Fixtures) have no DT_HaggleRules, and play without.
+		if (Data.Setup.Rules.bDiscountTries || std::ifstream(DataFolder + "/Economy/DT_HaggleRules.csv").good())
+		{
+			FHaggleDataLoad Haggle = LoadHaggleData(DataFolder, Data.DemoVersion);
+			Problems.insert(Problems.end(), Haggle.Problems.begin(), Haggle.Problems.end());
+			// The model finds a person by their customer's index, so both have to hold the same names in the same order.
+			bool bSamePeople = Haggle.Data.People.size() == Data.Setup.Customers.size();
+			for (size_t Index = 0; bSamePeople && Index < Haggle.Data.People.size(); ++Index)
+			{
+				bSamePeople = Haggle.Data.People[Index].Name == Data.Setup.Customers[Index].Name;
+			}
+			if (!bSamePeople)
+			{
+				Problems.push_back("Economy/DT_Customers.csv: the haggling columns were read for other customers than the selling model's");
+			}
+			Data.Setup.Haggle = Haggle.Data;
 		}
 
 		const FTableReader Grades = OpenTable(DataFolder, "Economy/DT_GradePrices.csv", Problems);

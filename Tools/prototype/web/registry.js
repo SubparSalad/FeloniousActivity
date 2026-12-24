@@ -17,6 +17,7 @@
 //   front()         a screen's name          what comes before the title
 //   beforeWake(view) a screen's name         a screen to show before the morning
 //   welcomed(days)  harvested(budOpens)  runStarted()  opened(name)  closed(name)
+//   forgotten()                      "Delete everything" was pressed
 //
 // Where only one answer can count (hand, wants, front, beforeWake, cutGoes), the first part
 // by file name with an answer gives it.

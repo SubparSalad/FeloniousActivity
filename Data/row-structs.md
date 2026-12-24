@@ -27,20 +27,40 @@ These structs live in the Felonious Sim plugin, so the plugin's components can r
 | --- | --- | --- |
 | `Core/DT_GameRules` | `FGameRulesRow` (and the `EGameWeekday` enum) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Core/GameRulesRow.h) |
 | `Economy/DT_Customers`, `DT_PackageSizes`, `DT_GradePrices`, `DT_Seeds`, `DT_Bills`, `DT_TrustEvents`, `DT_TrustRules` | `FCustomerRow`, `FPackageSizeRow`, `FGradePriceRow`, `FSeedRow`, `FBillRow`, `FTrustEventRow`, `FTrustRulesRow` (and the `ECustomerProfile` and `EScentFamily` enums) | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/EconomyDataRows.h) |
+| `Economy/DT_BulkBuyers` | `FBulkBuyerRow` | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/BulkBuyerRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/BulkBuyerRows.h) |
 | `Economy/DT_HaggleReasons`, `DT_HaggleRules` | `FHaggleReasonRow`, `FHaggleRulesRow` | [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/HaggleRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Economy/HaggleRows.h) |
 
 The selling model reads these columns, and `bash Tools/test-sim.sh` fails if one is missing from its struct or isn't copied into the model:
 
-- `DT_GameRules`: `DemoVersion`, `StartDayOfWeek`, `WakeUpHour`, `NightStartHour`, `StartingCashUSD`, `StartingPricePerGramUSD`, `PlayerMinPricePerGramUSD`, `PlayerMaxPricePerGramUSD`, `OrderTextFirstHour`, `FirstTextBeforeHour`, `VisitFirstHour`, `DoorWaitMinutes`, `FirstVisitHoursAfterText`, `EvictionDaysLate`, `Slices` (text, the slices this preset plays, `A + B`), `bPriceFollowsScore` (True or False), `RefuseBelowSafety` (0 to 100, 0 for never), `BranchGrams` (grams once dry, 0 for no branch), `BranchQuality` (0 to 1).
+- `DT_GameRules`: `DemoVersion`, `StartDayOfWeek`, `WakeUpHour`, `NightStartHour`, `StartingCashUSD`, `StartingPricePerGramUSD`, `PlayerMinPricePerGramUSD`, `PlayerMaxPricePerGramUSD`, `OrderTextFirstHour`, `FirstTextBeforeHour`, `VisitFirstHour`, `DoorWaitMinutes`, `FirstVisitHoursAfterText`, `EvictionDaysLate`, `Slices` (text, the slices this preset plays, `A + B`), `bPriceFollowsScore` (True or False), `bDiscountTries` (True or False), `RefuseBelowSafety` (0 to 100, 0 for never), `BranchGrams` (grams once dry, 0 for no branch), `BranchQuality` (0 to 1).
 - `DT_Customers`: `Version`, `UsualOrder`, `OrdersPerWeek`, `FirstDay`, `PaysPerGramUSD`, `HaggleLimitPerGramUSD`, `WalkAwayChanceAtLimit`, `LightBagToleranceGrams`, `WeeklyBudgetUSD`, `PayDay`.
 - `DT_PackageSizes`: `Version`, `Grams`, `StreetPriceUSD`. `DT_GradePrices`: `Version`, `Slice` (a name, or blank), `PriceMultiplier`, `AtScore` (0 to 100, 0 for no point). `DT_Bills`: `Version`, `FixedAmountUSD`, `PricePerUnitUSD` (must be 0 until version 2), `IntervalDays`, `FirstDueDay`.
 - From version 3, the regulars' memory also reads `DT_Customers`: `StartingTrust`, `ReferralChancePerWeek`, `AsksForCreditChance`, `ReferredBy`; `DT_TrustEvents`: `Version`, `TrustChange`, `WordOfMouth`, `HalfLifeDays`, `OrderLine`, `DoorLine`; and every column of `DT_TrustRules`.
 
 The other columns are imported and wait for the version that uses them.
 
+## The cheap buyer: what each column means
+
+These are the numbers for [Val, who buys the extra](../docs/proposals/cheap-buyer-and-offers.md#part-2-val-who-buys-the-extra). The tested rules are in `Economy/BulkBuyers.h`. **No preset has her yet:** the switch is a `DT_GameRules` column that step 5 of that page adds.
+
+**`DT_BulkBuyers`**, one row, `Val`:
+
+- `Character`: her row of `DT_Characters`, which comes with her words (step 4b).
+- `Weekday`: the day she texts and calls.
+- `FirstDay`: the first day of a run she can come.
+- `TextFirstHour`, `TextLastHour`: her text comes between these hours.
+- `VisitFirstHour`, `VisitLastHour`: her knock is on a quarter hour between these, never within half an hour of a regular's.
+- `MinSpareGrams`: she only texts with this much dry bud that no accepted order is waiting for.
+- `MostGramsPerVisit`: what her tin takes.
+- `RefuseBelowSafety`: bud with a Safety score under this stays in the jar.
+- `CheapTalkGrams`, `CheapTalkDays`: once haggling is built, taking this much puts cheap bags around for this long.
+- `TalkRisk`: from stage 2, how likely her own customers are to talk.
+
+Her price per gram is `ContactBuysPerGramUSD` in `DT_GameRules`, scaled by the bud's grade or score and never above it.
+
 ## Haggling: what each column means
 
-These are the numbers for [the price at the door](../docs/mechanics/16-the-price-at-the-door.md): a customer pushing for a discount, and bags that are thin or fat. The tested rules that read them are in the plugin's `Economy/Haggle.h`. **Nothing in the game calls them yet.** A "push" is a customer asking for less than the price you agreed. A share or a chance runs from 0 to 1, so 0.25 is one time in four.
+These are the numbers for [the price at the door](../docs/mechanics/16-the-price-at-the-door.md): a customer pushing for a discount, and bags that are thin or fat. The tested rules that read them are in the plugin's `Economy/Haggle.h`. The selling model asks them where a preset's `bDiscountTries` in `DT_GameRules` is True. **No preset switches it on yet.** A "push" is a customer asking for less than the price you agreed. A share or a chance runs from 0 to 1, so 0.25 is one time in four.
 
 **`DT_HaggleReasons`**, one row for each reason a customer can give:
 

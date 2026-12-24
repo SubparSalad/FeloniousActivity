@@ -5,6 +5,7 @@
 #include "EconomyData.h"
 #include "GearData.h"
 #include "GrowRoomData.h"
+#include "HaggleData.h"
 #include "HeatData.h"
 #include "PhonePlays.h"
 #include "PlantData.h"
@@ -104,6 +105,9 @@ namespace Stress
 				std::fprintf(stderr, "TABLES: regulars' memory isn't on\n");
 				std::abort();
 			}
+			// With haggling on, which the demo's tables aren't yet, so its values get damaged too.
+			Remembering.Setup.Haggle = SimTest::LoadHaggleData(Root() + "/Data", 3).Data;
+			Remembering.Setup.Rules.bDiscountTries = true;
 		}
 	};
 

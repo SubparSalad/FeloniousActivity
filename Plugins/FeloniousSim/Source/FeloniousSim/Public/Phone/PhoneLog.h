@@ -105,7 +105,7 @@ namespace PhoneSim
 		FMinute VisitMinute = 0;       // when they come
 		bool bOnCredit = false;        // they asked to pay later
 		EEnding Ended = EEnding::Open;
-		FCents Price = 0;              // once it ended: what they paid, or owe on credit. With no sale, your price for the bag at that moment
+		FCents Price = 0;              // once it ended: what they paid, or owe on credit. With no sale, the price you agreed on, or else what you charged for the bag at that moment
 	};
 
 	// Everything the phone remembers. Server only, and saved whole.
@@ -147,7 +147,7 @@ namespace PhoneSim
 
 	// Hears one event of the selling model. A new order gets a card. An order that ends gets its
 	// ending and its price. Any other event changes nothing. PricePerGram is your price right now
-	// (FEconomy::PricePerGram).
+	// (FEconomy::PricePerGram), for an order that ends before you ever agreed a price (FEvent::Asked).
 	//
 	// Whoever leaves the door with nothing GaveUp if nobody opened, and was SentAway if somebody
 	// did, however long they were left standing there: the event says which.

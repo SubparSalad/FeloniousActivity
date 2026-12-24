@@ -33,7 +33,11 @@ namespace Proto
 		// browser lends a page a few million for everything it keeps. A save that asks for more is
 		// refused whole: kept, it would fill the device, and the run would stop being saved.
 		constexpr std::size_t MostCarriedBytes = 256 * 1024;
-		constexpr std::uint16_t ExtrasVersion = 2; // 2: played by other rules than VersionOne, which a page from before them would have ignored
+		// 1: VersionOne's rules. 2: any others, which a page from before them would have ignored. 3: a run
+		// that has had another kind of seed than the starter's, which a page from before the second packet
+		// would play as the starter's and save that way. Each run is written with the lowest that fits it,
+		// so a run that doesn't need the newer page still opens in the older one.
+		constexpr std::uint16_t ExtrasVersion = 3;
 
 		// Field numbers of the extras. Written into saves: never change or reuse one.
 		enum EExtra : std::uint16_t
@@ -73,7 +77,7 @@ namespace Proto
 			Told = 31,          // one row name per line said, in the order they were said
 			ToldDay = 32,
 			// Save note: 33 and 34 arrived with the strip's lessons. A save from before has none of them and opens
-			// with nothing taught, so ExtrasVersion stays 2.
+			// with nothing taught, so the version stays as it was.
 			Lesson = 33,        // one object per lesson
 			OwnBudSeen = 34,
 		};
@@ -247,7 +251,7 @@ namespace Proto
 					}
 				}
 			}
-			Book.bThirsty = Run.bPlanted;
+			Book.bThirsty = Run.ThePot().bPlanted;
 			Book.WeekLost = 1;
 			return Book;
 		}
@@ -281,39 +285,49 @@ namespace Proto
 		Clock.GameMinutes = Now();
 		Out[{ SaveSim::Section::Clock, "" }] = SaveSim::WriteClock(Clock);
 
-		SaveSim::FPlantSave Pot;
-		Pot.bHasPlant = R.bPlanted;
-		Pot.StrainRow = W.StrainRow;
-		Pot.RulesRow = W.PlantRulesRow;
-		Pot.Plant = R.Plant;
-		if (Held(SeatSim::EThing::Can))
+		// Every pot under its own key. The lamp over it goes with each, as the plant model knows it.
+		for (const FRunPot& InPot : R.Pots)
 		{
-			// A pour in progress counts as poured, with the capful that went into the can.
-			PlantSim::FeedCapfuls(Pot.Plant, *W.PlantRules, R.bCapfulInCan ? 1.f : 0.f);
-			PlantSim::Water(Pot.Plant, *W.PlantRules, R.PouredShare);
+			SaveSim::FPlantSave Pot;
+			Pot.bHasPlant = InPot.bPlanted;
+			Pot.StrainRow = InPot.bPlanted ? InPot.Strain : W.Starter().StrainRow;
+			Pot.RulesRow = W.PlantRulesRow;
+			Pot.Plant = InPot.Plant;
+			if (Held(SeatSim::EThing::Can))
+			{
+				// A pour in progress counts as poured, with the capful that went into the can.
+				PlantSim::FeedCapfuls(Pot.Plant, *W.PlantRules, R.bCapfulInCan ? 1.f : 0.f);
+				PlantSim::Water(Pot.Plant, *W.PlantRules, InPot.PouredShare);
+			}
+			Pot.LampLightOutput = W.Lamp.LightOutput;
+			Pot.LampBestDistanceCm = W.Lamp.BestDistanceCm;
+			Pot.LampBurnDistanceCm = W.Lamp.BurnDistanceCm;
+			Pot.LampHeightAboveSoilCm = R.LampCm;
+			Pot.bLampOn = true;
+			Out[{ SaveSim::Section::Plant, InPot.Key }] = SaveSim::WritePlant(Pot);
 		}
-		Pot.LampLightOutput = W.Lamp.LightOutput;
-		Pot.LampBestDistanceCm = W.Lamp.BestDistanceCm;
-		Pot.LampBurnDistanceCm = W.Lamp.BurnDistanceCm;
-		Pot.LampHeightAboveSoilCm = R.LampCm;
-		Pot.bLampOn = true;
-		Out[{ SaveSim::Section::Plant, PotKey }] = SaveSim::WritePlant(Pot);
 
 		for (const FTray& Tray : R.Trays)
 		{
-			Out[{ SaveSim::Section::Batch, Tray.Key }] = SaveSim::WriteBatch({ true, W.PlantRulesRow, Tray.Batch });
+			// Buds of another bought strain than the starter's are a product of their own, under the strain's row name.
+			Out[{ SaveSim::Section::Batch, Tray.Key }] = SaveSim::WriteBatch({ true, W.PlantRulesRow, Tray.Batch, Tray.Strain });
+			if (!Tray.Strain.empty())
+			{
+				Out[{ SaveSim::Section::Product, Tray.Strain }] = SaveSim::WriteProduct({ "", Tray.Strain });
+			}
 		}
-		Out[{ SaveSim::Section::Product, SaveSim::FirstProductSaveKey }] = SaveSim::WriteProduct({ R.ProductName, W.StrainRow });
+		Out[{ SaveSim::Section::Product, SaveSim::FirstProductSaveKey }] = SaveSim::WriteProduct({ R.ProductName, W.Starter().StrainRow });
 
 		SaveSim::FSuppliesSave Supplies;
-		Supplies.Seeds[W.StrainRow] = R.Seeds;
+		Supplies.Seeds = R.Seeds;
+		Supplies.Items = R.Gear;
 		Supplies.Items[BaggieRow] = R.Baggies;
 		Out[{ SaveSim::Section::Supplies, "" }] = SaveSim::WriteSupplies(Supplies);
 
 		SaveSim::FBagsSave Shelf;
 		for (const FShelfBag& Bag : R.Bags)
 		{
-			Shelf.Bags.push_back({ SaveSim::FirstProductSaveKey, BaggieRow, Bag.Bag });
+			Shelf.Bags.push_back({ Bag.Strain.empty() ? std::string(SaveSim::FirstProductSaveKey) : Bag.Strain, BaggieRow, Bag.Bag });
 		}
 		Out[{ SaveSim::Section::Bags, ShelfKey }] = SaveSim::WriteBags(Shelf);
 		Out[{ SaveSim::Section::Scale, ScaleKey }] = SaveSim::WriteScale({ R.Pan, R.Hands });
@@ -327,8 +341,8 @@ namespace Proto
 		Extras.WriteString(EExtra::Tester, R.Tester);
 		Extras.WriteInt32(EExtra::Saves, R.Saves);
 		Extras.WriteBool(EExtra::ClosetOpened, R.bClosetOpened);
-		Extras.WriteBool(EExtra::Soil, R.bSoil);
-		Extras.WriteBool(EExtra::Watered, R.bWatered);
+		Extras.WriteBool(EExtra::Soil, R.ThePot().bSoil); // these two are the first pot's: a second pot needs numbers of its own
+		Extras.WriteBool(EExtra::Watered, R.ThePot().bWatered);
 		Extras.WriteInt64(EExtra::StoryRandom, R.Story.State);
 		Extras.WriteString(EExtra::TrayInUse, R.Tray);
 		Extras.WriteString(EExtra::SizeInUse, Setup().PackageSizes[static_cast<std::size_t>(R.Size)].Name);
@@ -437,7 +451,8 @@ namespace Proto
 				Extras.WriteString(EExtra::Nudged, Step);
 			}
 		}
-		Out[{ ExtrasType, "" }] = SaveSim::FinishSection(W.Preset == Presets[0] ? std::uint16_t{ 1 } : ExtrasVersion, Extras);
+		const bool bOtherSeeds = std::any_of(R.Seeds.begin(), R.Seeds.end(), [this](const auto& Kind) { return Kind.first != W.Starter().Row; });
+		Out[{ ExtrasType, "" }] = SaveSim::FinishSection(bOtherSeeds ? ExtrasVersion : std::uint16_t(W.Preset == Presets[0] ? 1 : 2), Extras);
 		Out[{ StickersType, "" }] = R.Stickers.Write();
 		return Out;
 	}
@@ -586,7 +601,10 @@ namespace Proto
 			const auto Found = Saved.find({ Type, Key });
 			return Found == Saved.end() ? nullptr : &Found->second;
 		};
-		const SaveSim::FSection* PotSection = Find(SaveSim::Section::Plant, PotKey);
+		// The pots this run has, one for now, each from its own key. The first is what makes it a save.
+		// A pot under any other key isn't asked for, so it is carried below as it came: not lost, not
+		// changed and not grown while the page has nowhere to show it.
+		const SaveSim::FSection* PotSection = Find(SaveSim::Section::Plant, Loaded.ThePot().Key);
 		const SaveSim::FSection* SuppliesSection = Find(SaveSim::Section::Supplies, "");
 		const SaveSim::FSection* ShelfSection = Find(SaveSim::Section::Bags, ShelfKey);
 		const SaveSim::FSection* ScaleSection = Find(SaveSim::Section::Scale, ScaleKey);
@@ -616,11 +634,20 @@ namespace Proto
 		{
 			return Loaded;
 		}
-		Loaded.bPlanted = Pot.bHasPlant;
-		Loaded.Plant = Pot.bHasPlant ? Pot.Plant : PlantSim::FPlant();
+		Loaded.ThePot().bPlanted = Pot.bHasPlant;
+		Loaded.ThePot().Plant = Pot.bHasPlant ? Pot.Plant : PlantSim::FPlant();
 		Loaded.LampCm = Pot.LampHeightAboveSoilCm;
-		Loaded.Seeds = Supplies.Seeds[W.StrainRow];
+		Loaded.ThePot().Strain = Pot.bHasPlant && !Pot.StrainRow.empty() ? Pot.StrainRow : W.Starter().StrainRow;
+		Loaded.Seeds = Supplies.Seeds; // every kind, also one this game has no plant for: it isn't its to throw away
+		Loaded.Seeds.try_emplace(W.Starter().Row, 0);
 		Loaded.Baggies = Supplies.Items[BaggieRow];
+		Loaded.Gear = Supplies.Items;
+		Loaded.Gear.erase(BaggieRow);
+		if (W.KindOfStrain(Loaded.ThePot().Strain) == nullptr)
+		{
+			OutWhy = "NewerSave"; // a plant this game can't grow
+			return Loaded;
+		}
 		Loaded.Pan = Scale.Pan;
 		Loaded.Hands = Scale.Random;
 		Loaded.ProductName = Product.Name;
@@ -631,8 +658,8 @@ namespace Proto
 		Extras.ReadString(EExtra::Tester, Loaded.Tester);
 		Extras.ReadInt32(EExtra::Saves, Loaded.Saves);
 		Extras.ReadBool(EExtra::ClosetOpened, Loaded.bClosetOpened);
-		Extras.ReadBool(EExtra::Soil, Loaded.bSoil);
-		Extras.ReadBool(EExtra::Watered, Loaded.bWatered);
+		Extras.ReadBool(EExtra::Soil, Loaded.ThePot().bSoil);
+		Extras.ReadBool(EExtra::Watered, Loaded.ThePot().bWatered);
 		Extras.ReadInt64(EExtra::StoryRandom, Story);
 		Extras.ReadString(EExtra::TrayInUse, Loaded.Tray);
 		Extras.ReadString(EExtra::SizeInUse, Size);
@@ -668,6 +695,16 @@ namespace Proto
 				return Loaded;
 			}
 			Tray.Batch = Batch.Batch;
+			Tray.Strain = Batch.ProductKey;
+			if (!Tray.Strain.empty())
+			{
+				Find(SaveSim::Section::Product, Tray.Strain); // written again with the tray
+				if (W.KindOfStrain(Tray.Strain) == nullptr)
+				{
+					OutWhy = "NewerSave"; // buds of something this game doesn't know, such as a cross
+					return Loaded;
+				}
+			}
 			Loaded.Trays.push_back(Tray);
 		}
 		const std::vector<FFieldReader> Origins = Extras.ReadObjects(EExtra::BagFrom);
@@ -679,6 +716,15 @@ namespace Proto
 			{
 				Origins[Index].ReadBool(1, Bag.bStash);
 				Origins[Index].ReadString(2, Bag.From);
+			}
+			if (Shelf.Bags[Index].ProductKey != SaveSim::FirstProductSaveKey)
+			{
+				Bag.Strain = Shelf.Bags[Index].ProductKey;
+				if (W.KindOfStrain(Bag.Strain) == nullptr)
+				{
+					OutWhy = "NewerSave";
+					return Loaded;
+				}
 			}
 			Loaded.Bags.push_back(Bag);
 		}

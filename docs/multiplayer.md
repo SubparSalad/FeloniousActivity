@@ -115,11 +115,12 @@ Nothing is sent over to the new host. Every player's game has been playing the s
 ### Joining, leaving and coming back
 
 - **Play with friends** on the title screen starts a room and shows a link and a 5-letter code (no look-alike letters). A friend opens the link, or types the code on the title screen, and types a name. No account.
-- **The first time, a player already in the room lets them in.** The room tells the players "Sam wants to come in" (`knock`), and one of them answers for that newcomer (`letin`). Until then the newcomer is sent nothing: no names, no game. A code alone never opens the door, and a newcomer may knock `KnocksAllowed` times.
-- **After that their device holds a member key.** The key names the member, not a seat; a free seat is given at the door. The run keeps its members' keys (scrambled), so a room that starts again knows them, and **only a member can open a run that already exists**. The player who started the run can remove a member.
+- **The first time, a player already in the room lets them in.** The players see "Sam wants to come in" with **Let in** and **Not now**, and any of them can answer. Until then the newcomer is told only whether anybody is in: no names, no game. A code alone never opens the door, to an empty room either. After `KnocksAllowed` times no, that device can't ask again. Three newcomers can wait at once.
+- **After that their device holds a member key**, a different one for each room. The key names the member, not a seat; a free seat is given at the door. The room keeps its members' names and keys, the keys scrambled (SHA-256), so a room that starts again knows them and nobody else. The first to open a new room owns it, and can take a member out (**Remove**, twice). The room program keeps this list in `Saved/Friends/rooms.json`. If the list can't be read, it stops rather than let the first comer in. A room between the windows of one browser forgets it when the last window closes.
+- **Names** are typed at the door and can be changed in the **Players** list: up to 20 letters, with line breaks and invisible marks left out.
 - **In the game** they arrive [through the front door with their own keys](#joining-stage-3), in the middle of a day if they like, and get the list and play it from the start.
 - **Coming and going are lines in the host's list**, like any action (`join 2`, `leave 2`), because they change who holds what and who has to be asleep. The room says who is here (`who`); the host applies it.
-- **Leaving or dropping:** what they held is put down, the thing they were using is freed, a trim they had open is cancelled and its plant stays. The seat waits for them for `SeatKeptMinutes`, then is free for another member.
+- **Leaving or dropping:** what they held is put down, the thing they were using is freed, a trim they had open is cancelled and its plant stays. The seat waits for them for `SeatKeptMinutes`, then is free for another member. Somebody who closes the page gives it up at once.
 - **A fifth player** is told the room is full. **A different build** of the game is told to reload and stays outside, always. **The same member in two tabs:** the newer tab plays.
 - **Coming back after a dropout:** each game waits a moment of its own, picked at random, so everybody doesn't knock at once, and asks the room for what it missed. A gap in the numbers at any time does the same (`resync`).
 - **The morning after:** everybody sees the night's summary, and the day starts when the first player gets up (*assumption*).
@@ -127,8 +128,10 @@ Nothing is sent over to the new host. Every player's game has been playing the s
 ### The run and its copies
 
 - A room plays a **crew run**, kept apart from each player's solo run. Starting one from your solo run copies it; nothing earned with friends flows back.
-- **Every player's device keeps a copy of this sitting's list**, written every few seconds, and the host's device keeps the run's save. A device that has hosted the run goes on keeping its save after the hosting moves on, and so does one that had no save. A save of another run is never written over. So when the room itself goes away, any member's device has something to carry on from.
-- **Which copy counts.** When a room starts again, each device says which run it holds and how far, and the room takes the copy that got furthest. If two copies went different ways (two rooms were opened from the same run), showing both, with the day and the cash, and letting the players choose is step 5. Nothing is ever merged. Until then, a device whose copy got further than the room's sets it aside (`crew/friends.history.aside` in the browser) instead of writing over it. A room joined by link keeps its run apart from the run of your own crew, so playing at a friend's never writes over yours.
+- **Every player's device keeps a copy of this sitting's list**, written every few seconds, and the host's device keeps the run's save. A device whose save is an earlier part of the run being played goes on keeping it up to date after the hosting moves on, and so does one that had no save. If a device that holds another run becomes the host, its save is set aside first. So when the room itself goes away, any member's device has something to carry on from.
+- **Which copy counts.** When a room starts again within `CopyCountsMinutes`, each device says how far its list goes, and the room takes the one that got furthest. After that the saves count, and Continue opens the save of whoever hosts.
+- **When copies went different ways, the players choose.** It happens when somebody plays the crew's run on one evening without the others, and the others do the same, or when a host who was cut off plays on alone. A run is played in legs, each with a name of its own: a new one starts whenever the run is opened or a dropped host is replaced. A save remembers which legs it came from and at what minute the next one went on. So the room can tell an older copy (nothing to ask) from one that holds more than `CopiesApartMinutes` of play the other hasn't got. Then every player sees the copies with their day, time and cash, and anybody picks one. The player whose copy it is hosts and opens it for everybody.
+- **Nothing is merged, and no save is written over unless it was set aside first.** The copy not picked goes to a place of its own on the same device (`crew/friends.history.saves` in the browser, the newest three), and that device's save goes on with the picked one. When there is no room to set it aside, it stays where it is and the run being played isn't saved there. A player whose copy can still be picked is the last to become host. If everybody else has left, they do, and their copy is set aside without a pick. There is no button yet to bring one back. A room joined by link keeps its run apart from the run of your own crew, so playing at a friend's never writes over yours.
 - **A room that starts again** waits `GatherMs` for members to say what they hold before it picks, and sets its term above the highest any of them has seen. Only a copy from the last `CopyCountsMinutes`, made by the same version of the game, is offered: after that the save is the run, so an old list is never played over newer numbers or a newer day.
 - This differs from the Unreal plan on purpose, where [guests keep no copy](#saves-belong-to-a-crew) so nobody can edit one. Among invited friends, a run that survives a dropout matters more (*assumption*). Unreal keeps its own rule.
 - *Measured:* a save is 5 to 12 KB in the first two weeks and about 25 KB by day 35, because every text is kept.
@@ -142,7 +145,7 @@ Nothing is sent over to the new host. Every player's game has been playing the s
 
 ### Numbers, in a table
 
-Rows for [tuning.csv](../Tools/prototype/tuning.csv), read by the room and the page. All are in the file today but `MaxPlayers`, `SeatKeptMinutes` and `KnocksAllowed`, which come with the step that uses them. The values are starting points to test, not results.
+Rows for [tuning.csv](../Tools/prototype/tuning.csv), read by the room and the page. All are in the file today but `MaxPlayers`. The values are starting points to test, not results.
 
 | Row | Start | Why |
 | --- | --- | --- |
@@ -163,7 +166,8 @@ Rows for [tuning.csv](../Tools/prototype/tuning.csv), read by the room and the p
 | `SteadierForSeconds` | 60 | How long another player must be steadier before the host is asked to hand over |
 | `SeatKeptMinutes` | 10 | A dropped player's seat waits this long |
 | `AwayCountsAsleepMinutes` | 5 | An idle player no longer holds up the night |
-| `KnocksAllowed` | 3 | How often a newcomer may ask to be let in |
+| `CopiesApartMinutes` | 60 | Game minutes a copy must hold that another hasn't got before the players are asked to choose |
+| `KnocksAllowed` | 3 | How often a newcomer may be told no before they can't ask again |
 | `PourMsPerSecondMax` | 1100 | The most pouring one seat may claim per real second, whatever its messages say |
 | `LeftStillCountsSeconds` | 30 | The night waits this long after somebody leaves, so a friend whose page reloads is not slept through |
 
@@ -177,6 +181,9 @@ Small JSON objects, passed to the shared worker today and as text over a WebSock
 | `oldbuild` | room, game | This window has another build of the game: reload |
 | `who` | room, everybody | Who is here, the host's seat and the term |
 | `alive`, `here` | room, game | "Still there?" and "yes". Once a second the question has a number, so the answer can be timed, and says how steady everybody is |
+| `knocking`, `notin`, `removed` | room, newcomer | You are outside, and whether anybody is in. Or: they said no, and how often you may still ask. Or: you were taken out |
+| `letin`, `remove`, `name` | game, room | A player's answer about a newcomer. Take a member out (only from whoever opened the room). My name is now this |
+| `pick`, `open`, `settled` | game, room | The copy a player picked. Then to its player: open it. Or, when the one being played was kept: the others are set aside |
 | `status` | game, room | The window is hidden, it is a phone, **I can host**, **Keep me as host** |
 | `hosting`, `host`, `ready`, `failed` | room and hosts | Who is named and the term, then the steps of [handing over](#when-the-host-drops). `host` carries the last number |
 | `takeover`, `ask`, `yield` | a player, room, host | A player asks to host; the room asks the host; the host hands over at a calm moment |
@@ -186,7 +193,7 @@ Small JSON objects, passed to the shared worker today and as text over a WebSock
 | `resync`, `history` | game, room | "Send me the list", and the list: term, number, the run's name, every line since it was opened |
 | `give` | room, game | A room that has started again asks for this device's list |
 
-Later steps add `knock`, `letin` and `remove` (letting a newcomer in) and `report` (bug reports).
+A later step adds `report` (bug reports).
 
 Numbers run on while the room lasts. The host takes only the lines a player may send: an allowed list, so a guest can never send `tick`, `new`, `resume`, `tables`, `save`, `log`, `state` or `truth`. Clock steps are 100 ms and several in a row are sent as one line (`ticks 100 10`); when nothing changes the host sends them about once a second.
 
@@ -264,7 +271,7 @@ Each step is one pull request with its own test.
 
 Steps 1 and 2 share no files and can be built side by side. Steps 2 and 3 both change the core.
 
-**Built so far:** steps 1 to 3, and step 4 (the room program, started by `bash Tools/play-with-friends.sh`, with [its guide](guides/friends-at-home.md); not yet tried on two real PCs). They are in [`Tools/prototype/web/friends/`](../Tools/prototype/web/friends) ([how to try it](../Tools/prototype/README.md#friends-in-one-room-two-windows-so-far)). The seats are `Plugins/FeloniousSim/Source/FeloniousSim/Public/Room/SeatModel.h`, checked by its own tests and by two robots sharing a run (`Tools/prototype/build/seats.test.mjs`); the host change is checked by `Tools/prototype/build/handover.test.mjs`. From step 5, the room picks the steadiest host (`steadiness.js`, checked on made-up bad links by `Tools/prototype/build/steadiness.test.mjs`, and between real games by `Tools/prototype/build/hosting.test.mjs`) and the **Players** list shows everybody's link. Still missing: a day played on two real PCs (step 4's test), and letting a newcomer in and choosing between two copies of a run (the rest of step 5).
+**Built so far:** steps 1 to 5. Step 4, the room program (started by `bash Tools/play-with-friends.sh`, with [its guide](guides/friends-at-home.md)), was not yet tried on two real PCs. They are in [`Tools/prototype/web/friends/`](../Tools/prototype/web/friends) ([how to try it](../Tools/prototype/README.md#friends-in-one-room-two-windows-so-far)). The seats are `Plugins/FeloniousSim/Source/FeloniousSim/Public/Room/SeatModel.h`, checked by its own tests and by two robots sharing a run (`Tools/prototype/build/seats.test.mjs`); the host change is checked by `Tools/prototype/build/handover.test.mjs`. From step 5, the room picks the steadiest host (`steadiness.js`, checked on made-up bad links by `Tools/prototype/build/steadiness.test.mjs`, and between real games by `Tools/prototype/build/hosting.test.mjs`) and the **Players** list shows everybody's link. A newcomer has to be let in (`door.js`, checked by `Tools/prototype/build/door.test.mjs`). When copies of a run went different ways, the players choose (`copies.js`, checked by `hosting.test.mjs` and, a thousand host changes at a time, by `handover.test.mjs`). Still missing: a day played on two real PCs (step 4's test), and a button that brings back a save that was set aside.
 
 ### Scale check
 

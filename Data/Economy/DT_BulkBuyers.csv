@@ -1,0 +1,2 @@
+Name,Version,Slice,Character,Weekday,FirstDay,TextFirstHour,TextLastHour,VisitFirstHour,VisitLastHour,MinSpareGrams,MostGramsPerVisit,RefuseBelowSafety,CheapTalkGrams,CheapTalkDays,TalkRisk,Notes
+Val,2,GrowersCut,Val,Saturday,6,10,12,19,21,7,28,50,14,7,0.25,"Val buys the extra bud on Saturdays. Her price per gram is ContactBuysPerGramUSD in DT_GameRules, scaled by grade or score and never above it. CheapTalkGrams and CheapTalkDays wait for haggling, TalkRisk for stage 2."

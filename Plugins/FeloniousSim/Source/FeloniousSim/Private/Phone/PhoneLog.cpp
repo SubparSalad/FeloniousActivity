@@ -295,7 +295,10 @@ namespace PhoneSim
 		{
 			if (Event.Type == EEventType::Evicted || Card.Order == Event.OrderId)
 			{
-				End(Card, How, bTheirPrice ? Event.Amount : AskingPrice(Card, Setup, PricePerGram));
+				// Event.Asked is the price you agreed on. It is 0 before your yes, and on an eviction,
+				// which isn't any one order's: then it is what the bag costs today.
+				const FCents Asked = Event.Asked > 0 ? Event.Asked : AskingPrice(Card, Setup, PricePerGram);
+				End(Card, How, bTheirPrice ? Event.Amount : Asked);
 			}
 		}
 		DropLooseCards(Log);

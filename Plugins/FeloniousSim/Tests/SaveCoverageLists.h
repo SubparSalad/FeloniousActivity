@@ -32,9 +32,11 @@
 #include "Custody/CustodyPast.h"
 #include "Day/BudStory.h"
 #include "Day/DayModel.h"
+#include "Economy/BiggerBags.h"
 #include "Economy/CashBricks.h"
 #include "Economy/EconomyModel.h"
 #include "Economy/Haggle.h"
+#include "Economy/OfferLess.h"
 #include "Economy/PreRolls.h"
 #include "Economy/RegularsModel.h"
 #include "Gear/GearModel.h"
@@ -158,10 +160,12 @@ SAVE_FIELDS(PreRollSim::FPile, Count, Safety)
 // Selling and the regulars: sections 30 to 33
 SAVE_FIELDS(EconomySim::FEconomy, Minute, Cash, PricePerGram, Customers, Orders, Bills, Today, Yesterday, NextOrderId, RandomState, bEvicted,
 	RegularsRandomState, Regulars)
-SAVE_FIELDS(EconomySim::FCustomerState, Urge, BudgetLeft, bHasTexted, Visits)
+SAVE_FIELDS(EconomySim::FCustomerState, Urge, BudgetLeft, bHasTexted, Visits, Haggle)
 SAVE_FIELDS(EconomySim::FOrder, Id, Customer, Package, Status, bFirstOrder, TextMinute, VisitMinute, LeaveMinute, Bag, AskPrice, OfferPrice,
-	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, bBringIt, PreRolls)
-SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety, Score)
+	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, bBringIt, PreRolls, Haggle)
+SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety, Score, ShownGrams)
+SAVE_FIELDS(HaggleSim::FOrderHaggle, Dice, Reason, Open, Text, bReasonTrue, bByWeight, bTurnedDownExtra)
+SAVE_FIELDS(HaggleSim::FCustomerHaggle, bRemembersThinBag, LastGrade, LastScore)
 SAVE_FIELDS(EconomySim::FBillState, NextDueDay, DaysLate)
 SAVE_FIELDS(EconomySim::FDayLedger, Day, MoneyIn, MoneyOut, BagsSold, GramsSold, OrdersTexted, CustomersLost, CashAtEnd, Tips, CreditGiven, CreditRepaid,
 	CustomersSick, PreRollsSold)
@@ -336,8 +340,8 @@ NOT_SAVED(EconomySim::FSetup, FromTables)
 NOT_SAVED(EconomySim::FTrustEventRule, FromTables)
 NOT_SAVED(EconomySim::FTrustRules, FromTables)
 NOT_SAVED(EconomySim::FTrust, FromTables)
-NOT_SAVED(EconomySim::FEvent, HandedOver, Type, Minute, OrderId, Customer, Package, Bill, Amount, Grams, VisitMinute, bFirstVisit, Line, BagLine,
-	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway)
+NOT_SAVED(EconomySim::FEvent, HandedOver, Type, Minute, OrderId, Customer, Package, Bill, Amount, Asked, Grams, VisitMinute, bFirstVisit, Line, BagLine,
+	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway, Offer, Reason)
 NOT_SAVED(EconomySim::FCharm, WorkedOut, BetterPriceShare, ReferralBonus)
 NOT_SAVED(CashSim::FRules, FromTables)
 NOT_SAVED(CashSim::FData, FromTables)
@@ -346,13 +350,18 @@ NOT_SAVED_OTHER(HaggleSim::TWord, "it is a word of the haggling tables next to t
 NOT_SAVED(HaggleSim::FRules, FromTables)
 NOT_SAVED(HaggleSim::FPerson, FromTables)
 NOT_SAVED(HaggleSim::FData, FromTables)
-NOT_SAVED(HaggleSim::FDice, WorkedOut, Push, Where, Bluff, Reason, Hold, Extra, Notice) // from the order's one number, which is saved once orders carry it
+NOT_SAVED(HaggleSim::FDice, WorkedOut, Push, Where, Bluff, Reason, Hold, Extra, Notice) // from the order's one number, FOrderHaggle::Dice
 NOT_SAVED(HaggleSim::FMoment, HandedOver, Ask, Usual, Limit, bByText, bFirstOrder, bOnCredit, bAlreadyPushed, bCouldPushByText, bByWeight, bFairBag, bRemembersThinBag,
 	bBoughtSincePayday, DaysToPayday, Visits, Grade, LastGrade, Score, LastScore)
 NOT_SAVED(HaggleSim::FPush, HandedOver, bPushes, Reason, bTrue, Offer, WalkPush)
 NOT_SAVED(HaggleSim::FHandover, HandedOver, OrderedGrams, UsualGrams, ChargedGrams, TrueGrams, ToleranceGrams, bSawItWasThin, bPaidWhatItWeighs, bLetThemHaveIt, bReasonWasTrue,
 	bTurnedDownExtra)
 NOT_SAVED(HaggleSim::FAftermath, HandedOver, bFoundOutAtHome, Urge, ExtraWantUsed, ThinBag)
+NOT_SAVED(OfferLessSim::FPerson, FromTables)
+NOT_SAVED(BiggerBagSim::FRules, FromTables)
+NOT_SAVED(BiggerBagSim::FPerson, FromTables)
+NOT_SAVED(BiggerBagSim::FState, "nothing keeps one yet. Saved later, when the rule is hung onto the selling model: one on each regular, as step PC6 of the save plan has it", Package, FairBags)
+NOT_SAVED(BiggerBagSim::FStep, HandedOver, State, bSteppedUp)
 NOT_SAVED(PreRollSim::FRules, FromTables)
 NOT_SAVED(PreRollSim::FData, FromTables)
 NOT_SAVED(LaunderingSim::FLaws, FromTables)

@@ -37,6 +37,7 @@
 #pragma once
 
 #include "Crafting/CraftModel.h"
+#include "Economy/Haggle.h"
 #include "Economy/RegularsModel.h"
 #include "Growing/PlantModel.h"
 
@@ -91,6 +92,7 @@ namespace EconomySim
 		int FirstTextBeforeHour = 0;                // a regular's very first text comes before this hour (0: any time in that window)
 		int DoorWaitMinutes = 0;                    // how long a customer waits at the door before giving up
 		int FirstVisitHoursAfterText = 0;           // the run's very first visit comes this long after its text (0: like every other)
+		bool bDiscountTries = false;                // customers push for a discount now and then (Economy/Haggle.h)
 		bool bPriceFollowsScore = false;            // what they'll pay moves with the harvest's score, point by point, not by grade
 		float RefuseBelowSafety = 0.f;              // a bag with less FBag::Safety than this is refused at the door (0: never)
 		float BranchGrams = 0.f;                    // Plumber's branch: its weight once dry (0: no branch)...
@@ -150,6 +152,8 @@ namespace EconomySim
 		float GradeAtScore[GradeCount] = { -1.f, -1.f, -1.f, -1.f, -1.f };
 		// DT_TrustRules and DT_TrustEvents: regulars who remember. Off before version 3.
 		FTrust Trust;
+		// DT_HaggleRules, DT_HaggleReasons and five columns of DT_Customers. Only read where bDiscountTries is on.
+		HaggleSim::FData Haggle;
 	};
 
 	// A sealed bag, as the scale and the bag system know it.
@@ -159,6 +163,7 @@ namespace EconomySim
 		PlantSim::EGrade Grade = PlantSim::EGrade::Good;
 		float Safety = 100.f; // PlantSim::FQuality::Safety: 0 to 100. Mold and leaf spray lower it. From version 3 a low one makes the buyer sick
 		float Score = -1.f;   // PlantSim::FQuality::Overall: 0 to 100. Below 0: not known, so the price goes by grade
+		float ShownGrams = 0.f; // what the scale read when it was sealed. 0: the same as Grams
 	};
 
 	enum class EOrderStatus : std::uint8_t
@@ -167,7 +172,8 @@ namespace EconomySim
 		Texted,   // the phone buzzed; waiting for accept or decline
 		Accepted, // they'll knock at VisitMinute
 		AtDoor,   // knocking, waiting until LeaveMinute
-		Haggling  // they made a counter-offer; waiting for hold or meet in the middle
+		Haggling, // they made a counter-offer; waiting for your answer
+		PushedByText // they want a discount by text, and wait for your answer. Nothing makes one before step 9 of haggling
 	};
 
 	// An open order. Orders leave the list once they end; the events say how.
@@ -197,6 +203,7 @@ namespace EconomySim
 		bool bBringIt = false;
 		// Version 4.
 		int PreRolls = 0;             // pre-rolls they've bought on this visit (PreRolls.h)
+		HaggleSim::FOrderHaggle Haggle; // where bDiscountTries is on
 	};
 
 	// What the model remembers about a regular.
@@ -206,6 +213,7 @@ namespace EconomySim
 		FCents BudgetLeft = 0;   // spending money left until payday
 		bool bHasTexted = false; // their first order text has been sent
 		int Visits = 0;          // knocks at the door so far
+		HaggleSim::FCustomerHaggle Haggle; // where bDiscountTries is on
 	};
 
 	struct FBillState
@@ -283,7 +291,9 @@ namespace EconomySim
 		StopsTexting,  // their trust fell too low: a last text before they go quiet
 		// Every version. Below here each new line goes last, so the values above keep the numbers they had.
 		NoAnswer,      // nobody opened the door, so they text (version 3 says GaveUp instead)
-		BadBatch       // version 3: the bag made them sick
+		BadBatch,      // version 3: the bag made them sick
+		ThinBag,       // haggling: the bag shows it's thin. {OfferPrice} is what it's worth
+		GotDiscount    // haggling: you let them have it
 	};
 
 	enum class EEventType : std::uint8_t
@@ -322,6 +332,7 @@ namespace EconomySim
 		int Package = -1;  // index into FSetup::PackageSizes
 		int Bill = -1;     // index into FSetup::Bills
 		FCents Amount = 0; // cash paid, the offer, or the bill
+		FCents Asked = 0;  // on an order's own events: the price you agreed on, or 0 before your yes
 		float Grams = 0.f; // the bag's true weight
 		FMinute VisitMinute = 0;
 		bool bFirstVisit = false;
@@ -340,6 +351,10 @@ namespace EconomySim
 		// On an order's own events: it was a "bring it" order, so it happened at their door,
 		// not yours. Home heat and the hallway skip these.
 		bool bAway = false;
+		// HaggleStarted, where bDiscountTries is on: which kind of offer, and the reason they give
+		// (an index into FSetup::Haggle.Reasons, or -1). Whether it's true is never told.
+		HaggleSim::EOpenOffer Offer = HaggleSim::EOpenOffer::None;
+		int Reason = -1;
 	};
 
 	using FEvents = std::vector<FEvent>;
@@ -358,7 +373,8 @@ namespace EconomySim
 	enum class EHaggleAnswer : std::uint8_t
 	{
 		Hold,
-		MeetInMiddle
+		MeetInMiddle,
+		LetThemHaveIt // their price. Only where bDiscountTries is on
 	};
 
 	enum class ESampleResult : std::uint8_t
@@ -426,7 +442,10 @@ namespace EconomySim
 	EOfferResult OfferBag(FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag, FEvents& OutEvents,
 		const FCharm& Charm = FCharm());
 
-	// Answers a counter-offer: hold your price (they may walk) or meet in the middle (they pay).
+	// Answers a counter-offer: hold your price (they may walk), meet in the middle or let them have it
+	// (they pay). A last offer and a bag that shows it's thin have no middle, so that's their price too.
+	// Where bDiscountTries is on, no answer by the time they'd leave is holding: the order can then end
+	// with SaleCompleted or WalkedAway out of AdvanceTo.
 	EOfferResult AnswerHaggle(FEconomy& Economy, const FSetup& Setup, int OrderId, EHaggleAnswer Answer, FEvents& OutEvents,
 		const FCharm& Charm = FCharm());
 

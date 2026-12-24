@@ -127,7 +127,7 @@ Nothing else here takes away a strain or a name, and packets are always for sale
 
 ## Saves
 
-- **A cross is a product,** like the one product a run has today. The save already keeps a name and a strain for each product (section 20) and a product for each bag, so the name lives there and nowhere else. A tray has that key at field 300, left out for a bought strain.
+- **A cross is a product,** like the one product a run has today. The save already keeps a name and a strain for each product (section 20) and a product for each bag, so the name lives there and nowhere else. A tray has that key at field 300, left out for the starter strain, which is the run's own product. The browser game writes any other bought strain there by its row, such as `RentParty`.
 - **One new section, the cross book,** is number 13 in [the save plan](save-plan.md) and holds the rest: each cross with its two parents and its newest generation, and each envelope with its mother's and father's genes and how many of its seeds are planted. An envelope is about 3.5 KB, so a full shelf is about 10.5 KB. It is made at the cut, because the pot forgets the parents after that.
 - **A pot** says at field 300 which cross its plant is, whose pollen reached it and the number its seeds are rolled from. That number is spent when the seeds are kept, so one harvest fills one envelope.
 - **A full shelf gives no seeds** until the fourth envelope is answered for: one of the four is tipped out.

@@ -507,7 +507,9 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 		OrderView.OrderId = Order.Id;
 		OrderView.Customer = CustomerName(Order.Customer);
 		OrderView.Package = PackageName(Order.Package);
-		OrderView.Status = static_cast<EEconomyOrderStatus>(Order.Status);
+		// Blueprints have no name yet for a push by text that waits (step 9 of haggling). It is an accepted order as far as the door is concerned.
+		OrderView.Status = static_cast<EEconomyOrderStatus>(
+			Order.Status == EconomySim::EOrderStatus::PushedByText ? EconomySim::EOrderStatus::Accepted : Order.Status);
 		OrderView.bFirstOrder = Order.bFirstOrder;
 		OrderView.TextMinute = Order.TextMinute;
 		OrderView.VisitMinute = Order.VisitMinute;

@@ -65,6 +65,7 @@ namespace SessionReplay
 		float ScaleStepGrams = 0.f;
 		float BaggieSmellCut = 0.f;
 		double RealMinutesPerGameDay = 0.0;
+		std::string StarterStrain;
 		std::vector<std::string> Problems;
 	};
 
@@ -84,6 +85,7 @@ namespace SessionReplay
 			return Out;
 		}
 		const auto Rule = [&](const char* Column) { return SimTest::FCraftData::Text(Out.Crafts.GameRules, GameRulesRow, Column); };
+		Out.StarterStrain = Rule("StarterStrain");
 		Out.CraftRules = Out.Crafts.RulesFor(Rule("CraftRules"), Rule("SkillRules"));
 		Out.WeighStep = Out.Crafts.Recipe("Bag_Zip").Steps[0];
 		Out.ScaleStepGrams = SimTest::FCraftData::Number(Out.Crafts.Equipment, "Scale_Pocket", "EffectAmount");
@@ -132,7 +134,7 @@ namespace SessionReplay
 		std::string Customer;
 		float Grams = 0.f;
 		FCents Cents = 0;
-		std::string How;    // asking, middle or held
+		std::string How;    // asking, middle, held or theirs
 		std::string Remark; // light, heavy or nothing
 		bool bOwnHarvest = false; // grown in this sitting
 	};
@@ -208,6 +210,7 @@ namespace SessionReplay
 		int TextsExpired = 0;
 		int HeldPrice = 0;
 		int MetInMiddle = 0;
+		int LetThemHaveIt = 0; // answered with their price
 		FCents StartPrice = 0; // per gram
 		FCents HighestPrice = 0;
 
@@ -224,6 +227,7 @@ namespace SessionReplay
 		CraftSim::FBag Bag;
 		bool bSold = false;
 		bool bOwnHarvest = false; // from a plant cut in this sitting
+		std::string ProductKey = SaveSim::FirstProductSaveKey; // what it is of, as the save has it
 	};
 
 	struct FReplay
@@ -536,7 +540,7 @@ namespace SessionReplay
 					bRead = SaveSim::ReadBags(Section, Shelf, Why);
 					for (const SaveSim::FBagSave& Bag : Shelf.Bags)
 					{
-						R.Bags.push_back({ static_cast<int>(R.Bags.size()) + 1, Bag.Bag, false, false });
+						R.Bags.push_back({ static_cast<int>(R.Bags.size()) + 1, Bag.Bag, false, false, Bag.ProductKey });
 					}
 				}
 				if (!bRead)
@@ -602,7 +606,21 @@ namespace SessionReplay
 			for (const EconomySim::FEvent& Event : Events)
 			{
 				SellingToCome.push_back(SessionSim::Happened(Event, Setup()));
+				// A sale can come with no answer in the log: saying nothing holds your price, and they may pay it.
+				const auto Bag = OfferedBag.find(Event.OrderId);
+				if (Event.Type == EconomySim::EEventType::SaleCompleted && Bag != OfferedBag.end())
+				{
+					R.Bags[Bag->second].bSold = true;
+				}
 			}
+		}
+
+		// As the game saves a pot with nothing in it: with the starter's strain.
+		void Empty(SaveSim::FPlantSave& Pot)
+		{
+			Pot.bHasPlant = false;
+			Pot.Plant = PlantSim::FPlant();
+			Pot.StrainRow = T.StarterStrain;
 		}
 
 		// A pot with a plant whose rows are still in the tables, or null with the reason said.
@@ -727,8 +745,7 @@ namespace SessionReplay
 				if (SaveSim::FPlantSave* Pot = GrowingPot(Line))
 				{
 					Facts.PlantsDied += Pot->Plant.Stage == PlantSim::EStage::Dead ? 1 : 0;
-					Pot->bHasPlant = false;
-					Pot->Plant = PlantSim::FPlant();
+					Empty(*Pot);
 				}
 				return true;
 			}
@@ -817,6 +834,10 @@ namespace SessionReplay
 				Line.GetReal("grams", Cut.Grams);
 				SaveSim::FBatchSave Tray;
 				Tray.RulesRow = Pot->RulesRow;
+				if (Pot->StrainRow != T.StarterStrain)
+				{
+					Tray.ProductKey = Pot->StrainRow; // another bought strain is a product of its own
+				}
 				Tray.bHasBatch = PlantSim::Harvest(Pot->Plant, *Strain(Pot->StrainRow), *PlantRules(Pot->RulesRow), Trim, Tray.Batch);
 				Grams = Tray.bHasBatch ? PlantSim::WeightGrams(Tray.Batch) : 0.f;
 				if (std::fabs(Grams - Cut.Grams) > GramsTolerance)
@@ -825,8 +846,7 @@ namespace SessionReplay
 				}
 				R.Trays[TrayKey] = Tray;
 				CutHere[TrayKey] = true;
-				Pot->bHasPlant = false;
-				Pot->Plant = PlantSim::FPlant();
+				Empty(*Pot);
 				Facts.Harvests.push_back(Cut);
 				LookedAtPlant(Line);
 				return true;
@@ -939,6 +959,7 @@ namespace SessionReplay
 				Differ("the log has " + Words(Line) + ", the replay sealed " + SessionSim::RealToText(Sealed.Bag.TrueGrams) + " g");
 			}
 			Sealed.bOwnHarvest = CutHere[TrayKey];
+			Sealed.ProductKey = Tray->second.ProductKey.empty() ? SaveSim::FirstProductSaveKey : Tray->second.ProductKey;
 			R.Bags.push_back(Sealed);
 			return true;
 		}
@@ -1041,9 +1062,11 @@ namespace SessionReplay
 				std::string Answer;
 				Line.GetText("answer", Answer);
 				const bool bHold = Answer == "hold";
+				const bool bTheirs = Answer == "theirs";
 				AdvanceSelling(Line.GameMinute);
 				const EconomySim::EOfferResult Result = EconomySim::AnswerHaggle(R.Economy, Setup(), OrderId,
-					bHold ? EconomySim::EHaggleAnswer::Hold : EconomySim::EHaggleAnswer::MeetInMiddle, Events);
+					bHold ? EconomySim::EHaggleAnswer::Hold
+					: bTheirs ? EconomySim::EHaggleAnswer::LetThemHaveIt : EconomySim::EHaggleAnswer::MeetInMiddle, Events);
 				const auto Bag = OfferedBag.find(OrderId);
 				if (Result == EconomySim::EOfferResult::NotAtDoor || Bag == OfferedBag.end())
 				{
@@ -1054,7 +1077,8 @@ namespace SessionReplay
 					R.Bags[Bag->second].bSold = Result == EconomySim::EOfferResult::Sold;
 				}
 				Facts.HeldPrice += bHold ? 1 : 0;
-				Facts.MetInMiddle += bHold ? 0 : 1;
+				Facts.MetInMiddle += bHold || bTheirs ? 0 : 1;
+				Facts.LetThemHaveIt += bTheirs ? 1 : 0;
 				Expect(Events);
 				return true;
 			}

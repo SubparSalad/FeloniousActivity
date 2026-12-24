@@ -121,6 +121,12 @@ namespace EconomySim
 			OutLimit = std::max(OutUsual, BagPrice(LimitPerGram, Grams));
 		}
 
+		// What the label says: the scale's reading, or the true weight where nobody noted it.
+		float ShownGrams(const FBag& Bag)
+		{
+			return Bag.ShownGrams > 0.f ? Bag.ShownGrams : Bag.Grams;
+		}
+
 		// A bag lighter than half way down to the next smaller size looks like the wrong bag.
 		float SmallestAcceptableGrams(const FSetup& Setup, int Package)
 		{
@@ -192,6 +198,7 @@ namespace EconomySim
 			case EOrderStatus::Accepted: return Order.bBringIt ? Order.LeaveMinute : Order.VisitMinute;
 			case EOrderStatus::AtDoor: return Regulars::NextDoorMinute(Setup, Order); // from version 3, a text from outside first
 			case EOrderStatus::Haggling: return Order.LeaveMinute;
+			case EOrderStatus::PushedByText: return Order.bBringIt ? Order.LeaveMinute : Order.VisitMinute;
 			}
 			return Order.VisitMinute;
 		}
@@ -261,6 +268,7 @@ namespace EconomySim
 			Event.Package = Order.Package;
 			Event.VisitMinute = Order.VisitMinute;
 			Event.Line = Line;
+			Event.Asked = Order.AskPrice;
 			Event.bAway = Order.bBringIt;
 			Regulars::StampLevel(Economy, Setup, Event);
 			return Event;
@@ -382,6 +390,16 @@ namespace EconomySim
 				}
 				Order.TextMinute = RandomBetween(Economy.RandomState, Ready, TextsEnd);
 				Order.VisitMinute = PickVisitMinute(Economy, Setup, Day, Order.TextMinute);
+				if (Rules.bDiscountTries)
+				{
+					// One number for everything about the haggling, drawn whether or not it ends up used. 0 means
+					// "an order from before haggling", so that one is drawn again.
+					do
+					{
+						Order.Haggle.Dice = NextRandom(Economy.RandomState);
+					}
+					while (Order.Haggle.Dice == 0);
+				}
 				// The run's very first customer can knock soon after their text, so a new player sells something
 				// in the first sitting. The evening hour above is still picked, so every other roll stays the same.
 				if (IsEarlyFirst(Setup, Order))
@@ -432,6 +450,11 @@ namespace EconomySim
 				Economy.Today.MoneyIn += Price;
 			}
 			State.Urge = std::max(0.0, State.Urge - 1.0);
+			if (Setup.Rules.bDiscountTries)
+			{
+				State.Haggle.LastGrade = static_cast<int>(Order.Bag.Grade); // for "it's not as good as last time"
+				State.Haggle.LastScore = Order.Bag.Score;
+			}
 			Economy.Today.BagsSold += 1;
 			Economy.Today.GramsSold += Order.Bag.Grams;
 
@@ -467,6 +490,89 @@ namespace EconomySim
 			Event.Amount = Order.AskPrice;
 			OutEvents.push_back(Event);
 			RemoveOrder(Economy, Order.Id);
+		}
+
+		// ---- Pushes for a discount, where bDiscountTries is on (Economy/Haggle.h).
+
+		// Whether this order haggles by those rules. One from before it was switched on keeps the old ones.
+		bool PushesFor(const FSetup& Setup, const FOrder& Order)
+		{
+			return Setup.Rules.bDiscountTries && Order.Haggle.Dice != 0
+				&& static_cast<size_t>(Order.Customer) < Setup.Haggle.People.size();
+		}
+
+		// What the customer knows at the door, with your bag in their hand.
+		HaggleSim::FMoment MomentAtTheDoor(const FEconomy& Economy, const FSetup& Setup, const FOrder& Order, FCents Usual, FCents Limit)
+		{
+			const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order.Customer)];
+			const FCustomerState& State = Economy.Customers[static_cast<size_t>(Order.Customer)];
+			const float Ordered = Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams;
+			HaggleSim::FMoment Now;
+			Now.Ask = Order.AskPrice;
+			Now.Usual = Usual;
+			Now.Limit = Limit;
+			Now.bFirstOrder = Order.bFirstOrder;
+			Now.bOnCredit = Order.bOnCredit;
+			Now.bAlreadyPushed = Order.Haggle.Text != HaggleSim::ETextPush::None;
+			Now.bCouldPushByText = false; // until step 9 every push comes at the door
+			Now.bByWeight = Order.Haggle.bByWeight;
+			Now.bFairBag = HaggleSim::BagLooks(Setup.Haggle.Rules, Ordered, ShownGrams(Order.Bag)) == HaggleSim::EBag::Fair;
+			Now.bRemembersThinBag = State.Haggle.bRemembersThinBag;
+			Now.bBoughtSincePayday = State.BudgetLeft < Customer.WeeklyBudget;
+			const int Today = static_cast<int>(WeekdayOf(Setup.Rules, DayOf(Economy.Minute)));
+			Now.DaysToPayday = (static_cast<int>(Customer.PayDay) - Today + 7) % 7;
+			Now.Visits = State.Visits;
+			Now.Grade = static_cast<int>(Order.Bag.Grade);
+			Now.LastGrade = State.Haggle.LastGrade;
+			Now.Score = Order.Bag.Score;
+			Now.LastScore = State.Haggle.LastScore;
+			return Now;
+		}
+
+		// How hard the open offer pushes: worked out again from what the order keeps, so a loaded game gets the same.
+		double WalkPushOf(const FEconomy& Economy, const FSetup& Setup, const FOrder& Order)
+		{
+			switch (Order.Haggle.Open)
+			{
+			case HaggleSim::EOpenOffer::ThinBag:
+				return static_cast<double>(Setup.Haggle.Rules.CaughtWalkPush);
+			case HaggleSim::EOpenOffer::Discount:
+				return HaggleSim::PushWith(Setup.Haggle, Order.Haggle.Reason, Order.Haggle.bReasonTrue, Order.AskPrice).WalkPush;
+			case HaggleSim::EOpenOffer::OverUsual:
+			{
+				FCents Usual = 0;
+				FCents Limit = 0;
+				CustomerPrices(Economy, Setup, Order.Customer, Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams,
+					QualityPriceScale(Setup, Order.Bag), Usual, Limit);
+				return HaggleSim::IntoLimit(Order.AskPrice, Usual, Limit);
+			}
+			case HaggleSim::EOpenOffer::Final:
+			case HaggleSim::EOpenOffer::None:
+				break;
+			}
+			return 0.0;
+		}
+
+		// You hold your price, or never answer, which comes to the same. The order ends here either way.
+		EOfferResult HoldAgainstPush(FEconomy& Economy, const FSetup& Setup, FOrder& Order, const FCharm& Charm, FEvents& OutEvents)
+		{
+			double AtLimit = static_cast<double>(Setup.Customers[static_cast<size_t>(Order.Customer)].WalkAwayChanceAtLimit);
+			if (Setup.Trust.bEnabled)
+			{
+				double Pay = 1.0;
+				double WalkAway = 1.0;
+				Regulars::PriceScales(Economy, Setup, Order.Customer, Pay, WalkAway);
+				AtLimit *= WalkAway; // version 3: trust makes them stay
+			}
+			if (Order.Haggle.Open == HaggleSim::EOpenOffer::Final // they had named their price
+				|| HaggleSim::DiceFor(Order.Haggle.Dice).Hold
+					< HaggleSim::WalkChance(Setup.Haggle.Rules, AtLimit, WalkPushOf(Economy, Setup, Order)))
+			{
+				Walk(Economy, Setup, Order, ELine::HeldLeaves, OutEvents);
+				return EOfferResult::WalkedAway;
+			}
+			CompleteSale(Economy, Setup, Order, Order.AskPrice, ELine::HeldPays, Charm, OutEvents);
+			return EOfferResult::Sold;
 		}
 
 		// The door opens to a knock. From here on they've seen you, however it ends.
@@ -548,6 +654,11 @@ namespace EconomySim
 						[[fallthrough]];
 					case EOrderStatus::Haggling:
 					{
+						if (Order.Haggle.Open != HaggleSim::EOpenOffer::None)
+						{
+							HoldAgainstPush(Economy, Setup, Order, FCharm(), OutEvents); // silence is holding your price
+							break;
+						}
 						const bool bHaggling = Order.Status == EOrderStatus::Haggling;
 						const bool bNeverOpened = !bHaggling && !Order.bDoorAnswered;
 						KeepOneWant(Economy, Order);
@@ -565,6 +676,10 @@ namespace EconomySim
 						RemoveOrder(Economy, OrderId);
 						break;
 					}
+					case EOrderStatus::PushedByText:
+						// Only out of a save from a newer game: they come at the price you agreed on.
+						Order.Status = EOrderStatus::Accepted;
+						break;
 					}
 					bChanged = true;
 					break; // the list may have changed: look again from the start
@@ -778,6 +893,10 @@ namespace EconomySim
 			{
 				Problems.push_back("DT_GradePrices: PriceMultiplier can't be negative");
 			}
+		}
+		if (Setup.Rules.bDiscountTries && (Setup.Haggle.People.size() != Setup.Customers.size() || Setup.Haggle.Reasons.empty()))
+		{
+			Problems.push_back("DT_GameRules: bDiscountTries is on, so DT_HaggleReasons and the haggling columns of DT_Customers have to be loaded too");
 		}
 		if (Setup.Rules.bPriceFollowsScore)
 		{
@@ -1075,11 +1194,49 @@ namespace EconomySim
 		Order->Bag = Bag;
 		// Priced by grade, or not a real score: there's nothing more to remember or save.
 		Order->Bag.Score = Setup.Rules.bPriceFollowsScore && Bag.Score >= 0.f ? std::min(Bag.Score, 100.f) : -1.f;
+		const bool bPushes = PushesFor(Setup, *Order);
+		// The scale's reading only matters to a push. A scale that's broken or off its range counts as right.
+		Order->Bag.ShownGrams = bPushes && std::isfinite(Bag.ShownGrams) && Bag.ShownGrams > 0.f && Bag.ShownGrams <= MaxBagGrams
+			&& Bag.ShownGrams != Bag.Grams ? Bag.ShownGrams : 0.f;
 		if (Order->AskPrice <= 0) // a save from before the order kept its price
 		{
 			Order->AskPrice = BagPrice(Economy.PricePerGram, Grams);
 		}
-		if (Order->AskPrice <= Usual)
+		HaggleSim::EOpenOffer Open = HaggleSim::EOpenOffer::None;
+		FCents Offer = Usual;
+		ELine Line = ELine::Haggle;
+		if (bPushes && Order->AskPrice <= Limit)
+		{
+			const HaggleSim::FPerson& Person = Setup.Haggle.People[static_cast<size_t>(Order->Customer)];
+			HaggleSim::FPush Push;
+			if (!Order->Haggle.bByWeight && HaggleSim::ShowsThin(Setup.Haggle.Rules, Person, Grams, Bag.Grams))
+			{
+				// Of a price above their usual, the word starts at their usual. Otherwise a dear price on a
+				// thin bag would pay better than the same price on a full one.
+				Push = HaggleSim::ThinBagWord(Setup.Haggle.Rules, std::min(Order->AskPrice, Usual), Grams, ShownGrams(Order->Bag));
+			}
+			if (Push.bPushes)
+			{
+				Open = HaggleSim::EOpenOffer::ThinBag;
+				Line = ELine::ThinBag;
+			}
+			else
+			{
+				// Nothing to say about the bag, or the scale says there's nothing to take off.
+				Push = HaggleSim::PushNow(Setup.Haggle, Person, MomentAtTheDoor(Economy, Setup, *Order, Usual, Limit),
+					HaggleSim::DiceFor(Order->Haggle.Dice));
+				Open = Push.Reason >= 0 ? HaggleSim::EOpenOffer::Discount : HaggleSim::EOpenOffer::OverUsual;
+			}
+			if (!Push.bPushes)
+			{
+				CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::Thanks, Charm, OutEvents);
+				return EOfferResult::Sold;
+			}
+			Offer = Push.Offer;
+			Order->Haggle.Reason = Push.Reason;
+			Order->Haggle.bReasonTrue = Push.bTrue;
+		}
+		else if (Order->AskPrice <= Usual)
 		{
 			CompleteSale(Economy, Setup, *Order, Order->AskPrice, ELine::Thanks, Charm, OutEvents);
 			return EOfferResult::Sold;
@@ -1097,13 +1254,22 @@ namespace EconomySim
 				Walk(Economy, Setup, *Order, ELine::TooExpensive, OutEvents);
 				return EOfferResult::WalkedAway;
 			}
+			Open = bPushes ? HaggleSim::EOpenOffer::Final : HaggleSim::EOpenOffer::None;
 		}
 		Order->Status = EOrderStatus::Haggling;
-		Order->OfferPrice = Usual;
-		Order->MiddlePrice = bFinalOffer ? Usual : MiddlePriceFor(Order->AskPrice, Usual, Charm.BetterPriceShare);
+		Order->Haggle.Open = Open;
+		Order->OfferPrice = Offer;
+		Order->MiddlePrice = bFinalOffer || Open == HaggleSim::EOpenOffer::ThinBag
+			? Offer : MiddlePriceFor(Order->AskPrice, Offer, Charm.BetterPriceShare);
 		Order->LeaveMinute = std::max(Order->LeaveMinute, Economy.Minute + std::max(1, Setup.Rules.DoorWaitMinutes));
-		FEvent Event = EventFor(Economy, Setup, *Order, EEventType::HaggleStarted, ELine::Haggle);
+		FEvent Event = EventFor(Economy, Setup, *Order, EEventType::HaggleStarted, Line);
 		Event.Amount = Order->OfferPrice;
+		Event.Offer = Open;
+		if (Open == HaggleSim::EOpenOffer::Discount)
+		{
+			Event.Reason = Order->Haggle.Reason;
+			Event.MemoryLine = "Push_" + Setup.Haggle.Reasons[static_cast<size_t>(Order->Haggle.Reason)].Name;
+		}
 		OutEvents.push_back(Event);
 		return EOfferResult::Haggling;
 	}
@@ -1116,10 +1282,23 @@ namespace EconomySim
 		{
 			return EOfferResult::NotAtDoor;
 		}
+		if (Answer == EHaggleAnswer::LetThemHaveIt)
+		{
+			if (!Setup.Rules.bDiscountTries)
+			{
+				return EOfferResult::NotAtDoor; // not an answer in this version
+			}
+			CompleteSale(Economy, Setup, *Order, Order->OfferPrice, ELine::GotDiscount, Charm, OutEvents);
+			return EOfferResult::Sold;
+		}
 		if (Answer == EHaggleAnswer::MeetInMiddle)
 		{
 			CompleteSale(Economy, Setup, *Order, Order->MiddlePrice, ELine::MetInMiddle, Charm, OutEvents);
 			return EOfferResult::Sold;
+		}
+		if (Order->Haggle.Open != HaggleSim::EOpenOffer::None)
+		{
+			return HoldAgainstPush(Economy, Setup, *Order, Charm, OutEvents);
 		}
 		// Holding: almost sure just above their usual price, and up to WalkAwayChanceAtLimit
 		// at their limit, in a straight line between.
@@ -1181,6 +1360,12 @@ namespace EconomySim
 		{
 			return false;
 		}
+		if (Order->Haggle.Open != HaggleSim::EOpenOffer::None)
+		{
+			// Closing the door in the middle of a push is holding your price, and they don't come back tomorrow for it.
+			FCustomerState& State = Economy.Customers[static_cast<size_t>(Order->Customer)];
+			State.Urge = std::max(0.0, State.Urge - 1.0);
+		}
 		KeepOneWant(Economy, *Order);
 		Economy.Today.CustomersLost += 1;
 		OutEvents.push_back(EventFor(Economy, Setup, *Order, EEventType::VisitorLeft, ELine::None));
@@ -1196,6 +1381,7 @@ namespace EconomySim
 		Bag.Grade = Sealed.Quality.Grade;
 		Bag.Safety = Sealed.Quality.Safety;
 		Bag.Score = Sealed.Quality.Overall;
+		Bag.ShownGrams = Sealed.ShownGrams;
 		return Bag;
 	}
 
@@ -1253,6 +1439,10 @@ namespace EconomySim
 	{
 		// Meeting in the middle is always at least a dollar over their price, except in a final offer.
 		const FOrder* Order = FindOrder(Economy, OrderId);
+		if (Order != nullptr && Order->Haggle.Open != HaggleSim::EOpenOffer::None)
+		{
+			return Order->Status == EOrderStatus::Haggling && Order->Haggle.Open == HaggleSim::EOpenOffer::Final;
+		}
 		return Setup.Rules.bPriceFollowsScore && Order != nullptr && Order->Status == EOrderStatus::Haggling
 			&& Order->MiddlePrice == Order->OfferPrice;
 	}

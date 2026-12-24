@@ -26,13 +26,14 @@ const TOUCH_BUZZ_MS = 40;      // ours: the longest buzz that still counts as sh
 
 // Runs in the page before its own code. Idle loops (sway, dust, glow) are slow and the loops an act
 // starts (pouring, rattling) are fast, so stopping the slow ones leaves only what the act moves.
-// The class "qm" hides what never counts: hint chips and rings, clocks, captions and toasts.
+// The class "qm" hides what never counts: hint chips and rings, clocks, captions and toasts. It also
+// hides the first sale's full-screen scene, which would otherwise be filmed as part of the receipt under it.
 const PAGE = `(() => {
   const still = () => { if (window.__still) for (const a of document.getAnimations()) { const t = a.effect?.getComputedTiming(); if (t && t.iterations === Infinity && t.duration >= 1500) a.cancel(); } requestAnimationFrame(still); };
   requestAnimationFrame(still);
   addEventListener('DOMContentLoaded', () => {
     const s = document.createElement('style');
-    s.textContent = 'html.qm .chips, html.qm .glow, html.qm #captions, html.qm #toast, html.qm [data-part="clock"], html.qm [data-part="phone"] text, html.qm .phone-status, html.qm .phone-clock, html.qm [data-at="blades"] { visibility: hidden !important } html.qm #spotstrip button.calling svg { animation: none !important }';
+    s.textContent = 'html.qm .chips, html.qm .glow, html.qm #captions, html.qm #toast, html.qm [data-part="clock"], html.qm [data-part="phone"] text, html.qm .phone-status, html.qm .phone-clock, html.qm [data-at="blades"], html.qm .bm-moment.bm-sale { visibility: hidden !important } html.qm #spotstrip button.calling svg { animation: none !important }';
     document.head.append(s);
   });
   window.__press = (spot, id) => {
@@ -69,7 +70,7 @@ const PAGE = `(() => {
       if (!on) return;
       for (const one of document.getAnimations()) {
         const node = one.effect?.target;
-        if (old.has(one) || told.has(one) || !node || node.closest('#goalstrip, #spotstrip, .glow, .touch-light, .pressed, .chips, .nudge, .caller-pic')) continue;
+        if (old.has(one) || told.has(one) || !node || node.closest('#goalstrip, #spotstrip, .glow, .touch-light, .pressed, .chips, .nudge, .caller-pic, .bm-moment.bm-sale')) continue;
         if (node.closest('#spots') && !document.getElementById('full').hidden) continue; // the room, behind a card
         const time = one.effect.getComputedTiming(), ways = [time.easing, ...one.effect.getKeyframes().map((k) => k.easing)];
         const box = node.getBoundingClientRect();

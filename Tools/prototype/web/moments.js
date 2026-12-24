@@ -8,6 +8,7 @@
 // there as before. A touch during the end-of-day card finishes it at once.
 
 import { calm } from './stage.js';
+import { startBigMoments } from './bigmoments.js';
 import { countAt } from './juice.js';
 
 // ---- What can be worked out without a page (motion.test.mjs plays these)
@@ -54,7 +55,7 @@ export function rentTaken(itsDay, out, line) {
 
 // The screen that lies in front in a panel. The title's picture stays behind the others for good, and what
 // is fading out doesn't count.
-export const inFront = (screens) => [...screens].reverse().find((one) => !one.classList.contains('leaving') && !one.classList.contains('title-art')) || null;
+export const inFront = (screens) => [...screens].reverse().find((one) => !one.classList.contains('leaving') && !one.classList.contains('title-art') && !one.classList.contains('bm-art')) || null;
 
 // How long the notes ripple: as long as the jar is held for (HoldCountMs in tuning.csv).
 const COUNT_MS = 800;
@@ -66,6 +67,8 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
   const byId = (id) => document.getElementById(id);
   const still = () => calm() || dark();
   const later = (node, frames, ms, delay, easing = EASE) => (node && node.animate ? node.animate(frames, { duration: ms, delay, easing, fill: 'backwards' }) : null);
+  // The moments with a picture of their own (the end of a day, the rent, the first sale, eviction).
+  const big = startBigMoments({ moves, later, watch, HEAVY });
 
   // ---- The front door, on its hinge
 
@@ -336,35 +339,65 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
     inTurn(pieces, 60, 80);
     const card = moneyCard(summary);
     const stamp = stampOf(summary);
+    landStickers(body, pieces);
     if (!card) return;
     const up = 60 + Math.min(pieces.indexOf(card), 6) * 80 + 220;
     countTheDay(card, up);
+    const paid = big.payIn(summary, up);
+    if (paid) running.push(paid);
     if (!stamp) return;
     const lands = up + MONEY_MS + 60;
     staged(later(stamp, [{ opacity: 0, scale: 2 }, { opacity: 1, scale: 1 }], 170, lands, 'cubic-bezier(0.6, 0, 0.9, 0.5)'));
-    staged(later(card, [{ translate: '0 0' }, { translate: '0 4px', offset: 0.3 }, { translate: '0 0' }], 200, lands + 165, 'ease-out'));
+    // Not filled backwards: that would hold the card still while it is still on its way up.
+    staged(card.animate?.([{ translate: '0 0' }, { translate: '0 4px', offset: 0.3 }, { translate: '0 0' }], { delay: lands + 165, duration: 200, easing: 'ease-out' }));
   }
 
-  // The one word falls on the black page, the page feels it, and then it says why.
+  // A new sticker comes out of the dark in the middle of the screen and lands in the book's row.
+  function landStickers(body, pieces) {
+    const news = body.querySelector('.new-stickers');
+    if (!news) return;
+    const from = 60 + Math.min(pieces.indexOf(news), 6) * 80 + 160;
+    news.querySelectorAll('.sticker').forEach((sticker, i) => {
+      const box = sticker.getBoundingClientRect();
+      const x = window.innerWidth / 2 - (box.left + box.width / 2);
+      const y = window.innerHeight * 0.4 - (box.top + box.height / 2);
+      staged(later(sticker, [{ opacity: 0, translate: `${x}px ${y}px`, scale: 3 }, { opacity: 1, offset: 0.2 }, { opacity: 1, translate: '0 0', scale: 1 }], 560, from + i * 160, 'cubic-bezier(0.5, 0, 0.7, 0.6)'));
+      staged(later(sticker.closest('li') || news, [{ scale: 1 }, { scale: 1.06, offset: 0.4 }, { scale: 1 }], 220, from + i * 160 + 560, 'ease-out'));
+    });
+  }
+
+  // The one word falls, the page feels it, and then it says why. Where the hall is pictured, the
+  // word falls as the door slams.
   function eviction(screen) {
     const body = screen.querySelector('.screen-body');
     const [word, ...rest] = body.children;
-    staged(later(word, [{ opacity: 0, scale: 1.7 }, { opacity: 1, scale: 1 }], 240, 260, 'cubic-bezier(0.6, 0, 0.9, 0.5)'));
-    staged(later(body, [{ translate: '0 0' }, { translate: '0 7px', offset: 0.25 }, { translate: '0 0' }], 260, 500, 'ease-out'));
-    inTurn(rest, 760, 180);
+    const slam = big.eviction(screen);
+    big.slam(screen, slam);
+    const at = slam || 260;
+    staged(later(word, [{ opacity: 0, scale: 1.7 }, { opacity: 1, scale: 1 }], 240, at, 'cubic-bezier(0.6, 0, 0.9, 0.5)'));
+    staged(later(body, [{ translate: '0 0' }, { translate: '0 7px', offset: 0.25 }, { translate: '0 0' }], 260, at + 240, 'ease-out'));
+    inTurn(rest, at + (slam ? 900 : 500), 180);
   }
 
   // The screen that lies over everything now, if there is one.
   const topScreen = () => ['full', 'overlay'].map(byId).filter((host) => !host.hidden).map((host) => inFront(host.children)).find(Boolean) || null;
 
+  // The rent's own evening has its moment first, and the card is staged as it goes.
+  function dayOver(screen) {
+    big.night(screen); // the black can lift before the screen is told of: hang the picture now
+    if (stampOf(screen) && big.rent(() => { if (screen.isConnected && !calm()) endOfDay(screen); })) return;
+    if (!calm()) endOfDay(screen);
+  }
+
   function cameUp(screen) {
     finish();
-    if (!screen) {
+    if (screen?.classList.contains('summary')) dayOver(screen);
+    else if (calm()) return; // the pictures hang there, still: nothing moves
+    else if (!screen) {
       // Back in the room: it comes to rest around you as your eyes open.
       const here = document.querySelector(`.spot[data-spot="${document.querySelector('#spotstrip [aria-current="true"]')?.dataset.spot}"]`);
       for (const layer of here ? here.children : []) moves(layer, [closer(here, layer, 1.05, 10), { translate: '0 0', scale: 1 }], 700);
-    } else if (screen.classList.contains('summary')) endOfDay(screen);
-    else if (screen.classList.contains('eviction')) eviction(screen);
+    } else if (screen.classList.contains('eviction')) eviction(screen);
     else if (screen.classList.contains('morning')) inTurn([...screen.querySelector('.screen-body').children], 60, 80);
   }
 
@@ -373,20 +406,40 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
     watch(fade, { attributes: true, attributeFilter: ['class'] }, () => {
       const was = black;
       black = fade.classList.contains('dark');
-      if (was && !black && !calm()) cameUp(topScreen());
+      if (was && !black) cameUp(topScreen());
     });
     for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, finish, { capture: true, passive: true });
   }
 
   // A screen has come up in its panel (motion.js). `alone` when there was none there before.
   function screenUp(screen, alone) {
+    big.screenUp(screen);
     if (screen.classList.contains('station')) watchScale(screen);
     if (screen.classList.contains('trim')) watchTrim(screen);
+    if (screen.classList.contains('eviction')) {
+      big.eviction(screen); // its picture hangs before the black lifts
+      return;
+    }
     if (!screen.classList.contains('summary')) return;
     stampOf(screen);
+    big.night(screen);
     const body = screen.querySelector('.screen-body');
     if (firstLook(body)) watch(body, { childList: true }, () => stampOf(screen)); // it may be drawn again
     if (alone && !still()) cameUp(screen); // you fell asleep on your feet: no black to wait for
+  }
+
+  // The strip that says how a sale ended: the first sales get a moment of their own.
+  function watchSales(room) {
+    if (!room?.querySelector) return;
+    let watching = false;
+    const look = () => {
+      const receipt = room.querySelector(':scope > .receipt');
+      if (!receipt || watching) return;
+      watching = true;
+      big.watchReceipt(receipt);
+    };
+    look();
+    if (!watching) watch(room, { childList: true }, look);
   }
 
   const part = (spot, id) => document.querySelector(`.spot[data-spot="${spot}"] [data-part="${id}"]`);
@@ -394,5 +447,6 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
   for (const id of ['can', 'bags']) if (part('table', id)) watchRow(part('table', id));
   watchChoices();
   watchBlack(byId('fade'));
+  watchSales(byId('room'));
   return { hold, screenUp };
 }

@@ -72,6 +72,7 @@ For the page made from [`Tools/prototype`](../../Tools/prototype/README.md). Its
 > - **Your run,** so you can continue. That includes the name you typed for your product.
 > - **Your sticker book,** with every name you typed for a product. It stays when you start a new run.
 > - **What you were in the middle of,** such as a half-typed name.
+> - **That you've seen the picture for the first sale of your own bud.**
 > - **A list of what happened each time you played,** with the date and time you started. It keeps the last 20, and makes the playtest report in the menu. The name you typed isn't in it.
 > - **Your settings,** which hints you've already seen, and the numbers you set in the Sandbox.
 > - **When a regular last wrote because you were away,** and how many days you've dropped in.
@@ -125,10 +126,11 @@ It takes the place of the notice above. `Tools/package-web.sh` makes the page `p
 > - **Your sticker book,** with every name you gave what you grew. It stays when you start a new run.
 > - **A list of what happened each time you played,** with the date, the time you started and how long you played. It keeps the last 20. The names aren't in it.
 > - **What you were in the middle of,** such as a half-typed name.
+> - **That you've seen the picture for the first sale of your own bud.**
 > - **Your settings,** which hints you've already seen, and the numbers you set in the Sandbox.
 > - **The days you've played:** how many, and the last one. And when a customer last wrote to you because you were away.
 > - **That you said you're an adult.**
-> - **More runs, each with a sticker book and a list of its own,** if you use the page for playing with friends.
+> - **More runs, each with a sticker book and a list of its own,** if you use the page for playing with friends. Up to three saves that the players chose not to go on with are kept there too. Also the name you typed there and a key for each room you were let into. The others in the room see your name, and the computer that runs the room keeps it, with your key scrambled.
 >
 > Apart from the totals above, I only see any of it if you copy it and send it to me. The page sets no cookies, the small files that websites use to know you again.
 >

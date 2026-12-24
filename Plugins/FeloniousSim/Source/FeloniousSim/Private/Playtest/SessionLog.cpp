@@ -190,6 +190,7 @@ namespace SessionSim
 			case ELine::MetInMiddle: return "middle";
 			case ELine::HeldPays: return "held";
 			case ELine::HeldLeaves: return "held";
+			case ELine::GotDiscount: return "theirs";
 			case ELine::TooExpensive: return "price";
 			default: return nullptr;
 			}
@@ -656,7 +657,19 @@ namespace SessionSim
 
 	FLine HaggleAnswered(int OrderId, bool bHold)
 	{
-		return Make(Kind::HaggleAnswered).Whole("order", OrderId).Text("answer", bHold ? "hold" : "middle");
+		return HaggleAnswered(OrderId, bHold ? EconomySim::EHaggleAnswer::Hold : EconomySim::EHaggleAnswer::MeetInMiddle);
+	}
+
+	FLine HaggleAnswered(int OrderId, EconomySim::EHaggleAnswer Answer)
+	{
+		const char* Word = "hold";
+		switch (Answer)
+		{
+		case EconomySim::EHaggleAnswer::Hold: break;
+		case EconomySim::EHaggleAnswer::MeetInMiddle: Word = "middle"; break;
+		case EconomySim::EHaggleAnswer::LetThemHaveIt: Word = "theirs"; break;
+		}
+		return Make(Kind::HaggleAnswered).Whole("order", OrderId).Text("answer", Word);
 	}
 
 	FLine DoorAnswered(int OrderId)

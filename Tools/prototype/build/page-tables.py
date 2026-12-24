@@ -6,9 +6,8 @@ A phone downloads every one of them before the game opens, so what the page neve
 - Tables that its code doesn't name. The compiler notes which files each of the page's programs
   is made from (the .d files beside what it compiled), so a table the code starts to read comes
   along by itself.
-- The lines of later versions and other slices in Data/Story, which the game would skip
-  (InVersion in World.h), and the achievements and counts of later versions, which the sticker
-  book skips (LoadJobs).
+- The rows of later versions and other slices in the tables of Data, which the game would
+  skip (PresetRows::InPlay), except in the few tables that a loader reads whole (KEEP_EVERY_ROW).
 - What's written for whoever edits a table, in its Note or Notes column. The column stays, empty:
   no code asks what it says, and Tools/test-prototype.sh would show it if some did.
 
@@ -26,7 +25,12 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-VERSIONED = ("DT_Achievements", "DT_TrackedStats")  # trimmed like the tables of Data/Story
+# Tables that keep every row. Their loaders read rows of later versions too (the crafting ones, and the customers and
+# package sizes it copies), ask for one by name before looking at its version (the trust rules' only row), or the
+# playtest report lists every name in them (Walk.h: the customers, packages, strains and bills).
+# A table that joins them is one more that a phone downloads rows of for nothing.
+KEEP_EVERY_ROW = ("DT_Bills", "DT_CraftItems", "DT_Customers", "DT_Equipment", "DT_PackageSizes", "DT_PlantStrains",
+                  "DT_RecipeSteps", "DT_Recipes", "DT_TrustRules")
 NOTES = ("Note", "Notes")  # columns for whoever edits the table
 
 
@@ -88,7 +92,7 @@ def main(folder, compiled):
             copy = folder / table.relative_to(REPO)
             copy.parent.mkdir(parents=True, exist_ok=True)
             text = table.read_text(newline="")
-            trim = table.parent.name == "Story" or table.stem in VERSIONED
+            trim = part == "Data" and table.stem not in KEEP_EVERY_ROW
             copy.write_text(without_notes(in_play(text, played) if trim else text), newline="")
 
 

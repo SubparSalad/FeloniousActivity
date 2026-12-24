@@ -3,6 +3,7 @@
 // what it did. The rest of the page is the same as the solo game.
 
 import { loadCore as loadGame } from '../core.js';
+import { cleanName } from './door.js';
 import { createMember, fingerprint } from './member.js';
 import { createPanel } from './panel.js';
 import { ROOM_ROWS } from './room.js';
@@ -14,7 +15,9 @@ const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ'; // no look-alikes
 // at a friend's never writes over your crew's run.
 const JOINED = new URLSearchParams(location.search).has('join');
 const HISTORY = JOINED ? 'crew/friends.guest.history' : 'crew/friends.history';
+const NAME = 'crew/friends.name';
 const DROP_MS = 10000;
+const ASIDE_KEPT = 3; // saves
 
 const pick = (count) => Array.from(crypto.getRandomValues(new Uint8Array(count)), (byte) => LETTERS[byte % LETTERS.length]).join('');
 
@@ -26,10 +29,12 @@ function kept(name, make) {
   return value;
 }
 
-function crewCode() {
-  let code = localStorage.getItem('crew/friends.code');
-  if (!code) localStorage.setItem('crew/friends.code', code = pick(5));
-  return code;
+// Kept for this device: tomorrow's window is the same member.
+function lasting(name, make) {
+  const key = `crew/friends.${name}`;
+  let value = localStorage.getItem(key);
+  if (!value) localStorage.setItem(key, value = make());
+  return value;
 }
 
 // The copy is of one room's run: another room's is left alone. It is only good while the run
@@ -56,22 +61,36 @@ const copyOf = (code, build, heard, lasts) => ({
       localStorage.setItem(`${HISTORY}.aside`, JSON.stringify(copy));
     } catch (error) { /* full */ }
   },
-  // Which run the save on this device is of.
+  // What the save on this device is a copy of. Another room's isn't one of this run.
   saved() {
     try {
-      return localStorage.getItem(`${HISTORY}.saved`);
+      const saved = JSON.parse(localStorage.getItem(`${HISTORY}.saved`));
+      return saved?.code === code ? saved : null;
     } catch (error) {
       return null;
     }
   },
-  save(run) {
+  save(copy) {
     try {
-      localStorage.setItem(`${HISTORY}.saved`, run);
-    } catch (error) { /* full */ }
+      localStorage.setItem(`${HISTORY}.saved`, JSON.stringify({ code, ...copy }));
+    } catch (error) {
+      // Full. No word at all is better than an old one about a newer save.
+      localStorage.removeItem(`${HISTORY}.saved`);
+    }
+  },
+  // The saves the players didn't pick, the newest first. False when there is no room.
+  setAside(copy, save) {
+    try {
+      const others = JSON.parse(localStorage.getItem(`${HISTORY}.saves`)) || [];
+      localStorage.setItem(`${HISTORY}.saves`, JSON.stringify([{ code, at: Date.now(), copy, save }, ...others].slice(0, ASIDE_KEPT)));
+      return true;
+    } catch (error) {
+      return false;
+    }
   },
   erase() {
     for (const key of ['crew/friends.history', 'crew/friends.guest.history']) {
-      for (const part of ['', '.aside', '.saved']) localStorage.removeItem(key + part);
+      for (const part of ['', '.aside', '.saved', '.saves']) localStorage.removeItem(key + part);
     }
   },
 });
@@ -137,8 +156,15 @@ export async function loadCore(options) {
   }
   const asked = (new URLSearchParams(location.search).get('join') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
   // In the room program the crew's code stays, so yesterday's link and run still work.
-  const code = asked || (home ? crewCode() : kept('code', () => pick(5)));
-  const key = kept('member', () => pick(20));
+  const code = asked || (home ? lasting('code', () => pick(5)) : kept('code', () => pick(5)));
+  // What this device is known by in this room. Another room gets another key, so nobody can use
+  // it there. In one browser's own room every window is a player of its own.
+  const newKey = () => pick(20);
+  const key = home ? lasting(`${JOINED ? 'guest.' : ''}member.${code}`, newKey) : kept('member', newKey);
+  let name = '';
+  try {
+    name = localStorage.getItem(NAME) || '';
+  } catch (error) { /* they're asked */ }
   // The host opens the page as "localhost", which means nothing on another PC.
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const link = `${(local && home?.[0]) || location.origin}${location.pathname}?join=${code}`;
@@ -149,6 +175,7 @@ export async function loadCore(options) {
   const member = createMember(real, () => window.fa, { hosting: !asked, keep, returning: () => returning });
   let wire = null;
   const panel = createPanel({
+    clockText: real.clockText,
     code,
     link,
     onPause: () => member.core.send(member.paused() ? 'unpause' : 'pause'),
@@ -165,6 +192,18 @@ export async function loadCore(options) {
       if (keep) keepWilling(true);
       member.say({ keep, ...(keep ? { willing: true } : {}) });
     },
+    named: name,
+    onName: (typed) => {
+      name = cleanName(typed);
+      try {
+        localStorage.setItem(NAME, name);
+      } catch (error) { /* full: it lasts until the page closes */ }
+      if (!member.rename(name)) wire.knock();
+    },
+    onAgain: () => wire.knock(),
+    onAnswer: (who, ok) => wire.send({ t: 'letin', who, ok }),
+    onPick: (seat) => member.pick(seat),
+    onRemove: (seat) => wire.send({ t: 'remove', seat }),
     onDrop: () => wire.drop(DROP_MS),
   });
   member.say({ hidden: document.hidden, phone: isPhone(), willing: isWilling() });
@@ -182,7 +221,7 @@ export async function loadCore(options) {
   wire = connect(code, {
     program: Boolean(home),
     hello: () => {
-      return { name: '', key, seat: member.seat(), build, holds: member.holds(), status: member.status(), times: Object.fromEntries(ROOM_ROWS.map((row) => [row, real.rules.tuning[row]])) };
+      return { name, key, seat: member.seat(), build, holds: member.holds(), copy: member.copy(), status: member.status(), times: Object.fromEntries(ROOM_ROWS.map((row) => [row, real.rules.tuning[row]])) };
     },
     onMessage: member.onMessage,
     leaving: () => member.keep(),
