@@ -17,5 +17,6 @@ Picks made without asking, while writing [laws to know](../research/laws-and-leg
 | 11 | Languages | English only until a country's own rules are met | A German or French page brings that country's rules for young people closer | Translate early |
 | 12 | The counter and the age question | The counter waits for the Yes | Nothing is counted about somebody who isn't an adult | Count the opening too, to see how many leave at the question |
 | 13 | Two new lines in the business checklist's [stop list](../business/checklist.md#stop-and-ask-first) | A letter from a store, an agency or the police, and an offer from the cannabis trade | Both are moments to stop before answering | Leave them out |
+| 14 | Where the research lives | In the repository, which is public, like the research on ratings and on strain names | It shows that care was taken, and the next job finds it. It holds nothing about you | Keep it in the project's private files, and leave only the notice and the rules in the repository |
 
 **One thing only you can add:** the country you live in. It changes which rows of the research matter most. Say it in the project chat, never in the repository, which is public.
