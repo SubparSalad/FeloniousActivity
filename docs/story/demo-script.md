@@ -6,12 +6,12 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 360 |
-| v2 | 84 | 80 |
-| v3 | 190 | 515 |
+| v1 | 9 | 378 |
+| v2 | 84 | 86 |
+| v3 | 190 | 527 |
 | v4 | 109 | 388 |
 | v5 | 142 | 232 |
-| v6 | 131 | 740 |
+| v6 | 131 | 764 |
 
 ## Cast
 
@@ -3445,6 +3445,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Not to worry. I'd already put my shoes on, so I'll take them for a walk round the kitchen - Lenny
 - All right. I'll put the envelope back in the drawer. It was looking forward to this more than I was - Lenny
 
+**OfferTakes** · phone text · v1
+
+- That's fine. I'll make it last. I won't, but it's good to have a plan - Lenny
+- Yes please. A small bag is still a bag. I've explained that to myself and I took it very well - Lenny
+- That will do nicely. You told me before I came, which is more than my landlord does. Same time - Lenny
+
+**OfferWaits** · phone text · v1
+
+- That's all right. Write to me when there's a whole one. I'm not going anywhere, that's my whole situation - Lenny
+- I'll wait for the full one, if it's all the same to you. I'm not cross. I checked in the hall mirror. LOL - Lenny
+- I'll hold off for the whole one. It'll give me something to look forward to. I was running low on those too - Lenny
+
 **DoorHello** · at the door · v1
 
 - Knock knock. Knock. It's Lenny. Obviously.
@@ -4190,6 +4202,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - that's fine. even the vending machine at the warehouse ran out. b4 was always out. i loved b4
 - ok. i'm not sad. i typed a sad thing and deleted it. this is the second draft
 - copy. is copy a thing people say. i'm saying it. copy
+
+**OfferTakes** · phone text · v1
+
+- works. it was gonna be half my friends anyway
+- say less. small bag still a W. see u same time
+- yea ill take it. some is literally infinity times more than none. i did the math
+
+**OfferWaits** · phone text · v1
+
+- nah ill hold out for a real one
+- all love but ill wait for the full one. im practicing patience. day one. going ok
+- nah im good for now. hit me when the whole thing's there. no beef, not even a little
 
 **DoorHello** · at the door · v1
 
@@ -4950,6 +4974,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Received. I won't ask where it all went. That's a courtesy and also a habit.
 - All right. When there's more, send one word. I don't need a sentence. I rarely do.
 
+**OfferTakes** · phone text · v1
+
+- That will do. Thank you for saying so before I was on the stairs.
+- Accepted, as amended. The time stands.
+- That is acceptable. Less and correct is better than more and doubtful.
+
+**OfferWaits** · phone text · v1
+
+- No, thank you. I'll wait for the right amount.
+- I'll decline this version and wait for the complete one. No fault is being assigned.
+- Not this time. I asked for a particular thing, and I can wait for it. You're still in good standing.
+
 **DoorHello** · at the door · v1
 
 - Nadia. On time.
@@ -5643,6 +5679,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Totally. Totally get it. Supply issue? Is it a supply issue? You can tell me.
 
+**OfferTakes** · phone text · v3
+
+- Yes! I'll take it! Same time! Did the rest all go? Who got it? Lucky them.
+- Works for me! Anything from you. Is there a waiting list? Who's at the top of it?
+- Deal! Running low is a good sign, right? Business must be booming. Is it booming?
+
+**OfferWaits** · phone text · v3
+
+- No rush! I'll hold out for the full one. I love a limited release. How limited is it, exactly?
+- All good, I'll wait! You're worth it. While I've got you, how much do you usually keep around?
+- I'll catch the whole one next time! Zero hard feelings. Want a hand with the growing? I've got two.
+
 **DoorHello** · at the door · v3
 
 - Hey hey. It's Tobes. Love the door. Is it a new door?
@@ -6052,6 +6100,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 - Okay! That's okay. Nadia said that might happen. She had a whole part about it.
 
+**OfferTakes** · phone text · v3
+
+- Hi. Yes, that's all right. Thank you for telling me first. I'll come when I said.
+- Yes, please. Nadia never covered this one, so I had to decide by myself. I've decided yes.
+- That's okay! A smaller bag is fine. I hope it wasn't hard to say. It would've been hard for me.
+
+**OfferWaits** · phone text · v3
+
+- Hi. I think I'll wait for the full one, if that's not rude. It isn't meant rudely.
+- Would it be all right if I waited? Sorry. I mean I'll wait. Nadia says a no isn't a question.
+- I'll hold on for the whole one, thank you. Please don't worry about it. I'm doing enough worrying for two.
+
 **DoorHello_Wary** · at the door · v3
 
 - Hi, it's Wren. I'm supposed to look at it before I pay. I'm sorry. It's on the list.
@@ -6422,6 +6482,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Thanks** · at the door · v2
 
 - Wow, no haggling, I'll just pay full price. Keep the change. Here's a little extra too.
+
+**OfferTakes** · phone text · v2
+
+- hey no worries!! i'll take it. happy to pay whatever. see you then
+- sounds great! that works for me. same time. thank you!
+- yes please. whatever you've got is good. i'll be there
+
+**OfferWaits** · phone text · v2
+
+- no problem!! i'll wait for the whole one. let me know when you have it
+- totally understand. no hard feelings. another day works great. which day were you thinking?
+- that's ok! i'm flexible. i can wait. just text me any time
 
 ### Deputy Coombs
 
@@ -9487,6 +9559,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - Not to worry. I'll go in early. The ovens are always pleased to see me.
 - All right. Don't you go fretting that you've let me down. Have you had a vegetable?
 
+**OfferTakes** · phone text · v6
+
+- That'll do me, hon. Some beats an empty pocket. Same time. Put proper socks on, that floor's cold.
+- Bless you for saying first. I'll take it, hon. Now drink a glass of water while I've got your attention.
+- Go on then, hon. A small loaf still gets sliced. I'll be up when I said. Had your lunch?
+
+**OfferWaits** · phone text · v6
+
+- I'll wait for the full one, hon. Good things want proving. You go and put your feet up.
+- No, hang on to it, hon. I'll have the whole one another day. Nobody's cross. Boil yourself a potato.
+- Leave it for today, hon. I'll come when you've got the lot. Don't pull that face. Yes, I can hear it.
+
 **DoorHello** · at the door · v6
 
 - Opal. That was my elbow. Hands are full, so don't make it do that twice.
@@ -10031,6 +10115,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - no trouble. it'll keep... so will i
 - okay boss. i'll put the ones back in the sock
 - fair enough. it's coming in to rain anyway
+
+**OfferTakes** · phone text · v6
+
+- that'll do boss. some is plenty... same time
+- yes please boss. i've made do with a lot less than less... i'll come when i said
+- that's fine. good of you to say before the climb... i'll be up
+
+**OfferWaits** · phone text · v6
+
+- i'll wait for the whole one boss. i'm a fair hand at waiting
+- no thank you boss... i'll hang on till there's all of it. no bother
+- leave it for now. another day's as good as this one... sometimes better
 
 **DoorHello** · at the door · v6
 
@@ -10589,6 +10685,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - That is perfectly all right. I shall take the long way back and look at the gardens.
 - Not at all. You have your own arrangements, and they must come first.
 
+**OfferTakes** · phone text · v6
+
+- That would be most acceptable. Please do not apologize. I shall call at the hour we agreed.
+- A modest one will do very well. Some of the most dignified occasions are small. I will be there as arranged.
+- Yes, thank you. It was considerate of you to prepare me. I shall come at the same time, quietly.
+
+**OfferWaits** · phone text · v6
+
+- If it is all the same to you, I will wait for the full amount. Nothing is lost by it. Please be easy.
+- I believe I shall defer. These things ought not to be rushed. I have never had a client complain of a delay.
+- Another day, then, with my thanks. You were right to tell me, and there is nothing to forgive.
+
 **DoorHello** · at the door · v6
 
 - Good evening. It is Winslow. Please take as long as you need with the chain.
@@ -11138,6 +11246,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - All right. Don't sell what you haven't got.
 - No bag. Got it. Thanks for saying it straight.
 - Fine. I'll wait for the next one. Standing's no trouble.
+
+**OfferTakes** · phone text · v6
+
+- Small one's fine. I'll take it. Same time, chief.
+- That'll hold me. Time still stands. Watch your step.
+- Yes to that. Light load, fine. Use the handrail.
+
+**OfferWaits** · phone text · v6
+
+- I'll wait, chief. Want it whole. No harm done.
+- Not this one. Next full one. Stay buckled in.
+- Staying in line. Text when full. Mind that cord.
 
 **DoorHello** · at the door · v6
 

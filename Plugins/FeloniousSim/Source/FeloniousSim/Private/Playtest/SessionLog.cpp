@@ -174,6 +174,8 @@ namespace SessionSim
 			case EType::StoppedTexting: return "Regular.Stopped";
 			case EType::GotSick: return "Regular.Sick";
 			case EType::PreRollsSold: return "Sale.PreRolls";
+			case EType::OfferedLess: return "Order.Offered";
+			case EType::OfferAnswered: return "Order.Offer.Answered";
 			default: return nullptr;
 			}
 		}
@@ -192,6 +194,8 @@ namespace SessionSim
 			case ELine::HeldLeaves: return "held";
 			case ELine::GotDiscount: return "theirs";
 			case ELine::TooExpensive: return "price";
+			case ELine::OfferTakes: return "takes";
+			case ELine::OfferWaits: return "waits";
 			default: return nullptr;
 			}
 		}
@@ -733,6 +737,7 @@ namespace SessionSim
 		}
 		AddRow(Line, "customer", Setup.Customers, Event.Customer);
 		AddRow(Line, "package", Setup.PackageSizes, Event.Package);
+		AddRow(Line, "asked", Setup.PackageSizes, Event.AskedPackage);
 		AddRow(Line, "bill", Setup.Bills, Event.Bill);
 		if (Event.VisitMinute > 0)
 		{

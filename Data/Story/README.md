@@ -51,6 +51,8 @@ Version two adds the heat lines in [How heat plays](#how-heat-plays): Doreen's `
 
 Version three adds everything a regular says once they remember you, in [How remembering plays](#how-remembering-plays). Version four adds the plant, the gear and two teachers, in [How growing plays](#how-growing-plays). Version five adds the room, the radio and Mom on the phone, in [How the room plays](#how-the-room-plays). Version six adds four ways to finish, in [How the endings play](#how-the-endings-play).
 
+**Offering less by text.** Every customer in `DT_Customers` has `OfferTakes` (they take the smaller bag, at the time they first said) and `OfferWaits` (they'd rather wait for the whole one another day), both on `Text`. The lines name no size, because any smaller bag can be offered.
+
 ## How heat plays
 
 Heat is version 2 of the demo, "Someone is watching". The heat model in `Plugins/FeloniousSim` keeps a list of everything somebody noticed (each a row of `Data/Heat/DT_HeatEvents.csv`, such as `SmellLeak` or `UndercoverSale`) and each morning lets the heat level in `DT_HeatLevels.csv` set off one response. The heat component in Unreal, written when version 2 starts, turns those into events on the shared event list, and the dialogue answers:
