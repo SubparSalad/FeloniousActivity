@@ -276,7 +276,7 @@ export function createMember(real, page, {
   // Each command's share of a pour is capped by the rules; this caps how fast they come.
   // Some slack, so lines the network bunched together still all count.
   function poured(by, line) {
-    const asked = /^pour (\d+)$/.exec(line);
+    const asked = /^pour (\d+)( Pot\d)?$/.exec(line);
     if (!asked) return line;
     const perSecond = real.rules.tuning.PourMsPerSecondMax;
     const now = clock.now();
@@ -284,7 +284,7 @@ export function createMember(real, page, {
     const ms = Math.min(2 * perSecond, had.ms + ((now - had.at) / 1000) * perSecond);
     const claim = Math.min(Number(asked[1]), Math.floor(ms));
     jug.set(by, { ms: ms - claim, at: now });
-    return claim > 0 ? `pour ${claim}` : 'pour 1';
+    return `pour ${claim > 0 ? claim : 1}${asked[2] || ''}`;
   }
 
   // "Pause for everyone" is the room's, not the game's: it only stops the clock.

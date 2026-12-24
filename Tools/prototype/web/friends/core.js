@@ -2,6 +2,7 @@
 // core. Every window in the room plays the game; the host's goes first and the others play
 // what it did. The rest of the page is the same as the solo game.
 
+import { potsOf } from '../pots.js';
 import { loadCore as loadGame } from '../core.js';
 import { deletedElsewhere } from '../settings.js';
 import { cleanName } from './door.js';
@@ -248,7 +249,7 @@ export async function loadCore(options) {
     member.leave();
     forgetRoom();
   });
-  let planted = false;
+  let planted = []; // the pots that had a plant in them
   setInterval(() => {
     const view = member.core.view();
     const at = window.fa; // the screens, once they are up
@@ -264,8 +265,9 @@ export async function loadCore(options) {
     // The screens don't say when somebody steps away, so it is said for them.
     for (const line of walkedOff(view, member.seat(), at.open, at.room.spot)) at.take(member.core.send(line));
     // Cuts made on a plant somebody else then finished don't belong to the next one.
-    if (planted && view.pot && !view.pot.planted) at.screens.trim.forget();
-    planted = Boolean(view.pot?.planted);
+    const growing = view.pot ? potsOf(view).filter((one) => one.pot.planted).map((one) => one.key) : [];
+    if (view.pot) for (const key of planted) if (!growing.includes(key)) at.screens.trim.forget(key);
+    planted = growing;
   }, 300);
   return member.core;
 }

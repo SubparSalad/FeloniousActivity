@@ -42,7 +42,7 @@ export function leafLook(pot) {
 // whole plant is the harvest's, so then it is a spot beside it, under the soil shelf.
 // The closet widens small things to a fingertip, so both are kept clear of that too.
 export function leafSpot(things, pot) {
-  const own = things.find((t) => t.id === 'pot');
+  const own = things.find((t) => (t.alias || t.id) === 'pot');
   if (!own) return null;
   const centre = own.box[0] + own.box[2] / 2;
   const rim = own.box[1];

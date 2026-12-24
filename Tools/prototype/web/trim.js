@@ -6,7 +6,7 @@
 // The page plays the hands. The core only hears how many cuts were clean.
 
 import { buds } from './art.js';
-import { TRIM_DRAFT } from './drafts.js';
+import { trimDraft } from './drafts.js';
 import { store } from './settings.js';
 
 const CLEAN_FROM = 0.60;   // how far along the stem the good stretch starts
@@ -73,6 +73,7 @@ export function createTrim(game) {
   let amount = 1;     // how much of a whole stem this is
   let results = [];    // kept if you stop half way: what's cut stays cut
   let plant = null;    // and the plant they were cut from
+  let onPot = 'Pot1'; // whose cuts `results` are
   let finishing = 0;
   let opened = 0;      // when this visit began, and the shortest one the core believes
   let shortest = 0;
@@ -160,7 +161,7 @@ export function createTrim(game) {
     if (!playing || results.length >= total || performance.now() < began) return;
     const result = share > CLEAN_TO ? 'nick' : share >= CLEAN_FROM ? 'clean' : 'stub';
     results.push(result);
-    store.write(TRIM_DRAFT, { plant, results });
+    store.write(trimDraft(onPot), { plant, results });
     game.sound(result === 'nick' ? 'Nick' : 'Snip');
     game.buzz();
     at('word').textContent = WORDS[result];
@@ -202,9 +203,9 @@ export function createTrim(game) {
     if (!frame) frame = requestAnimationFrame(step);
   }
 
-  function forget() {
-    results = [];
-    store.write(TRIM_DRAFT, null);
+  function forget(of = onPot) {
+    if (of === onPot) results = [];
+    store.write(trimDraft(of), null);
   }
 
   // The whole picture is the button, so nobody has to aim at a small one.
@@ -240,14 +241,18 @@ export function createTrim(game) {
       at('bud').setAttribute('transform', `translate(${180 * (1 - width)} 0) scale(${width} 1)`);
       // Leaves cut before the page was closed are still cut, on the same plant.
       // A draft kept by an earlier build is only the list, with no plant noted.
-      const saved = store.read(TRIM_DRAFT);
+      const pot = ui.view.potKey || 'Pot1';
+      if (pot !== onPot) { results = []; plant = null; onPot = pot; }
+      const saved = store.read(trimDraft(onPot));
       const list = Array.isArray(saved) ? saved : saved?.results;
       if (!results.length && Array.isArray(list)) {
         results = list.slice(0, total);
         plant = saved.plant ?? null;
       }
       const now = plantIn(ui.view, ui.core.truth().seed);
-      if (plant && newPlant(plant, now)) forget();
+      // With several pots the trays and seeds move for the others too: there a plant is known to be gone
+      // only by this window sowing or finishing it, or seeing its pot empty (friends/core.js).
+      if (plant && (ui.view.potKey ? plant.run !== now.run : newPlant(plant, now))) forget();
       plant = now;
       start();
     },

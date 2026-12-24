@@ -84,7 +84,8 @@ export function createCloset(game) {
   let grab = null;   // the lamp's height when the drag began
 
   const things = {
-    // One of these for each pot. The pot in hand is 'pot', which is what the goal strip and parts/ look for.
+    // One of these for each pot. Its id never changes with what is in hand, so a pour or a held key stays on
+    // it. The one in hand also answers to 'pot' (alias), which is what the goal strip and parts/ look for.
     pot: (ui, one, several) => {
       const { view, page } = ui;
       const { pot, can } = one;
@@ -97,7 +98,7 @@ export function createCloset(game) {
       const half = several ? 35 : 44;
       const tap = () => game.focusPot(one.key);
       const base = {
-        id: !several || view.potKey === one.key ? 'pot' : `pot-${one.key}`, name: `${pot.planted ? 'Plant' : 'Pot'}${several ? ` ${one.key.slice(3)}` : ''}`,
+        id: several ? `pot-${one.key}` : 'pot', ...(several && view.potKey === one.key ? { alias: 'pot' } : {}), potKey: one.key, name: `${pot.planted ? 'Plant' : 'Pot'}${several ? ` ${one.key.slice(3)}` : ''}`,
         box: [x - half, 416, half * 2, 70], chipAt: [x, 512], chipUnder: CHIP_UNDER, mode: 'tap',
       };
       const tall = [x - (several ? half : 62), top, (several ? half : 62) * 2, 486 - top];
@@ -116,7 +117,7 @@ export function createCloset(game) {
         return { ...base, box: tall, verb: words[pot.harvest], reason: reasonText(can.cut), hintKey: 'harvest', onTap: on(() => game.cut()) };
       }
       // Nothing to do to it: a tap still makes it the pot in hand, for the screens that look at one.
-      const idle = several ? { ...base, onTap: tap } : base;
+      const idle = several ? { ...base, onRefused: tap } : base; // room.js: a tap on it only says why
       if (!pot.soil) return { ...idle, verb: '', reason: 'Needs soil first' };
       if (!pot.planted) return { ...idle, verb: '', reason: 'Needs a seed' };
       return { ...idle, verb: '', reason: 'Bring the watering can' };

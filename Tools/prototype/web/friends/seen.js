@@ -11,19 +11,21 @@ export function seen(view, seat) {
   const out = { ...view };
   if (another('scale') && out.naming?.open) out.naming = { open: false, refused: false };
   if (another('trim') && out.trim?.open) out.trim = { open: false };
-  if (out.can) {
-    const can = { ...out.can };
+  const taken = (was) => {
+    const can = { ...was };
     for (const [thing, keys] of Object.entries(HELD)) {
-      if (another(thing)) for (const key of keys) can[key] ||= 'Taken';
+      if (another(thing)) for (const key of keys) can[key] = can[key] || 'Taken';
     }
-    out.can = can;
-  }
+    return can;
+  };
+  if (out.can) out.can = taken(out.can);
+  if (out.pots) out.pots = out.pots.map((one) => ({ ...one, can: taken(one.can) }));
   return out;
 }
 
 // A change of who holds what changes what these parts say to a seat.
 export function touched(changed) {
-  return changed?.includes('room') ? [...new Set([...changed, 'naming', 'trim', 'can'])] : changed;
+  return changed?.includes('room') ? [...new Set([...changed, 'naming', 'trim', 'can', 'pots'])] : changed;
 }
 
 // The line under the room's name: who is busy, and how many are asleep.

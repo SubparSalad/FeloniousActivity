@@ -96,6 +96,8 @@ function send(command) {
 function take(reply) {
   const before = view;
   whole = reply.view || whole;
+  // The scissors are on one pot's plant, and a page opened again starts on the first.
+  if (whole.trim?.open && whole.trim.pot) page.pot = whole.trim.pot;
   view = focused(whole, page.pot);
   const ours = !core.takenOver; // a tab the run has left keeps nothing of it
   parts.tell('view', before, view);
@@ -312,7 +314,7 @@ const game = {
   plantSeed() {
     if (this.done(send('seed'), 'Pat')) {
       page.held = '';
-      screens.trim.forget();
+      screens.trim.forget(view.potKey);
     }
     draw();
   },
@@ -350,7 +352,7 @@ const game = {
 
   cut() { const reply = send('cut'); if (!reply.ok) refuse(reply.why); },
   harvested() {
-    screens.trim.forget();
+    screens.trim.forget(view.potKey);
     // The name goes on every bag, so a later harvest takes it without asking: say so.
     const named = view.trays.find((t) => t.kind === 'harvest' && t.product);
     if (named) toast(`These bags get the same name: ${named.product}`);

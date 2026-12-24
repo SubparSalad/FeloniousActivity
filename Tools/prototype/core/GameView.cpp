@@ -402,7 +402,16 @@ namespace Proto
 		}
 
 		Part("naming", FJson().Object().Bool("open", R.bNaming).Bool("refused", R.bNameRefused).Close().Text());
-		Part("trim", FJson().Object().Bool("open", Held(SeatSim::EThing::Trim)).Close().Text());
+		{
+			FJson Trimming;
+			Trimming.Object().Bool("open", Held(SeatSim::EThing::Trim));
+			// Whose plant the scissors are on, where there is more than one pot.
+			if (R.Pots.size() > 1)
+			{
+				Trimming.Str("pot", R.Pots[static_cast<std::size_t>(R.TrimPot)].Key);
+			}
+			Part("trim", Trimming.Close().Text());
+		}
 		if (bShared) // a game alone is answered as it always was
 		{
 			Part("room", RoomJson());

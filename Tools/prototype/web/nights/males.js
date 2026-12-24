@@ -13,7 +13,8 @@ export default function males(app) {
           things(ui) {
             const list = scene.things(ui);
             if (!canPick(ui.view.pot) || !ui.view.closet.opened) return list;
-            return [...list, { id: 'males', name: 'Male flowers', box: [176, 272, 68, 68], chipAt: [256, 290], dotAt: [236, 284], verb: 'Pick them off', mode: 'tap', onTap: () => app.game.open('males') }];
+            const dx = ui.view.potDx || 0; // over the pot in hand
+            return [...list, { id: 'males', name: 'Male flowers', box: [176 + dx, 272, 68, 68], chipAt: [256 + dx, 290], dotAt: [236 + dx, 284], verb: 'Pick them off', mode: 'tap', onTap: () => app.game.open('males') }];
           },
         };
       },

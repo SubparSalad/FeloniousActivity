@@ -4,6 +4,7 @@
 
 import { painter } from '../dom.js';
 import { escapeHtml } from '../words.js';
+import { potsOf } from '../pots.js';
 
 // The front door's handle as door.js draws it, shut and swung open.
 const HANDLE = { shut: { x: 266, y: 300 }, open: { x: 171, y: 300 } };
@@ -32,7 +33,7 @@ export default function packets(app) {
     const reply = app.send(`seed ${kind.seed}`);
     if (app.game.done(reply, 'Pat')) {
       app.page.held = '';
-      app.screens.trim.forget();
+      app.screens.trim.forget(app.view.potKey);
     }
     app.draw();
   };
@@ -82,12 +83,15 @@ export default function packets(app) {
         things(ui) {
           const list = scene.things(ui);
           if (!ui.view.packets) return list;
-          const any = kinds(ui.view).length > 0 && !ui.view.pot.planted;
+          const pots = potsOf(ui.view);
+          const any = kinds(ui.view).length > 0 && pots.some((one) => !one.pot.planted);
           return list.map((thing) => {
             if (thing.id === 'seeds' && any) return { ...thing, reason: '', showReason: false };
-            if (thing.id === 'pot' && ui.page.held === 'seeds' && !ui.view.pot.planted && ui.view.pot.soil) {
+            const on = thing.potKey && pots.find((one) => one.key === thing.potKey);
+            if (on && ui.page.held === 'seeds' && !on.pot.planted && on.pot.soil) {
               const kind = pick(ui.view);
-              return { ...thing, reason: kind ? '' : thing.reason, onTap: kind ? plant : thing.onTap };
+              const sow = () => { if (pots.length > 1) app.game.focusPot(on.key); plant(); };
+              return { ...thing, reason: kind ? '' : thing.reason, onTap: kind ? sow : thing.onTap };
             }
             return thing;
           });

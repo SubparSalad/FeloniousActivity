@@ -101,7 +101,7 @@ const total = (grams) => Object.values(grams).reduce((sum, each) => sum + each, 
 
 // ---- One pot is what it always was: no list, and nothing to name
 const one = await sown(1, 1);
-check(one.view.pots === undefined && one.view.lamps === undefined, 'one pot and one lamp list nothing');
+check(!one.view.pots && !one.view.lamps, 'one pot and one lamp list nothing');
 one.refused('pour 100 Pot2', 'NoSuchPot');
 one.refused('soil Pot2', 'NoSuchPot');
 one.refused('lamp 80 Lamp2', 'NoSuchLamp');

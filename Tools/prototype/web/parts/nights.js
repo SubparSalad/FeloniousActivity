@@ -3,6 +3,7 @@
 // fetched once the rules have the timer (view.dial), so none of them adds to what a phone
 // waits for before the title.
 
+import { potsOf } from '../pots.js';
 import { later } from '../later.js';
 
 // Where nights/ draws in each place, under the dark that lies over all of it.
@@ -43,7 +44,7 @@ export default function nights(app, load = () => import('../nights/all.js')) {
     cues: { Packet: (cue) => made?.cues.Packet(cue) },
     view(before, after) {
       // Bunches are kept for one day only: another day, they sit elsewhere.
-      if (!after.pot?.maleFlowers || after.clock?.day !== before.clock?.day) pinched.clear();
+      if ((after.pot && !potsOf(after).some((one) => one.pot.maleFlowers)) || after.clock?.day !== before.clock?.day) pinched.clear();
     },
     runStarted() {
       pinched.clear();
