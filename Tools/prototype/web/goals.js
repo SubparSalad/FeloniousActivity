@@ -9,7 +9,7 @@
 // to say about water, light or when to cut until the harm is done and anybody can
 // see it. Then it says how to save what is left (the rescue lines, below).
 import { bookCount, bookOpen } from './book.js';
-import { capital } from './words.js';
+import { capital, seedsLeft } from './words.js';
 import { countAt } from './juice.js';
 
 const nameOf = (ui, row) => (ui.rules.contacts.find((c) => c.row === row) || { displayName: row }).displayName;
@@ -155,7 +155,7 @@ export function nextGoal(ui) {
 
   // The first minute, in the order that gets a seed in the ground.
   const soil = () => (!pot.soil ? goal('soil', 'Fill the pot with soil', 'closet', page.held === 'soil' ? 'pot' : 'soil') : null);
-  const seed = () => (pot.soil && !pot.planted && pot.seeds > 0
+  const seed = () => (pot.soil && !pot.planted && seedsLeft(view) > 0
     ? goal('seed', 'Plant a seed in the pot', 'closet', page.held === 'seeds' ? 'pot' : 'seeds') : null);
   const clear = () => (pot.stage === 'Dead' ? goal('clear', 'Clear out the dead plant', 'closet', 'pot') : null);
   const water = () => {
@@ -212,7 +212,8 @@ export function nextGoal(ui) {
   if (forSale && !view.phone.threads.length && !view.clock.night) return goal('listen', 'Customers text. Listen for the phone');
   // Said instead of the rent line, except when the rent is close and the jar is short of it.
   const rentPressing = view.rent.daysUntil <= 1 && view.jar.cents < view.rent.cents;
-  if (!pot.planted && pot.seeds === 0 && !rentPressing) return goal('noseeds', 'No seeds left to plant');
+  if (view.packets?.atDoor && !door.open) return goal('packet', "Something's on your door handle", 'door', 'packet');
+  if (!pot.planted && seedsLeft(view) === 0 && !rentPressing) return goal('noseeds', 'No seeds left to plant');
 
   const weekday = core.dayText(view.rent.dueWeekday * 1440).split(' ')[0];
   const days = view.rent.daysUntil;

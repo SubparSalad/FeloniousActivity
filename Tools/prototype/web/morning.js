@@ -8,6 +8,7 @@
 // ready to cut stays the grower's to see.
 
 import { drawnHeightPx } from './plant.js';
+import { seedsLeft } from './words.js';
 
 // The stages that get a moment when the plant grows into them. Ripe, overripe and dead are
 // the grower's to read.
@@ -83,7 +84,7 @@ export function tomorrowRows(ui, evening) {
   const pot = belongs(evening, view) && view.pot.stage !== 'Dead' ? evening.pot : view.pot;
   const left = view.rent.cents - view.jar.cents;
   return [
-    ['Plant', plantStands(pot, view.pot.seeds)],
+    ['Plant', plantStands(pot, seedsLeft(view))],
     ['Knocks', knocks(ui)],
     ['Rent', left > 0 ? `${short(core, left)} still to make` : 'It is covered'],
   ];

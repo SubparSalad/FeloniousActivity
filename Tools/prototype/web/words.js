@@ -77,3 +77,6 @@ export function gramsText(grams) {
 export function sizeText(grams) {
   return `${Number(grams)} g`;
 }
+
+// Seeds left to plant, of every kind the run has had. pot.seeds counts only the starter's.
+export const seedsLeft = (view) => (view.packets ? view.packets.kinds.reduce((sum, kind) => sum + kind.left, 0) : view.pot.seeds);
