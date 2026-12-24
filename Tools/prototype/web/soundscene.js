@@ -47,7 +47,7 @@ export function soundsBetween(before, now) {
   if (!before) return [];
   if (before.phase !== now.phase) {
     if (now.phase === 'evicted') return [['Evicted', 0.2]];
-    if (now.phase === 'summary') return [['LightsOut', 0], now.rent ? ['RentPaid', 1.3] : ['DayEnd', 1.3]];
+    if (now.phase === 'summary') return [['LightsOut', 0], now.rent ? ['RentPaid', 0.6] : ['DayEnd', 1.3]];
     if (now.phase === 'awake') return [[before.phase === 'summary' ? 'Wake' : 'Start', 0]];
     return [];
   }

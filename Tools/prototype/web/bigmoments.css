@@ -1,0 +1,198 @@
+/* The big moments (web/bigmoments.js): a picture behind the end of a day and the eviction, and one
+   over the whole screen for the rent and the first sale. Only translate, scale, rotate and opacity
+   move. The classes start with "bm-" and no other stylesheet knows them. */
+
+.bm-art,
+.bm-moment {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.bm-art {
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bm-frame,
+.bm-full,
+.bm-scrim {
+  position: absolute;
+}
+
+.bm-full {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bm-envelope,
+.bm-after,
+.bm-tile {
+  position: absolute;
+}
+
+.bm-scrim {
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Words lie over the window's dark side and the room below the sill. */
+.bm-night .bm-scrim {
+  background: linear-gradient(to bottom, rgba(5, 7, 10, 0.72), rgba(5, 7, 10, 0.18) 24%, rgba(5, 7, 10, 0) 44%, rgba(8, 9, 12, 0.8) 70%, #0a0b0e);
+}
+
+.bm-evicted .bm-scrim {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.86) 70%, #000);
+}
+
+.bm-evicted .bm-off {
+  opacity: 0;
+}
+
+/* The card lies over its picture, with nothing of its own behind it. */
+.screen.bm-over {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+.summary.bm-over .screen-body > p,
+.summary.bm-over .screen-body > h1,
+.eviction.bm-over .screen-body > p,
+.eviction.bm-over .screen-body > h1 {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95), 0 0 16px rgba(0, 0, 0, 0.9);
+}
+
+.summary.bm-over .card,
+.eviction.bm-over .card {
+  background: rgba(23, 26, 32, 0.93);
+}
+
+.summary.bm-over .screen-foot {
+  background: rgba(10, 11, 14, 0.94);
+}
+
+/* The eviction's words sit low, under the door, and it is the floor that carries them. */
+.eviction.bm-over .screen-body {
+  padding-bottom: 8px;
+}
+
+.eviction.bm-over h1 {
+  margin-top: auto;
+  padding-top: 44vh;
+}
+
+.eviction.bm-over .stack {
+  margin-bottom: 0;
+}
+
+.eviction.bm-over .screen-foot {
+  background: transparent;
+}
+
+/* ---------- The moments that cover the screen ---------- */
+
+.bm-moment {
+  z-index: 41; /* over the notes that fly from the door's jar (juice.js) */
+  background: #000;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.bm-moment .bm-scrim {
+  background: radial-gradient(120% 70% at 50% 62%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55));
+}
+
+.bm-off {
+  opacity: 0;
+}
+
+.bm-envelope {
+  transform-origin: 50% 100%;
+}
+
+.bm-note {
+  opacity: 0;
+}
+
+.bm-words {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  text-align: center;
+  color: #f3efe4;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95), 0 0 22px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+.bm-rent .bm-words {
+  top: 20%;
+}
+
+.bm-sale .bm-words {
+  top: 11%;
+}
+
+.bm-words .bm-title {
+  margin: 0 0 8px;
+  font-size: clamp(36px, 12vw, 58px);
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.bm-rent .bm-words .bm-title {
+  color: #ffc86a;
+}
+
+.bm-words .bm-sub {
+  margin: 0;
+  font-size: calc(17px * var(--ts, 1));
+  font-weight: 600;
+}
+
+/* ---------- Things that fly to where they are counted ---------- */
+
+.bm-flight {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bm-fly {
+  opacity: 0;
+}
+
+.bm-bud {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 30px;
+  border-radius: 48% 48% 52% 52% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 35% 30%, #9bbb6a, #4d6a2e 55%, #2b3c19);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6), inset 0 -3px 6px rgba(120, 90, 40, 0.5);
+  opacity: 0;
+}
+
+.bm-harvest .bm-scrim {
+  background: radial-gradient(70% 45% at 50% 56%, rgba(255, 190, 110, 0.16), rgba(0, 0, 0, 0) 70%);
+}
+
+.bm-big-bud {
+  position: absolute;
+  left: 4%;
+  top: 27%;
+  width: 92%;
+  height: 58%;
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.8));
+}
+
+.bm-harvest .bm-words {
+  top: 9%;
+}
