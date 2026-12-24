@@ -193,11 +193,11 @@ function addsUp(story, what) {
 }
 
 // Fills the pan with this many grams of the harvest, or of another tray, and seals the bag.
-function bag(size, from = harvest().key) {
+function bag(size, from = harvest().key, over = 0) { // over: grams more than the size
   send(`size ${size}`);
   send(`tray ${from}`);
   for (let i = 0; i < 400; i += 1) {
-    const short = view.scale.targetGrams - view.scale.reading;
+    const short = view.scale.targetGrams + over - view.scale.reading;
     if (Math.abs(short) < core.rules.scale.stepGrams / 2) break;
     const much = Math.abs(short);
     send(`${short > 0 ? 'add' : 'take'} ${much > 2 ? 'handful' : much > 0.45 ? 'pinch' : 'crumb'}`);
@@ -410,6 +410,32 @@ const tests = {
     send(`price ${DEAR}`);
     sell({ visits: 4, haggle: () => 'middle' });
     same(who(), [], 'nobody says it of a price they argued over, or at a dear one');
+  },
+
+  'One who has just turned down paying for extra never says they would have paid more'() {
+    careful();
+    send(`price ${core.rules.price.minCents}`);
+    let refused = 0;
+    for (let day = 0; day < 8 && refused === 0; day += 1) {
+      while (view.phase === 'awake' && hour() < 22 && refused === 0) {
+        for (const order of view.orders.filter((entry) => entry.status === 'Texted')) send(`accept ${order.id}`);
+        if (view.door.knocking && !view.door.open) send('door open');
+        const { caller } = view.door;
+        if (!caller) { if (view.door.open) send('door close'); else wait(1); continue; }
+        const size = core.rules.packages.find((entry) => entry.row === caller.package);
+        if (!(harvest()?.grams >= size.grams + 1)) { send('door close'); continue; }
+        const { number } = bag(caller.package, harvest().key, 0.6);
+        send(`offer ${number} weighed`);
+        if (view.door.caller?.status !== 'AtDoor') continue; // this one took the extra
+        refused += 1;
+        forget();
+        send(`offer ${number}`);
+        same(cues('Cash').length, 1, 'sold at the price agreed');
+        same(cues('Say').map((cue) => bare(cue.line.row)).filter((row) => /_BudUnderpriced$/.test(row)), [], 'their money was just spoken for');
+      }
+      if (refused === 0) { if (view.phase === 'awake') send('sleep'); send('wake'); }
+    }
+    check(refused > 0, 'nobody turned the extra down');
   },
 
   'Customers say what is wrong with a bud, or that nothing is, each of them once a harvest'() {

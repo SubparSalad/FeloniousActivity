@@ -1286,8 +1286,9 @@ namespace Proto
 		const int Held = R.OfferedBag;
 		R.OfferedBag = Bag->Number;
 		EconomySim::FEvents Events;
-		// Only a price nobody pushed on can be one they'd have paid more than.
-		WouldPay = !bWeighed && Order->Haggle.Text == HaggleSim::ETextPush::None
+		// Only a price nobody pushed on can be one they'd have paid more than. Nor from somebody who has
+		// just said their money is spoken for, or who is paying later.
+		WouldPay = !bWeighed && !Order->bOnCredit && !Order->Haggle.bTurnedDownExtra && Order->Haggle.Text == HaggleSim::ETextPush::None
 			? EconomySim::PaysWithoutAWord(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag)) : 0;
 		const EconomySim::EOfferResult Result = EconomySim::OfferBag(R.Economy, Setup(), R.Caller, EconomySim::BagForSale(Bag->Bag), Events,
 			EconomySim::FCharm(), bWeighed ? EconomySim::EBagPrice::ByWeight : EconomySim::EBagPrice::Agreed);
@@ -1302,6 +1303,7 @@ namespace Proto
 		else if (Result == EconomySim::EOfferResult::AnswerFirst)
 		{
 			R.OfferedBag = Held; // the other customer still holds theirs
+			WouldPay = 0;
 			Refuse("AnswerFirst");
 			return;
 		}
