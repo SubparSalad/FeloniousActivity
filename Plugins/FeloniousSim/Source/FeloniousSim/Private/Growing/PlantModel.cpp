@@ -226,33 +226,36 @@ namespace PlantSim
 		}
 
 		// The day's light against what counts as a full day for this stage, 0 to 1.
-		// The hours a new plant sat in the dark before its lamp first came on, counted only while its
-		// first day is still on the record. A seed planted at dusk has them: they are a night, and no
-		// part of a day it has lived. Room light through an open door is that dark too.
-		int DarkBeforeFirstLight(const FPlant& Plant, const FRules& Rules)
+		// How many of the hours on record count towards a day's light. After a whole day, all of them.
+		// On the first day a new plant is allowed one night: a seed planted at dusk has had no day yet,
+		// and its dark hours say nothing about its lamp. Dark hours up to the dark part of a flowering
+		// day are left out, room light through an open door among them; dark past that is counted.
+		// Nothing counted means there is no day to judge yet.
+		float FirstDayHours(const FPlant& Plant, const FRules& Rules)
 		{
 			if (Plant.LightHoursRecorded >= HoursPerDay)
 			{
-				return 0;
+				return static_cast<float>(Plant.LightHoursRecorded);
 			}
-			int Hours = 0;
-			while (Hours < Plant.LightHoursRecorded && Plant.LightHistory[Hours] <= AtLeast(Rules.RoomLightLevel, 0.f))
+			int Dark = 0;
+			for (int Hour = 0; Hour < Plant.LightHoursRecorded; ++Hour)
 			{
-				++Hours;
+				Dark += Plant.LightHistory[Hour] <= AtLeast(Rules.RoomLightLevel, 0.f) ? 1 : 0;
 			}
-			return Hours;
+			const float OneNight = AtLeast(static_cast<float>(HoursPerDay) - Rules.FlowerLightHours, 0.f);
+			return static_cast<float>(Plant.LightHoursRecorded) - Smaller(static_cast<float>(Dark), OneNight);
 		}
 
 		float DailyLight(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
 		{
-			const int FirstLight = DarkBeforeFirstLight(Plant, Rules);
-			if (Plant.LightHoursRecorded == FirstLight)
+			const float Counted = FirstDayHours(Plant, Rules);
+			if (Counted <= 0.f)
 			{
 				return 0.f;
 			}
 			float Sum = 0.f;
 			int Lit = 0;
-			for (int Hour = FirstLight; Hour < Plant.LightHoursRecorded; ++Hour)
+			for (int Hour = 0; Hour < Plant.LightHoursRecorded; ++Hour)
 			{
 				Sum += Plant.LightHistory[Hour];
 				Lit += Plant.LightHistory[Hour] > 0.f ? 1 : 0;
@@ -264,8 +267,8 @@ namespace PlantSim
 			{
 				Sum = LightOfBrightest(Plant, Rules.FlowerLightHours);
 			}
-			// On the first day, scale what has been seen so far up to a whole day, from its first light on.
-			Sum *= static_cast<float>(HoursPerDay) / static_cast<float>(Plant.LightHoursRecorded - FirstLight);
+			// On the first day, scale what has been seen so far up to a whole day.
+			Sum *= static_cast<float>(HoursPerDay) / Counted;
 
 			const float FullDay = IsFloweringStage(Plant.Stage) ? Rules.FlowerLightHours : Rules.VegLightHours;
 			return FullDay > 0.f ? Clamp01(Sum / FullDay) : 0.f;
@@ -624,8 +627,8 @@ namespace PlantSim
 
 		const float WaterOk = WaterScore(Plant, Rules);
 		const float FoodOk = bIsSeed ? 1.f : FeedScore(Plant, Rules);
-		// A plant that has seen nothing but the dark it came up in has had no day to be judged on yet.
-		const bool bNoDayYet = Plant.LightHoursRecorded == DarkBeforeFirstLight(Plant, Rules);
+		// A new plant in its first night has had no day to be judged on yet.
+		const bool bNoDayYet = FirstDayHours(Plant, Rules) <= 0.f;
 		const float Starving = bIsSeed || bNoDayYet ? 1.f : LightStarvationScore(Daily, Rules);
 		const float LampBurn = bIsSeed ? 0.f : Clamp01(Light.Burn);
 		const float Condition = bIsSeed || !IsReal(Surroundings.Condition) ? 1.f : Clamp01(Surroundings.Condition);
