@@ -1,0 +1,7 @@
+Name,Version,Where,TrueWhen,Amount,bCanBluff,Offer,OfferOff,WalkPush,Weight,Notes
+ShortOnCash,1,Either,PaydayNear,2,True,Share,0.20,1.0,3,Amount is how many days before payday it starts being true. Also true once they've bought from you since the last payday.
+Regular,1,Either,VisitsAtLeast,3,False,Share,0.10,0.3,2,Amount is how many times they've come to your door.
+LooksSmall,1,Door,BagLooksThin,0,True,Share,0.15,1.0,1,"A bag that shows it's thin gets its own word first, so as a push this is always a bluff, about a fair bag. The player weighed it."
+LastWasLight,1,Either,LastBagThin,0,False,Share,0.15,1.0,4,"True until a fair bag, a gift or a kindness makes up for it."
+NotAsGood,1,Door,WorseBud,10,True,Share,0.15,0.8,2,"Amount is how many points under the last bud. Where the price goes by grade, one grade under is enough."
+RoundBills,1,Door,OverRoundTen,3,False,RoundTen,0,0.3,1,Amount is how many dollars over a round ten the price is. They offer the round ten.

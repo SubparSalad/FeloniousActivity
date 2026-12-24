@@ -17,3 +17,5 @@ Choices made without you in [the price at the door](../mechanics/16-the-price-at
 | Closing the door in the middle of a haggle | **Counts as holding, and you lose them** | Today it's a free way out: they come back the next day with new dice | Leave it free |
 | Changing your price between two customers | **Still allowed** | It rewards knowing who pays what. In the small copy it made $522 against $478 | A new price starts the next morning |
 | Where does it start? | **The browser game,** behind a switch. Version one keeps the plain haggle | The browser game goes first | Everywhere at once |
+| Charging by weight when your price is above their usual | **They still push** | Otherwise a bag a tenth of a gram short would skip every push | By weight is always the end of it |
+| Charging by weight on a scale that reads too much | **It counts as a thin bag** if they find out at home | You charged for bud that isn't there, whether you knew it or not | By weight always counts as honest |

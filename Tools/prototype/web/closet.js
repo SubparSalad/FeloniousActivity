@@ -153,6 +153,8 @@ export function createCloset(game) {
       // as it is, the drawing over them fades away, and from then on only the little that lies over
       // the pictures is drawn here.
       stage.update(ui);
+      // While the drawn door is shut, closet.css takes what is behind it away at once in that fade.
+      root.classList.toggle('door-shut', !view.closet.opened);
       if (stage.ready && !stage.shown && !stage.fading) {
         const calm = document.documentElement.classList.contains('calm');
         stage.fading = true;
@@ -183,8 +185,8 @@ export function createCloset(game) {
         <rect x="-300" y="${FLOOR}" width="960" height="400" fill="#262a30"/>
         <path d="M-300 ${FLOOR} H660" stroke="#1c1f24" stroke-width="3"/>`);
       paint(root, 'frame', 'drawn', () => `<rect x="88" y="${CEILING - 8}" width="262" height="${FLOOR - CEILING + 8}" fill="#565d68"/>
-        <rect x="96" y="${CEILING}" width="246" height="${FLOOR - CEILING}" fill="url(#closet-back)"/>
-        <path d="M96 ${FLOOR} L120 462 H320 L342 ${FLOOR} Z" fill="#23211d"/>
+        <g data-inside><rect x="96" y="${CEILING}" width="246" height="${FLOOR - CEILING}" fill="url(#closet-back)"/>
+        <path d="M96 ${FLOOR} L120 462 H320 L342 ${FLOOR} Z" fill="#23211d"/></g>
         <path d="M-300 474 C-120 478 20 486 104 480" fill="none" stroke="#16181b" stroke-width="3"/>`);
       paint(root, 'fittings', 'drawn', () => `<rect x="262" y="${SHELF_Y}" width="80" height="7" fill="#6b6455"/>
         <path d="M270 ${SHELF_Y + 7} l0 14 l10 -14 Z" fill="#544e42"/>

@@ -1,0 +1,1 @@
+The GitHub front page shows who knocks at the door, in one wide picture of the new, rendered people. It also says in the small print that the game is for adults and made up. "Look around" at the bottom is gone, since the quick links at the top lead to the same pages.

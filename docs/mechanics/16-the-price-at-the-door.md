@@ -1,6 +1,6 @@
 # M16. The price at the door
 
-**The director's idea, 23 December 2026,** worked out in full. This page is the design, and nothing here is built. One small part, the price fixed at the yes, is for every version. The rest sits behind a switch that starts in the browser game, so version one (the `VersionOne` row) keeps its plain haggle. The director's words and the picks behind this page are in [Answers from the cards](../to-review/open-choices.md#prices-discounts-and-fat-bags) and [To review: price haggling](../to-review/price-haggling.md).
+**The director's idea, 23 December 2026,** worked out in full. This page is the design. Steps 3 and 4 of [Build it small](#build-it-small), the rules by themselves and the lines, are built, and nothing in the game uses them yet. One small part, the price fixed at the yes, is for every version. The rest sits behind a switch that starts in the browser game, so version one (the `VersionOne` row) keeps its plain haggle. The director's words and the picks behind this page are in [Answers from the cards](../to-review/open-choices.md#prices-discounts-and-fat-bags) and [To review: price haggling](../to-review/price-haggling.md).
 
 **In one line:** you name a price and they say yes, and now and then somebody tries to change it anyway; and because you filled the bag, you know better than they do whether they have a point.
 
@@ -73,7 +73,7 @@ How likely a push is:
 - **Above what they usually pay:** the same chance, plus how far your price is on the way from their usual to their limit. Halfway adds 50%, and at the limit they always push. Today everyone above their usual pushes every single time, so at the starting price of $10 a gram Lenny haggles over ordinary bud at every visit.
 - **After a thin bag they noticed:** plus `AfterThinBag`, until you've made up for it.
 
-About a third of the pushes come by text right after your yes, judged against ordinary bud. The rest come at the door, after they agreed, judged against the bud in the bag.
+About a third of the pushes come by text right after your yes, judged against ordinary bud. The rest come at the door, after they agreed, judged against the bud in the bag. A price above what they usually pay is only pushed at the door, once they can see whether the bud is worth it.
 
 **At the door, the game checks in this order and stops at the first that fits:**
 
@@ -81,7 +81,7 @@ About a third of the pushes come by text right after your yes, judged against or
 2. You charged for the extra and they say no: back to the agreed price ([rule 5](#5-fat-bags-and-thin-bags)).
 3. The price is over their limit for this bud: one last offer, or they leave. Built.
 4. The bag shows it's thin and you're charging the agreed price: they say so. This isn't a push, so it can come after one.
-5. They already pushed by text, you charged by weight, or they're buying on credit: they pay.
+5. They already pushed by text, or they're buying on credit: they pay. The same when you charged by weight, unless the price is above their usual: shaving a little off a bag is no way around that.
 6. The dice say they push: above their usual price that's the reason, otherwise one from the table.
 7. They pay.
 
@@ -103,7 +103,7 @@ If your price is above what they usually pay, that is the reason, and they offer
 | `LastWasLight` | "The last one was light" | Their last bag was thin, and you haven't made up for it | 15% less | You remember doing it |
 | `NotAsGood` | "It's not as good as last time" | This bud scores at least 10 points under the last one they got, or a whole grade under where the price goes by grade | 15% less | The grade on the two bags |
 | `RoundBills` | "I've got three tens. Call it thirty?" | The price is $3 or more over a round ten | The round ten | You can see the price |
-| `CheaperElsewhere` | "I know a place that does it for less" | Rivals exist (stage 3) and one sells cheaper on this block | The rival's price | Nothing to check before stage 3, so the row waits until then |
+| `CheaperElsewhere` | "I know a place that does it for less" | Rivals exist (stage 3) and one sells cheaper on this block | The rival's price | Nothing to check before stage 3, so it has no row in the table yet |
 
 **Not in the table, on purpose.** "Can I pay you later?" is credit, already built for demo version 3. "Knock some off, I'm buying more" is a real one too, and waits until customers order different sizes.
 
@@ -157,7 +157,8 @@ The price uses **the scale's reading**, because that is what you both can see. N
 | A thin bag they saw at the door, then paid for by weight | No change | They still remember, so they're likelier to push |
 | A fat bag at the agreed price | Up to a quarter of an order sooner. The whole quarter from 10% extra, less below, nothing within their tolerance | Forgives a thin one, past their tolerance |
 | You let them have it, and the reason was true | A quarter of an order sooner | Forgives a thin one |
-| A fair bag, or a thin one you priced by weight yourself | No change | Forgives a thin one |
+| A fair bag, or a thin one you priced by weight yourself | No change. If your scale read too much, it counts as a thin bag | Forgives a thin one |
+| A thin bag they never noticed | No change | No change: it makes up for nothing |
 
 This uses the number the game already keeps for how much each customer wants to buy (`Urge`), so it needs no new system. Where trust is on, from demo version 3, trust does this job instead and the `Urge` changes are off, so nothing counts twice. The weekly budget still caps what anyone spends.
 
@@ -223,15 +224,18 @@ Starting values. All are assumptions.
 
 **`DT_HaggleReasons`** (new), one row for each reason:
 
-| Row | Version | Where | True when | bCanBluff | OfferOff | WalkPush | Weight |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `ShortOnCash` | 1 | Either | `PaydayWithinDays` 2, or bought since payday | True | 0.20 | 1.0 | 3 |
-| `Regular` | 1 | Either | `VisitsAtLeast` 3 | False | 0.10 | 0.3 | 2 |
-| `LooksSmall` | 1 | Door | Never | True, for a fair bag | 0.15 | 1.0 | 1 |
-| `LastWasLight` | 1 | Either | `LastBagLight` | False | 0.15 | 1.0 | 4 |
-| `NotAsGood` | 1 | Door | `ScoreDropAtLeast` 10 | True | 0.15 | 0.8 | 2 |
-| `RoundBills` | 1 | Door | `OverRoundTenBy` 3 | False | to the round ten | 0.3 | 1 |
-| `CheaperElsewhere` | stage 3 | Either | `RivalCheaper` | True | to the rival's price | 1.0 | 2 |
+| Row | Version | Where | TrueWhen | Amount | bCanBluff | Offer | OfferOff | WalkPush | Weight |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `ShortOnCash` | 1 | Either | `PaydayNear` | 2 | True | `Share` | 0.20 | 1.0 | 3 |
+| `Regular` | 1 | Either | `VisitsAtLeast` | 3 | False | `Share` | 0.10 | 0.3 | 2 |
+| `LooksSmall` | 1 | Door | `BagLooksThin` | 0 | True | `Share` | 0.15 | 1.0 | 1 |
+| `LastWasLight` | 1 | Either | `LastBagThin` | 0 | False | `Share` | 0.15 | 1.0 | 4 |
+| `NotAsGood` | 1 | Door | `WorseBud` | 10 | True | `Share` | 0.15 | 0.8 | 2 |
+| `RoundBills` | 1 | Door | `OverRoundTen` | 3 | False | `RoundTen` | 0 | 0.3 | 1 |
+
+`Amount` is how much of `TrueWhen` it takes: days before payday, visits, points of score, or dollars over a round ten. A `Share` offer takes `OfferOff` off the price, and a `RoundTen` offer is the round ten under it. A bag that really shows it's thin gets its own word, so `BagLooksThin` as a push is only ever a bluff, about a fair bag.
+
+`CheaperElsewhere` has no row yet, because the demo's `Version` numbers can't say "stage 3". It is added when rivals exist, along with the check and the offer it needs in the code.
 
 `Weight` says how often a row is picked against the others that fit. "Bought since payday" needs nothing new: their budget is below its full size.
 
@@ -320,7 +324,7 @@ In the browser game, `DiscountTryChance` and `TextShare` become sliders in the s
 
 ## Save and load
 
-- **On each order:** `HaggleDice`; which kind of offer is open (over their usual, a last offer, a discount, or a thin bag); the reason; whether a text push was made and settled; the scale's reading of the bag; whether you're charging by weight; and whether they turned down the extra.
+- **On each order:** `HaggleDice`; which kind of offer is open (over their usual, a last offer, a discount, or a thin bag); the reason, by its name in the table, and whether it was true; whether a text push was made and settled; the scale's reading of the bag; whether you're charging by weight; and whether they turned down the extra.
 - **On each customer:** whether they remember a thin bag, and the grade and score of the last bud they got.
 - One new order state, for a text push that waits for your answer. It goes last in its list.
 - `Urge` can now go a little below 0, down to -1, so that a thin bag can put off the next order. The model and the save's allowed range both stop at 0 today.
@@ -347,8 +351,8 @@ Smallest first. "Waits for" is the only order that matters, so steps that don't 
 | --- | --- | --- | --- | --- |
 | 1. The deal sticks | The price is fixed at the yes. The price page says "from your next yes" | `EconomyModel.cpp`, `EconomyModelTests.cpp`, `FuzzSellTests.cpp`; browser: `Game.cpp` (the order card and the sale use the phone's price today), `phone.js`, `scenarios.mjs` | Nothing | Easy |
 | 2. The bag says its weight | "3.1 g, 0.4 under" on the bag in your hand | Browser only: `main.js` and a new test file. The game already sends the weight | Nothing | Easy |
-| 3. The rules by themselves | Nothing yet: the reasons, rolls and prices as a small model with tests | New `Haggle.h`, `Haggle.cpp`, `HaggleTests.cpp`, `DT_HaggleReasons`, `DT_HaggleRules`; columns in `DT_Customers`; `EconomyDataRows`, `EconomyData.h`, `Data/README.md` | Nothing | Medium |
-| 4. The lines | Nothing yet: what each regular says for each reason | `DT_Barks.csv`, `Data/Story/README.md` | Nothing | Medium |
+| 3. The rules by themselves *Built* | Nothing yet: the reasons, rolls and prices as a small model with tests | New `Haggle.h`, `Haggle.cpp`, `HaggleColumns.h`, `HaggleRows.h`, `HaggleTests.cpp`, `HaggleData.h`, `DT_HaggleReasons`, `DT_HaggleRules`; columns in `DT_Customers`; `EconomyDataRows`, `Data/README.md` | Nothing | Medium |
+| 4. The lines *Built* | Nothing yet: what each regular says for each reason | `DT_Barks.csv`, `Data/Story/README.md` | Nothing | Medium |
 | 5. Pushes at the door, in the rules | Nothing visible, because the switch is still off everywhere: the dice on the order, the third answer, the scale's reading, and every save change on this page | `EconomyModel`, `EconomySaveSections.cpp`, the save lists and samples, `PhoneLog.cpp`, `SessionLog`, `SessionReplay.h`, `CaughtKeeps.cpp` and `EconomyDataRows` (the new order state), `DT_GameRules.csv`, `GameRulesRow.h`, `Tools/check-data.py` | 1, 3 | Hard |
 | 6. Pushes at the door, on screen | A caller pushes with a reason, and there are three buttons. **The switch goes on** for `Phone` and `GrowersCut` together | `DT_GameRules.csv`; browser: `Game.cpp`, `GameView.cpp`, `main.js`, `receipt.js`, `goals.js`, a new test file | 2, 4, 5 | Medium |
 | 7. You pick the price | Two prices for a bag that's off, and a caller who can turn down the extra | `EconomyModel`, `HaggleTests.cpp`, `SessionLog`, `SessionReplay.h`; browser: `Game.cpp`, `GameView.cpp`, `main.js`, `door.js` | 6 | Medium |

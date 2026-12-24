@@ -70,7 +70,7 @@ export function guestCore(real, page) {
     } else if (msg.t === 'refused') {
       const line = waiting.get(msg.n) || '';
       waiting.delete(msg.n);
-      refused(line.split(' ')[0], msg.why);
+      if (!line.startsWith('saw ')) refused(line.split(' ')[0], msg.why); // the player asked for nothing
     } else if (msg.t === 'hostgone') waiting.clear();
     for (const hear of listeners) hear(msg);
   }
@@ -80,7 +80,7 @@ export function guestCore(real, page) {
     const no = !line.endsWith(' end') && CAN.has(verb) ? mine().can?.[verb] : '';
     if (no) return reply(false, no);
     // A screen that asks again on every redraw is asked once.
-    if ((verb === 'read' || verb === 'letgo') && [...waiting.values()].includes(line)) return reply(true);
+    if ((verb === 'read' || verb === 'letgo' || verb === 'saw') && [...waiting.values()].includes(line)) return reply(true);
     n += 1;
     waiting.set(n, line);
     wire.send({ t: 'cmd', n, line });

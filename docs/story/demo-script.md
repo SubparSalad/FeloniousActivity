@@ -6,7 +6,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 
 | Version | Scene lines | Single lines |
 | --- | --- | --- |
-| v1 | 9 | 253 |
+| v1 | 9 | 360 |
 | v2 | 84 | 80 |
 | v3 | 190 | 515 |
 | v4 | 109 | 386 |
@@ -546,9 +546,9 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 > *The morning after the first harvest: three starter strains (idea #288).*
 
-**Plumber:** next one's your pick. northern lights, same as before. master kush. maui wowie
+**Plumber:** next one's your pick. northern lights, same as before. afghan kush. maui wowie
 
-**Plumber:** master kush keeps to itself. maui wowie pays better, and they can smell it from the stairs
+**Plumber:** afghan kush keeps to itself. maui wowie pays better, and they can smell it from the stairs
 
 - ▸ *Which one sells best?* → `03`
 - ▸ *Which one's safest?* → `04`
@@ -559,7 +559,7 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 
 → `05`
 
-`04` **Plumber:** none of them. master kush is the closest
+`04` **Plumber:** none of them. afghan kush is the closest
 
 `05` **Plumber:** rule 9. grow what the room can hide, not what the jar wants
 
@@ -3490,6 +3490,92 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - A little light, I think. I'm not upset. I'd rather hear it from you than from the scale. The scale gloats.
 - Is this the whole bag? I ask because the envelope was the whole envelope.
 
+**Push_ShortOnCash** · at the door · v1
+
+- Could you do {OfferPrice}? My check comes Friday. Until then it's me and the soup.
+- I've turned the envelope inside out. It says {OfferPrice}. My check lands Friday.
+- I get paid Friday. I'm telling you like it's news. Would {OfferPrice} see us through?
+
+**Push_Regular** · at the door · v1
+
+- I keep coming back. My shoes know the way on their own now. Would you do {OfferPrice} for the shoes?
+- The man at the bus stop used to ask where I'm off to. Now he just says your door. So, {OfferPrice}?
+- I've got a favorite step on your stairs now. I rest on it. Does a man with a step get {OfferPrice}?
+
+**Push_LooksSmall** · at the door · v1
+
+- It looks small to me. I've got my good glasses on and everything. Would you take {OfferPrice}?
+- I've packed a lot of lunches in my time, and that's a small one. Would {OfferPrice} be fair?
+- Next to my hand that isn't much of a bag, and I have ordinary hands. I'd say {OfferPrice}.
+
+**Push_LastWasLight** · at the door · v1
+
+- About the last bag. It was light, and I've been thinking about it since. Could it be {OfferPrice}?
+- Last time came up short. I've been very brave about it. I'd like to be brave at {OfferPrice}.
+- Not to rake anything up, but the last one was a bit thin. {OfferPrice} today?
+
+**Push_NotAsGood** · at the door · v1
+
+- This isn't the one from last time, is it? Last time's smelled like it had prospects. {OfferPrice}?
+- The last one was like a new bus. This one's a bus that's been around. I'd go {OfferPrice}.
+- I don't want to hurt its feelings, so I'll whisper. The other one was nicer. {OfferPrice}?
+
+**Push_RoundBills** · at the door · v1
+
+- I've only got tens. The woman at the bank was out of fives and seemed happy about it. {OfferPrice}?
+- It's all tens today. I don't care for them. They're fives that think they're better. {OfferPrice}?
+- My envelope's nothing but tens, and I can't bring myself to tear one. Call it {OfferPrice}?
+
+**ThinBag** · at the door · v1
+
+- I can see the bottom of this one from the top. I'll pay {OfferPrice} for what made it in.
+- There's mostly bag here. I'll give you {OfferPrice} for the part that isn't bag.
+- Even my knee can tell this is short, and it mostly does weather. {OfferPrice} for what's here.
+
+**NoExtra** · at the door · v1
+
+- Oh, no, thank you. Just what I ordered. The envelope wasn't told about any more.
+- That's kind, but I'll stick to what I asked for. My back and I agreed on it at home.
+
+**GotDiscount** · at the door · v1
+
+- Really? Thank you. I had a whole second argument ready, about my hip. I'll save it.
+- Thank you. That's very decent of you. I'm going to tell the soup about this.
+
+**Push_ShortOnCashText** · phone text · v1
+
+- My check comes Friday and today isn't helping. Could it be {OfferPrice}? - Lenny
+- Before you fill it, I should say I get paid Friday, not before. Would {OfferPrice} do? - Lenny
+
+**Push_RegularText** · phone text · v1
+
+- I looked back through my phone and it's mostly you. Could that be worth {OfferPrice}? - Lenny
+- As someone you no longer have to ask Lenny who, may I suggest {OfferPrice}? - Lenny
+
+**Push_LastWasLightText** · phone text · v1
+
+- Thank you for the yes. The last one was light, though. Would {OfferPrice} make us square? - Lenny
+- One more thing, typed slowly. Last time's bag was short. I propose {OfferPrice} today - Lenny
+
+**PushMetInMiddle** · phone text · v1
+
+- {MiddlePrice} it is. Halfway suits me. It's where I stop on your stairs anyway - Lenny
+
+**PushHeldPays** · phone text · v1
+
+- All right, what we said. It was worth a bit of thumb. I'll see you at the door - Lenny
+
+**PushHeldLeaves** · phone text · v1
+
+- I'll leave it this time. I've got a can of soup here that has never once held firm - Lenny
+
+**LightBagHome** · phone text · v1
+
+- I put it on the scale at home. Then I took it off and put it on again, gently. Still light - Lenny
+- Hello. I've weighed your bag on the kitchen table, under the good lamp. It's short - Lenny
+- I read the scale with my reading glasses, then without. It's light both ways. I was rooting for you - Lenny
+- At home it came up short. I've checked my pockets and both slippers. It isn't there - Lenny
+
 **HeavyBag** · phone text · v1
 
 - The bag was generous. I noticed. I'm telling everyone at the bus stop - Lenny
@@ -4120,6 +4206,92 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - it's a little under i think. it's cool. you'd tell me if it was on purpose right. you'd tell me
 - ok this is light. i'm not mad. i'm doing the thing where i talk fast. u know the thing. anyway
 - feels short. it's fine. my scale at home is for pasta so who knows. it knows. it's pretty good
+
+**Push_ShortOnCash** · at the door · v1
+
+- i get paid wednesday and i'm between moneys rn. {OfferPrice}?
+- payday's wednesday. i checked a bunch of times. still wednesday. {OfferPrice} for now?
+- real talk it's me and a granola bar till wednesday. the bar's not on the table. {OfferPrice}?
+
+**Push_Regular** · at the door · v1
+
+- i'm here so much i know which stair squeaks. squeaky stair price? {OfferPrice}
+- who's ur best customer. don't answer. just say {OfferPrice}
+- i should have a punch card by now. u don't do punch cards. so {OfferPrice} and we pretend it's full
+
+**Push_LooksSmall** · at the door · v1
+
+- hold on. that's the whole thing? looks small from down here. {OfferPrice}?
+- i taped boxes for a year. i know a small one when i see it. {OfferPrice}?
+- no offense to the bag but it's kinda tiny. like a sample of a bag. {OfferPrice}?
+
+**Push_LastWasLight** · at the door · v1
+
+- so about last time. it was light. i been rehearsing this on the bike. {OfferPrice}?
+- not to bring up history but history weighed less than it should. {OfferPrice}?
+- u owe me a little from last time. not a lot. {OfferPrice} and we're even
+
+**Push_NotAsGood** · at the door · v1
+
+- the last one smelled like a fruit cup. this one smells like the cup. {OfferPrice}?
+- this isn't last time's stuff. last time's had a whole personality. {OfferPrice} for the new guy?
+- it's fine. last one was way better than fine. this is regular fine. {OfferPrice}?
+
+**Push_RoundBills** · at the door · v1
+
+- all i got is tens. the machine only speaks ten. call it {OfferPrice}?
+- i only have tens and i don't wanna watch u do subtraction. {OfferPrice} flat?
+- it's tens all the way down in this pocket. no little guys. {OfferPrice}?
+
+**ThinBag** · at the door · v1
+
+- there's so much air in this bag. i didn't order air. {OfferPrice} for the rest
+- ok even i can see that and i lose stuff in my own hoodie. {OfferPrice} for what's in there
+- this bag skipped lunch. i'll pay {OfferPrice} for what's left of it
+
+**NoExtra** · at the door · v1
+
+- nah just what i ordered. my money's already spoken for. it was very clear
+- ooh tempting. no. i said one amount and for once i'm sticking to a thing
+
+**GotDiscount** · at the door · v1
+
+- wait fr? that's a yes? i had so much more speech. ok thank u
+- ur a legend. i'm gonna tell nobody. ok one guy. the guy is also me
+
+**Push_ShortOnCashText** · phone text · v1
+
+- ok so i looked at my money after. payday's wednesday. could it be {OfferPrice}?
+- heads up i don't get paid till wednesday. can we do {OfferPrice}? i'll bring my best knock
+
+**Push_RegularText** · phone text · v1
+
+- scrolled up in our chat. it goes forever. that's history. history gets {OfferPrice} right?
+- as ur most regular guy (unconfirmed) i am requesting {OfferPrice}
+
+**Push_LastWasLightText** · phone text · v1
+
+- cool see u. also last one was light so like {OfferPrice} this time?
+- oh wait before u fill it. last bag was short. {OfferPrice} and we never speak of it
+
+**PushMetInMiddle** · phone text · v1
+
+- {MiddlePrice} yeah. u moved, i moved. we're basically a moving company
+
+**PushHeldPays** · phone text · v1
+
+- worth a shot. what we said it is. see u at the knock
+
+**PushHeldLeaves** · phone text · v1
+
+- all good i'll skip this one. i got plans. the plan is lying on the floor
+
+**LightBagHome** · phone text · v1
+
+- so i got home and checked it. light. i checked the floor, my sock, the bike. still light
+- my scale says ur bag was light. i tared it and everything. i learned tare for this
+- weighed it at home. it's under. i asked my neighbor to look too. they agreed and then left
+- not mad. weighed it. it's short. i'm typing this slow so u know i'm serious
 
 **HeavyBag** · phone text · v1
 
@@ -4763,6 +4935,79 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 - {Weight}. I ordered {BagWeight}. Small numbers are the ones people get away with. Not here, please.
 - It came to {Weight}. I'm telling you rather than someone else. Notice that.
 - {Weight}, not {BagWeight}. Fix the scale or fix the habit. I don't need to know which it was.
+
+**Push_ShortOnCash** · at the door · v1
+
+- I'm paid Friday. Until then I can do {OfferPrice}.
+- Payroll is Friday. I've checked, as I check most things. Today it's {OfferPrice}.
+- My pay arrives Friday, and nothing arrives before it. {OfferPrice} would fit.
+
+**Push_Regular** · at the door · v1
+
+- I've been here often enough to have a record. It's a good one. {OfferPrice} would reflect it.
+- You know my knock by now. Familiarity should show in the price. {OfferPrice}.
+- I keep coming back, which I don't do by accident. I'd put that at {OfferPrice}.
+
+**Push_LastWasLight** · at the door · v1
+
+- The last bag was under. I kept the figure. This one should be {OfferPrice}.
+- Last time I paid for more than I received. {OfferPrice} puts it right.
+- Your previous bag was light. I'd like the matter closed today, at {OfferPrice}.
+
+**Push_NotAsGood** · at the door · v1
+
+- This isn't the quality of the last one. For this I'd pay {OfferPrice}.
+- The last one set a standard, which was your mistake. This one is {OfferPrice}.
+- I had the previous one in mind on the way up. This is a lesser bag. {OfferPrice}.
+
+**Push_RoundBills** · at the door · v1
+
+- I have tens and nothing smaller. {OfferPrice} leaves no debt in either direction.
+- The bank gave me only tens. I'd like to make it {OfferPrice}.
+- Tens only today. I don't leave change owing between people. {OfferPrice}.
+
+**ThinBag** · at the door · v1
+
+- This is short. I can see it from here. {OfferPrice} for what's actually present.
+- I won't need my own scale for this one. I'll pay {OfferPrice} for what's in the bag.
+- The bag doesn't match the order. {OfferPrice} would match the bag.
+
+**NoExtra** · at the door · v1
+
+- No. I ordered one amount and I'm paying for one amount.
+- Only what I asked for, please. Things I didn't ask for become conversations.
+
+**GotDiscount** · at the door · v1
+
+- Thank you. That was reasonable. I'll try not to get used to it.
+- Agreed. You're fair when asked. I'll be careful how often I ask.
+
+**Push_ShortOnCashText** · phone text · v1
+
+- An amendment. I'm paid Friday. Can it be {OfferPrice}?
+- Before you weigh it: my pay clears Friday. I can manage {OfferPrice}.
+
+**Push_RegularText** · phone text · v1
+
+- I've reviewed our messages. There are many, all of them punctual. I propose {OfferPrice}.
+- Steady customers usually earn a rate. I've been steady. Would {OfferPrice} be yours?
+
+**Push_LastWasLightText** · phone text · v1
+
+- One addition. Your last bag was light. This one should be {OfferPrice}.
+- You've said yes. So, while we're agreeing: the last bag was under. {OfferPrice} would settle it.
+
+**PushMetInMiddle** · phone text · v1
+
+- {MiddlePrice} is acceptable. Neither of us got our number, so it's probably correct.
+
+**PushHeldPays** · phone text · v1
+
+- Understood. The agreed price stands. I did agree to it, and I can't pretend otherwise.
+
+**PushHeldLeaves** · phone text · v1
+
+- In that case I won't be coming. I'm telling you so you don't wait.
 
 **HeavyBag** · phone text · v1
 
@@ -7635,7 +7880,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Journal_Strain_QuietNeighbor** · paper note · v4
 
-- Master Kush. Smells like a church in the woods. Won't flower unless it gets a long, dark night, every night.
+- Afghan Kush. Smells like a forest floor with pepper on it. Won't flower unless it gets a long, dark night, every night.
 
 **Journal_Strain_RentParty** · paper note · v4
 
@@ -7704,7 +7949,7 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 
 **Inspect_SeedPacket_QuietNeighbor** · looking at something · v4
 
-- Master Kush. Master of what, the packet doesn't say.
+- Afghan Kush. From the Hindu Kush. I had to look up where that is.
 
 **Inspect_SeedPacket_RentParty** · looking at something · v4
 

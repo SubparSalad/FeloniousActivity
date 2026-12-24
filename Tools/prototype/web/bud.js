@@ -17,6 +17,14 @@ function stamp(story) {
   return `<div class="bud-stamp"><strong>${escapeHtml(story.grade)}</strong>${pips}${story.flawless ? '<em>Flawless</em>' : ''}</div>`;
 }
 
+// The label on a jar, in the hand of whoever wrote it: what was done, never how it turned out.
+// `named` puts what is in the jar before it, where nothing else says so.
+export function labelTape(label, core, named = false) {
+  if (!label || !(named || label.lines.length)) return '';
+  const lines = label.lines.map((line) => `<span>${escapeHtml(core.text(line))}</span>`).join('');
+  return `<p class="jar-label ${label.hand === 'Player' ? 'mine' : ''}">${named ? `<b>${escapeHtml(label.name)}</b>` : ''}${lines}</p>`;
+}
+
 export function createBud(game) {
   const root = document.createElement('div');
   root.className = 'screen bud';
@@ -44,6 +52,7 @@ export function createBud(game) {
     setHtml(body, `<h1>${escapeHtml(title)}</h1>
       <div class="bud-columns"><div>
         <div class="bud-panel">${budPicture(story.look, 'bud-big')}${stamp(story)}</div>
+        ${labelTape(story.label, core)}
         ${(story.lines || []).map((line) => `<p class="line">${escapeHtml(core.text(line))}</p>`).join('')}
         ${thin ? `<p class="thin">${gramsText(story.harvestGrams)}. This lamp can grow about ${Math.round(story.bestGrams)} g.</p>` : ''}
       </div><div>
@@ -68,7 +77,12 @@ export function createBud(game) {
     pauses: true,
     // Say what to look at before opening: a tray's key, or a Priced cue.
     show(what) { subject = what; told = null; },
-    opened(ui) { draw(ui); body.scrollTop = 0; loadBudPictures().then(() => draw(ui)); },
+    opened(ui) {
+      draw(ui);
+      body.scrollTop = 0;
+      loadBudPictures().then(() => draw(ui));
+      if (told) game.send(`saw bud ${told.story.stash ? 'stash' : 'own'}`);
+    },
     update: draw,
   };
 }

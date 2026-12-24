@@ -596,6 +596,45 @@ class WhatTheGameNeeds(Workshop):
             path.write_text(path.read_text(encoding="utf-8").replace("Roll_PreRolls", "Roll_Something"), encoding="utf-8")
         self.assert_says("Data/Economy/DT_PreRollRules.csv", "needs a row named Demo", "Data/Crafting/DT_Recipes.csv", "needs a recipe named Roll_PreRolls", count=2)
 
+    def test_haggling(self):
+        reasons, customers = "Economy/DT_HaggleReasons.csv", "Economy/DT_Customers.csv"
+        for table, row, column, value, where, says in (
+                (reasons, "Regular", "OfferOff", "0", "Regular, column OfferOff", "they'd push for nothing"),
+                (reasons, "LooksSmall", "bCanBluff", "False", "LooksSmall, column bCanBluff", "Put True"),
+                (reasons, "LooksSmall", "Where", "Either", "LooksSmall, column Where", "Put Door"),
+                (customers, "Undercover", "DiscountTryChance", "0.2", "Undercover, column DiscountTryChance", "bNeverHaggles is True"),
+                (customers, "Undercover", "bNeverHaggles", "False", "Undercover, column bNeverHaggles", "how the player can tell")):
+            with self.subTest(table=table, column=column, value=value):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says(f"Row {where}: ", says, count=1)
+                path.write_text(was, encoding="utf-8")
+
+    def test_haggling_lines(self):
+        self.set_cell("Economy/DT_Customers.csv", "Kai", "PayDay", "Monday")
+        self.assert_says("Data/Story/DT_Barks.csv", "a Kai line for Push_ShortOnCash that doesn't say Monday", count=2)
+        self.assert_says("Data/Story/DT_Barks.csv", "a Kai line for Push_ShortOnCashText that doesn't say Monday", count=2)
+        self.set_cell("Economy/DT_Customers.csv", "Nadia", "BluffShare", "0.1")
+        self.assert_says("Data/Story/DT_Barks.csv", "needs a Nadia line with Situation Push_LooksSmall and Channel Door", count=3)
+
+    def test_haggling_with_no_reason_that_can_be_true(self):
+        table = "Economy/DT_HaggleReasons.csv"
+        for row in ("ShortOnCash", "Regular", "LastWasLight", "NotAsGood", "RoundBills"):
+            self.set_cell(table, row, "Weight", "0")
+        self.assert_says("Data/Economy/DT_HaggleReasons.csv", "needs a reason with a Weight above 0 that can be true", count=1)
+
+    def test_haggling_numbers_and_words_stay_in_the_models_ranges(self):
+        for table, row, column, value in (("Economy/DT_HaggleReasons.csv", "Regular", "Offer", "Half"),
+                                          ("Economy/DT_HaggleRules.csv", "Demo", "ThinBagUrge", "0.5"),
+                                          ("Economy/DT_Customers.csv", "Lenny", "BluffShare", "1.5")):
+            with self.subTest(table=table, column=column):
+                path = self.root / "Data" / table
+                was = path.read_text(encoding="utf-8")
+                self.set_cell(table, row, column, value)
+                self.assert_says(f"Row {row}, column {column}: ", count=1)
+                path.write_text(was, encoding="utf-8")
+
     def test_a_row_version_one_cant_do_without(self):
         # Nothing else in the tables points at it, and after a commit git doesn't miss it either.
         self.replace("Economy/DT_Bills.csv", "Rent,1,", "Rents,1,")
