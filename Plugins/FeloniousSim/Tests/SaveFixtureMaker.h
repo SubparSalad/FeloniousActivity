@@ -1,8 +1,9 @@
 // Makes a frozen save for Tests/Fixtures, once. A frozen save stands for every player's save
 // made with those sections, so it is written one time and never again: MakeFrozenSave does
-// nothing unless SAVE_FIXTURE=add is set AND the file isn't there yet. To freeze a new one, add
-// a function here that gives its sections, call MakeFrozenSave from the test that loads it,
-// and run once:  SAVE_FIXTURE=add bash Tools/test-sim.sh
+// nothing unless SAVE_FIXTURE=add is set AND the file isn't there yet. To freeze a new one, write
+// a function that gives its sections in the system's own test file (not here, where two jobs
+// would add at the same spot), call MakeFrozenSave from the test that loads it, and run once:
+//   SAVE_FIXTURE=add bash Tools/test-sim.sh
 
 #pragma once
 

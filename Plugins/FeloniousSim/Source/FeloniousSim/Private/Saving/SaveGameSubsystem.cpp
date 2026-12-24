@@ -306,6 +306,22 @@ bool USaveGameSubsystem::HasLoadedSave()
 	return MayUseSave() && Store && LoadReport.bLoaded && SaveSim::HoldsRun(Store->All());
 }
 
+TArray<int32> USaveGameSubsystem::GetUnknownSectionKinds() const
+{
+	TArray<int32> Kinds;
+	if (Store)
+	{
+		for (const auto& Saved : Store->All())
+		{
+			if (SaveSim::CurrentVersionOf(Saved.first.Type) == 0)
+			{
+				Kinds.Add(Saved.first.Type);
+			}
+		}
+	}
+	return Kinds;
+}
+
 bool USaveGameSubsystem::CanSave()
 {
 	EnsureLoaded();
@@ -471,6 +487,18 @@ namespace
 		else
 		{
 			Lines.Add(TEXT("Save: not used in this window (a guest's game, or a level made for a test)."));
+		}
+		// Sections a newer version of the game added. This one can't read them, so it carries them.
+		const TArray<int32> Unknown = Save->GetUnknownSectionKinds();
+		if (Unknown.Num() > 0)
+		{
+			FString Kinds;
+			for (const int32 Kind : Unknown)
+			{
+				Kinds += (Kinds.IsEmpty() ? TEXT("") : TEXT(", ")) + FString::FromInt(Kind);
+			}
+			Lines.Add(FString::Printf(TEXT("Save: carrying %d section(s) this version doesn't know, kept as they are for the newer one that wrote them. Their kinds: %s."),
+				Unknown.Num(), *Kinds));
 		}
 		if (Save->GetRunNumber() > 0)
 		{

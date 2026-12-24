@@ -155,7 +155,7 @@ All but the played week are checked value by value. Every folder with a `Run.fas
 
 **Never edit or regenerate these files.** When a section's version goes up, add a new fixture folder beside them, and keep every old one loading.
 
-To freeze a new one, add a function to `Tests/SaveFixtureMaker.h` that gives its sections from the real writers, call `MakeFrozenSave` from the test that loads it, and run `SAVE_FIXTURE=add bash Tools/test-sim.sh` once. It writes only a file that isn't there yet, so it can never write over a frozen save.
+To freeze a new one, write a function that gives its sections from the real writers, in the system's own test file (not in a file other jobs also add to), call `MakeFrozenSave` (`Tests/SaveFixtureMaker.h`) from the test that loads it, and run `SAVE_FIXTURE=add bash Tools/test-sim.sh` once. `Tools/check-saves.py` fails while a kind of section is in no frozen save. It writes only a file that isn't there yet, so it can never write over a frozen save.
 
 ## Heat in the save (demo version 2)
 
