@@ -35,6 +35,7 @@ const REASONS = {
   BadSave: "That save can't be read",
   NewerSave: 'That save is from a newer version',
   AnswerFirst: 'Answer the offer first',
+  NoHost: 'Changing host, try again',
 };
 
 export function reasonText(why) {

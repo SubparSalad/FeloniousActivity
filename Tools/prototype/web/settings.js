@@ -56,7 +56,7 @@ export const store = {
   clear() {
     try {
       const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index));
-      for (const key of keys) if (key.startsWith(OURS) || key.startsWith(`crew/${OURS}`)) localStorage.removeItem(key); // crew/: the friends page's
+      for (const key of keys) if (key.startsWith(OURS) || key.startsWith('crew/')) localStorage.removeItem(key); // crew/: all the friends page keeps
     } catch (error) {
       // Nothing was kept.
     }

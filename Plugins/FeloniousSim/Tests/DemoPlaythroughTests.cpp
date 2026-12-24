@@ -496,6 +496,10 @@ namespace
 			const int Jar = bMitch ? -1 : BestJar(Grams);
 			if (Jar >= 0)
 			{
+				// They ask the starting price times what the grade is worth. The yes fixes it.
+				const PlantSim::EGrade Grade = PlantSim::GradeBatch(Jars[static_cast<size_t>(Jar)].Buds, Rules).Grade;
+				EconomySim::SetPricePerGram(Economy, Selling(), static_cast<FCents>(std::llround(
+					static_cast<double>(Selling().Rules.StartingPricePerGram) * static_cast<double>(Selling().GradeMultiplier[static_cast<int>(Grade)]))));
 				EconomySim::AnswerOrder(Economy, Selling(), Order.Id, true, Events);
 				Jars[static_cast<size_t>(Jar)].Promised += Grams;
 				Promises.push_back({ Order.Id, Jar, Grams });
@@ -516,9 +520,6 @@ namespace
 			const size_t Index = static_cast<size_t>(Found - Promises.begin());
 			FJar& Jar = Jars[static_cast<size_t>(Found->Jar)];
 			const PlantSim::EGrade Grade = PlantSim::GradeBatch(Jar.Buds, Rules).Grade;
-			// They ask the starting price times what the grade is worth.
-			EconomySim::SetPricePerGram(Economy, Selling(), static_cast<FCents>(std::llround(
-				static_cast<double>(Selling().Rules.StartingPricePerGram) * static_cast<double>(Selling().GradeMultiplier[static_cast<int>(Grade)]))));
 			const FCents Before = Economy.Cash;
 			EconomySim::EOfferResult Offer = EconomySim::OfferBag(Economy, Selling(), Order.Id, { Found->Grams, Grade }, Events);
 			if (Offer == EconomySim::EOfferResult::Haggling)

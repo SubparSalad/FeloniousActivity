@@ -2100,12 +2100,14 @@ namespace
 					}
 					const float Grams = Setup().PackageSizes[static_cast<size_t>(Event.Package)].Grams;
 					bool bAccept = false;
+					EconomySim::FBag Bud; // what they'd get
 					for (FHeldBag& Held : Bags)
 					{
 						if (!bAccept && Held.OrderId < 0 && !Held.bMoldy && std::fabs(Held.Bag.TargetGrams - Grams) < 0.001f)
 						{
 							Held.OrderId = Event.OrderId;
 							bAccept = true;
+							Bud = EconomySim::BagForSale(Held.Bag);
 						}
 					}
 					// From the oldest buds that are ready, or from the best of them for a player who sells those first.
@@ -2128,6 +2130,9 @@ namespace
 						Trays[static_cast<size_t>(From)].Promised += Grams;
 						Jobs.push_back({ Event.OrderId, Grams, From });
 						bAccept = true;
+						const PlantSim::FQuality Quality = PlantSim::GradeBatch(Trays[static_cast<size_t>(From)].Batch, *W.PlantRules);
+						Bud.Grade = Quality.Grade;
+						Bud.Score = Quality.Overall;
 					}
 					if (!bAccept)
 					{
@@ -2136,6 +2141,10 @@ namespace
 					}
 					Note(Economy.Minute, Who + " texted for " + SimTest::Num(Grams) + " g around " + Clock(Event.VisitMinute).substr(6)
 						+ (bAccept ? ": accepted" : ": nothing to sell, turned down"));
+					if (bAccept && Style.bPricesByBud)
+					{
+						PriceTheYes(Bud);
+					}
 					Log(SessionSim::OrderAnswered(Event.OrderId, bAccept));
 					if (!EconomySim::AnswerOrder(Economy, Setup(), Event.OrderId, bAccept, More))
 					{
@@ -2342,36 +2351,15 @@ namespace
 
 		// ---- How a waking ten minutes went, for the idle numbers.
 
-		// A player who prices by the bud sets the phone's price for the bag that goes out next: the price is
-		// fixed when the buyer knocks, so it has to be right before then and not at the door. The phone's
-		// price, times what that bud is worth to a regular next to the usual.
-		void PriceTheNextBag()
+		// A player who prices by the bud sets the phone's price just before a yes, because the yes fixes it:
+		// the phone's usual price, times what the bud they'll hand over is worth to a regular next to the usual.
+		void PriceTheYes(const EconomySim::FBag& Bud)
 		{
-			const EconomySim::FOrder* Next = nullptr;
-			for (const EconomySim::FOrder& Order : Economy.Orders)
-			{
-				if (Order.Status == EconomySim::EOrderStatus::Accepted && (Next == nullptr || Order.VisitMinute < Next->VisitMinute))
-				{
-					Next = &Order;
-				}
-			}
-			const FHeldBag* const Held = Next != nullptr ? BagFor(Next->Id) : nullptr;
-			if (Held == nullptr)
-			{
-				return;
-			}
-			EconomySim::FBag Offer;
-			Offer.Grams = Held->Bag.TrueGrams;
-			Offer.Grade = Held->Bag.Quality.Grade;
-			if (Setup().Rules.bPriceFollowsScore)
-			{
-				Offer = EconomySim::BagForSale(Held->Bag); // with its score, which the price follows
-			}
 			const double Usual = Style.PricePerGramUSD > 0.0 ? Style.PricePerGramUSD * 100.0
 				: static_cast<double>(Setup().Rules.StartingPricePerGram);
 			const FCents Before = Economy.PricePerGram;
 			const FCents Price = EconomySim::SetPricePerGram(Economy, Setup(), static_cast<FCents>(std::llround(
-				Usual * static_cast<double>(EconomySim::QualityPriceScale(Setup(), Offer)))));
+				Usual * static_cast<double>(EconomySim::QualityPriceScale(Setup(), Bud)))));
 			if (Price != Before)
 			{
 				Log(SessionSim::PriceSet(Price));
@@ -2619,10 +2607,6 @@ namespace
 				}
 				const FMinute Until = std::min(Bedtime, Now + StepMinutes);
 				Account(Now, Until);
-				if (Style.bPricesByBud)
-				{
-					PriceTheNextBag();
-				}
 				EconomySim::FEvents Events;
 				EconomySim::AdvanceTo(Economy, Setup(), Until, Events);
 				Handle(Events);
