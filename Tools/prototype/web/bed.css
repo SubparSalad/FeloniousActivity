@@ -1,0 +1,139 @@
+/* The bed as pictures (bedstage.js). What every rendered scene shares is in stage.css. Every name
+   here starts with "bd-", so that no rule reaches a thing of another place. */
+
+.spot[data-spot="bed"] {
+  background: var(--panel);
+}
+
+/* When the pictures have come, the drawing that stood in for them fades off them, as one (bed.js). */
+.bd-drawn.bd-out {
+  opacity: 0;
+  transition: opacity 0.38s ease;
+}
+
+/* The mattress lies at the bottom of the room, so the floor's shadow is shallower here than in
+   stage.css. The top, the sides and the corners are the same. */
+.stage[data-scene="bed"]::after {
+  background:
+    linear-gradient(to top, var(--panel) 0, var(--panel) 5px, rgba(16, 18, 21, 0.55) 18px, rgba(16, 18, 21, 0) 44px),
+    linear-gradient(to bottom, var(--panel) 0, rgba(16, 18, 21, 0) 56px),
+    linear-gradient(to right, var(--panel) 0, rgba(16, 18, 21, 0) 30px, rgba(16, 18, 21, 0) calc(100% - 30px), var(--panel) 100%),
+    radial-gradient(ellipse 78% 62% at 50% 62%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.3) 100%);
+}
+
+/* ---------- A television in a window across the street, at dusk and at night ---------- */
+
+/* It comes up with the hour, as slowly as the picture under it does. */
+.bd-tv {
+  opacity: 0;
+  transition: opacity 2.6s linear;
+}
+
+.stage[data-hour="dusk"] .bd-tv {
+  opacity: 0.4;
+}
+
+.stage[data-hour="night"] .bd-tv {
+  opacity: 0.7;
+}
+
+.bd-flicker {
+  width: 100%;
+  height: 100%;
+  background: rgba(118, 168, 255, 0.8);
+  box-shadow: 0 0 9px 3px rgba(96, 146, 255, 0.3);
+  opacity: 0.6;
+}
+
+.stage[data-hour="dusk"] .bd-flicker,
+.stage[data-hour="night"] .bd-flicker {
+  animation-name: bd-flicker;
+  animation-duration: 11s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* One shot holds, then another: never a strobe. */
+@keyframes bd-flicker {
+  0%, 100% { opacity: 0.55; }
+  13% { opacity: 0.68; }
+  16% { opacity: 0.95; }
+  29% { opacity: 0.85; }
+  33% { opacity: 0.45; }
+  51% { opacity: 0.55; }
+  55% { opacity: 0.8; }
+  68% { opacity: 0.7; }
+  71% { opacity: 0.35; }
+  84% { opacity: 0.5; }
+  88% { opacity: 0.75; }
+}
+
+/* ---------- A car goes by at night: its headlights cross the wall through our window ---------- */
+
+.bd-road {
+  opacity: 0;
+}
+
+.stage[data-hour="night"] .bd-road {
+  opacity: 1;
+}
+
+.bd-sweep {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.stage[data-hour="night"] .bd-sweep {
+  animation-name: bd-sweep;
+  animation-duration: 29s;
+  animation-delay: 4s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* The two panes of the window, thrown soft and slanted. */
+.stage .bd-pane {
+  left: 6%;
+  top: 10%;
+  width: 32%;
+  height: 80%;
+  background: rgba(206, 220, 250, 0.09);
+  box-shadow: 0 0 7px 3px rgba(206, 220, 250, 0.09);
+}
+
+.stage .bd-pane + .bd-pane {
+  left: 62%;
+}
+
+/* Most of the time there is no car. */
+@keyframes bd-sweep {
+  0% { transform: translate(0, 0) skewX(-12deg); opacity: 0; }
+  5% { transform: translate(-45%, 3%) skewX(-15deg); opacity: 1; }
+  12% { transform: translate(-135%, 9%) skewX(-21deg); opacity: 0.75; }
+  20%, 100% { transform: translate(-240%, 16%) skewX(-28deg); opacity: 0; }
+}
+
+/* ---------- Camera movement: Reduced. The television holds one picture and no car goes by. ---------- */
+
+:root.calm .stage .bd-flicker,
+:root.calm .stage .bd-sweep {
+  animation: none;
+}
+
+:root.calm .bd-drawn.bd-out,
+:root.calm .stage .bd-tv {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-scene="bed"] .bd-flicker,
+  .stage[data-scene="bed"] .bd-sweep {
+    animation: none;
+  }
+
+  .bd-drawn.bd-out,
+  .stage .bd-tv {
+    transition: none;
+  }
+}
