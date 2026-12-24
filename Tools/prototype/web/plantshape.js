@@ -32,6 +32,7 @@ const NODE_GAP = [13, 21];  // scene units between pairs: well lit, and starved 
 const MOST_PAIRS = 12;
 const SEED_LEAF = 11;
 const TOP_BUD = 54;
+const MALE_BUNCHES = 6;     // how many bunches of male flowers show at once
 const RESTS_AT = 6;         // degrees: how far a leaf picture's own stalk points up from level
 // How many looks a leaf can have between healthy and all the way gone. Leaves that look the same
 // share one picture, so fewer steps is fewer pictures to make; these are too fine to see a step.
@@ -49,9 +50,12 @@ const deg = (radians) => (radians * 180) / Math.PI;
 //   sprays  one side of one pair: its leaf and its branch. What is in a spray sways together.
 //   leaves, twigs, buds   each names the spray it is `in` and sits measured from where that spray
 //           meets the stem. The top bud is in no spray.
+//   males   the little balls of male flowers, when broken nights brought them (look.maleFlowers,
+//           and look.malesOpen from 0 to 1 as they swell). look.nightLeaves puts new leaf among
+//           the buds, which a first broken night does.
 export function plantParts(look, detail = 'full') {
   const stage = look.stage || 'Seed';
-  const none = { stage, dead: false, height: 0, topY: 0, stem: [], sprays: [], leaves: [], twigs: [], buds: [] };
+  const none = { stage, dead: false, height: 0, topY: 0, stem: [], sprays: [], leaves: [], twigs: [], buds: [], males: [] };
   if (stage === 'Seed') return none;
 
   const dead = stage === 'Dead';
@@ -89,7 +93,8 @@ export function plantParts(look, detail = 'full') {
   const leaves = [];
   const twigs = [];
   const buds = [];
-  const done = (extra = 0) => ({ stage, dead, height: round(height), topY: round(topY - extra), stem, sprays, leaves, twigs, buds });
+  const males = [];
+  const done = (extra = 0) => ({ stage, dead, height: round(height), topY: round(topY - extra), stem, sprays, leaves, twigs, buds, males });
   const spray = (id, at, behind, reach) => {
     sprays.push({
       id, x: round(at.x), y: round(at.y), behind,
@@ -214,6 +219,18 @@ export function plantParts(look, detail = 'full') {
     const before = stemAt(0.9);
     const long = lerp(6, Math.max(18, height * 0.3), budFill);
     buds.push({ id: 'top', in: '', x: round(top.x), y: round(top.y), turn: round(deg(Math.atan2(top.x - before.x, -(top.y - before.y))), 10), scale: round(long / TOP_BUD, 1000), shape: 'top', ripeness });
+    // The signs of broken nights sit where the side buds are, which are in a spray that sways.
+    const sites = buds.filter((b) => b.id[0] === 'u');
+    if (look.nightLeaves) {
+      const green = { droop: 0, yellow: 0, burn: 0, shade: 0 };
+      for (const b of sites) leaf(`n${b.id}`, b.in, b, b.turn < 0 ? 1 : -1, 'leaf3-side', 9, LONGEST[3], 34, 12, 0, green, 0.5);
+    }
+    if (look.maleFlowers) {
+      // The same few places every time, so a bunch that was there a moment ago is still there.
+      const chosen = [...sites].sort((a, b) => own(a.y + a.id.length) - own(b.y + b.id.length)).slice(0, MALE_BUNCHES);
+      const open = clamp01(look.malesOpen) >= 1;
+      for (const b of chosen) males.push({ id: `m-${b.id}`, in: b.in, x: round(b.x + (b.turn < 0 ? -4 : 4)), y: round(b.y + 5), open });
+    }
     return done(long * 0.9);
   }
   return done();

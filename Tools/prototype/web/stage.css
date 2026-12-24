@@ -75,6 +75,7 @@
 .leaf,
 .blade,
 .plant-bud,
+.male-bunch,
 .sway {
   width: 0;
   height: 0;
@@ -86,6 +87,7 @@
 .blade,
 .stalk,
 .plant-bud,
+.male-bunch,
 .stem {
   transition: transform 0.9s var(--springy);
 }
@@ -102,6 +104,27 @@
 
 .stem.twig {
   background: linear-gradient(to right, #36591f, #7ba64a 36%, #4d7a2d 62%, #25401a);
+}
+
+/* A bunch of male flowers: three little balls on short stalks, green and shut, then pale and open. */
+.male-bunch span {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #c6d68a, #7d9a3e 70%, #55702a);
+  box-shadow: 0 -2px 0 -1px #6f9a43;
+}
+
+.male-bunch span:nth-child(2) { left: 4px; top: 2px; }
+.male-bunch span:nth-child(3) { left: 1px; top: 5px; }
+
+.male-bunch.burst span {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  background: radial-gradient(circle at 50% 50%, #f3e9a8 0 35%, #c9bf6a 60%, #8a8a3a);
 }
 
 /* A leaf's own stalk: one unit long, stretched to the length it has. */
