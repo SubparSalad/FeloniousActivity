@@ -49,7 +49,7 @@ export default function feed(app) {
       const can = view.pot.planted && !view.pot.capful;
       return {
         html: `<div class="held food"><svg viewBox="-24 -24 48 48" aria-hidden="true"><g transform="translate(0 22) scale(0.8)">${bottle()}</g></svg><span><strong>Plant food</strong><em class="hint">${label(view.pot)}</em></span>
-      <button class="btn small" data-act="tip"${can ? '' : ' disabled'}>Add a capful</button><button class="btn small" data-act="down">Put down</button></div>`,
+      <button class="btn small" data-act="tip"${can ? '' : ' disabled'}>Add a capful</button><button class="btn small" data-act="foodlabel">Read label</button><button class="btn small" data-act="down">Put down</button></div>`,
       };
     },
     scenes: {
