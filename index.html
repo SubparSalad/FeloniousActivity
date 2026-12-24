@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Felonious Activity</title>
+<meta name="description" content="A crime empire sim that starts with one room, one plant and rent due on Sunday. In development for PC.">
+<link rel="canonical" href="https://feloniousactivity.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Felonious Activity">
+<meta property="og:description" content="A crime empire sim that starts with one room, one plant and rent due on Sunday. In development for PC.">
+<meta property="og:url" content="https://feloniousactivity.com/">
+<meta property="og:image" content="https://feloniousactivity.com/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Mono;src:url(fonts/jetbrains-mono-regular.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--ink:#d9d3c7;--dim:#948e83;--bg:#0b0c0d;--panel:#131415;--line:#26272a;--lamp:#f0d9a0;--leaf:#7fae55;--cold:#8ea3b8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.mono{font-family:Mono,ui-monospace,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+h1,h2,h3{line-height:1.05;font-weight:800}
+h1{font-size:clamp(46px,7.4vw,104px);text-transform:uppercase;letter-spacing:-.03em;font-weight:900}
+h1 span{display:block}
+h2{font-size:clamp(30px,4.2vw,50px);letter-spacing:-.02em;margin:10px 0 18px}
+h3{font-size:23px;margin-bottom:8px}
+
+.hero{position:relative;background:#07080a}
+.stage{position:relative;aspect-ratio:16/9;max-height:92vh;width:100%;overflow:hidden}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;opacity:0;transition:opacity 1.4s ease}
+.stage img.on{opacity:1}
+.stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,8,10,.9) 0,rgba(7,8,10,.55) 27%,rgba(7,8,10,0) 43%),linear-gradient(0deg,var(--bg) 0,rgba(11,12,13,0) 22%)}
+.title{position:absolute;z-index:2;left:clamp(22px,4vw,70px);top:50%;transform:translateY(-52%);max-width:min(46%,620px)}
+.title h1{font-size:clamp(40px,6vw,104px)}
+.tag{font-size:clamp(17px,1.6vw,22px);color:var(--lamp);margin:18px 0 10px;font-weight:600}
+.lead{color:var(--ink);max-width:30em}
+.pill{display:inline-block;margin-top:22px;border:1px solid var(--line);background:rgba(11,12,13,.7);padding:8px 14px}
+.pill b{color:var(--leaf);font-weight:400}
+.days{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:14px 22px 0;position:relative;z-index:3}
+.days button{font:inherit;font-family:Mono,ui-monospace,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:none;border:1px solid var(--line);color:var(--dim);padding:11px 18px;cursor:pointer;min-height:44px}
+.days button[aria-pressed=true]{border-color:var(--leaf);color:var(--ink);background:#10150d}
+.days button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+
+section{padding:clamp(64px,9vw,128px) 0 0}
+.intro{max-width:38em;color:var(--dim)}
+.intro strong{color:var(--ink);font-weight:600}
+.beat{display:grid;grid-template-columns:7fr 5fr;gap:clamp(20px,4vw,56px);align-items:center;margin-top:clamp(34px,5vw,64px)}
+.beat:nth-of-type(even) figure{order:2}
+.beat figure img{width:100%;height:auto;border:1px solid var(--line)}
+.beat p{color:var(--dim)}
+.beat .mono{margin-bottom:10px;color:var(--lamp)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px);max-width:680px;margin-top:34px}
+.two img{width:100%;height:auto;transform:rotate(-2deg);box-shadow:0 18px 40px #000;filter:brightness(.86) saturate(.85)}
+.two div:last-child img{transform:rotate(1.6deg)}
+.two h3{margin-top:22px;font-size:19px}
+.two p{color:var(--dim);font-size:15px}
+
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.person{background:var(--panel);border:1px solid var(--line)}
+.person img{width:100%;height:auto;filter:brightness(.88)}
+.person div{padding:18px}
+.person p{color:var(--dim);font-size:15px}
+.text{margin-top:14px;border-left:2px solid var(--cold);padding-left:12px;font-family:Mono,ui-monospace,monospace;font-size:13px;color:var(--cold)}
+
+.later{position:relative;margin-top:clamp(64px,9vw,128px);padding:clamp(90px,14vw,190px) 0;background:url(img/street.webp) center 45%/cover}
+.later::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 0,rgba(9,10,14,.55) 30%,rgba(9,10,14,.72) 72%,var(--bg) 100%)}
+.later .wrap{position:relative}
+.later p{max-width:32em}
+.later .mono{color:var(--cold)}
+
+.room{width:100%;height:auto;margin-top:34px;border:1px solid var(--line)}
+footer{margin-top:clamp(70px,9vw,120px);border-top:1px solid var(--line);padding:34px 0 48px;color:var(--dim);font-size:14px}
+footer p{max-width:52em;margin-bottom:10px}
+
+@media (max-width:860px){
+  .stage{aspect-ratio:4/5;max-height:74vh}
+  .stage img{object-position:52% 50%}
+  .stage::after{background:linear-gradient(0deg,var(--bg) 0,rgba(11,12,13,0) 34%)}
+  .title{position:static;transform:none;max-width:none;padding:26px 22px 0}
+  .hero{display:flex;flex-direction:column}
+  .days{order:2}.title{order:3}
+  .beat{grid-template-columns:1fr}
+  .beat:nth-of-type(even) figure{order:0}
+  .people{grid-template-columns:1fr;max-width:440px}
+}
+@media (prefers-reduced-motion:reduce){.stage img{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="stage">
+    <img src="img/seedling.webp" data-stage="0" class="on" alt="A dark, run-down room at night. A small seedling stands in a black pot under a grow lamp in an open closet.">
+    <img src="img/leafy.webp" data-stage="1" alt="The same closet with the plant grown leafy and green.">
+    <img src="img/flowering.webp" data-stage="2" alt="The same closet with the plant tall and in flower.">
+  </div>
+  <div class="days" role="group" aria-label="Plant stage">
+    <button type="button" data-go="0" aria-pressed="true">Seedling</button>
+    <button type="button" data-go="1" aria-pressed="false">Leafy</button>
+    <button type="button" data-go="2" aria-pressed="false">Flowering</button>
+  </div>
+  <div class="title">
+    <h1><span>Felonious</span><span>Activity</span></h1>
+    <p class="tag">Suspected of everything. Convicted of nothing.</p>
+    <p class="lead">A crime empire sim that starts with one room, one plant and rent due on Sunday.</p>
+    <p class="pill mono">In development for PC &middot; <b>nothing to play yet</b></p>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <p class="mono">One room</p>
+    <h2>Make the rent.</h2>
+    <p class="intro">No empire yet. <strong>A mattress, a hot plate, a closet with a lamp in it</strong>, and a landlord who wants money at the end of the week. Everything you do, you do with your hands.</p>
+
+    <div class="beat">
+      <figure><img src="img/table.webp" loading="lazy" width="1400" height="788" alt="A worn work table under a bare bulb with a trim tray, scissors, a pocket scale, small bags, a phone and a watering can."></figure>
+      <div>
+        <p class="mono">Grow and bag</p>
+        <h3>Harvest it, trim it, weigh it.</h3>
+        <p>Water the plant and set the lamp. When it's ready, cut it, trim it on the tray and weigh each bag yourself.</p>
+      </div>
+    </div>
+
+    <div class="beat">
+      <figure><img src="img/door.webp" loading="lazy" width="1400" height="788" alt="The front door from inside, chain on, with a strip of cold hallway light under it and a jar of cash on a shelf."></figure>
+      <div>
+        <p class="mono">Sell</p>
+        <h3>Answer the knock.</h3>
+        <p>Orders come by text. Then somebody is on the stairs, and you haggle over the price through the door chain.</p>
+      </div>
+    </div>
+
+    <div class="beat">
+      <figure><img src="img/bed.webp" loading="lazy" width="1400" height="788" alt="A thin mattress on bare floorboards beside a radiator and a window looking onto a brick building at night."></figure>
+      <div>
+        <p class="mono">Sleep</p>
+        <h3>Count the jar. Go to bed.</h3>
+        <p>The day ends with what you made and what you still owe. Sunday comes either way.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="mono">What goes in the pot</p>
+    <h2>Start with two packets.</h2>
+    <p class="intro">Real strain names, grown the way the game's rules say a plant grows.</p>
+    <div class="two">
+      <div>
+        <img src="img/seeds-northern-lights.webp" loading="lazy" width="500" height="667" alt="A vintage-style seed packet labelled Northern Lights.">
+        <h3>Northern Lights</h3>
+        <p>The quick one. For when the rent won't wait.</p>
+      </div>
+      <div>
+        <img src="img/seeds-maui-wowie.webp" loading="lazy" width="500" height="667" alt="A vintage-style seed packet labelled Maui Wowie.">
+        <h3>Maui Wowie</h3>
+        <p>The big one. More plant, more waiting.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="mono">Who's at the door</p>
+    <h2>Three regulars.</h2>
+    <p class="intro">They have your number. Each of them texts, knocks and argues like nobody else.</p>
+    <div class="people">
+      <article class="person">
+        <img src="img/lenny.webp" loading="lazy" width="640" height="640" alt="Lenny, a tired old man in a blue jacket, in a yellowed kitchen.">
+        <div>
+          <h3>Lenny, 58</h3>
+          <p>Long polite texts, and a knock you'll learn. His life is slipping, and you can see it.</p>
+          <p class="text">signs every one "- Lenny"</p>
+        </div>
+      </article>
+      <article class="person">
+        <img src="img/kai.webp" loading="lazy" width="640" height="640" alt="Kai, a young man in a grey hoodie, grinning on a street at night.">
+        <div>
+          <h3>Kai, 26</h3>
+          <p>Your old coworker, laid off by the same robot. Loyal, talks too much, brings people.</p>
+          <p class="text">types in lowercase, never stops</p>
+        </div>
+      </article>
+      <article class="person">
+        <img src="img/nadia.webp" loading="lazy" width="640" height="640" alt="Nadia, a woman with a black bob and a dark coat, in an office hallway.">
+        <div>
+          <h3>Nadia, 41</h3>
+          <p>A paralegal who weighs everything. Her compliments are also warnings.</p>
+          <p class="text">full sentences, exact times</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="later">
+  <div class="wrap">
+    <p class="mono">Later in the game</p>
+    <h2>Everything leaves something behind.</h2>
+    <p>A smell in the hallway. A power bill. A neighbor who saw who came up the stairs. The police keep a file, and it only gets thicker.</p>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <p class="mono">Where it stands</p>
+    <h2>Still being built.</h2>
+    <p class="intro">The first thing to be built is the room itself: one plant, done properly, from seed to sale. There's no date and nothing to download yet.</p>
+    <img class="room" src="img/room.webp" loading="lazy" width="1400" height="788" alt="The whole one-room flat from the corner by the door: kitchen, table, closet, window and mattress.">
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>For adults.</strong> The story, the people and the places are made up, and none of it is advice. Strain names are only the names of plants. No seed company, shop or brand is connected with the game.</p>
+    <p>Pictures on this page are AI-made concept art showing the look the game is aiming for. They are not gameplay.</p>
+  </div>
+</footer>
+
+<script>
+var shots = document.querySelectorAll('.stage img');
+var keys = document.querySelectorAll('.days button');
+var now = 0, timer = null;
+function show(n) {
+  now = n;
+  shots.forEach(function (el, i) { el.classList.toggle('on', i === n); });
+  keys.forEach(function (el, i) { el.setAttribute('aria-pressed', String(i === n)); });
+}
+keys.forEach(function (el) {
+  el.addEventListener('click', function () {
+    clearInterval(timer);
+    show(Number(el.dataset.go));
+  });
+});
+// Grow the plant once by itself, then leave it in flower.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  timer = setInterval(function () {
+    show(now + 1);
+    if (now === 2) clearInterval(timer);
+  }, 2800);
+}
+</script>
+</body>
+</html>
