@@ -22,9 +22,10 @@ using EconomySim::FPackageSize;
 namespace
 {
 	// ---- The design's starting values. TO MOVE INTO THE TABLES ---------------------------------
-	// Data/Core/DT_GameRules.csv: columns BiggerBagsFromDay, BagsToStepUp, BigBagFromGrams,
-	// BigBagPriceShare and BagsAWeekCovered.
-	const FRules Rules{ 15, 2, 14.f, 0.6f, 2 };
+	// Data/Core/DT_GameRules.csv: columns BiggerBagsFromDay, BagsToStepUp and BagsAWeekCovered.
+	// Data/Economy/DT_PackageSizes.csv: column PriceShare, in the table's order: a gram, an
+	// eighth, a quarter, a half, an ounce.
+	const FRules Rules{ 15, 2, 2, { 1.f, 1.f, 1.f, 0.6f, 0.5f } };
 	// Data/Economy/DT_Customers.csv: column TopOrder (UsualOrder is there already).
 	struct FTop
 	{
@@ -79,7 +80,7 @@ namespace
 
 		FCents Worth(const FRegular& Who, int Package, float Scale, int On = Day) const
 		{
-			return BagWorth(Rules, Sizes, Who.PaysPerGram, Package, Scale, On);
+			return BagWorth(Rules, Sizes, Who.Person, Who.PaysPerGram, Package, Scale, On);
 		}
 	};
 
@@ -147,26 +148,82 @@ SIM_TEST("Bigger bags: the design's price table comes out of the real tables")
 {
 	struct FRow
 	{
+		const char* Name;
 		PlantSim::EGrade Grade;
 		FCents Half, Ounce;
 	};
 	const FRow Rows[] = {
-		{ PlantSim::EGrade::Mids, 5000, 9200 },
-		{ PlantSim::EGrade::Good, 7200, 13200 },
-		{ PlantSim::EGrade::Loud, 10800, 19800 },
-		{ PlantSim::EGrade::Exotic, 15800, 29000 },
+		{ "Lenny", PlantSim::EGrade::Mids, 5300, 8800 },
+		{ "Lenny", PlantSim::EGrade::Good, 7600, 12600 },
+		{ "Lenny", PlantSim::EGrade::Loud, 11300, 18900 },
+		{ "Lenny", PlantSim::EGrade::Exotic, 16600, 27700 },
+		{ "Kai", PlantSim::EGrade::Good, 8400, 14000 },
+		{ "Kai", PlantSim::EGrade::Loud, 12600, 21000 },
+		{ "Nadia", PlantSim::EGrade::Good, 9700, 0 },
+		{ "Nadia", PlantSim::EGrade::Loud, 14500, 0 },
 	};
 	for (const FRow& Row : Rows)
 	{
-		for (const FRegular& Who : World().Regulars) // a big bag costs the same whoever takes it
+		const FRegular& Who = World().Regular(Row.Name);
+		const FCents Half = World().Worth(Who, World().Size("Half"), ScaleOf(Row.Grade));
+		EXPECT_TRUE(Half == Row.Half, std::string(Row.Name) + "'s half: " + SimTest::Num(static_cast<double>(Half) / 100.0));
+		if (Row.Ounce > 0)
 		{
-			EXPECT_TRUE(World().Worth(Who, World().Size("Half"), ScaleOf(Row.Grade)) == Row.Half, "a half");
-			EXPECT_TRUE(World().Worth(Who, World().Size("Ounce"), ScaleOf(Row.Grade)) == Row.Ounce, "an ounce");
+			const FCents Ounce = World().Worth(Who, World().Size("Ounce"), ScaleOf(Row.Grade));
+			EXPECT_TRUE(Ounce == Row.Ounce, std::string(Row.Name) + "'s ounce: " + SimTest::Num(static_cast<double>(Ounce) / 100.0));
 		}
 	}
 	EXPECT_TRUE(World().Worth(World().Regular("Kai"), World().Size("Eighth"), 1.f) == 3500, "Kai's eighth is as today");
 	EXPECT_TRUE(World().Worth(World().Regular("Lenny"), World().Size("Quarter"), 1.f) == 6300, "Lenny's quarter is as today");
 	EXPECT_TRUE(World().Worth(World().Regular("Nadia"), World().Size("Eighth"), 1.f) == 4000, "Nadia's eighth is as today");
+}
+
+SIM_TEST("Bigger bags: every step up brings more money for a bag, for each of them and any bud")
+{
+	for (const FRegular& Who : World().Regulars)
+	{
+		for (int Step = 40; Step <= 300; ++Step) // 0.4 is Shake, the worst bud there is
+		{
+			for (int Package = Who.Person.UsualOrder; Package < Who.Person.TopOrder; ++Package)
+			{
+				const float Scale = static_cast<float>(Step) / 100.f;
+				EXPECT_TRUE(World().Worth(Who, Package + 1, Scale) > World().Worth(Who, Package, Scale), Who.Person.Name + ": the bigger bag pays more");
+			}
+		}
+	}
+}
+
+SIM_TEST("Bigger bags: a customer whose usual is a half already pays their own price for it")
+{
+	const int Half = World().Size("Half");
+	const int Ounce = World().Size("Ounce");
+	const FPerson Usual{ "UsualHalf", Half, Ounce };
+	EXPECT_TRUE(BagWorth(Rules, World().Sizes, Usual, 1000, Half, 1.f, Day) == 14000, "their usual, before and after day 15");
+	EXPECT_TRUE(BagWorth(Rules, World().Sizes, Usual, 1000, Ounce, 1.f, Day) == 14000, "and only what is bigger goes at its share");
+	const FPerson NoStep{ "NoStep", Half, -1 };
+	EXPECT_TRUE(BagWorth(Rules, World().Sizes, NoStep, 1000, Half, 1.f, Day) == 14000, "one who never steps up is as today");
+}
+
+SIM_TEST("Bigger bags: short of money, they ask for a size they can pay for")
+{
+	const FRegular& Kai = World().Regular("Kai");
+	const FState OnOunces{ World().Size("Ounce"), 0 };
+	struct FRow
+	{
+		FCents Left;
+		const char* Asks;
+	};
+	const FRow Rows[] = { { 28000, "Ounce" }, { 14000, "Ounce" }, { 13999, "Half" }, { 8400, "Half" }, { 8399, "Quarter" }, { 7000, "Quarter" },
+		{ 6999, "Eighth" }, { 0, "Eighth" } };
+	for (const FRow& Row : Rows)
+	{
+		const int Asks = AsksFor(Rules, World().Sizes, Kai.Person, OnOunces, Kai.PaysPerGram, Row.Left, 1.f, Day);
+		EXPECT_TRUE(Asks == World().Size(Row.Asks), std::string("with ") + SimTest::Num(static_cast<double>(Row.Left) / 100.0) + " left: " + Row.Asks);
+	}
+	EXPECT_TRUE(AsksFor(Rules, World().Sizes, Kai.Person, OnOunces, Kai.PaysPerGram, 14000, 1.5f, Day) == World().Size("Half"),
+		"what the bud last fetched counts: an ounce of Loud is $210, a half $126");
+	EXPECT_TRUE(AsksFor(Rules, World().Sizes, Kai.Person, OnOunces, Kai.PaysPerGram, 28000, 1.f, Day - 1) == Kai.Person.UsualOrder,
+		"before day 15 it is their usual");
 }
 
 SIM_TEST("Bigger bags: two fair bags in a row go up one size, and say so once")
@@ -298,7 +355,7 @@ SIM_TEST("Bigger bags: the week's money always covers two bags of the size they'
 	}
 	const FRegular& Lenny = World().Regular("Lenny");
 	const FState OnOunces{ World().Size("Ounce"), 0 };
-	EXPECT_TRUE(WeekMoney(Rules, World().Sizes, Lenny.Person, OnOunces, Lenny.PaysPerGram, Lenny.WeeklyBudget, 1.5f, Day) == 39600,
+	EXPECT_TRUE(WeekMoney(Rules, World().Sizes, Lenny.Person, OnOunces, Lenny.PaysPerGram, Lenny.WeeklyBudget, 1.5f, Day) == 37800,
 		"two ounces of Loud bud");
 }
 
@@ -312,12 +369,12 @@ SIM_TEST("Bigger bags: broken numbers give the safe answer")
 		EXPECT_TRUE(WeekMoney(Rules, World().Sizes, Kai.Person, FState{}, Kai.PaysPerGram, Kai.WeeklyBudget, Bad, Day) == 7000,
 			"an unknown last price counts as Good: two eighths");
 		FRules Broken = Rules;
-		Broken.BigBagPriceShare = Bad;
-		EXPECT_TRUE(BagWorth(Broken, World().Sizes, Kai.PaysPerGram, Ounce, 1.f, Day) == 0, "a broken share is no price");
-		Broken = Rules;
-		Broken.BigBagFromGrams = Bad < 0.f ? Bad : std::numeric_limits<float>::quiet_NaN();
-		EXPECT_TRUE(BagWorth(Broken, World().Sizes, Kai.PaysPerGram, Ounce, 1.f, Day) == 28000, "no big bags: their own price a gram");
+		Broken.PriceShares.back() = Bad;
+		EXPECT_TRUE(BagWorth(Broken, World().Sizes, Kai.Person, Kai.PaysPerGram, Ounce, 1.f, Day) == 0, "a broken share is no price");
 	}
+	FRules None = Rules;
+	None.PriceShares.clear();
+	EXPECT_TRUE(BagWorth(None, World().Sizes, Kai.Person, Kai.PaysPerGram, Ounce, 1.f, Day) == 28000, "no shares: their own price a gram");
 	EXPECT_TRUE(World().Worth(Kai, -1, 1.f) == 0 && World().Worth(Kai, 99, 1.f) == 0, "no such size");
 	const FState Strange{ 99, -5 };
 	EXPECT_TRUE(SizeNow(World().Sizes, Kai.Person, Strange) == Kai.Person.UsualOrder, "a size that isn't there is their usual");
@@ -332,7 +389,7 @@ SIM_TEST("Bigger bags: broken numbers give the safe answer")
 	EXPECT_TRUE(!AfterBag(Never, World().Sizes, Kai.Person, FState{ -1, 1 }, EBagResult::Fair, Day).bSteppedUp, "0 bags never steps");
 }
 
-SIM_TEST("Bigger bags, exploit: going up and down on purpose only pays where a half is cheaper than a quarter")
+SIM_TEST("Bigger bags, exploit: nothing anybody can do on purpose beats every bag fair")
 {
 	// Every way to hand over 12 bags, each fair, light or noticed thin. A short bag is paid in
 	// full here, which is the most it could ever fetch.
@@ -363,16 +420,6 @@ SIM_TEST("Bigger bags, exploit: going up and down on purpose only pays where a h
 			Honest = Way == 0 ? Money : Honest; // way 0 is every bag fair
 			Best = std::max(Best, Money);
 		}
-		if (Who.Person.Name == "Nadia")
-		{
-			// A KNOWN HOLE: her quarter is $81 (her $11.50 a gram) and a half of the same bud
-			// $72, so holding her at a quarter earns more, for half the grams.
-			EXPECT_TRUE(Price[World().Size("Quarter")] == 8100 && Price[World().Size("Half")] == 7200, "her half costs less");
-			EXPECT_TRUE(Honest == 81800 && Best == 89000, "$890 by holding her back, $818 by being fair: " + SimTest::Num(Best));
-		}
-		else
-		{
-			EXPECT_TRUE(Best == Honest, Who.Person.Name + ": nothing beats every bag fair, " + SimTest::Num(Best - Honest));
-		}
+		EXPECT_TRUE(Best == Honest, Who.Person.Name + ": nothing beats every bag fair, " + SimTest::Num(static_cast<double>(Best - Honest) / 100.0));
 	}
 }

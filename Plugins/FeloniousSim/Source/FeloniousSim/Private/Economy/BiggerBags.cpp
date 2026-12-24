@@ -31,6 +31,12 @@ namespace BiggerBagSim
 			return Sizes[static_cast<std::size_t>(Package)].Grams;
 		}
 
+		// What the bud last fetched, against Good. Worse than Good, or not known, counts as Good.
+		float KnownScale(float LastScale)
+		{
+			return std::isfinite(LastScale) && LastScale > GoodScale ? LastScale : GoodScale;
+		}
+
 		// Their top size, or their usual when TopOrder is missing or smaller.
 		int Top(const FSizes& Sizes, const FPerson& Person)
 		{
@@ -108,31 +114,49 @@ namespace BiggerBagSim
 		return Step;
 	}
 
-	FCents BagWorth(const FRules& Rules, const std::vector<EconomySim::FPackageSize>& Sizes, FCents PaysPerGram,
+	float ShareOf(const FRules& Rules, const std::vector<EconomySim::FPackageSize>& Sizes, const FPerson& Person, int Package, int Day)
+	{
+		const bool bAboveUsual = IsSize(Sizes, Package) && IsSize(Sizes, Person.UsualOrder)
+			&& GramsOf(Sizes, Package) > GramsOf(Sizes, Person.UsualOrder);
+		if (Day < Rules.BiggerBagsFromDay || !bAboveUsual || static_cast<std::size_t>(Package) >= Rules.PriceShares.size())
+		{
+			return 1.f;
+		}
+		const float Share = Rules.PriceShares[static_cast<std::size_t>(Package)];
+		return Share > 0.f && Share <= 1.f ? Share : 0.f;
+	}
+
+	FCents BagWorth(const FRules& Rules, const std::vector<EconomySim::FPackageSize>& Sizes, const FPerson& Person, FCents PaysPerGram,
 		int Package, float Scale, int Day)
 	{
 		if (!IsSize(Sizes, Package) || PaysPerGram <= 0 || !(Scale >= 0.f) || !std::isfinite(Scale))
 		{
 			return 0;
 		}
-		const EconomySim::FPackageSize& Size = Sizes[static_cast<std::size_t>(Package)];
-		const bool bBig = Day >= Rules.BiggerBagsFromDay && Rules.BigBagFromGrams > 0.f && Size.Grams >= Rules.BigBagFromGrams;
-		if (!bBig)
-		{
-			// The selling model's own sum, so a small bag costs to the cent what it did before.
-			const double PerGram = static_cast<double>(PaysPerGram) * static_cast<double>(Scale);
-			if (!(PerGram <= EconomySim::MaxDollars * static_cast<double>(EconomySim::CentsPerDollar)))
-			{
-				return 0;
-			}
-			return EconomySim::BagPrice(static_cast<FCents>(std::llround(PerGram)), Size.Grams);
-		}
-		const double Cents = static_cast<double>(Size.StreetPrice) * static_cast<double>(Rules.BigBagPriceShare) * static_cast<double>(Scale);
-		if (!(Cents > 0.0 && Cents <= EconomySim::MaxDollars * static_cast<double>(EconomySim::CentsPerDollar)))
+		// With a share of 1 this is the selling model's own sum, so a small bag costs to the cent
+		// what it did before.
+		const double PerGram = static_cast<double>(PaysPerGram) * static_cast<double>(Scale)
+			* static_cast<double>(ShareOf(Rules, Sizes, Person, Package, Day));
+		if (!(PerGram <= EconomySim::MaxDollars * static_cast<double>(EconomySim::CentsPerDollar)))
 		{
 			return 0;
 		}
-		return EconomySim::BagPrice(static_cast<FCents>(std::llround(Cents)), 1.f); // to whole dollars, as any price
+		return EconomySim::BagPrice(static_cast<FCents>(std::llround(PerGram)), GramsOf(Sizes, Package));
+	}
+
+	int AsksFor(const FRules& Rules, const std::vector<EconomySim::FPackageSize>& Sizes, const FPerson& Person,
+		const FState& State, FCents PaysPerGram, FCents MoneyLeft, float LastScale, int Day)
+	{
+		if (Day < Rules.BiggerBagsFromDay || !IsSize(Sizes, Person.UsualOrder))
+		{
+			return Person.UsualOrder;
+		}
+		int Package = SizeNow(Sizes, Person, State);
+		while (Package != Person.UsualOrder && BagWorth(Rules, Sizes, Person, PaysPerGram, Package, KnownScale(LastScale), Day) > MoneyLeft)
+		{
+			Package = NextSize(Sizes, Package, Person.UsualOrder, false);
+		}
+		return Package;
 	}
 
 	FCents WeekMoney(const FRules& Rules, const std::vector<EconomySim::FPackageSize>& Sizes, const FPerson& Person,
@@ -142,9 +166,7 @@ namespace BiggerBagSim
 		{
 			return WeeklyBudget;
 		}
-		// Bud worse than Good, or a scale that isn't known, counts as Good.
-		const float Scale = std::isfinite(LastScale) && LastScale > GoodScale ? LastScale : GoodScale;
-		const FCents One = BagWorth(Rules, Sizes, PaysPerGram, SizeNow(Sizes, Person, State), Scale, Day);
+		const FCents One = BagWorth(Rules, Sizes, Person, PaysPerGram, SizeNow(Sizes, Person, State), KnownScale(LastScale), Day);
 		return std::max(WeeklyBudget, One * Rules.BagsAWeekCovered);
 	}
 }

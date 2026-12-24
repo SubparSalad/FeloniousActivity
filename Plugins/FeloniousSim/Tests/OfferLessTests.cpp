@@ -24,12 +24,12 @@ using EconomySim::FPackageSize;
 namespace
 {
 	// ---- The design's starting values. TO MOVE INTO THE TABLES ---------------------------------
-	// Data/Economy/DT_Customers.csv: columns TakesHalfChance and WaitsIfNotChance. Everybody
-	// later than these three starts at 0.60 and 0.5.
-	const FPerson Lenny{ "Lenny", 0.90f, 1.0f };
-	const FPerson Kai{ "Kai", 0.75f, 0.4f };
-	const FPerson Nadia{ "Nadia", 0.35f, 0.9f };
-	const FPerson Later{ "Later", 0.60f, 0.5f };
+	// Data/Economy/DT_Customers.csv: column TakesHalfChance. Everybody later than these three
+	// starts at 0.60.
+	const FPerson Lenny{ "Lenny", 0.90f };
+	const FPerson Kai{ "Kai", 0.75f };
+	const FPerson Nadia{ "Nadia", 0.35f };
+	const FPerson Later{ "Later", 0.60f };
 	// --------------------------------------------------------------------------------------------
 
 	const std::string& DataFolder()
@@ -83,16 +83,11 @@ namespace
 		return static_cast<double>((Mixed ^ (Mixed >> 31)) >> 11) * (1.0 / 9007199254740992.0);
 	}
 
-	// What a regular pays for a unit of want, over all the answers to one offer, against the full
-	// bag. 1 means offering less earns the same as selling what they asked for.
-	double OfferedAgainstFull(const FPerson& Person, float Asked, float Offered, FCents FullPrice, FCents OfferPrice)
+	// What a yes to a smaller bag brings for each unit of want, against the full bag. 1 means
+	// offering less earns the same as selling what they asked for. Waiting brings and costs nothing.
+	double OfferedAgainstFull(float Asked, float Offered, FCents FullPrice)
 	{
-		const double Takes = TakeChance(Person, Asked, Offered);
-		const double Waits = (1.0 - Takes) * static_cast<double>(Person.WaitsIfNotChance);
-		const double Elsewhere = 1.0 - Takes - Waits;
-		const double Money = Takes * static_cast<double>(OfferPrice);
-		const double Want = Takes * UrgeUsed(EAnswer::Takes, Asked, Offered) + Elsewhere * UrgeUsed(EAnswer::Elsewhere, Asked, Offered);
-		return Want > 0.0 ? Money / Want / static_cast<double>(FullPrice) : 0.0;
+		return static_cast<double>(OfferPrice(FullPrice, Asked, Offered)) / UrgeUsed(EAnswer::Takes, Asked, Offered) / static_cast<double>(FullPrice);
 	}
 }
 
@@ -103,46 +98,33 @@ SIM_TEST("Offering less: over 10,000 rolls every row of the design's answer tabl
 		const FPerson& Person;
 		float Asked;
 		float Offered;
-		double Takes, Waits, Elsewhere; // as the design prints them, in percent
+		double Takes; // as the design prints it, in percent. The rest wait
 	};
 	const FRow Rows[] = {
-		{ Lenny, 7.f, 3.5f, 90, 10, 0 },
-		{ Lenny, 7.f, 1.f, 26, 74, 0 },
-		{ Kai, 3.5f, 1.f, 43, 23, 34 },
-		{ Nadia, 3.5f, 1.f, 20, 72, 8 },
+		{ Lenny, 7.f, 3.5f, 90 },
+		{ Lenny, 7.f, 1.f, 26 },
+		{ Kai, 3.5f, 1.f, 43 },
+		{ Nadia, 3.5f, 1.f, 20 },
 	};
 	constexpr int Offers = 10000;
 	std::uint64_t Stream = 20261224;
 	for (const FRow& Row : Rows)
 	{
-		int Count[3] = {};
+		int Taken = 0;
 		for (int Offer = 0; Offer < Offers; ++Offer)
 		{
-			++Count[static_cast<int>(Answer(Row.Person, Row.Asked, Row.Offered, NextRoll(Stream)))];
+			Taken += Answer(Row.Person, Row.Asked, Row.Offered, NextRoll(Stream)) == EAnswer::Takes ? 1 : 0;
 		}
-		const double Expected[3] = { Row.Takes, Row.Waits, Row.Elsewhere };
-		for (int Which = 0; Which < 3; ++Which)
-		{
-			EXPECT_NEAR(100.0 * Count[Which] / Offers, Expected[Which], 2.0,
-				Row.Person.Name + " offered " + SimTest::Num(Row.Offered) + " g, answer " + SimTest::Num(Which));
-		}
-		if (Row.Elsewhere == 0)
-		{
-			EXPECT_TRUE(Count[2] == 0, Row.Person.Name + " never goes elsewhere");
-		}
+		EXPECT_NEAR(100.0 * Taken / Offers, Row.Takes, 2.0, Row.Person.Name + " offered " + SimTest::Num(Row.Offered) + " g");
 	}
 }
 
-SIM_TEST("Offering less: one roll is read as takes, then waits, then elsewhere")
+SIM_TEST("Offering less: a roll under the chance takes it, and any other waits")
 {
-	// Kai, half of an eighth-sized want: 0.75 takes, then 0.4 of the rest waits, up to 0.85.
 	EXPECT_TRUE(Answer(Kai, 7.f, 3.5f, 0.0) == EAnswer::Takes, "the bottom of the roll takes it");
 	EXPECT_TRUE(Answer(Kai, 7.f, 3.5f, 0.7499) == EAnswer::Takes, "just under the chance takes it");
 	EXPECT_TRUE(Answer(Kai, 7.f, 3.5f, 0.75) == EAnswer::Waits, "at the chance waits");
-	EXPECT_TRUE(Answer(Kai, 7.f, 3.5f, 0.849) == EAnswer::Waits, "still waiting");
-	EXPECT_TRUE(Answer(Kai, 7.f, 3.5f, 0.851) == EAnswer::Elsewhere, "the top goes elsewhere");
-	const double Top = std::nextafter(1.0, 0.0);
-	EXPECT_TRUE(Answer(Lenny, 7.f, 1.f, Top) == EAnswer::Waits, "somebody who always waits still does at the very top");
+	EXPECT_TRUE(Answer(Kai, 7.f, 3.5f, std::nextafter(1.0, 0.0)) == EAnswer::Waits, "the top of the roll waits");
 	EXPECT_NEAR(TakeChance(Lenny, 7.f, 7.f), 1.0, 1e-12, "never more than certain");
 }
 
@@ -161,8 +143,9 @@ SIM_TEST("Offering less: broken numbers give an answer that costs nobody anythin
 	{
 		EXPECT_TRUE(Answer(Kai, 7.f, 3.5f, Roll) == EAnswer::Waits, "a broken roll waits");
 	}
-	EXPECT_TRUE(Answer({ "Broken", Nan, 0.f }, 7.f, 3.5f, 0.0) == EAnswer::Elsewhere, "a broken chance of a yes is none");
-	EXPECT_TRUE(Answer({ "Broken", 0.f, Nan }, 7.f, 3.5f, 0.99) == EAnswer::Waits, "a broken chance of waiting is certain");
+	EXPECT_TRUE(Answer({ "Broken", Nan }, 7.f, 3.5f, 0.0) == EAnswer::Waits, "a broken chance of a yes is none");
+	EXPECT_TRUE(OfferPrice(0, 7.f, 3.5f) == 0 && OfferPrice(-6300, 7.f, 3.5f) == 0, "no price to start from");
+	EXPECT_TRUE(OfferPrice(6300, Nan, 3.5f) == 0 && OfferPrice(6300, 7.f, Infinity) == 0 && OfferPrice(6300, 3.5f, 7.f) == 0, "broken grams have no price");
 }
 
 SIM_TEST("Offering less: there is a button for every smaller bag you can fill, and no other")
@@ -215,64 +198,50 @@ SIM_TEST("Offering less: an answer never comes after the knock")
 	EXPECT_TRUE(AnswerMinute(Now, 5, Now - 1) == Now, "a knock that is past can't be waited for");
 }
 
-SIM_TEST("Offering less: a smaller bag uses its share of their want, waiting none, elsewhere all of it")
+SIM_TEST("Offering less: a smaller bag uses its share of their want, and waiting none")
 {
 	EXPECT_NEAR(UrgeUsed(EAnswer::Takes, 7.f, 3.5f), 0.5, 1e-9, "half a bag, half the want");
 	EXPECT_TRUE(UrgeUsed(EAnswer::Waits, 7.f, 3.5f) == 0.0, "waiting uses none");
-	EXPECT_TRUE(UrgeUsed(EAnswer::Elsewhere, 7.f, 3.5f) == 1.0, "elsewhere uses the sale");
 }
 
-SIM_TEST("Offering less, exploit: at one price a gram it never beats selling the full bag by more than rounding")
+SIM_TEST("Offering less: the smaller bag costs the same a gram as the one they asked for")
 {
+	EXPECT_TRUE(OfferPrice(6300, 7.f, 3.5f) == 3200, "an eighth out of a $63 quarter, to the dollar");
+	EXPECT_TRUE(OfferPrice(3500, 3.5f, 1.f) == 1000, "a gram out of a $35 eighth");
+	EXPECT_TRUE(OfferPrice(14000, 28.f, 14.f) == 7000, "a half out of a $140 ounce goes at the ounce's price");
+}
+
+SIM_TEST("Offering less, exploit: it never beats selling the full bag by more than rounding, in any size")
+{
+	// Before the smaller bag took the asked bag's price a gram, a quarter offered to an ounce
+	// customer brought 1.9 times the money for the same want: the ounce goes at half price.
 	const std::vector<FPackageSize> Sizes = AllSizes();
 	const SimTest::FEconomyData Data = SimTest::LoadEconomyData(DataFolder(), "GrowersCut");
-	const BiggerBagSim::FRules Today{}; // no big bags: every size at their own price a gram
+	const BiggerBagSim::FRules Big{ 15, 2, 2, { 1.f, 1.f, 1.f, 0.6f, 0.5f } }; // as in BiggerBagsTests.cpp
 	double Most = 0.0;
 	double MostGood = 0.0;
 	for (const EconomySim::FCustomer& Customer : Data.Setup.Customers)
 	{
-		const FPerson& Person = Customer.Name == "Lenny" ? Lenny : Customer.Name == "Kai" ? Kai : Customer.Name == "Nadia" ? Nadia : Later;
+		const std::string& Usual = Data.Setup.PackageSizes[static_cast<std::size_t>(Customer.UsualOrder)].Name;
+		const BiggerBagSim::FPerson Person{ Customer.Name, SizeNamed(Sizes, Usual), SizeNamed(Sizes, "Ounce") };
 		for (const float Scale : Data.Setup.GradeMultiplier)
 		{
-			for (const FPackageSize& Asked : Sizes)
+			for (int Asked = Person.UsualOrder; Asked < static_cast<int>(Sizes.size()); ++Asked)
 			{
-				const int AskedIndex = SizeNamed(Sizes, Asked.Name);
-				for (const int Offer : SizesToOffer(Sizes, AskedIndex, Asked.Grams - 0.01f))
+				const float AskedGrams = Sizes[static_cast<std::size_t>(Asked)].Grams;
+				const FCents Full = BiggerBagSim::BagWorth(Big, Sizes, Person, Customer.PaysPerGram, Asked, Scale, 15);
+				for (const int Offer : SizesToOffer(Sizes, Asked, AskedGrams - 0.01f))
 				{
 					const float Grams = Sizes[static_cast<std::size_t>(Offer)].Grams;
-					const FCents Full = BiggerBagSim::BagWorth(Today, Sizes, Customer.PaysPerGram, AskedIndex, Scale, 1);
-					const FCents Less = BiggerBagSim::BagWorth(Today, Sizes, Customer.PaysPerGram, Offer, Scale, 1);
-					const double Against = OfferedAgainstFull(Person, Asked.Grams, Grams, Full, Less);
+					const double Against = OfferedAgainstFull(AskedGrams, Grams, Full);
 					Most = std::max(Most, Against);
 					MostGood = Scale == 1.f ? std::max(MostGood, Against) : MostGood;
-					EXPECT_LE(static_cast<double>(Less), static_cast<double>(Full) * static_cast<double>(Grams / Asked.Grams) + 100.0,
-						Customer.Name + ": under a dollar over the same grams out of the full bag");
+					EXPECT_LE(static_cast<double>(OfferPrice(Full, AskedGrams, Grams)), static_cast<double>(Full) * static_cast<double>(Grams / AskedGrams) + 50.01,
+						Customer.Name + ": within half a dollar of the same grams out of the full bag");
 				}
 			}
 		}
 	}
-	// Rounding to whole dollars is all there is to gain, and only from somebody who never goes
-	// elsewhere (Lenny). Good bud: $32 for half of a $63 quarter. The most is with Shake, where a
-	// dollar is a lot: $4 for a gram out of a $25 quarter.
-	EXPECT_NEAR(MostGood, 1.016, 0.001, "money for each unit of want, against the full bag, Good bud");
-	EXPECT_NEAR(Most, 1.12, 0.001, "and the most with any bud");
-}
-
-SIM_TEST("Offering less, exploit: against a cheaper big bag, a small bag at small-bag prices pays nearly double")
-{
-	// A KNOWN HOLE between this design and the bigger bags, kept here so it can't be forgotten.
-	// "A smaller bag costs your usual price per gram", but an ounce costs about half as much a
-	// gram. So offering an ounce customer a quarter earns far more for the same want. Whoever
-	// hangs the two rules onto the selling model has to choose, and then change this test.
-	const std::vector<FPackageSize> Sizes = AllSizes();
-	const BiggerBagSim::FRules Big{ 15, 2, 14.f, 0.6f, 2 };
-	constexpr FCents LennyPays = 900; // DT_Customers.PaysPerGramUSD
-	const int Ounce = SizeNamed(Sizes, "Ounce");
-	const int Quarter = SizeNamed(Sizes, "Quarter");
-	const FCents Full = BiggerBagSim::BagWorth(Big, Sizes, LennyPays, Ounce, 1.f, 15);
-	const FCents Less = BiggerBagSim::BagWorth(Big, Sizes, LennyPays, Quarter, 1.f, 15);
-	EXPECT_TRUE(Full == 13200 && Less == 6300, "$132 the ounce, $63 the quarter");
-	EXPECT_NEAR(OfferedAgainstFull(Lenny, 28.f, 7.f, Full, Less), 1.91, 0.01, "as the two designs stand");
-	// One way to close it: the smaller bag costs what the asked bag costs a gram.
-	EXPECT_NEAR(OfferedAgainstFull(Lenny, 28.f, 7.f, Full, Full / 4), 1.0, 0.001, "at the ounce's price a gram");
+	EXPECT_LE(MostGood, 1.12, "money for each unit of want against the full bag, Good bud: " + SimTest::Num(MostGood));
+	EXPECT_LE(Most, 1.20, "and with any bud: " + SimTest::Num(Most));
 }
