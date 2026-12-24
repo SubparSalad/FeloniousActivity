@@ -33,7 +33,7 @@ namespace PlantSim
 			}
 			Total.Intensity += LightAtCanopy(Hung.Lamp, bLampsOn, Above).Intensity * Share;
 
-			// A plant taller than its lamp counts as touching it, as it does under one lamp.
+			// A lamp below the plant's top counts as level with it, as it does under one lamp.
 			const float Up = std::max(Above, 0.f);
 			const float StraightLine = Side == 0.f ? Up : std::sqrt(Up * Up + Side * Side);
 			Total.Burn = std::max(Total.Burn, LightAtCanopy(Hung.Lamp, bLampsOn, StraightLine).Burn);

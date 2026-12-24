@@ -27,7 +27,7 @@
 - A plant right under the lamp gets a share of 1, so today's one pot plays exactly as it does now.
 - Below 30 cm the rule uses 30 cm. No maker publishes a map for a lamp hung closer.
 - Two lamps add up. A plant can't use more than 1, the same cap as today.
-- Burn counts the straight line from the lamp, so a low lamp burns the plant under it and not its neighbor.
+- Burn counts the straight line from the lamp. A starter lamp hung too low burns the plant under it and not its neighbor. The two strong ones, almost touching the leaves, burn the neighbor a little too.
 - Each lamp hangs at its own height. The lamps in one space share one timer, because a lamp left on breaks the night for [every flowering plant beside it](broken-nights.md). The closet and the tent each have their own.
 
 | Lamp above the plant | 14 cm to the side | 28 cm (the next pot) | 42 cm (a tent's end pot) |
