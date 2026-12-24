@@ -64,7 +64,7 @@ The nine people in [`SourceArt/Characters/Cast`](../../SourceArt/Characters/Cast
 | Mindfront (Sweden) | Oxford shoes for men and women, men's trousers 2, knitted hat 01, fishing hat 01, women's biker boots | Lenny, Nadia, Deputy Coombs, Dusty, Winslow, Midge |
 | punkduck | Classic jeans, running shoes 01 (CC BY 3.0), medieval boots | Kai, Dusty, Mitch |
 
-**Lenny, Kai and Nadia are in the browser game,** so their clothes are credited on its **About** page (`NOTICE` in `Tools/prototype/web/about.js`) and in `credits.txt`. Dusty, Mitch and Deputy Coombs aren't in anything a player can open yet. When one of them is, add what they wear to both.
+**Lenny, Kai, Nadia, Opal, Winslow and Midge are in the browser game's build** (the last three are asleep), so their clothes are credited on its **About** page (`NOTICE` in `Tools/prototype/web/about.js`) and in `credits.txt`. Dusty, Mitch and Deputy Coombs aren't in anything a player can open yet. When one of them is, add what they wear to both.
 
 ## Adding something new
 
