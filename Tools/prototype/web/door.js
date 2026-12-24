@@ -58,7 +58,7 @@ export function createDoor(game) {
       <g data-part="slab"></g>
       <g data-part="cash"></g>
       <rect x="300" y="352" width="130" height="9" fill="#7a7060"/><path d="M312 361 v20 l16 -20 Z" fill="#5d5548"/>
-      <g transform="translate(332 352)"><g data-part="jar"></g></g>
+      <g transform="translate(332 352)"><g data-part="jar" data-touch="jar"></g></g>
       <rect x="310" y="214" width="18" height="28" rx="2" fill="#c7cdd6"/><rect x="316" y="221" width="6" height="13" rx="1" fill="#8b949f"/>`,
 
     update(root, ui) {
