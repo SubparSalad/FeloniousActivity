@@ -2,14 +2,17 @@
 // Run with: bash Tools/test-sim.sh
 //
 //   - WeekVersion1 is a real save from a played week of version one. Every section in it, and
-//     in the other saves in Tests/Fixtures, is read and written again, and must come out byte
-//     for byte the same: a later system may add its own section or field, but it may not touch
-//     what version one saves.
+//     in the other saves in Tests/Fixtures (every folder with a Run.fasave.hex is found by
+//     itself), is read and written again, and must come out byte for byte the same: a later
+//     system may add its own section or field, but it may not touch what an older save holds.
+//     The few sections that already differ are named in WrittenDifferentlySinceItWasFrozen.
 //   - SaveVersion2 is a save in the second file layout, whose journal says which snapshot it goes
 //     on from. The files themselves are pinned to the byte, not only what is in them.
 //   - LaterVersion1 holds the first version of every system that came after: the run's seed,
 //     plants with genes, gear, the stash, the bank, the case file, the crew and the road. Every value in it must
 //     load as written down in its Values.txt.
+//   - LaterSystemsVersion1 holds the eight kinds that had no frozen save: pre-rolls, regulars,
+//     custody, rivals, property, fronts, the investigator and the deputy.
 
 #include "SaveCoverageLists.h"
 #include "SaveExamples.h"
@@ -39,10 +42,12 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <set>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 using namespace SaveSim;
@@ -128,40 +133,56 @@ namespace
 	// What is wrong with one section of an older save after reading and writing it, or nothing.
 	std::string WriteBackSection(const FSectionId& Id, const FSection& Saved, const FSections& All)
 	{
-		const std::vector<std::string>& Levels = SimTest::SaveTables().Heat.LevelNames;
-		const SkillSim::FData& Skills = SimTest::SaveTables().Skills.Data;
 		switch (Id.Type)
 		{
-		case Section::RunInfo:
-			return WriteBack<FRunInfoSave>(Saved, &ReadRunInfo, &WriteRunInfo);
-		case Section::Clock:
-			return WriteBack<FClockSave>(Saved, &ReadClock, &WriteClock);
-		case Section::Plant:
-			return WriteBack<FPlantSave>(Saved, &ReadPlant, &WritePlant);
-		case Section::Batch:
-			return WriteBack<FBatchSave>(Saved, &ReadBatch, &WriteBatch);
-		case Section::Product:
-			return WriteBack<FProductSave>(Saved, &ReadProduct, &WriteProduct);
-		case Section::Supplies:
-			return WriteBack<FSuppliesSave>(Saved, &ReadSupplies, &WriteSupplies);
-		case Section::Bags:
-			return WriteBack<FBagsSave>(Saved, &ReadBags, &WriteBags);
-		case Section::Scale:
-			return WriteBack<FScaleSave>(Saved, &ReadScale, &WriteScale);
 		case Section::Money:
 		case Section::Orders:
 		case Section::Bills:
-		case Section::Regulars:
 			return WriteBackEconomy(All);
-		case Section::Heat:
-			return WriteBack<FHeatSave>(Saved, [&Levels](const FSection& In, FHeatSave& Out, std::string& Problem) { return ReadHeat(In, Levels, Out, Problem); },
-				[&Levels](const FHeatSave& In) { return WriteHeat(In, Levels); });
-		case Section::Player:
-			return WriteBack<FPlayerSave>(Saved, [&Skills](const FSection& In, FPlayerSave& Out, std::string& Problem) { return ReadPlayer(In, Skills, Out, Problem); },
-				[&Skills](const FPlayerSave& In) { return WritePlayer(In, Skills); });
+		case Section::Regulars:
+			// With the rest of selling beside it, as the game reads it, or else by itself.
+			return All.count(FSectionId{ Section::Money, "" }) == 1 ? WriteBackEconomy(All) : WriteBack<FRegularsSave>(Saved, &ReadRegulars, &WriteRegulars);
 		default:
-			return "isn't a section version one had";
+			break;
 		}
+		// Every other kind is on the list the save tests share (SaveExamples.h), with the game's own
+		// reader and writer, so a new system with a file in Tests/SaveSystems/ needs no line here.
+		std::string Wrong = "is a kind of section that is on none of the save lists (SaveExamples.h)";
+		SimTest::EverySection([&](const auto&, std::uint16_t Kind, const auto& Sample, auto&& Write, auto&& Read)
+		{
+			if (Kind == Id.Type)
+			{
+				Wrong = WriteBack<std::remove_cvref_t<decltype(Sample)>>(Saved, Read, Write);
+			}
+		});
+		return Wrong;
+	}
+
+	// The only sections that don't come out as they went in, all in one save, which was checked
+	// value by value instead (the LaterVersion1 test below). Since it was made, the game writes more
+	// in the plant, the stash, the bank and the case file; and its crew and road use made-up names
+	// for hires, cars and customers, which today's tables don't have. A new frozen save doesn't
+	// belong on this list: if it is written differently, the change to the save code is the problem.
+	bool WrittenDifferentlySinceItWasFrozen(const std::string& Folder, std::uint16_t Kind)
+	{
+		return Folder == "LaterVersion1" && (Kind == Section::Plant || Kind == Section::Stash || Kind == Section::Bank || Kind == Section::Case
+			|| Kind == Section::Crew || Kind == Section::Road);
+	}
+
+	// Every folder in Tests/Fixtures that holds a frozen save, so a new one needs no line in a test.
+	// The other folders there, such as SaveRanges, hold lists and tables and have no Run.fasave.hex.
+	std::vector<std::string> FrozenSaves()
+	{
+		std::vector<std::string> Names;
+		for (const std::filesystem::directory_entry& Entry : std::filesystem::directory_iterator(Fixtures()))
+		{
+			if (std::filesystem::exists(Entry.path() / "Run.fasave.hex"))
+			{
+				Names.push_back(Entry.path().filename().string());
+			}
+		}
+		std::sort(Names.begin(), Names.end());
+		return Names;
 	}
 }
 
@@ -169,19 +190,30 @@ SIM_TEST("save fixtures: every section of the older saves is written again byte 
 {
 	EXPECT_TRUE(TablesThen().Problems.empty(), "the tables of that day load");
 	std::set<std::uint16_t> Kinds;
+	const std::vector<std::string> Found = FrozenSaves();
+	// The first saves that were frozen can't quietly go: a folder that was lost or renamed stops here.
 	for (const char* Name : { "WeekVersion1", "SaveVersion1", "SaveVersion2", "ProductVersion1", "HeatVersion1", "PlayerVersion1" })
 	{
+		EXPECT_TRUE(std::find(Found.begin(), Found.end(), Name) != Found.end(), std::string(Name) + " is still there");
+	}
+	for (const std::string& Name : Found)
+	{
 		const FSections Loaded = Open(Name);
-		EXPECT_TRUE(!Loaded.empty(), std::string(Name) + " holds something");
+		EXPECT_TRUE(!Loaded.empty(), Name + " holds something");
 		for (const auto& [Id, Saved] : Loaded)
 		{
+			if (WrittenDifferentlySinceItWasFrozen(Name, Id.Type))
+			{
+				continue;
+			}
 			Kinds.insert(Id.Type);
 			const std::string Wrong = WriteBackSection(Id, Saved, Loaded);
-			EXPECT_TRUE(Wrong.empty(), std::string(Name) + ": section " + std::to_string(Id.Type) + " \"" + Id.Key + "\" " + Wrong);
+			EXPECT_TRUE(Wrong.empty(), Name + ": section " + std::to_string(Id.Type) + " \"" + Id.Key + "\" " + Wrong);
 		}
 	}
 	for (const std::uint16_t Kind : { Section::RunInfo, Section::Clock, Section::Plant, Section::Batch, Section::Product, Section::Supplies, Section::Bags,
-		Section::Scale, Section::Money, Section::Orders, Section::Bills, Section::Heat, Section::Player })
+		Section::Scale, Section::Money, Section::Orders, Section::Bills, Section::Heat, Section::Player, Section::PreRolls, Section::Regulars, Section::Custody,
+		Section::Rivals, Section::Property, Section::Fronts, Section::Investigator, Section::Deputy })
 	{
 		EXPECT_TRUE(Kinds.count(Kind) == 1, "one of them has a section " + std::to_string(Kind));
 	}
