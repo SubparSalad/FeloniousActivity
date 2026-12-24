@@ -36,7 +36,7 @@ PER = 3          # pixels to a scene unit: a thing is looked at more closely tha
 MARGIN = 34      # scene units kept round a thing for its shadow; pack.py trims what stays empty
 FADE = 16        # scene units at the edge of that box over which the last of a shadow dies away
 HOUR = "day"     # the hour being rendered
-FILL = {"jar": 3.0, "can": 1.3, "bag": 2.4}      # things that need more of the light from your side than the rest
+FILL = {"jar": 3.0, "can": 1.3, "bag": 2.4, "baggie": 2.6}      # things that need more of the light from your side than the rest
 DARKEST = {"bag": .42}               # how dark a shadow may be, where the usual would look like holes
 UPRIGHT = Matrix.Identity(4)
 
@@ -165,7 +165,7 @@ def paper(name: str, color=(.68, .55, .34)) -> bpy.types.Material:
     thumbed = p.ramp(p.noise(46, 7, rough=.65), [(.35, rig.tint(color, .74)), (.62, color)])
     smudged = p.ramp(p.noise(17, 3), [(.38, (.80, .76, .70)), (.60, (1, 1, 1))])
     p.set(Base_Color=p.blend(1.0, thumbed, smudged, "MULTIPLY"), Roughness=.88, Specular_IOR_Level=.2)
-    p.bump(p.blend(.35, p.noise(700, 2), p.noise(75, 3)), .5, .002)
+    p.bump(p.noise(75, 3), .25, .002)      # smooth enough to write on
     return p.material
 
 
@@ -367,8 +367,8 @@ def baggie():
     things, move = box_of_baggies()
     rig.catch_shadow(things)
     top = .05 * BOX_SIZE[2]
-    milky = film("BagFilm", (.62, .68, .74), .16, .78, .18)
-    seal = film("BagSeal", (.70, .74, .80), .50, .90, .3)
+    milky = film("BagFilm", (.66, .72, .78), .30, .82, .18)
+    seal = film("BagSeal", (.76, .80, .86), .72, .95, .3)
     zip_ = worn("Zip", (.30, .050, .040), .5)
     for n, (x, y, lean, spin, size) in enumerate(((.006, .006, -9, 7, .78), (-.007, -.002, 5, -6, .84))):
         bag = load("Products/SM_Baggie_Empty.glb", {"Demo_BagFilm": milky, "Gear_BagSeal": seal, "Gear_Zip": zip_}, (size, size, size))
@@ -559,7 +559,7 @@ def bag():
         grid = np.maximum((padded[:-2, 1:-1] + padded[2:, 1:-1] + padded[1:-1, :-2] + padded[1:-1, 2:] + 4 * grid) / 8, grid - .00025)
     lying = [Vector((p.x, p.y, float(z) + .0011)) for p, z in zip(flat, grid.ravel())]
     quads = [(j * (across + 1) + i, j * (across + 1) + i + 1, (j + 1) * (across + 1) + i + 1, (j + 1) * (across + 1) + i) for j in range(along) for i in range(across)]
-    sticker = mesh_of("Label", lying, quads, paper("BagLabel", (.62, .50, .31)))
+    sticker = mesh_of("Label", lying, quads, paper("BagLabel", (.64, .55, .39)))
     rig.soft(sticker)
     sticker.visible_shadow = False      # or the film under it goes black
     glint(.8)
