@@ -21,7 +21,7 @@
 
 .goal-line.pressed,
 .goal-book.pressed {
-  border-radius: 8px;
+  border-radius: var(--r-m);
 }
 
 /* The tray and the pan at the scale: no edges of their own, so the light has none either. */
@@ -39,7 +39,7 @@ input[type="range"].pressed {
 .touch-light {
   position: absolute;
   pointer-events: none;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: radial-gradient(closest-side, rgba(214, 224, 238, 0.3), rgba(214, 224, 238, 0.13) 70%, rgba(214, 224, 238, 0.05));
 }
 
@@ -48,7 +48,7 @@ input[type="range"].pressed {
 }
 
 .touch-light.on-words {
-  border-radius: 10px;
+  border-radius: var(--r-m);
   background: rgba(255, 255, 255, 0.2);
 }
 
@@ -113,7 +113,7 @@ input[type="range"].pressed {
   z-index: 13;
   box-sizing: border-box;
   border: 2px solid var(--focus);
-  border-radius: 9px;
+  border-radius: var(--r-m);
   background: color-mix(in srgb, var(--focus) 14%, transparent);
   pointer-events: none;
 }
@@ -129,7 +129,7 @@ input[type="range"].pressed {
   right: 88px;
   padding: 1px 9px;
   border: 2px solid var(--good);
-  border-radius: 5px;
+  border-radius: var(--r-s);
   color: var(--good);
   font-size: var(--fs-small);
   font-weight: 800;

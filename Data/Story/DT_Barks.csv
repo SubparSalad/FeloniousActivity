@@ -1089,6 +1089,9 @@ NewsAngry_Ad_TillFriday_01,NewsAngry,Ad_TillFriday,Radio,"Till Friday! They lend
 NewsAngry_Ad_BarelyMobile_01,NewsAngry,Ad_BarelyMobile,Radio,Barely Mobile! Coverage EVERYWHERE! Everywhere you're not STANDING!,6,,
 NewsAngry_Ad_Pizza_01,NewsAngry,Ad_Pizza,Radio,Pizza Eventually! I ordered at LUNCH! It's dark out! And you know what? It was GOOD!,6,,
 NewsAngry_Ad_SaySomething_01,NewsAngry,Ad_SaySomething,Radio,"The sheriff says if you see something, SAY something! I say something every DAY! They changed their number!",6,,
+Player_OfferLess_01,Player,OfferLess,Text,Short this week. I can do {Amount}.,1,Your own text when you offer a smaller bag (docs/proposals/cheap-buyer-and-offers.md).,
+Player_OfferLess_02,Player,OfferLess,Text,Running low. I can do {Amount} if that works.,1,,
+Player_OfferLess_03,Player,OfferLess,Text,"Haven't got the lot. I've got {Amount} for you, same time.",1,,
 Player_Inspect_Mirror_02,Player,Inspect_Mirror,Inspect,"You look like someone with a plan. Nice try, face.",5,,
 Player_Inspect_Mirror_03,Player,Inspect_Mirror,Inspect,The mirror has a crack in it. One of us was here first.,5,Never describe the character: the player made them.,
 Player_Inspect_Window_01,Player,Inspect_Window,Inspect,"Corvale. Four floors down, everybody's busy not looking at each other.",5,,
@@ -2398,3 +2401,12 @@ Stranger_OrderStepDown_01,Stranger,OrderStepDown,Text,"Just {Amount} this time, 
 Stranger_Sharing_Half_01,Stranger,Sharing_Half,Door,My friends say thanks! They wanted to come up and say it. I said no. Should I have said yes?,6,"Who a half is for: friends. The number is never the same twice. Taking the bag, once.",
 Stranger_Sharing_Ounce_01,Stranger,Sharing_Ounce,Door,"I told everybody about you! No, I didn't. I didn't tell anybody. So what do you do for dinner? Is it just you, for dinner?",6,"Who an ounce is for: friends. The number is never the same twice. Taking the bag, once.",
 Winslow_RightScent_01,Winslow,RightScent,Text,"That was rain in the pines. I drove home with the window down, and it was not a warm night. If there is more of that one, I should be grateful.",6,Sold a scent he likes (PreferredScent in DT_Customers).,
+Lenny_AskedTooMuch_01,Lenny,AskedTooMuch,Door,"No, no. I know what a bag costs on these stairs. {OfferPrice}. That's the real number.",4,Asked more than their most: they name their usual price,GrowersCut
+Kai_AskedTooMuch_01,Kai,AskedTooMuch,Door,that's way too high lol. {OfferPrice}. that's me being normal,4,Asked more than their most: they name their usual price,GrowersCut
+Nadia_AskedTooMuch_01,Nadia,AskedTooMuch,Door,"That price isn't serious. {OfferPrice}. That one is.",4,Asked more than their most: they name their usual price,GrowersCut
+Stranger_AskedTooMuch_01,Stranger,AskedTooMuch,Door,"Whoa. Big number. I've got a smaller one: {OfferPrice}. Same bag!",4,Asked more than their most: they name their usual price,GrowersCut
+Referral_AskedTooMuch_01,Referral,AskedTooMuch,Door,"I pour drinks, I know a markup. {OfferPrice}, and we're still friends.",4,Asked more than their most: they name their usual price,GrowersCut
+Opal_AskedTooMuch_01,Opal,AskedTooMuch,Door,"Oh, hon, not at that. {OfferPrice} is what I've got sense enough to pay.",6,Asked more than their most: they name their usual price,
+Dusty_AskedTooMuch_01,Dusty,AskedTooMuch,Door,"That's more than I make sense of, boss. {OfferPrice}. I counted it out already.",6,Asked more than their most: they name their usual price,
+Winslow_AskedTooMuch_01,Winslow,AskedTooMuch,Door,"I fear your figure is ambitious. Might we say {OfferPrice}? I shan't go higher.",6,Asked more than their most: they name their usual price,
+Midge_AskedTooMuch_01,Midge,AskedTooMuch,Door,Too tall for me. {OfferPrice} gets on the ride.,6,Asked more than their most: they name their usual price,

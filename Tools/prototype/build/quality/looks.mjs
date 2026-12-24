@@ -108,6 +108,8 @@ function look(over, ownShare) {
     if (!t) continue;
     let scale = 1;
     if (svg) { const m = p.getScreenCTM?.(); if (m) scale = Math.hypot(m.a, m.b); } else if (p.offsetWidth) scale = p.getBoundingClientRect().width / p.offsetWidth || 1;
+    // offsetWidth is a whole number and a tilted label's box is wider than its letters: a few percent is neither bigger nor smaller.
+    if (!svg && Math.abs(scale - 1) < 0.08) scale = 1;
     let alpha = svg ? Number(s.fillOpacity || 1) : 1;
     for (let a = p; a && a.nodeType === 1; a = a.parentElement) alpha *= Number(style(a).opacity);
     const parts = lines.map((r) => within(p, r, p));

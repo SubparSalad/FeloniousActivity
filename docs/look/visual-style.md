@@ -129,7 +129,7 @@ The browser game's room was a flat drawing, and it read as paper cut-outs. Looki
 | **Wear.** Flat, clean colors | The paints of this guide, with grain, scuffs and uneven boards |
 | **Life.** Nothing moved unless you touched it | The plant sways leaf by leaf, dust drifts in the lamp light, the door swings, soil pours |
 
-The closet is the first place made this way. The people at the door are pictures too ([below](#the-people-at-the-door)). The door itself, the table and the bed are still drawings, and follow in the same way.
+The closet is the first place made this way. The people at the door are pictures too ([below](#the-people-at-the-door)). The table and the bed are pictures too. The door itself is still a drawing, and follows in the same way.
 
 ### How a place is made
 
@@ -144,6 +144,8 @@ The scripts in [`Tools/browser-art/`](../../Tools/browser-art/README.md) build a
 The colors and strengths of the light at each hour are in one file, `Tools/prototype/web/roomlight.js`. The game and the render scripts both read it, so a thing rendered for dusk sits right on a wall lit for dusk. Change the light there and nowhere else.
 
 The table is made more simply. Nothing in its light ever moves, so it is three finished pictures of the room (day, dusk and night), faded into each other with no WebGL, and one sheet of the things on it for each hour. The words on things (the scale's reading, the phone's screen, a bag's name) are written live on faces whose corners the render reports, so they stay sharp and true. The hour on screen is about 240 KB and the other two follow it.
+
+The bed is made like the table: three finished pictures, one for each hour, and no WebGL. What it shows outside the window (the sky, the block across the street and its lit windows) glows in its own colors, so no lamp has to reach it. Over the pictures the phone moves two small things: the blue light of a television in a window across the street, at dusk and at night, and now and then a passing car's headlights, on the wall beside the window.
 
 The closet's pictures weigh about 300 KB together. The game fetches them at the first touch and not before, so they add nothing to the time the title screen takes. Until they have come, and on a phone that can't show them, the old drawing stands in, and then fades off the pictures.
 

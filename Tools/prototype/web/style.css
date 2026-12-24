@@ -24,12 +24,8 @@
   --bad: #e8836b;
   --money: #7cc48b;
 
-  /* Text size is a setting: 1, 1.3 or 1.6. Nothing you read is smaller than --fs-small. */
+  /* Text size is a setting: 1, 1.3 or 1.6. The sizes it scales are in kit.css. */
   --ts: 1;
-  --fs-small: calc(13px * var(--ts));
-  --fs-body: calc(16px * var(--ts));
-  --fs-caption: calc(17px * var(--ts));
-  --fs-title: calc(26px * var(--ts));
   --caption-bg: 0.75;
 
   --ui: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
@@ -285,7 +281,7 @@ button {
   gap: 10px;
   min-height: 56px;
   padding: 5px 6px 5px 8px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: rgba(16, 18, 21, 0.9);
   border: 1px solid #353a43;
 }
@@ -328,7 +324,7 @@ button {
 
 .haggle {
   padding: 10px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: rgba(16, 18, 21, 0.94);
   border: 1px solid #353a43;
 }
@@ -351,10 +347,10 @@ button {
   width: 100%;
   padding: 10px;
   border: 1.5px solid var(--world-line);
-  border-radius: 10px;
+  border-radius: var(--r-m);
   background: #0b0d10;
   color: var(--text);
-  font: 16px var(--mono); /* any smaller, and an iPhone zooms the page in when you tap it */
+  font: var(--fs-body) var(--mono); /* any smaller, and an iPhone zooms the page in when you tap it */
   user-select: text;
   -webkit-user-select: text;
 }
@@ -368,7 +364,7 @@ button {
   width: max-content;
   max-width: 88%;
   padding: 9px 14px;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   border: 1.5px dashed var(--world-line);
   background: #101215;
   color: #d5d9e0;
@@ -382,7 +378,7 @@ button {
   border: 1.5px solid var(--world-line);
   background: var(--panel-3);
   color: var(--text);
-  border-radius: 10px;
+  border-radius: var(--r-m);
   padding: 10px 14px;
   min-height: 44px;
   font-size: var(--fs-body);
@@ -470,7 +466,7 @@ button {
   position: relative;
   appearance: none;
   border: 1.5px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--r-m);
   background: var(--panel-2);
   color: var(--dim);
   padding: 5px 2px 4px;
@@ -538,7 +534,7 @@ button {
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 22px;
+  border-radius: var(--r-l);
   background: rgba(16, 18, 21, 0.55);
   color: var(--text);
   cursor: pointer;
@@ -578,7 +574,7 @@ button {
 .caption {
   max-width: 100%;
   padding: 7px 12px 8px;
-  border-radius: 8px;
+  border-radius: var(--r-m);
   background: rgba(8, 9, 11, var(--caption-bg));
   color: var(--text);
   font-size: var(--fs-caption);
@@ -937,6 +933,11 @@ button {
   flex: 1 1 140px;
 }
 
+.screen-foot > .pair,
+.screen-foot > .card {
+  flex: 1 1 100%;
+}
+
 .dim {
   color: var(--dim);
 }
@@ -960,7 +961,7 @@ button {
 .card {
   background: var(--panel-2);
   border: 1px solid #2c3037;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   padding: 12px 14px;
 }
 
@@ -990,7 +991,7 @@ h3 {
 }
 
 h1 {
-  font-size: calc(var(--fs-title) * 1.15);
+  font-size: var(--fs-title);
 }
 
 h3 {
@@ -1015,7 +1016,7 @@ p {
 }
 
 .lead {
-  font-size: calc(var(--fs-body) * 1.12);
+  font-size: var(--fs-body);
 }
 
 .nowrap {
@@ -1030,7 +1031,7 @@ p {
   min-width: 0;
   gap: 4px;
   padding: 3px;
-  border-radius: 11px;
+  border-radius: var(--r-m);
   background: #0b0d10;
 }
 
@@ -1040,7 +1041,7 @@ p {
   min-height: 42px;
   padding: 4px 6px;
   border: 2px solid transparent;
-  border-radius: 9px;
+  border-radius: var(--r-m);
   background: transparent;
   color: var(--dim);
   font-size: var(--fs-body);
@@ -1074,13 +1075,13 @@ input[type="range"] {
 
 input[type="range"]::-webkit-slider-runnable-track {
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--r-s);
   background: linear-gradient(90deg, var(--focus) calc(var(--share) * 100%), #3a404a 0);
 }
 
 input[type="range"]::-moz-range-track {
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--r-s);
   background: linear-gradient(90deg, var(--focus) calc(var(--share) * 100%), #3a404a 0);
 }
 
@@ -1118,7 +1119,7 @@ input[type="range"]::-moz-range-thumb {
   flex-direction: column;
   padding: 10px 12px 12px;
   border: 5px solid #050607;
-  border-radius: 28px;
+  border-radius: var(--r-l);
   background: #14171c;
   box-shadow: 0 0 0 1px #3b414b;
 }
@@ -1147,14 +1148,14 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .phone-title h2 {
-  font-size: calc(var(--fs-body) * 1.25);
+  font-size: var(--fs-head);
 }
 
 .btn.back {
   min-width: 44px;
   padding: 0;
   border-color: transparent;
-  font-size: 30px;
+  font-size: var(--fs-title);
   line-height: 1;
 }
 
@@ -1171,8 +1172,8 @@ input[type="range"]::-moz-range-thumb {
 /* Never wider than the phone: a clock on two lines pushes the buttons out of reach. */
 .phone-clock {
   margin: 18px 0 14px;
-  font-size: calc(46px * min(var(--ts), 1.3)); /* for a browser too old to know cqi */
-  font-size: min(46px * min(var(--ts), 1.3), 18cqi);
+  font-size: var(--fs-hero); /* for a browser too old to know cqi */
+  font-size: min(var(--fs-hero), 18cqi);
   font-weight: 300;
   text-align: center;
   white-space: nowrap;
@@ -1189,7 +1190,7 @@ input[type="range"]::-moz-range-thumb {
   margin-bottom: 8px;
   padding: 10px 12px;
   border: 1px solid #2d323b;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: #232830;
   text-align: left;
   cursor: pointer;
@@ -1212,7 +1213,7 @@ input[type="range"]::-moz-range-thumb {
   display: inline-block;
   min-width: 1.5em;
   padding: 0 0.4em;
-  border-radius: 1em;
+  border-radius: var(--r-round);
   background: var(--focus);
   color: #1a0f0b;
   font-size: var(--fs-small);
@@ -1231,9 +1232,9 @@ input[type="range"]::-moz-range-thumb {
   position: relative;
   min-height: 84px;
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   color: #fff;
-  font-size: calc(var(--fs-body) * 1.1);
+  font-size: var(--fs-body);
   font-weight: 700;
   cursor: pointer;
 }
@@ -1291,16 +1292,23 @@ input[type="range"]::-moz-range-thumb {
   max-width: 92%;
   margin: 0 0 8px;
   padding: 10px 13px;
-  border-radius: 4px 16px 16px 16px;
+  border-radius: var(--r-s) var(--r-l) var(--r-l) var(--r-l);
   background: #2b313a;
   line-height: 1.38;
+}
+
+/* Your own texts sit on the right. */
+.bubble.mine {
+  margin-left: auto;
+  border-radius: 16px 4px 16px 16px;
+  background: #26382e;
 }
 
 .order {
   margin: 0 0 12px;
   padding: 10px 12px 12px;
   border: 1.5px solid #343a44;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: #1b1f25;
 }
 
@@ -1328,9 +1336,42 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 700;
 }
 
+.order .less {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Three dots while they think about a smaller bag. */
+.order .thinking-dots i {
+  font-style: normal;
+  animation: think 1.2s infinite;
+}
+
+.order .thinking-dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.order .thinking-dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes think {
+  0%, 60%, 100% { opacity: 0.25; }
+  30% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order .thinking-dots i { animation: none; }
+}
+
+:root.calm .order .thinking-dots i {
+  animation: none;
+}
+
 .price-big {
   margin: 0;
-  font-size: calc(44px * min(var(--ts), 1.3));
+  font-size: var(--fs-hero);
   font-weight: 800;
   line-height: 1.1;
   text-align: center;
@@ -1347,7 +1388,7 @@ input[type="range"]::-moz-range-thumb {
 .btn.step {
   min-width: 50px;
   padding: 0;
-  font-size: 26px;
+  font-size: var(--fs-title);
 }
 
 .price-ends {
@@ -1496,7 +1537,7 @@ input[type="range"]::-moz-range-thumb {
   min-height: 40px;
   padding: 4px 10px;
   border: 2px solid #343a44;
-  border-radius: 9px;
+  border-radius: var(--r-m);
   background: transparent;
   color: var(--dim);
   font-size: var(--fs-small);
@@ -1611,7 +1652,7 @@ input[type="range"]::-moz-range-thumb {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: calc(18px * var(--ts));
+  font-size: var(--fs-body);
   font-weight: 700;
   line-height: 1.5;
   white-space: pre-line;
@@ -1633,10 +1674,10 @@ input[type="range"]::-moz-range-thumb {
   min-height: 54px;
   padding: 8px 14px;
   border: 2.5px solid var(--focus);
-  border-radius: 10px;
+  border-radius: var(--r-m);
   background: #0b0d10;
   color: var(--text);
-  font: 700 calc(22px * min(var(--ts), 1.3)) / 1.2 var(--ui);
+  font: 700 var(--fs-head) / 1.2 var(--ui);
   user-select: text;
   -webkit-user-select: text;
 }
@@ -1722,8 +1763,12 @@ input[type="range"]::-moz-range-thumb {
     linear-gradient(-45deg, transparent 42%, var(--bad) 42% 58%, transparent 58%);
 }
 
-.snip {
+.screen-foot .snip {
   min-height: 60px;
+}
+
+.screen-foot [data-act='stop'] {
+  flex: 0 1 96px; /* beside Snip, and small */
 }
 
 /* ---------- Title, pause, the end of the day ---------- */
@@ -1734,7 +1779,7 @@ input[type="range"]::-moz-range-thumb {
 
 .title h1 {
   margin-top: 6vh;
-  font-size: clamp(38px, 13vw, 58px);
+  font-size: var(--fs-hero);
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 0.98;
@@ -1750,7 +1795,7 @@ input[type="range"]::-moz-range-thumb {
 .keep {
   padding: 10px 12px;
   border: 1.5px dashed var(--world-line);
-  border-radius: 10px;
+  border-radius: var(--r-m);
 }
 
 .title .keep,
@@ -1848,7 +1893,7 @@ input[type="range"]::-moz-range-thumb {
   height: 22px;
   background: var(--focus);
   color: #221803;
-  font-size: 14px;
+  font-size: var(--fs-small);
   font-weight: 800;
 }
 
@@ -1894,7 +1939,7 @@ input[type="range"]::-moz-range-thumb {
 
 .eviction h1 {
   margin: auto 0 16px;
-  font-size: clamp(40px, 14vw, 62px);
+  font-size: var(--fs-hero);
   font-weight: 900;
 }
 
@@ -1932,7 +1977,7 @@ input[type="range"]::-moz-range-thumb {
   width: 3px;
   height: 18px;
   margin-left: -1.5px;
-  border-radius: 2px;
+  border-radius: var(--r-s);
   background: var(--world-label);
   pointer-events: none;
 }
@@ -1963,7 +2008,7 @@ input[type="range"]::-moz-range-thumb {
   flex: 1;
 }
 
-.sliders .pair {
+.sliders .screen-body .pair {
   margin-top: 14px;
 }
 
@@ -2019,7 +2064,7 @@ input[type="range"]::-moz-range-thumb {
   min-height: 44px;
   padding: 6px 10px 7px;
   border: 1px solid var(--world-line);
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: color-mix(in srgb, var(--panel) 90%, transparent);
 }
 
@@ -2038,7 +2083,7 @@ input[type="range"]::-moz-range-thumb {
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: calc(14.5px * var(--ts));
+  font-size: var(--fs-body);
   font-weight: 650;
   line-height: 1.2;
   text-align: left;
@@ -2086,7 +2131,7 @@ input[type="range"]::-moz-range-thumb {
 .goal-bar {
   flex: 1;
   height: 5px;
-  border-radius: 3px;
+  border-radius: var(--r-s);
   background: rgba(255, 255, 255, 0.16);
   overflow: hidden;
 }
@@ -2095,7 +2140,7 @@ input[type="range"]::-moz-range-thumb {
   display: block;
   height: 100%;
   width: 0;
-  border-radius: 3px;
+  border-radius: var(--r-s);
   background: var(--focus);
   transition: width 0.6s ease-out;
 }
@@ -2103,7 +2148,7 @@ input[type="range"]::-moz-range-thumb {
 .goal-money {
   flex: 0 0 auto;
   color: var(--dim);
-  font-size: calc(11.5px * var(--ts));
+  font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -2221,7 +2266,7 @@ input[type="range"]::-moz-range-thumb {
   height: 12px;
   box-sizing: border-box;
   border: 1.5px solid #3f7a50;
-  border-radius: 2px;
+  border-radius: var(--r-s);
   background: #7cc48b;
   opacity: 0;
   will-change: transform, opacity;
@@ -2284,10 +2329,10 @@ input[type="range"]::-moz-range-thumb {
   top: 50%;
   margin-right: 6px;
   padding: 1px 7px;
-  border-radius: 9px;
+  border-radius: var(--r-m);
   background: #7cc48b;
   color: #101215;
-  font-size: calc(12px * var(--ts));
+  font-size: var(--fs-small);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -2530,11 +2575,11 @@ input[type="range"]::-moz-range-thumb {
   position: relative;
   padding: 1px 7px;
   border: 1px solid var(--world-line);
-  border-radius: 999px;
+  border-radius: var(--r-round);
   background: var(--panel-2);
   color: var(--focus);
   font: inherit;
-  font-size: calc(11.5px * var(--ts));
+  font-size: var(--fs-small);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -2589,7 +2634,7 @@ input[type="range"]::-moz-range-thumb {
 .job-progress {
   height: 6px;
   margin: 5px 0 2px;
-  border-radius: 3px;
+  border-radius: var(--r-s);
   background: rgba(255, 255, 255, 0.16);
   overflow: hidden;
 }

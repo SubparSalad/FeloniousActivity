@@ -74,6 +74,8 @@ export const ORDER_STATUS = {
   WalkedAway: 'Walked away',
   GaveUp: 'Gave up waiting',
   SentAway: 'Sent away',
+  Offered: 'They\'re thinking',
+  TheyWait: 'They\'ll wait',
 };
 
 // Asked before a new run takes the place of the one on this device.

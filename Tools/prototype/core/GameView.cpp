@@ -3,6 +3,8 @@
 
 #include "Game.h"
 
+#include "Economy/OfferLess.h"
+
 #include <algorithm>
 #include <cstdlib>
 
@@ -228,6 +230,24 @@ namespace Proto
 		{
 			Json.Str("package", Setup().PackageSizes[static_cast<std::size_t>(Card.Package)].Name).Int("visitMinute", Card.VisitMinute);
 			Json.Str("status", StatusOf(Card)).Int("bagPriceCents", Card.Ended.empty() ? AskOf(Card) : Card.Price);
+			const EconomySim::FOrder* Order = Card.Ended.empty() ? EconomySim::FindOrder(R.Economy, Card.Id) : nullptr;
+			if (Order != nullptr && Order->Status == EconomySim::EOrderStatus::Offered && Order->Offer.Offered >= 0
+				&& Order->Offer.Offered < static_cast<int>(Setup().PackageSizes.size()))
+			{
+				Json.Str("offered", Setup().PackageSizes[static_cast<std::size_t>(Order->Offer.Offered)].Name); // spoken for while they think
+			}
+			const std::vector<int> Less = Order == nullptr ? std::vector<int>() : LessSizes(*Order);
+			if (!Less.empty()) // you're short: a button for each smaller bag, at the same price a gram
+			{
+				const auto Grams = [this](int Package) { return Setup().PackageSizes[static_cast<std::size_t>(Package)].Grams; };
+				Json.Array("less");
+				for (const int Package : Less)
+				{
+					Json.Object().Str("size", Setup().PackageSizes[static_cast<std::size_t>(Package)].Name);
+					Json.Int("priceCents", OfferLessSim::OfferPrice(EconomySim::AskingPriceFor(R.Economy, Setup(), Order->Customer, Order->Package), Grams(Order->Package), Grams(Package))).Close();
+				}
+				Json.Close();
+			}
 		};
 		{
 			FJson Json;
@@ -268,6 +288,10 @@ namespace Proto
 						continue;
 					}
 					Json.Object().Int("minute", Text.Minute).Raw("line", SpokenJson(Text.Said)).Str("about", Text.About);
+					if (const FBarkRow* Row = W.Bark(Text.Said.Row); Row != nullptr && Row->Speaker == "Player")
+					{
+						Json.Bool("mine", true); // your own text, such as the offer of a smaller bag
+					}
 					if (const FOrderCard* Card = Text.Order != 0 ? FindCard(Text.Order) : nullptr)
 					{
 						Json.Object("order").Int("id", Card->Id);

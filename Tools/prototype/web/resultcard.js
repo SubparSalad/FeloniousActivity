@@ -103,7 +103,7 @@ const CSS = `
 .result-card .screen-body:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
 .result-card .screen-body > * + *, .result-card .result-head > * + * { margin-top: 10px; }
 .result-card .result-kicker { margin: 0; color: var(--dim); font-size: var(--fs-small); font-weight: 600; }
-.result-card h1 { margin-top: 4px; font-size: min(calc(var(--fs-title) * 1.45), 13vw); }
+.result-card h1 { margin-top: 4px; font-size: var(--fs-hero); }
 .result-card.stars-3 { background: radial-gradient(120% 55% at 50% 0%, #4a3810 0%, var(--panel) 70%); }
 .result-card.stars-3 h1 { color: var(--focus); }
 .result-card.evicted { background: radial-gradient(120% 55% at 50% 0%, #4a1f17 0%, var(--panel) 70%); box-shadow: inset 0 6px 0 var(--bad); }
@@ -118,11 +118,11 @@ const CSS = `
 .result-star:nth-child(2).won { animation-delay: 0.65s; }
 .result-star:nth-child(3).won { animation-delay: 1.05s; }
 @keyframes result-pop { from { opacity: 0; transform: scale(0.2) rotate(-35deg); } to { opacity: 1; transform: none; } }
-.result-note { margin-bottom: 0; font-size: var(--fs-caption); }
+.result-note { margin-bottom: 0; font-size: var(--fs-body); }
 .result-card .result-why { margin-bottom: 0; color: var(--dim); font-size: var(--fs-small); }
 .result-card ul, .result-card dl { margin: 0; padding: 0; list-style: none; text-align: left; }
 /* The mark stands in the left padding. The word takes the right while there's room for it, and drops below when there isn't, so no name has to break inside a word. */
-.result-goal { position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: 10px; min-height: 49px; padding: 8px 10px 8px 50px; border: 1.5px solid #2c3037; border-radius: 12px; background: var(--panel-2); }
+.result-goal { position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: 10px; min-height: 49px; padding: 8px 10px 8px 50px; border: 1.5px solid #2c3037; border-radius: var(--r-m); background: var(--panel-2); }
 .result-goal + .result-goal { margin-top: 6px; }
 .result-goal svg { position: absolute; left: 10px; top: calc(50% - 15px); width: 30px; height: 30px; padding: 4px; border-radius: 50%; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .result-goal .result-what { flex: 1 1 8em; min-width: 0; }
@@ -148,8 +148,8 @@ const CSS = `
 /* More below the fold: the last line fades and an arrow sits on the edge, until you get there. */
 .result-card .screen-foot { position: relative; }
 .result-more { position: absolute; left: 0; right: 0; bottom: 100%; display: flex; justify-content: center; align-items: flex-end; height: 40px; background: linear-gradient(transparent, var(--panel)); pointer-events: none; }
-.result-more svg { width: 44px; height: 18px; margin-bottom: -9px; padding: 2px 10px; border: 1.5px solid var(--world-line); border-radius: 9px; background: var(--panel-3); fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.result-card .screen-foot .btn { flex-basis: 100%; min-height: 56px; font-size: calc(var(--fs-body) * 1.2); }
+.result-more svg { width: 44px; height: 18px; margin-bottom: -9px; padding: 2px 10px; border: 1.5px solid var(--world-line); border-radius: var(--r-m); background: var(--panel-3); fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.result-card .screen-foot .btn { flex-basis: 100%; min-height: 56px; font-size: var(--fs-head); }
 .result-card .screen-foot .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; } /* the amber border alone is there with or without focus */
 :root.calm .result-star.won { animation: none; }
 @media (prefers-reduced-motion: reduce) { .result-star.won { animation: none; } }
@@ -166,7 +166,7 @@ const CSS = `
   .result-card .result-head { flex: 1 1 11em; min-width: 0; }
   .result-card .screen-body > ul { flex: 1 1 16em; min-width: 0; }
   .result-card .screen-body > .card { flex: 1 0 100%; }
-  .result-card h1 { font-size: min(calc(var(--fs-title) * 1.2), 40px); }
+  .result-card h1 { font-size: var(--fs-title); }
   .result-star { width: 48px; height: 48px; }
   .result-star:nth-child(2) { width: 62px; height: 62px; margin-bottom: 6px; }
   .result-goal { align-items: baseline; padding-top: 5px; padding-bottom: 5px; }
