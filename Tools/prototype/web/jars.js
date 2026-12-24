@@ -311,7 +311,8 @@ export function createJars(game) {
     };
     sprites = [0, 1, 2, 3, 4, 5].map((i) => budSprite(g.br * 1.06, 40 + i, dpr));
     at('smell').style.top = `${Math.max(2, mouth - 34)}px`;
-    at('feel').style.top = `${Math.max(2, mouth - 66)}px`;
+    // Held by its bottom edge, so that two lines of words grow upward, clear of the lid's arrow.
+    at('feel').style.bottom = `${Math.min(H - 46, H - mouth + 58)}px`;
     return true;
   }
 
