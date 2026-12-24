@@ -1134,7 +1134,7 @@ class PlacesToGrow(Workshop):
         self.assert_says("Row GrowTent_2x4, column PlantSlots", "is 3, and DT_GrowSpots has 4 Pot rows for it", count=1)
 
     def test_a_missing_pot_is_noticed(self):
-        self.replace(self.SPOTS, 'ClosetPot_Left,4,,ClosetSpot,Pot,-28,0,"One pot\'s width left of the middle."\n', "")
+        self.replace(self.SPOTS, 'ClosetPot_Left,4,GrowersCut,ClosetSpot,Pot,-28,0,"One pot\'s width left of the middle."\n', "")
         self.assert_says("Row ClosetSpot, column PlantSlots", "is 3, and DT_GrowSpots has 2 Pot rows for it", count=1)
 
     def test_two_pots_cant_stand_in_one_place(self):

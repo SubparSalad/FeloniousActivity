@@ -160,6 +160,11 @@ namespace SessionSim
 	// bLampOn false: a timer had the lamp off. bRoomLight: the room's light reached a plant in a way that counts.
 	// Each is only written when it is so, and a line without them means the lamp was on and nothing got in.
 	FLine PlantHours(const std::string& Pot, int Hours, bool bLampOn = true, bool bRoomLight = false);
+	// Added to an hours line where the pot's light isn't that of one lamp right above it: where the
+	// pot stands, where the first lamp hangs and how high, and how wide the lamps spread
+	// (Growing/GrowLights.h). Then SecondLamp where two hang. The kind of light is the pot's lamp's.
+	void PlacedHours(FLine& Line, float PotSideCm, float SpreadPercent, float LampSideCm, float HeightAboveSoilCm);
+	void SecondLamp(FLine& Line, float LampSideCm, float HeightAboveSoilCm);
 	FLine MaleFlowersPicked(const std::string& Pot);
 	// CleanShare is what the trim mini-game measured; TrimQuality is what the harvest was given.
 	FLine Harvested(const std::string& Pot, const std::string& Tray, float CleanShare, float TrimQuality, float GramsCut);

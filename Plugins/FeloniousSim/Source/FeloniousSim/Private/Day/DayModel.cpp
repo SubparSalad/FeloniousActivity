@@ -431,6 +431,45 @@ namespace DaySim
 		return Line;
 	}
 
+	EPlantLine TakeClosetLine(FDay& Today, const std::vector<FPot>& Pots, const std::vector<PlantSim::FStrain>& Strains, const PlantSim::FRules& Rules,
+		const PlantSim::FLamp& Lamp, bool bFeedBurnLine, std::size_t& OutPot)
+	{
+		// How much a line matters, the most first.
+		const EPlantLine Order[] = { EPlantLine::PlantDied, EPlantLine::Thirsty, EPlantLine::PlantPastBest, EPlantLine::PlantReady, EPlantLine::FeedBurned,
+			EPlantLine::Burned, EPlantLine::Soggy, EPlantLine::Stretching, EPlantLine::NothingPlanted, EPlantLine::None };
+		const auto RankOf = [&Order](EPlantLine Line) { return std::find(std::begin(Order), std::end(Order), Line) - std::begin(Order); };
+
+		OutPot = 0;
+		EPlantLine Best = EPlantLine::None;
+		float TipBurn = 0.f;
+		float Legginess = 0.f;
+		const bool bAnyPlanted = std::any_of(Pots.begin(), Pots.end(), [](const FPot& Pot) { return !NoPlant(Pot); }); // a dead one isn't growing
+		for (std::size_t Index = 0; Index < Pots.size() && Index < Strains.size(); ++Index)
+		{
+			EPlantLine Line = PlantLine(Today, Pots[Index], Strains[Index], Rules, Lamp, bFeedBurnLine);
+			if (bAnyPlanted && Line == EPlantLine::NothingPlanted)
+			{
+				Line = EPlantLine::None; // an empty pot beside a growing plant is nothing to say
+			}
+			// Every pot says a death, so the words are about the pot the dead plant is in.
+			const bool bTheDeadOne = Line == EPlantLine::PlantDied && Pots[Index].bPlanted && Pots[Index].Plant.Stage == PlantSim::EStage::Dead;
+			if (Index == 0 || RankOf(Line) < RankOf(Best) || bTheDeadOne)
+			{
+				Best = Line;
+				OutPot = Index;
+			}
+			if (Pots.size() == 1 || !NoPlant(Pots[Index])) // a dead plant's damage mustn't hide another's
+			{
+				TipBurn = std::max(TipBurn, Pots[Index].Plant.TipBurn);
+				Legginess = std::max(Legginess, Pots[Index].Plant.Legginess);
+			}
+		}
+		Today.bPlantDied = false;
+		Today.TipBurnBefore = TipBurn;
+		Today.LegginessBefore = Legginess;
+		return Best;
+	}
+
 	EMoneyLine MoneyLine(const FDay& Today, bool bPassedOut, bool bNoPlant, const EconomySim::FEconomy& Economy,
 		const EconomySim::FSetup& Setup)
 	{

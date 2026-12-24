@@ -40,6 +40,7 @@ namespace SaveSim
 		inline constexpr std::uint16_t Batch = 11;   // harvested buds in a container, keyed by its save id
 		inline constexpr std::uint16_t GrowRoom = 12; // a closet or tent: its air and what lives in it, keyed by its save id (version 4; GrowRoomSaveSections.h)
 		inline constexpr std::uint16_t CrossBook = 13; // the crosses the player bred and the envelopes of seeds, one per save (CrossBookSave.h)
+		inline constexpr std::uint16_t Lamps = 15;   // each lamp's place, height and switch, one per save (LampSaveSections.h)
 		inline constexpr std::uint16_t Product = 20;  // a product's name, keyed by the product's save id (ProductSaveSections.h)
 		inline constexpr std::uint16_t Supplies = 21; // seeds and supplies left, such as empty baggies (ProductSaveSections.h)
 		inline constexpr std::uint16_t Bags = 22;     // sealed bags in a container, keyed by its save id (ProductSaveSections.h)

@@ -41,3 +41,10 @@ Choices made in [the design for growing bigger](../proposals/lamps-and-gear.md).
 - **A dear price shrinks their second bag.** The week's money covers two big bags at the usual price. Ask a dollar a gram more and the second one that week is often a half in place of an ounce.
 
 **Found on the way, not fixed here:** the saved results in `docs/balance/long-game.json` don't match a fresh run of today's rules. The Hustler keeps $43,140 in the file and $56,601 in the fresh run. Step 2 of the build plays the long game again anyway, and brings the file up to date.
+
+## Picks made while building step 5 (the pots and lamps in the rules)
+
+- **Where pots stand:** the second goes left of the middle and the third right, and they can't be moved. The choice left to the player is which pot gets which seed. The other way: the player places each pot.
+- **Where a lamp stops:** on top of the tallest plant in the closet, whichever lamp it is. The other way: each lamp stops on the plants under it only.
+- **The morning's words:** one line, about the plant that needs you most (a dry one before a ripe one, any plant before an empty pot). "Burned" and "stretching" compare with the worst plant of the day before, so a small new burn on a second plant can go unsaid. The other way: notes kept for every pot, which adds saved values.
+- **Getting the gear:** until the shop (step 9) only the Sandbox hands it out.

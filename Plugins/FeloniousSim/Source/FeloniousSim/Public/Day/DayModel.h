@@ -27,6 +27,7 @@
 #include "Growing/PlantModel.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <string>
@@ -338,6 +339,14 @@ namespace DaySim
 	// the next summary. A death is told once, and burn and stretch are measured from now.
 	EPlantLine TakePlantLine(FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
 		const PlantSim::FLamp& Lamp, bool bFeedBurnLine = false);
+
+	// TakePlantLine for a closet of several pots (docs/proposals/lamps-and-gear.md). There is one
+	// line in the morning, about whichever plant needs the player most: a dying one before a ripe
+	// one, any plant before an empty pot, and the earlier pot when two need the same. OutPot is that
+	// pot. What is noted for next time, tip burn and stretch, is the worst of them all, so with one
+	// pot it is TakePlantLine exactly.
+	EPlantLine TakeClosetLine(FDay& Today, const std::vector<FPot>& Pots, const std::vector<PlantSim::FStrain>& Strains, const PlantSim::FRules& Rules,
+		const PlantSim::FLamp& Lamp, bool bFeedBurnLine, std::size_t& OutPot);
 
 	// The money's line, in the morning: Economy.Yesterday is the day the player slept
 	// through the end of. bNoPlant is NoPlant as it was at bedtime.

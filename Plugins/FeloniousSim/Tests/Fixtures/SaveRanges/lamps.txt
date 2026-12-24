@@ -1,0 +1,1 @@
+lamps: Lamps[0].HeightCm = 0 to 1000
