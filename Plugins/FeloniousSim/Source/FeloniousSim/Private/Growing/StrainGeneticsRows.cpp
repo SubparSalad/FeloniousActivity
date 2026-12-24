@@ -25,6 +25,7 @@ PlantSim::FGeneticsRules FPlantGeneticsRulesRow::ToModel() const
 	Out.FeedUsePerGameDaySpread = FeedUsePerGameDaySpread;
 	Out.PhenotypeNoise = PhenotypeNoise;
 	Out.InbreedingVigorLoss = InbreedingVigorLoss;
+	Out.AutoflowerYieldShare = AutoflowerYieldShare;
 	Out.RegularFemaleChancePercent = RegularFemaleChancePercent;
 	Out.FeminizedFemaleChancePercent = FeminizedFemaleChancePercent;
 	Out.DominancePepperyCitrus = DominancePepperyCitrus;

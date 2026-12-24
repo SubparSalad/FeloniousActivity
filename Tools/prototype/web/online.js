@@ -1,8 +1,8 @@
 // The switches for the day the game has a website of its own, all in one place. Every one is
 // off, and here they stay off: the page then talks to nobody but the server it came from.
 // What each is for, and what has to happen first: docs/research/ads-and-visitor-counts.md,
-// "When we're ready". Nothing reads them yet. The counter, the ad spot and the age question
-// will, one after another.
+// "When we're ready". The counter (count.js), the ad spot (adspot.js) and the age question
+// (age.js) read them, and still have to be put into the game in main.js.
 //
 // Don't turn one on in this file. Tools/prototype/build/online.test.mjs fails if one is.
 
@@ -14,7 +14,7 @@ export const ONLINE = Object.freeze({
   counter: '', // where the counts go. Empty: nothing is counted
   adSpot: 'off', // one of AD_SPOTS
   pcGame: '', // the page our own card opens
-  ageQuestion: false, // asks once, on the title screen, whether the player is an adult
+  ageQuestion: false, // asks once, before the title screen, whether the player is an adult
 });
 
 const isAddress = (text) => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(text);
