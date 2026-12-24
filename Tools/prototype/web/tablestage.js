@@ -226,7 +226,7 @@ const label = ({ lines, size }) => (wide, high) => {
   const name = Math.min(high * (two ? 0.32 : 0.43), (wide - 3) / (longest * 0.6));
   const rows = two ? [0.34, 0.63] : [0.46];
   return lines.map((line, i) => text(wide / 2, high * rows[i], name, '#221e18', line, 'font-weight="700"')).join('')
-    + text(wide / 2, high * (two ? 0.91 : 0.84), high * (two ? 0.27 : 0.34), '#453d32', size, 'font-weight="500"');
+    + text(wide / 2, high * (two ? 0.91 : 0.84), high * (two ? 0.27 : 0.34), '#332c22', size, 'font-weight="600"');
 };
 
 // The box of baggies has its name on a paper label.
