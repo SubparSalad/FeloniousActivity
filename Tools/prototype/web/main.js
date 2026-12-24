@@ -11,9 +11,6 @@ import { createCloset } from './closet.js';
 import { createTable } from './table.js';
 import { createDoor } from './door.js';
 import { createBed } from './bed.js';
-import { createBook } from './book.js';
-import { createPhone } from './phone.js';
-import { createStation } from './station.js';
 import { createTrim } from './trim.js';
 import * as cards from './cards.js';
 import { createBud } from './bud.js';
@@ -24,7 +21,6 @@ import { createJuice, CASH, CASH_LANDS_MS } from './juice.js';
 import { eveningOf, GROWN_INTO, isMorning, overnight } from './morning.js';
 import { dropIn, noteWrote, textDue } from './away.js';
 import { createSettings, store } from './settings.js';
-import { createSliders } from './sliders.js';
 import { createSound, vibrate } from './sound.js';
 import { forgiveScrolls, setHtml } from './dom.js';
 import { reasonText } from './words.js';
@@ -32,6 +28,7 @@ import { createParts } from './registry.js';
 import { createHand } from './hand.js';
 import partMakers from './parts.js'; // made when the page is built, from the files in parts/
 import { createCover } from './cover.js';
+import { laterScreen } from './later.js';
 import { clearDrafts } from './drafts.js';
 
 const $ = (id) => document.getElementById(id);
@@ -748,10 +745,19 @@ async function boot() {
     onSpot: () => { if (open && screens[open].region === 'room') game.close(); draw(); },
     onUse: (what) => { if (what === 'refused') sound.play('Refuse'); },
   });
+  // Screens no title needs: fetched at the first touch (later.js), and listed in build/first-touch.mjs.
+  const full = { region: 'full', pauses: true };
+  const inRoom = { region: 'room' };
+  const menus = () => import('./menus.js');
   screens = {
     title: cards.createTitle(game), note: cards.createNote(game), naming: cards.createNaming(game), summary: cards.createSummary(game), morning: cards.createMorning(game),
-    eviction: cards.createEviction(game), pause: cards.createPause(game), settings: cards.createSettingsScreen(game), playtest: cards.createPlaytest(game), book: createBook(game),
-    sliders: createSliders(game), phone: createPhone(game), station: createStation(game), trim: createTrim(game), bud: createBud(game),
+    eviction: cards.createEviction(game), pause: cards.createPause(game), trim: createTrim(game), bud: createBud(game),
+    settings: laterScreen(app, menus, (made) => made.createSettingsScreen(game), full),
+    playtest: laterScreen(app, menus, (made) => made.createPlaytest(game), full),
+    sliders: laterScreen(app, () => import('./sliders.js'), (made) => made.createSliders(game), full),
+    book: laterScreen(app, () => import('./bookscreen.js'), (made) => made.createBook(game), full),
+    phone: laterScreen(app, () => import('./phone.js'), (made) => made.createPhone(game), inRoom, ['toPrice']),
+    station: laterScreen(app, () => import('./station.js'), (made) => made.createStation(game), inRoom, ['bagSealed']),
   };
   for (const [name, how] of Object.entries(TRAITS)) Object.assign(screens[name], how);
   Object.assign(screens, parts.claimed('screens', Object.keys(screens)));

@@ -1,0 +1,1 @@
+The browser game's start is 17 KB lighter: the phone, the scale, Settings, the testers' page, the Sandbox and the sticker book are now fetched at the first touch instead of before the title screen. A new screen stays out of the start the same way (CONTRIBUTING.md, "How not to clash").
