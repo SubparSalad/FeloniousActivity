@@ -214,6 +214,7 @@ version = 1
 design = ["docs/demo/settings-and-accessibility.md"]
 numbers = ["Data/UI"]
 code = ["UI"]
+tests = ["SettingsModelTests.cpp"]
 unreal = ["WBP_Settings"]
 weeks = "Build week 23"
 guide = "docs/guides/build-weeks/weeks-23-26.md#settings-before-the-testers-come"

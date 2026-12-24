@@ -1,0 +1,1 @@
+The GitHub front page is up to date: the numbers come from the status script again, it names a few new things you can do with the plant and at the door, and the caption under the six people says that Lenny, Kai and Nadia now look like that in the game.

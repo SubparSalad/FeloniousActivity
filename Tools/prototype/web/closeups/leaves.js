@@ -8,6 +8,7 @@
 //             then crisp brown tips that hook over
 //     droop   0 to 1: the stalk arches over and the whole leaf hangs from it.
 //             The soil is too dry or too wet: both do this
+//     young   a seedling's leaf: only the middle three fingers
 //     seed    which leaf
 //
 // Fills viewBox "0 0 360 360" (LEAF_VIEW). No background: draw it on a panel.
@@ -113,6 +114,7 @@ export function leafCloseUp(input = {}) {
   FINGERS.forEach(([rest, length, halfWidth], i) => {
     const pair = Math.floor(i / 2); // 0 is the lowest pair, 3 the middle finger
     const middle = pair === 3;
+    if (v.young && pair < 2) return;
     // Hunger starts at the bottom of the leaf and works up.
     const pale = share((hunger - [0, 0.03, 0.22, 0.4][pair]) / [0.22, 0.24, 0.5, 0.6][pair]);
     const green = mix(COLOR.leaf, i % 2 ? COLOR.leafDark : '#6aa94c', 0.25);
@@ -162,6 +164,7 @@ const shot = (title, input) => ({ group: 'Leaf close look', title, view: LEAF_VI
 
 export const gallery = [
   shot('Healthy', {}),
+  shot('A seedling\'s first leaf', { young: true }),
   shot('A little hungry', { hunger: 0.45 }),
   shot('Very hungry: pale and thin', { hunger: 1 }),
   shot('A little overfed: brown tips', { burn: 0.4 }),
