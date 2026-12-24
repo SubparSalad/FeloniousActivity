@@ -1,4 +1,5 @@
 Model,PlayedBy,WhyNot
+Away/AwayModel,,"Runs when somebody comes or goes and once for each hour away, only on an always-on server (Update 4)"
 Case/CaseModel,Police PoliceQuiet,
 Crafting/CraftModel,,"Runs once, when a player finishes something by hand"
 Crafting/CraftTrail,,Runs once for each finished craft
@@ -19,6 +20,7 @@ Economy/RegularsModel,Town TownCrowd,
 Fronts/FrontModel,Shops,
 Gear/GearModel,,A few sums an hour for each lamp or fan
 Growing/ClosetPollen,,"Looks over the few pots of one closet, once an in-game hour"
+Growing/CrossBook,,"Runs when a player cuts a seeded plant, plants a seed or tips an envelope out"
 Growing/GrowLights,,"Adds up a few lamps over the few pots of one space, once an in-game hour"
 Growing/GrowProblems,Warehouse WarehouseCrowd,
 Growing/GrowRoom,Warehouse WarehouseCrowd,
@@ -45,10 +47,12 @@ Road/RoadCase,,Runs once for each traffic stop
 Road/RoadModel,Road,
 Road/RoadSales,,"Runs when an order is accepted, brought or called off, over the few that are open"
 Room/SeatModel,,"A look through four seats when a player does something, and once per clock step"
+Saving/AwaySaveSections,,Written when somebody comes or goes on an always-on server (Update 4)
 Saving/BankSaveSections,Save Load,
 Saving/BrickSaveSections,Save Load,
 Saving/CaseSaveSections,Save Load,
 Saving/CrewSaveSections,Save Load,
+Saving/CrossBookSave,,"Written only when a seed is made or planted, a few times a week at most"
 Saving/CustodySaveSections,Save Load,
 Saving/DaySaveSections,Save Load,
 Saving/DeputySaveSections,,The deputy test's save: switched off everywhere and written only when the player does something

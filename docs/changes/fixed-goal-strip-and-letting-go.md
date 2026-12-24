@@ -1,3 +1,0 @@
-The goal strip in the browser prototype only asks for what can be done: it no longer wants a bag there is no bud for, says when a bigger bag will do, stops asking for rent that is in the jar, gives no tick for turning a customer away, and shows a sale's money once. Leaving the page, or opening a card, lets go of the seal instead of sealing a light bag. A new text stays unread until it has been seen, and one unfillable promise no longer makes every other text say "Not enough bud".
-
-Players: the line at the top never asks for a bag you can't make, and putting your phone away in the middle of sealing no longer ruins the bag.

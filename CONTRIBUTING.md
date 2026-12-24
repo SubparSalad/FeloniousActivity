@@ -127,7 +127,7 @@ Two pull requests that change the same line stop each other: the second can't me
 
 Some things look like shared lists and have to stay in one file, because the clash is real. Two branches that take the same save section or field number would break saves, so [the save plan](docs/proposals/save-plan.md#reserved-numbers) hands each feature its own numbers, and a feature that isn't in it takes the next free block there. The same goes for the size checks of saved structs: change the number to what the compiler says after merging.
 
-Leave these alone, because scripts write them: `docs/status.md`, the numbers between the markers in `README.md`, and the test count of the [simulation](Plugins/FeloniousSim/README.md) (`bash Tools/test-sim.sh` prints it).
+Leave these alone, because scripts write them: `docs/status.md` and the numbers between the markers in `README.md`.
 
 ### When to bring `main` in
 

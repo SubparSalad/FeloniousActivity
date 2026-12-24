@@ -39,6 +39,7 @@
 #include "Economy/RegularsModel.h"
 #include "Gear/GearModel.h"
 #include "Growing/ClosetPollen.h"
+#include "Growing/CrossBook.h"
 #include "Growing/GrowLights.h"
 #include "Growing/GrowProblems.h"
 #include "Growing/GrowRoom.h"
@@ -112,7 +113,9 @@ SAVE_FIELDS(PhoneSim::FCard, Order, Customer, Package, VisitMinute, bOnCredit, E
 
 // Growing: sections 10 to 12
 SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles, Genes, LampLightOutput, LampBestDistanceCm, LampBurnDistanceCm,
-	LampHeightAboveSoilCm, bLampOn)
+	LampHeightAboveSoilCm, bLampOn, Line)
+SAVE_FIELDS(PlantSim::FPlantLine, Own, Father, Lot) // what a cross is, beside its plant
+SAVE_FIELDS(PlantSim::FBred, Strain, Generation)
 SAVE_FIELDS(PlantSim::FPlant, Stage, AgeHours, StageHours, Frame, BudGrams, FlowerProgress, Water, RootWetness, Feed, Health, Stress, TipBurn,
 	Legginess, GrowthHours, NightHours, NightTrouble, bMaleFlowers, MaleFlowersOpen, LightHistory, LightHistoryNext, LightHoursRecorded, LastWaterScore, LastFeedScore, LastDailyLight, FlowerStatHours,
 	FlowerCareSum, FlowerStressSum, FlowerLightSum, TroubleStress, RipenShift)
@@ -121,7 +124,7 @@ SAVE_FIELDS(PlantSim::FPlantGenes, bHasGenome, Line, Genome, Evenness, Luck, Sce
 LEFT_OUT(PlantSim::FPlantGenes, Line, "it is the strain row's own numbers, and PlantSim::RestoreLine puts them back after loading")
 SAVE_FIELDS(PlantSim::FGenome, Copies, AutoflowerCopies, ScentCopies, bMale, FounderStability)
 SAVE_FIELDS(PlantSim::FPlantTroubles, Level, bShows, SoilPh, Residue)
-SAVE_FIELDS(SaveSim::FBatchSave, bHasBatch, RulesRow, Batch)
+SAVE_FIELDS(SaveSim::FBatchSave, bHasBatch, RulesRow, Batch, ProductKey)
 SAVE_FIELDS(PlantSim::FBatch, Stage, DryGrams, Moisture, PotencyPercent, Care, AromaPotential, Consistency, TrimQuality, DryingHours, DryProgress,
 	DaysToDry, DrySmoothnessScore, AromaKeep, MoldDays, CureHours, Taint, CutRipeness, WorstTrouble, WorstTroubleStress, Light, AmberLoss, bOnRail, Touching, Thickness, Sweat, SweatInside, bLidOff, bAired)
 SAVE_FIELDS(PlantSim::FQuality, PotencyPercent, Potency, Aroma, Look, Smoothness, Safety, Consistency, Overall, Grade, bReadyToSell, WeightGrams,
@@ -347,8 +350,9 @@ NOT_SAVED(HaggleSim::FDice, WorkedOut, Push, Where, Bluff, Reason, Hold, Extra, 
 NOT_SAVED(HaggleSim::FMoment, HandedOver, Ask, Usual, Limit, bByText, bFirstOrder, bOnCredit, bAlreadyPushed, bCouldPushByText, bByWeight, bFairBag, bRemembersThinBag,
 	bBoughtSincePayday, DaysToPayday, Visits, Grade, LastGrade, Score, LastScore)
 NOT_SAVED(HaggleSim::FPush, HandedOver, bPushes, Reason, bTrue, Offer, WalkPush)
-NOT_SAVED(HaggleSim::FHandover, HandedOver, OrderedGrams, ChargedGrams, TrueGrams, ToleranceGrams, bSawItWasThin, bPaidWhatItWeighs, bLetThemHaveIt, bReasonWasTrue)
-NOT_SAVED(HaggleSim::FAftermath, HandedOver, bFoundOutAtHome, Urge, ThinBag)
+NOT_SAVED(HaggleSim::FHandover, HandedOver, OrderedGrams, UsualGrams, ChargedGrams, TrueGrams, ToleranceGrams, bSawItWasThin, bPaidWhatItWeighs, bLetThemHaveIt, bReasonWasTrue,
+	bTurnedDownExtra)
+NOT_SAVED(HaggleSim::FAftermath, HandedOver, bFoundOutAtHome, Urge, ExtraWantUsed, ThinBag)
 NOT_SAVED(PreRollSim::FRules, FromTables)
 NOT_SAVED(PreRollSim::FData, FromTables)
 NOT_SAVED(LaunderingSim::FLaws, FromTables)

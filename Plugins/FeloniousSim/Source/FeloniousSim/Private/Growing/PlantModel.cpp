@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <functional>
 
 namespace PlantSim
@@ -570,7 +571,7 @@ namespace PlantSim
 
 	void RollRipening(FPlant& Plant, const FRules& Rules, float Roll)
 	{
-		if (!(Rules.RipeningSpreadGameHours > 0.f))
+		if (!(Rules.RipeningSpreadGameHours > 0.f || Rules.HairsSpreadGameHours > 0.f))
 		{
 			return;
 		}
@@ -587,6 +588,39 @@ namespace PlantSim
 		const float Shift = IsReal(Plant.RipenShift) ? Larger(-1.f, Smaller(Plant.RipenShift, 1.f)) : 0.f;
 		const float Hours = Shift * Rules.RipeningSpreadGameHours;
 		return Plant.FlowerProgress - Hours * Rules.BiologySpeed / (Strain.FloweringDays * static_cast<float>(HoursPerDay));
+	}
+
+	namespace
+	{
+		// -1 to 1: how early or late this seed's hairs run. It is the seed's own roll, scrambled so
+		// that the hairs don't follow how early the seed ripens, and so nothing new has to be saved.
+		float HairShift(const FPlant& Plant)
+		{
+			if (Plant.RipenShift == 0.f || !IsReal(Plant.RipenShift))
+			{
+				return 0.f;
+			}
+			std::uint32_t Bits = 0;
+			std::memcpy(&Bits, &Plant.RipenShift, sizeof(Bits));
+			Bits ^= Bits >> 16;
+			Bits *= 0x85ebca6bu;
+			Bits ^= Bits >> 13;
+			Bits *= 0xc2b2ae35u;
+			Bits ^= Bits >> 16;
+			return static_cast<float>(Bits >> 8) / 8388608.f - 1.f;
+		}
+
+		// How far along the hairs are: the seed's ripeness, run early or late by its hair roll.
+		float HairRipeness(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
+		{
+			const float Ripe = Ripeness(Plant, Strain, Rules);
+			if (!(Strain.FloweringDays > 0.f))
+			{
+				return Ripe;
+			}
+			const float Hours = HairShift(Plant) * Rules.HairsSpreadGameHours;
+			return Ripe - Hours * Rules.BiologySpeed / (Strain.FloweringDays * static_cast<float>(HoursPerDay));
+		}
 	}
 
 	std::uint32_t AdvanceGameHour(FPlant& Plant, const FStrain& Strain, const FRules& Rules, const FLight& InLight,
@@ -1244,8 +1278,9 @@ namespace PlantSim
 			if (Rules.HairsBrownRipeness > 0.f)
 			{
 				const float Span = Rules.HairsBrownRipeness - Rules.HairsTurnRipeness;
-				Look.BrownHairShare = Span > 0.f ? Clamp01((Progress - Rules.HairsTurnRipeness) / Span)
-					: Progress >= Rules.HairsBrownRipeness ? 1.f : 0.f;
+				const float Hairs = HairRipeness(Plant, Strain, Rules);
+				Look.BrownHairShare = Span > 0.f ? Clamp01((Hairs - Rules.HairsTurnRipeness) / Span)
+					: Hairs >= Rules.HairsBrownRipeness ? 1.f : 0.f;
 			}
 			if (Progress < 1.f)
 			{

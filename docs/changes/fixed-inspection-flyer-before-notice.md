@@ -1,1 +1,0 @@
-An inspection ordered later in the day, as the rival crew's is at 10, now gets its notice the same day with the police flyer after it, and two days to get ready. The flyer used to come a day before the notice. This is in the hallway rules for the full demo, which isn't in the game yet.

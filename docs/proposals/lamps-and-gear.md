@@ -109,6 +109,7 @@ One of each, with four tent pots, comes to $464. After that a pair of SP-100s in
 | What the careful player sells, between Loud and Exotic | $120 | $220 |
 | Exotic | $158 | $290 |
 
+- **There's still one price on the phone,** settled with [the price at the door](../mechanics/16-the-price-at-the-door.md#1-the-deal-is-made-at-the-yes) on 24 December 2026. A half and an ounce go at half your price per gram, and at half of what each customer usually pays. The table above is then the average: a Good half is $63 for Lenny, $70 for Kai and $81 for Nadia, and a Good ounce $126 and $140. So the build needs one number more for each size, the share of your price it goes at, and no second dial. When what's left of their week's money doesn't cover the big size, they ask for the size below it.
 - **Their week's money grows with the bag,** since the friends chip in: enough for two bags of the new size at what your bud fetches, and never less than two bags of Good bud.
 
 **Why the last rule is there.** Without it a careful player's bud is so dear that the regulars' money runs out while the jars are still full, and a bigger grow never pays.

@@ -199,7 +199,10 @@ namespace Proto
 	//   plant" they still mean one: step 5 of docs/proposals/lamps-and-gear.md teaches the day more.
 	struct FRunPot
 	{
-		std::string Key; // its save id, as the session log and the save name it. Every pot needs its own, or it is saved over another
+		// No pot without a name: two of one name would be saved over each other.
+		explicit FRunPot(const char* Name) : Key(Name) {}
+
+		std::string Key; // its save id, as the session log and the save name it
 		bool bSoil = false;
 		bool bPlanted = false;
 		bool bWatered = false; // this plant has had the can at least once
@@ -222,7 +225,7 @@ namespace Proto
 		// The closet
 		bool bClosetOpened = false;
 		int Seeds = 0;
-		std::vector<FRunPot> Pots = { FRunPot{ PotKey } }; // exactly one for now
+		std::vector<FRunPot> Pots = { FRunPot(PotKey) }; // exactly one for now
 		std::int64_t SincePourMs = 0; // how long the can has been still. There is one can, so it isn't a pot's
 		float LampCm = 0.f; // the lamp's height, not a pot's
 
