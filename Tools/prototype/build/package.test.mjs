@@ -93,6 +93,23 @@ check(same(written.ONLINE, odd), `Odd values changed on the way: ${JSON.stringif
 check(written.problems().length === 0 && !readFileSync(join(out, 'online.js'), 'utf8').includes('</script>'), 'online.js is not as it should be');
 console.log('  ✓ A full set arrives, and quotes and </script> stay plain text');
 
+// ---- A switch that is on, while main.js hasn't been given the piece it is for, changes nothing.
+// ---- Somebody who turned it on has to hear that.
+
+const NOT_YET = 'Not in the game yet, so on or off makes no difference: ';
+const asleep = join(scratch, 'asleep');
+const unwired = copyOfBase();
+const mainFile = join(unwired, 'main.js');
+writeFileSync(mainFile, readFileSync(mainFile, 'utf8').replace(/^import .*(count|adspot|age)\.js.*$/gm, ''));
+said = works(['--from', unwired, '--values', valuesFile(FULL), asleep]);
+check(said.includes(`${NOT_YET}counter, adSpot, ageQuestion`), `It didn't say which switches do nothing:\n${said}`);
+writeFileSync(mainFile, `import { createCounter } from './count.js';\n${readFileSync(mainFile, 'utf8')}`);
+said = works(['--from', unwired, '--values', valuesFile(FULL), asleep]);
+check(said.includes(`${NOT_YET}adSpot, ageQuestion`), `It still says the counter does nothing:\n${said}`);
+said = works(['--from', unwired, '--values', valuesFile(OFF), asleep]);
+check(!said.includes(NOT_YET), `It talks about switches that are off:\n${said}`);
+console.log('  ✓ It says which switches are on but not in the game yet');
+
 // ---- With an address, the page gets its own title and a card for shared links
 
 const top = readFileSync(join(out, 'index.html'), 'utf8').split('</head>')[0];
