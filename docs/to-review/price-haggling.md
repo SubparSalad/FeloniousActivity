@@ -64,4 +64,4 @@ Choices made without you in [the price at the door](../mechanics/16-the-price-at
 | The careless player's second rent, in the cut as it ships | **Left as it is:** paid 53 times in 100, down from 57, now that some pushes come by text | The first rent is still paid every time | Fewer pushes by text |
 | Where the two prices show | **A card at the door while you hold a bag that's off.** Tapping the door still means the agreed price | It's one tap either way, and nothing changes for a fair bag | A card only after you tap the door |
 | A short bag they never noticed | **Not a word about it,** as the design says. Their other lines carry on as for a full bag | They think it was full | They grumble at every short bag, as before |
-
+| How long a short bag puts them off | **The design's number, half an order** (`ThinBagUrge`, -0.5). In the browser tests' runs, Kai or Nadia who found a short eighth at home in the first days didn't text again before week one ended | It makes a short bag cost something you can feel | A smaller number, such as -0.25, so they're back within the week |

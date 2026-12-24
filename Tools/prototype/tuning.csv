@@ -1,4 +1,6 @@
 Name,Value,Unit,Why
+BreedingBagSeeds,3,seeds,"Loose seeds from the bottom of Plumber's jar, given by the Sandbox's breeding command. A guess until the catalog sells them."
+BreedingRegularSeeds,2,seeds,"Regular Afghan Kush seeds given with them, half male. A guess, as above."
 PourSliceMaxMs,250,real milliseconds,"The longest stretch of pouring one 'pour' command may claim, so a page can't pour a whole pot in one message."
 PourForgetMs,500,real milliseconds,"With no word of pouring for this long the can is down, in case the page missed the finger lifting."
 WindowOrangeHour,18,hour of the day,"The window turns orange."

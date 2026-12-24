@@ -1,0 +1,5 @@
+/* The close look at a stem joint (joint.js). */
+.joint-screen .screen-body { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.joint-look { width: min(92vw, 360px); flex: 0 1 auto; min-height: 0; }
+.joint-said { margin: 0; text-align: center; }
+.joint-screen [data-pull][hidden] { display: none; }
