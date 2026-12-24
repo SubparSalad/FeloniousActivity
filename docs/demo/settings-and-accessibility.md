@@ -276,7 +276,7 @@ Until the settings save exists (weeks 20 and 21), `WBP_Text` uses 100%.
 
 `SG_Settings` is made with the rest of the saving work: a **Save Game** object with a **Map** (Name → String) called `Values`, and a **Map** (Name → Integer) called `HintsSeen`. Put loading and one function, `Get Setting`, in the game instance, where every widget can reach it.
 
-**The rules are already written,** in `UI/SettingsModel.h` in the simulation plugin, so the widgets don't work anything out themselves: the value in force (a saved value that no longer fits gives way to a slider's nearest step or the default), ‹ ›, Defaults, "Keep these settings?", hold or press on and off, which captions show and for how long, text size, hints, camera movement and volume. Blueprints can't call plain C++, so when the screen is built Claude adds a thin Blueprint function library that hands it the two tables and `SG_Settings`' maps.
+**The rules are already written,** in `UI/SettingsModel.h` in the simulation plugin, so the widgets don't work anything out themselves: the value in force (a saved value that no longer fits gives way to a slider's nearest step or the default), ‹ ›, Defaults, "Keep these settings?", hold or press on and off, which captions show and for how long, text size, hints, camera movement and volume. Blueprints can't call plain C++, so when the screen is built Claude adds a thin Blueprint function library that hands it the two tables, `SG_Settings`' maps and, for the rows Unreal saves itself, what **Get Game User Settings** says is in use.
 
 ### Week 22: sound groups
 

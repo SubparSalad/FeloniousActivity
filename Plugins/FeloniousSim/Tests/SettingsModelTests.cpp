@@ -141,25 +141,26 @@ SIM_TEST("Settings: one press moves a slider a step and takes a choice round")
 {
 	const FSetup Setup = Tables();
 	FValues Values;
+	FTrial Trial;
 	for (int Press = 0; Press < 7; ++Press)
 	{
-		Nudge(Setup, Values, "LookSpeed", 1);
+		Nudge(Setup, Values, Trial, "LookSpeed", 1, 0.0);
 	}
 	EXPECT_TRUE(Values["LookSpeed"] == "1.7", "seven steps of 0.1 from 1, without drifting: " + Values["LookSpeed"]);
 	for (int Press = 0; Press < 40; ++Press)
 	{
-		Nudge(Setup, Values, "FieldOfView", 1);
+		Nudge(Setup, Values, Trial, "FieldOfView", 1, 0.0);
 	}
 	EXPECT_TRUE(Values["FieldOfView"] == "110", "a slider stops at its end");
-	Nudge(Setup, Values, "TextSize", -1);
+	Nudge(Setup, Values, Trial, "TextSize", -1, 0.0);
 	EXPECT_TRUE(Values["TextSize"] == "160", "left of the first answer is the last");
-	Nudge(Setup, Values, "TextSize", 1);
+	Nudge(Setup, Values, Trial, "TextSize", 1, 0.0);
 	EXPECT_TRUE(Values["TextSize"] == "100", "and round again");
-	Nudge(Setup, Values, "InvertLook", 1);
+	Nudge(Setup, Values, Trial, "InvertLook", 1, 0.0);
 	EXPECT_TRUE(IsOn(Setup, Values, "InvertLook"), "a switch turns on");
-	Nudge(Setup, Values, "InvertLook", 1);
+	Nudge(Setup, Values, Trial, "InvertLook", 1, 0.0);
 	EXPECT_TRUE(!IsOn(Setup, Values, "InvertLook"), "and off");
-	EXPECT_TRUE(!Nudge(Setup, Values, "Resolution", 1), "the PC's own list is moved by the screen");
+	EXPECT_TRUE(!Nudge(Setup, Values, Trial, "Resolution", 1, 0.0), "the PC's own list is moved by the screen");
 }
 
 SIM_TEST("Settings: a slider's number is written with its unit")
@@ -223,10 +224,10 @@ SIM_TEST("Settings: holding stops when the button comes up")
 	const FSetup Setup = Tables();
 	const FValues Values;
 	FHold Hold;
-	EXPECT_TRUE(Press(Setup, Values, Hold, EHoldKind::Safety, 0.0) == EHoldResult::Started && Hold.bUsing, "down starts, even a safety hold");
-	EXPECT_TRUE(Press(Setup, Values, Hold, EHoldKind::Safety, 0.1) == EHoldResult::Nothing, "it's already going");
+	EXPECT_TRUE(Press(Setup, Values, Hold, "Seal", EHoldKind::Safety, 0.0) == EHoldResult::Started && Hold.bUsing, "down starts, even a safety hold");
+	EXPECT_TRUE(Press(Setup, Values, Hold, "Seal", EHoldKind::Safety, 0.1) == EHoldResult::Nothing, "it's already going");
 	EXPECT_TRUE(Release(Setup, Values, Hold) == EHoldResult::Stopped && !Hold.bUsing, "up stops");
-	Press(Setup, Values, Hold, EHoldKind::Long, 1.0);
+	Press(Setup, Values, Hold, "Pot", EHoldKind::Long, 1.0);
 	EXPECT_TRUE(LetGo(Hold) == EHoldResult::Stopped && !Hold.bUsing, "looking away stops too");
 	EXPECT_TRUE(LetGo(Hold) == EHoldResult::Nothing, "nothing left to stop");
 }
@@ -236,10 +237,10 @@ SIM_TEST("Settings: press on and off starts a pour with one press and stops it w
 	const FSetup Setup = Tables();
 	const FValues Values = { { "HoldToUse", "Toggle" } };
 	FHold Hold;
-	EXPECT_TRUE(Press(Setup, Values, Hold, EHoldKind::Long, 0.0) == EHoldResult::Started, "one press starts");
+	EXPECT_TRUE(Press(Setup, Values, Hold, "Pot", EHoldKind::Long, 0.0) == EHoldResult::Started, "one press starts");
 	EXPECT_TRUE(Release(Setup, Values, Hold) == EHoldResult::Nothing && Hold.bUsing, "letting the button up changes nothing");
-	EXPECT_TRUE(Press(Setup, Values, Hold, EHoldKind::Long, 5.0) == EHoldResult::Stopped && !Hold.bUsing, "the next stops");
-	Press(Setup, Values, Hold, EHoldKind::Long, 6.0);
+	EXPECT_TRUE(Press(Setup, Values, Hold, "Pot", EHoldKind::Long, 5.0) == EHoldResult::Stopped && !Hold.bUsing, "the next stops");
+	Press(Setup, Values, Hold, "Pot", EHoldKind::Long, 6.0);
 	EXPECT_TRUE(LetGo(Hold) == EHoldResult::Stopped && !Hold.bUsing, "walking off stops it, so nobody floods a pot");
 }
 
@@ -248,15 +249,15 @@ SIM_TEST("Settings: press on and off asks for a second press to seal or sleep")
 	const FSetup Setup = Tables();
 	const FValues Values = { { "HoldToUse", "Toggle" } };
 	FHold Hold;
-	EXPECT_TRUE(Press(Setup, Values, Hold, EHoldKind::Safety, 10.0) == EHoldResult::Armed && !Hold.bUsing, "the first press only asks");
+	EXPECT_TRUE(Press(Setup, Values, Hold, "Seal", EHoldKind::Safety, 10.0) == EHoldResult::Armed && !Hold.bUsing, "the first press only asks");
 	EXPECT_TRUE(IsArmed(Hold, 12.9) && !IsArmed(Hold, 13.0), "for three seconds");
-	EXPECT_TRUE(Press(Setup, Values, Hold, EHoldKind::Safety, 13.0) == EHoldResult::Armed, "too late asks again");
-	EXPECT_TRUE(Press(Setup, Values, Hold, EHoldKind::Safety, 14.0) == EHoldResult::Confirmed, "in time does it");
+	EXPECT_TRUE(Press(Setup, Values, Hold, "Seal", EHoldKind::Safety, 13.0) == EHoldResult::Armed, "too late asks again");
+	EXPECT_TRUE(Press(Setup, Values, Hold, "Seal", EHoldKind::Safety, 14.0) == EHoldResult::Confirmed, "in time does it");
 	EXPECT_TRUE(Hold.bUsing && !IsArmed(Hold, 14.0), "and the server is told until it's done");
 	LetGo(Hold);
-	Press(Setup, Values, Hold, EHoldKind::Safety, 20.0);
+	Press(Setup, Values, Hold, "Seal", EHoldKind::Safety, 20.0);
 	EXPECT_TRUE(LetGo(Hold) == EHoldResult::Nothing && !IsArmed(Hold, 20.0), "looking away takes the question back");
-	EXPECT_TRUE(Press(Setup, Values, Hold, EHoldKind::Safety, 21.0) == EHoldResult::Armed, "so the next press asks again");
+	EXPECT_TRUE(Press(Setup, Values, Hold, "Seal", EHoldKind::Safety, 21.0) == EHoldResult::Armed, "so the next press asks again");
 }
 
 SIM_TEST("Settings: speech always shows, sounds only with sound captions on")
@@ -294,7 +295,6 @@ SIM_TEST("Settings: text grows with Text size, and nothing small is left behind"
 	EXPECT_NEAR(TextPixels(One, Values, ETextRole::Body), 38.4, 0.001, "Steam asks for 38");
 	EXPECT_NEAR(TextPixels(One, Values, ETextRole::Small), 38.4, 0.001, "small joins body above Normal");
 	EXPECT_NEAR(TextPixels(One, Values, ETextRole::Caption), 44.8, 0.001, "captions follow Text size until version six");
-	EXPECT_NEAR(TextPixels(Six, Values, ETextRole::Caption), 28.0, 0.001, "then they have their own");
 	Set(Six, Values, "CaptionSize", "130");
 	EXPECT_NEAR(TextPixels(Six, Values, ETextRole::Caption), 36.4, 0.001, "caption size");
 }
@@ -340,4 +340,62 @@ SIM_TEST("Settings: each volume group is its own slider under the one for everyt
 	EXPECT_NEAR(Volume(Setup, Values, EVolume::Voices), 0.5, 0.001, "no voices slider yet");
 	Set(Setup, Values, "MasterVolume", "0");
 	EXPECT_NEAR(Volume(Setup, Values, EVolume::Cues), 0.0, 0.001, "silence");
+}
+
+SIM_TEST("Settings: a window picked with the arrows is asked about too")
+{
+	const FSetup Setup = Tables();
+	FValues Values;
+	FTrial Trial;
+	EXPECT_TRUE(Nudge(Setup, Values, Trial, "WindowMode", 1, 10.0) && Trial.bActive, "the question comes up");
+	EXPECT_TRUE(Tick(Values, Trial, 20.0) && Get(Setup, Values, "WindowMode") == "Borderless", "and undoes it unanswered");
+	EXPECT_TRUE(!Change(Setup, Values, Trial, "Resolution", "1280x720", 30.0) && !Trial.bActive, "a greyed out row can't be changed");
+}
+
+SIM_TEST("Settings: a new start shows what the PC is running")
+{
+	const FSetup Setup = Tables();
+	const FValues Saved = { { "TextSize", "130" }, { "WindowMode", "Fullscreen" } };
+	const FValues FromPc = { { "WindowMode", "Windowed" }, { "Resolution", "1280x720" }, { "MasterVolume", "5" } };
+	FValues Values = Load(Setup, Saved, FromPc);
+	EXPECT_TRUE(Get(Setup, Values, "WindowMode") == "Windowed", "Unreal knows the window, not our save");
+	EXPECT_TRUE(Get(Setup, Values, "Resolution") == "1280x720", "and the resolution");
+	EXPECT_TRUE(Get(Setup, Values, "TextSize") == "130", "ours comes from our save");
+	EXPECT_TRUE(Get(Setup, Values, "MasterVolume") == "100", "the PC has no say in ours");
+	FTrial Trial;
+	Change(Setup, Values, Trial, "WindowMode", "Borderless", 0.0);
+	Undo(Values, Trial);
+	EXPECT_TRUE(Get(Setup, Values, "WindowMode") == "Windowed", "undo goes back to the real window");
+}
+
+SIM_TEST("Settings: a third press doesn't call off a confirmed seal")
+{
+	const FSetup Setup = Tables();
+	const FValues Values = { { "HoldToUse", "Toggle" } };
+	FHold Hold;
+	Press(Setup, Values, Hold, "Seal", EHoldKind::Safety, 0.0);
+	Press(Setup, Values, Hold, "Seal", EHoldKind::Safety, 0.5);
+	EXPECT_TRUE(Press(Setup, Values, Hold, "Seal", EHoldKind::Safety, 0.8) == EHoldResult::Nothing && Hold.bUsing, "it carries on");
+	LetGo(Hold);
+	Press(Setup, Values, Hold, "Seal", EHoldKind::Safety, 1.0);
+	EXPECT_TRUE(Press(Setup, Values, Hold, "Bed", EHoldKind::Safety, 1.5) == EHoldResult::Armed, "seal's question doesn't confirm sleep");
+}
+
+SIM_TEST("Settings: Defaults leaves alone what this version hides")
+{
+	const FSetup Setup = Tables();
+	FValues Values = { { "VoicesVolume", "20" }, { "MasterVolume", "50" } };
+	FTrial Trial;
+	ResetTab(Setup, Values, Trial, ETab::Sound);
+	EXPECT_TRUE(Values.count("VoicesVolume") == 1 && Values.count("MasterVolume") == 0, "a later version's slider keeps its value");
+}
+
+SIM_TEST("Settings: captions keep their size when they get a setting of their own")
+{
+	const FSetup Six = Tables(6);
+	FValues Values = { { "TextSize", "160" } };
+	EXPECT_TRUE(Get(Six, Values, "CaptionSize") == "160", "the row shows the size they were");
+	EXPECT_NEAR(TextPixels(Six, Values, ETextRole::Caption), 44.8, 0.001, "and they stay it");
+	Set(Six, Values, "CaptionSize", "100");
+	EXPECT_NEAR(TextPixels(Six, Values, ETextRole::Caption), 28.0, 0.001, "until picked");
 }

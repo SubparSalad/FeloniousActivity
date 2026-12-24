@@ -4,8 +4,9 @@
 // game's Tools/prototype/web/settings.js behaves the same way.
 //
 // Plain C++ so it can be tested without Unreal. The PC game fills FSetup from DT_Settings
-// and DT_SettingOptions (the row types are in SettingsRows.h), and keeps FValues and
-// FHintsSeen in its settings save, SG_Settings, never in the run's save.
+// and DT_SettingOptions (the row types are in SettingsRows.h), starts FValues with Load,
+// and keeps ForSettingsSave's part of it and FHintsSeen in its settings save, SG_Settings,
+// never in the run's save.
 
 #pragma once
 
@@ -101,14 +102,18 @@ namespace SettingsSim
 
 	/** False, and nothing changes, when this version has no such setting or the value doesn't fit it. */
 	bool Set(const FSetup& Setup, FValues& Values, const std::string& Name, const std::string& Value);
-	/** One press of ‹ (Direction -1) or › (+1). A slider stops at its ends; a choice or switch goes round. */
-	bool Nudge(const FSetup& Setup, FValues& Values, const std::string& Name, int Direction);
 	/** A slider's number as written: "90°", "75%", "1.0×". "" for anything that isn't a slider. */
 	std::string NumberText(const FSetup& Setup, const FValues& Values, const std::string& Name);
 	/** False for a row to grey out: Resolution while the window is Borderless. */
 	bool IsEnabled(const FSetup& Setup, const FValues& Values, const std::string& Name);
 	/** What goes into SG_Settings: not what Unreal or Enhanced Input save for themselves. */
 	FValues ForSettingsSave(const FSetup& Setup, const FValues& Values);
+	/**
+	 * The values to start with: what SG_Settings held, and for the rows Unreal saves itself
+	 * (window, resolution, frame limit and so on) what Get Game User Settings says is in use.
+	 * Leave those out and the screen shows defaults the PC isn't running.
+	 */
+	FValues Load(const FSetup& Setup, const FValues& Saved, const FValues& FromPc);
 
 	// --- "Keep these settings?" ---
 
@@ -120,8 +125,15 @@ namespace SettingsSim
 		FValues Before; // the window settings the player had changed, as they were
 	};
 
-	/** What the settings screen calls: Set, and for the window and resolution, start or restart the countdown. */
+	// NowSeconds here and under "Hold to use" is real time, which runs on while the game is paused.
+
+	/**
+	 * What the settings screen calls: Set, and for the window and resolution, start or restart
+	 * the countdown. False for a greyed out row.
+	 */
 	bool Change(const FSetup& Setup, FValues& Values, FTrial& Trial, const std::string& Name, const std::string& Value, double NowSeconds);
+	/** One press of ‹ (Direction -1) or › (+1), through Change. A slider stops at its ends; a choice or switch goes round. */
+	bool Nudge(const FSetup& Setup, FValues& Values, FTrial& Trial, const std::string& Name, int Direction, double NowSeconds);
 	void Keep(FTrial& Trial);
 	/** Puts the window back. Also for leaving the screen while the question is up. */
 	void Undo(FValues& Values, FTrial& Trial);
@@ -141,13 +153,21 @@ namespace SettingsSim
 		bool bUsing = false; // the PC keeps telling the server "still using it", and the server times it
 		bool bArmed = false; // "Again to seal" is showing
 		double ArmedUntil = 0.0;
+		std::string Target;  // the thing being used or asked about
+		EHoldKind Kind = EHoldKind::Long;
 	};
 
-	/** The use button went down. Call once per press, not for a held key's repeats. */
-	EHoldResult Press(const FSetup& Setup, const FValues& Values, FHold& Hold, EHoldKind Kind, double NowSeconds);
+	/**
+	 * The use button went down on Target. Call once per press, not for a held key's repeats.
+	 * A press on another thing starts afresh, so "Again to seal" can't confirm anything else.
+	 */
+	EHoldResult Press(const FSetup& Setup, const FValues& Values, FHold& Hold, const std::string& Target, EHoldKind Kind, double NowSeconds);
 	/** The use button came up. Does nothing with "Press on and off". */
 	EHoldResult Release(const FSetup& Setup, const FValues& Values, FHold& Hold);
-	/** Looked away, walked off, a screen came up, or the server says it's done. */
+	/**
+	 * Looked away, walked off, a screen came up, the game's window lost focus, or the server
+	 * says it's done or refuses. A confirmed seal or sleep ends no other way.
+	 */
 	EHoldResult LetGo(FHold& Hold);
 	bool IsArmed(const FHold& Hold, double NowSeconds);
 

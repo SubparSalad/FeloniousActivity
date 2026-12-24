@@ -390,7 +390,7 @@ NOT_SAVED(SettingsSim::FTuning, "the numbers the widgets hold, the same for ever
 NOT_SAVED_OTHER(FValues, "the player's settings, which SG_Settings keeps as a map of its own")
 NOT_SAVED_OTHER(FHintsSeen, "hints the player has finished with, which SG_Settings keeps too")
 NOT_SAVED(SettingsSim::FTrial, "a ten second question on this PC, undone if the screen closes", bActive, UndoAt, Before)
-NOT_SAVED(SettingsSim::FHold, "a finger on a button, gone when it lifts", bUsing, bArmed, ArmedUntil)
+NOT_SAVED(SettingsSim::FHold, "a finger on a button, gone when it lifts", bUsing, bArmed, ArmedUntil, Target, Kind)
 
 // The hallway: everyone's day comes from the run's seed and the clock, and both are saved (sections 1 and 2), so it plans the same way again
 NOT_SAVED(HallwaySim::FPerson, FromTables)

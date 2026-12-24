@@ -161,6 +161,11 @@ namespace SettingsSim
 		{
 			return Fits;
 		}
+		// Captions were Text size's until they got a row of their own, and stay so until it's picked.
+		if (Name == "CaptionSize" && Accept(Setup, *Setting, Get(Setup, Values, "TextSize"), Fits))
+		{
+			return Fits;
+		}
 		return Setting->Default;
 	}
 
@@ -186,7 +191,7 @@ namespace SettingsSim
 		return true;
 	}
 
-	bool Nudge(const FSetup& Setup, FValues& Values, const std::string& Name, int Direction)
+	bool Nudge(const FSetup& Setup, FValues& Values, FTrial& Trial, const std::string& Name, int Direction, double NowSeconds)
 	{
 		if (!IsShown(Setup, Name) || Direction == 0)
 		{
@@ -196,11 +201,11 @@ namespace SettingsSim
 		const int Way = Direction > 0 ? 1 : -1;
 		if (Setting.Kind == EKind::Slider)
 		{
-			return Set(Setup, Values, Name, WriteNumber(GetNumber(Setup, Values, Name) + Way * Setting.Step));
+			return Change(Setup, Values, Trial, Name, WriteNumber(GetNumber(Setup, Values, Name) + Way * Setting.Step), NowSeconds);
 		}
 		if (Setting.Kind == EKind::Switch)
 		{
-			return Set(Setup, Values, Name, IsOn(Setup, Values, Name) ? "False" : "True");
+			return Change(Setup, Values, Trial, Name, IsOn(Setup, Values, Name) ? "False" : "True", NowSeconds);
 		}
 		if (Setting.Kind != EKind::Choice)
 		{
@@ -213,7 +218,7 @@ namespace SettingsSim
 		}
 		const int Count = static_cast<int>(Offered.size());
 		const int Now = static_cast<int>(std::find(Offered.begin(), Offered.end(), Get(Setup, Values, Name)) - Offered.begin());
-		return Set(Setup, Values, Name, Offered[static_cast<std::size_t>((Now + Way + Count) % Count)]);
+		return Change(Setup, Values, Trial, Name, Offered[static_cast<std::size_t>((Now + Way + Count) % Count)], NowSeconds);
 	}
 
 	std::string NumberText(const FSetup& Setup, const FValues& Values, const std::string& Name)
@@ -241,6 +246,31 @@ namespace SettingsSim
 		}
 	}
 
+	FValues Load(const FSetup& Setup, const FValues& Saved, const FValues& FromPc)
+	{
+		FValues Values;
+		const auto IsThePcs = [&Setup](const std::string& Name)
+		{
+			const FSetting* Setting = Find(Setup, Name);
+			return Setting != nullptr && Setting->Store == EStore::GameUserSettings;
+		};
+		for (const auto& Entry : Saved)
+		{
+			if (!IsThePcs(Entry.first))
+			{
+				Values.insert(Entry);
+			}
+		}
+		for (const auto& Entry : FromPc)
+		{
+			if (IsThePcs(Entry.first))
+			{
+				Set(Setup, Values, Entry.first, Entry.second);
+			}
+		}
+		return Values;
+	}
+
 	bool IsEnabled(const FSetup& Setup, const FValues& Values, const std::string& Name)
 	{
 		return IsShown(Setup, Name) && !(Name == Resolution && Get(Setup, Values, WindowMode) == "Borderless");
@@ -265,7 +295,7 @@ namespace SettingsSim
 	{
 		const FValues Before = Values;
 		const std::string Was = Get(Setup, Values, Name);
-		if (!Set(Setup, Values, Name, Value))
+		if (!IsEnabled(Setup, Values, Name) || !Set(Setup, Values, Name, Value))
 		{
 			return false;
 		}
@@ -323,7 +353,8 @@ namespace SettingsSim
 	{
 		for (const FSetting& Setting : Setup.Settings)
 		{
-			if (Setting.Tab == Tab)
+			// A row this version hides keeps what a later build saved for it.
+			if (Setting.Tab == Tab && Setting.Version <= Setup.DemoVersion)
 			{
 				Values.erase(Setting.Name);
 			}
@@ -334,13 +365,20 @@ namespace SettingsSim
 		}
 	}
 
-	EHoldResult Press(const FSetup& Setup, const FValues& Values, FHold& Hold, EHoldKind Kind, double NowSeconds)
+	EHoldResult Press(const FSetup& Setup, const FValues& Values, FHold& Hold, const std::string& Target, EHoldKind Kind, double NowSeconds)
 	{
 		const bool bToggle = IsToggle(Setup, Values);
+		if (Hold.Target != Target)
+		{
+			Hold = FHold(); // another thing: what was asked or used before is over
+		}
 		if (Hold.bUsing)
 		{
-			return bToggle ? LetGo(Hold) : EHoldResult::Nothing;
+			// A long hold stops on the next press. A confirmed seal or sleep is left to finish.
+			return bToggle && Hold.Kind == EHoldKind::Long ? LetGo(Hold) : EHoldResult::Nothing;
 		}
+		Hold.Target = Target;
+		Hold.Kind = Kind;
 		if (bToggle && Kind == EHoldKind::Safety && !IsArmed(Hold, NowSeconds))
 		{
 			Hold.bArmed = true;
