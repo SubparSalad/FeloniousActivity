@@ -42,6 +42,9 @@ const REASONS = {
   NoHost: 'Changing host, try again',
   // A press that lands just too late, or a second time.
   NoPacket: 'Nothing on the door handle',
+  NoSuchPot: 'There is no pot there',
+  NoSuchLamp: 'There is no second lamp',
+  NotSandbox: 'Only the Sandbox hands out gear',
   NotHaggling: 'The haggling is over',
   NotTrimming: "You're not trimming now",
   // The drying line and the jars.

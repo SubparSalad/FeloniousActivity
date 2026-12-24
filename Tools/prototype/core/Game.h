@@ -45,6 +45,9 @@ namespace Proto
 	inline constexpr const char* ShelfKey = "Shelf";
 	inline constexpr const char* ScaleKey = "Scale";
 	inline constexpr const char* BaggieRow = "Baggies_100";
+	// The lamp there is, and the DT_GrowSpots rows a pair of them hangs at, left first.
+	inline constexpr const char* LampRow = "Lamp_GC75";
+	inline constexpr const char* LampHooks[] = { "ClosetHook_PairLeft", "ClosetHook_PairRight" };
 	inline constexpr const char* LandlordRow = "Pruitt"; // MGMT on the phone
 
 	enum class EPhase : std::uint8_t
@@ -264,12 +267,17 @@ namespace Proto
 		DaySim::FCloset Closet;     // the door, the room's switch and the lamp's dial
 		std::map<std::string, std::int32_t> Seeds; // left, by DT_Seeds row. The second packet's row is only here once it has been taken in
 		std::map<std::string, std::int32_t> Gear;  // what else they own, by DT_Equipment row: the lamp's timer. The baggies are counted apart
-		std::vector<FRunPot> Pots = { FRunPot(PotKey) }; // exactly one for now
+		// Pot1 stands in the middle; Pot2 and on beside it, as many as are owned (FGame::FitCloset).
+		std::vector<FRunPot> Pots = { FRunPot(PotKey) };
+		int PourPot = 0;  // which pot the can is over, as an index into Pots
+		int TrimPot = 0;  // which plant is being cut
+		int HeldLamp = 0; // which lamp the hand is on, 0 or 1
 		std::int64_t SincePourMs = 0; // how long the can has been still. There is one can, so it isn't a pot's
 		bool bCapfulInCan = false; // plant food tipped into the can, to go in with the next pour. Not saved: it costs nothing
-		float LampCm = 0.f; // the lamp's height, not a pot's
+		float LampCm = 0.f; // the lamp's height, not a pot's; of two, the left one's
+		float Lamp2Cm = 0.f; // the right one's, where there are two
 
-		// The pot the player acts on. Only here is it said which one that is.
+		// The first pot: the one a command means when it names none, and the one the lessons are about.
 		FRunPot& ThePot() { return Pots.front(); }
 		const FRunPot& ThePot() const { return Pots.front(); }
 
@@ -551,13 +559,28 @@ namespace Proto
 		std::string LessonsJson() const;
 
 		// ---- What is true right now
-		float PlantHeight() const;
-		DaySim::FPot Pot() const;     // the pot as the summary looks at it
+		float PlantHeight() const;                 // the tallest plant's, which is where a lamp stops
+		float PlantHeight(std::size_t Pot) const;
+		DaySim::FPot Pot(std::size_t Index = 0) const; // a pot as the summary looks at it
+
+		// ---- The closet's pots and lamps (Closet.cpp)
+		int LampCount() const { return LampCountOf(R); } // 1, or 2 once a second lamp is owned
+		int LampCountOf(const FRun& Run) const;
+		std::size_t PotsOwned(const FRun& Run) const;
+		float LampHeight(int Lamp) const { return Lamp == 0 ? R.LampCm : R.Lamp2Cm; }
+		float LampSide(int Lamp) const;          // where it hangs, to the side of the middle
+		float PotSide(std::size_t Pot) const;
+		PlantSim::FLight LightOn(std::size_t Pot, bool bLampsOn) const; // what every lamp together gives that pot
+		void FitCloset(FRun& Run) const;         // as many pots and lamps as are owned
+		void Own(const std::vector<std::string>& Words); // the Sandbox hands out a pot or a lamp
+		// Which pot or lamp a command names ("Pot2", "Lamp2"), as an index: 0 when it names none, -1 when there is no such one.
+		static int Numbered(const std::vector<std::string>& Words, const char* Prefix, std::size_t Count);
 		DaySim::FHours Hours() const; // when it is night, and when nobody stays up any longer
 		DaySim::FPhoneRules PhoneRules() const;
 		bool RootsSoaked() const; // wetter than the plant likes, for longer than one pour lasts
-		PlantSim::FLight LightNow() const;
-		float WaterWithPour() const; // the pot's water with the pour in progress; above 1 it runs out of the bottom
+		PlantSim::FLight LightNow() const; // the first pot's
+		float WaterWithPour(std::size_t Pot) const; // a pot's water with the pour in progress; above 1 it runs out of the bottom
+		float WaterWithPour() const { return WaterWithPour(static_cast<std::size_t>(R.PourPot)); }
 		const FTray* TrayInUse() const;
 		FTray* FindTray(const std::string& Key);
 		float LooseGrams(const FTray& Tray) const; // without what is on the pan
@@ -588,13 +611,13 @@ namespace Proto
 		PlantSim::FStrain StrainOf(const FRunPot& InPot) const;
 		PlantSim::FPlantGenes GenesFor(const std::string& Strain, FMinute PlantedAt) const;
 
-		std::string WhyNotSoil() const;
-		std::string WhyNotSeed(const std::string& Row) const;
-		std::string WhyNotPour() const;
+		std::string WhyNotSoil(std::size_t Pot = 0) const;
+		std::string WhyNotSeed(const std::string& Row, std::size_t Pot = 0) const;
+		std::string WhyNotPour(std::size_t Pot = 0) const;
 		DaySim::FBudStory TellBudHere(const PlantSim::FBatch& Batch, const std::string& Strain) const;
 		std::string WhyNotFeed() const;
-		std::string WhyNotCut() const;
-		std::string WhyNotClear() const;
+		std::string WhyNotCut(std::size_t Pot = 0) const;
+		std::string WhyNotClear(std::size_t Pot = 0) const;
 		std::string WhyNotStash() const;
 		std::string WhyNotWeigh() const;
 		std::string WhyNotAdd() const;

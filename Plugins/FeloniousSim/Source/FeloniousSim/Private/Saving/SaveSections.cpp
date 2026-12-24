@@ -25,6 +25,7 @@
 #include "Saving/GrowRoomSaveSections.h"
 #include "Saving/HeatSaveSections.h"
 #include "Saving/InvestigatorSaveSections.h"
+#include "Saving/LampSaveSections.h"
 #include "Saving/PhoneSaveSections.h"
 #include "Saving/PlayerSaveSections.h"
 #include "Saving/PreRollSaveSections.h"
@@ -812,6 +813,8 @@ namespace SaveSim
 			return FrontsVersion;
 		case Section::CrossBook:
 			return CrossBookVersion;
+		case Section::Lamps:
+			return LampsVersion;
 		case Section::Investigator:
 			return InvestigatorVersion;
 		case Section::Away:

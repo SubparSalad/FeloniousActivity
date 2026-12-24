@@ -59,6 +59,8 @@ The page never keeps its own copy of the game. After every reply it draws the vi
 
 Every action is one line. Words are separated by single spaces.
 
+A command about a pot (`soil`, `seed`, `pour`, `look`, `pick`, `cut`, `clear`) may end with its key, `Pot2`: without one it means `Pot1`, and a pot that isn't there is refused with `NoSuchPot`. `lamp <cm> Lamp2` moves the second lamp (`NoSuchLamp`). There are more pots and a second lamp only once they are owned.
+
 | Line | What it asks for | Refused with |
 | --- | --- | --- |
 | `closet` | The closet door swings open. | |
@@ -75,6 +77,7 @@ Every action is one line. Words are separated by single spaces.
 | `pour end` | The can came up. The pour becomes one watering. | |
 | `lamp <cm>` | Move the lamp to this height above the soil. It is kept inside the chain's travel. | `BadNumber` |
 | `lamp end` | The hand left the chain. | |
+| `own <row> <n>` | Own `n` extra pots (`Pot_11L`, up to 2) or a second lamp (`Lamp_GC75`, 1), until the shop sells them. In the Sandbox only. | `NotSandbox`, `BadNumber` |
 | `cut` | Start harvesting: the trimming mini-game opens. | `NothingToCut` |
 | `trim <clean> <of>` | The mini-game ended with this many clean cuts out of `TrimCuts`. The buds land in a new tray on the table, or, where they come off wet, in the basket. | `NotTrimming`, `BadNumber`, `TooFast` |
 | `trim cancel` | Put the scissors down. The plant stays. | `NotTrimming` |
@@ -168,6 +171,7 @@ While the naming box or the trimming is open, every other action but `saw` is re
 | `pot` | `seeds` counts the starter's kind only; every kind is in `packets`. `strain` is the `DT_PlantStrains` row of the plant in the pot, or empty. `stage` is `Seed`, `Seedling`, `Vegetative`, `Flowering`, `Ripe`, `Overripe` or `Dead`, and empty with nothing planted. The numbers from `size` to `legginess` are the plant model's own look (`PlantSim::FLook`), each 0 to 1 except the height. `soilWater` runs from 0, dust dry, to 1, soaked, and already includes a pour in progress. `soilLook` is `pale` below the comfort band, `dark` inside it and `soaked` above it. `rootsSoaked` means the roots have stayed too wet for a while: a damp ring under the pot. `dripping` is true while water runs out of the bottom. `harvest` is `no`, `early`, `ready` or `late`. `feeding` is true where the rules let a plant go hungry, so there is a bottle; `capful` while one waits in the can. Only a plant that flowers by its nights has the rest: `waitingForNight` is the two white hairs where a leaf meets the stem, on a plant that is old enough and lacks only a whole night. `nightLeaves` is new leaf among the buds after a broken night, the warning. `maleFlowers` come after two in a row, and `malesOpen` runs from 0 to 1, when they open and seed the buds. Open ones can't be picked any more. |
 | `lamp` | `gapCm` is from the lamp down to the top of the plant, or to the soil with nothing planted. `harsh` means closer than the burn distance. `on` is false in the hours the timer has it off. |
 | `closet` | `opened` is whether its door is open now. |
+| `pots`, `lamps` | Only with more than one pot or lamp; `pot` and `lamp` stay the first one's. `pots` is `[{key, sideCm, intensity, pot, can}]`, with `pot` like the part above and `can` for that pot's commands. `lamps` is `[{key, sideCm, heightCm}]`. `sideCm` is to the side of the closet's middle, left below 0. A `Stage` cue names its `pot` when there are several. |
 | `light` | The room's own light: `switchOn`, and `lit` when that or the window lights the room. |
 | `dial` | Null until the timer is owned. Then `{ "alwaysOn", "onHour", "offHour", "can" }`: `can` is empty when it can be turned now, or the reason it can't. |
 | `trays` | Loose buds. `kind` is `stash` for the jar that was in the closet on day 1 and `harvest` for a tray you cut. `where` is `closet`, `table`, or `drying` for a harvest in the basket or on the line, which has 0 `grams`: its weight is in `drying`. `grams` is what the tray weighs, to a tenth, without what is on the pan. `product` is empty for a harvest that has no name yet. Where buds come off wet, `damp` is true while it is too wet to bag. `story` is [what the bud tells](#a-buds-story), or null. |
