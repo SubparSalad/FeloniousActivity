@@ -47,7 +47,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | [Touch](#touch) | 5 | 3 | 2 | | Fast, and everything gives way under your finger. Some buttons are too small |
 | [Sound and music](#sound-and-music) | 7 | 7 | 0 | | Real sounds, loud enough, each place has its own, and there is music. Nobody has judged it by ear on a phone yet |
 | [Interface and type](#interface-and-type) | 8 | 1 | 6 | 1 | Its own three fonts now. Still a web form's look, and too many sizes |
-| [The first minute](#the-first-minute) | 6 | 5 | 1 | | Starts at once, and the first sale comes in about three minutes. The quiet stretches are too long |
+| [The first minute](#the-first-minute) | 6 | 5 | 1 | | Starts at once, and the first sale comes in about three minutes. Quiet stretches have short thoughts now |
 | [Pacing and rewards](#pacing-and-rewards) | 7 | 3 | 4 | | Fair and clear. The big moments are small |
 | [Loading and speed](#loading-and-speed) | 8 | 4 | 3 | 1 | A quick start. Some moments still hold the page up |
 | [Saves and offline](#saves-and-offline) | 7 | 3 | 4 | | Safe on Android. An iPhone forgets |

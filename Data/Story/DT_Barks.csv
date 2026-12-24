@@ -1083,6 +1083,30 @@ Player_Inspect_Scale_02,Player,Inspect_Scale,Inspect,It says POCKET SCALE on the
 Player_Inspect_Ledger_01,Player,Inspect_Ledger,Inspect,Who owes what. Useful. Also exactly the kind of notebook that ends up in a courtroom.,5,,
 Player_Inspect_Window_Foil_01,Player,Inspect_Window_Foil,Inspect,No light gets out. No light gets in. From the street it must look like a baked potato.,5,,
 Player_Inspect_Exhaust_FanBox_01,Player,Inspect_Exhaust_FanBox,Inspect,Homemade. It sounds homemade.,5,,
+Player_Quiet_Morning_01,Player,Quiet_Morning,Thought,Nobody texts this early. The whole trade runs on people who sleep in.,4,"A quiet room in the browser game, once a run, in this order. Only what is true on any day: no weather, no plant, no names you haven't met.",GrowersCut
+Player_Quiet_Morning_02,Player,Quiet_Morning,Thought,Somebody downstairs is sawing something. I've decided it's wood.,4,,GrowersCut
+Player_Quiet_Morning_03,Player,Quiet_Morning,Thought,The radiator ticks twice and gives up. I respect the routine.,4,,GrowersCut
+Player_Quiet_Morning_04,Player,Quiet_Morning,Thought,"There's a record playing through the wall. One side, then the other, then the first side again.",4,,GrowersCut
+Player_Quiet_Morning_05,Player,Quiet_Morning,Thought,"The number nine pulls up outside, late. Nobody at the stop looks surprised.",4,,GrowersCut
+Player_Quiet_Morning_06,Player,Quiet_Morning,Thought,Four floors of other people's breakfast come up the stairs. Mine was tap water.,4,,GrowersCut
+Player_Quiet_Morning_07,Player,Quiet_Morning,Thought,"A door closes on every floor, one after the other. People with jobs.",4,,GrowersCut
+Player_Quiet_Morning_08,Player,Quiet_Morning,Thought,The mail's here. Somebody on this floor gets to it before it lands.,4,,GrowersCut
+Player_Quiet_Morning_09,Player,Quiet_Morning,Thought,There are two stains on the ceiling. I've started calling them partners.,4,,GrowersCut
+Player_Quiet_Morning_10,Player,Quiet_Morning,Thought,Water runs through the wall for a long time. Somebody's having a better start than me.,4,,GrowersCut
+Player_Quiet_Morning_11,Player,Quiet_Morning,Thought,I practice my face for the door. It needs work.,4,,GrowersCut
+Player_Quiet_Afternoon_01,Player,Quiet_Afternoon,Thought,The building goes quiet after lunch. Everybody who works is out. Everybody who doesn't is listening.,4,"A quiet room in the browser game, once a run, in this order. Only what is true on any day: no weather, no plant, no names you haven't met.",GrowersCut
+Player_Quiet_Afternoon_02,Player,Quiet_Afternoon,Thought,"A dog barks downstairs, once, like it's filing a complaint.",4,,GrowersCut
+Player_Quiet_Afternoon_03,Player,Quiet_Afternoon,Thought,"I could clean. The room and I look at each other, and we both let it go.",4,,GrowersCut
+Player_Quiet_Afternoon_04,Player,Quiet_Afternoon,Thought,Somebody stops in the hall. Somebody goes on. I can breathe any time now.,4,,GrowersCut
+Player_Quiet_Afternoon_05,Player,Quiet_Afternoon,Thought,Rent's a small number if you say it fast.,4,,GrowersCut
+Player_Quiet_Afternoon_06,Player,Quiet_Afternoon,Thought,Somebody next door laughs at something. I wait to hear whether it's me.,4,,GrowersCut
+Player_Quiet_Afternoon_07,Player,Quiet_Afternoon,Thought,I add it all up in my head again. The rent hasn't moved.,4,,GrowersCut
+Player_Quiet_Evening_01,Player,Quiet_Evening,Thought,Somebody's frying onions downstairs. I hope they never stop.,4,"A quiet room in the browser game, once a run, in this order. Only what is true on any day: no weather, no plant, no names you haven't met.",GrowersCut
+Player_Quiet_Evening_02,Player,Quiet_Evening,Thought,"A siren, a long way off. It goes the other way. They always sound like they're thinking about it.",4,,GrowersCut
+Player_Quiet_Evening_03,Player,Quiet_Evening,Thought,"The number nine again, still late. It's the only thing in Corvale you can count on.",4,,GrowersCut
+Player_Quiet_Evening_04,Player,Quiet_Evening,Thought,The third stair from the top creaks. I never noticed that before I had something to hide.,4,,GrowersCut
+Player_Quiet_Evening_05,Player,Quiet_Evening,Thought,This is the hour other people watch television. I can hear most of it.,4,,GrowersCut
+Player_Quiet_Evening_06,Player,Quiet_Evening,Thought,Across the street the windows go dark one by one. Every one of them has a door that locks.,4,,GrowersCut
 Player_PatrolOutside_01,Player,PatrolOutside,Thought,That car is going very slowly.,2,,
 Player_PatrolOutside_02,Player,PatrolOutside,Thought,Don't look at the car. Looking is suspicious. Is not looking suspicious?,2,,
 Player_PatrolOutside_03,Player,PatrolOutside,Thought,Same car as last time? It's always the same car. Every car is the same car.,2,,

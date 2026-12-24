@@ -165,6 +165,66 @@ const scenarios = {
     }
   },
 
+  'A quiet room gets a thought: each one once in a run, in its own part of the day, and never over what waits for you'() {
+    const gap = core.rules.tuning.QuietThoughtSeconds;
+    const part = () => (hour() < 12 ? 'Morning' : hour() < 17 ? 'Afternoon' : 'Evening');
+    const thoughts = () => cues('Say').filter((cue) => cue.line.row.includes('_Quiet_'));
+    start(7, {}, true);
+    wait((gap + 5) * 1000);
+    same(thoughts().length, 0, 'thoughts while the closet waits to be opened');
+    // Fresh soil is moist, so somebody who doesn't water at once has nothing to do either.
+    plant(() => {});
+    forget();
+    wait((gap + 1) * 1000);
+    same(thoughts().length, 1, 'thoughts beside a seed in fresh soil');
+    start(7, {}, true);
+    plant();
+    forget();
+    // The page says every so often that somebody stands at the plant. That is still a quiet room.
+    // The count began with the seed, so the watering's second or two are part of it.
+    for (let second = 1; second < gap - 2; second += 1) { wait(1000); if (second % 5 === 0) send('look'); }
+    same(thoughts().length, 0, 'thoughts before their time');
+    wait(3500);
+    same(thoughts().map((cue) => [cue.where, cue.line.speaker]), [['thought', 'Player']], 'the first thought');
+    // Something you do holds the next one back a little, and doesn't start the whole wait over.
+    const after = core.rules.tuning.QuietThoughtAfterTouchSeconds;
+    wait((gap - 4) * 1000);
+    send('phone');
+    forget();
+    wait((after - 1) * 1000);
+    same(thoughts().length, 0, 'thoughts right after you did something');
+    wait(1500);
+    same(thoughts().length, 1, 'thoughts a little after you did something');
+
+    const heardIn = {}, seen = ['Player_Quiet_Morning_01', 'Player_Quiet_Morning_02'];
+    let quiet = 0, longest = 0;
+    for (let day = 1; day <= 5; day += 1) {
+      forget();
+      while (view.phase === 'awake' && hour() < 21) {
+        const before = heard.length, waits = view.phone.unread > 0 || view.door.knocking || view.door.caller || view.mattress.lit;
+        take(core.tick(250));
+        const fresh = heard.slice(before);
+        for (const cue of fresh.filter((c) => c.cue === 'Say' && c.line.row.includes('_Quiet_'))) {
+          check(!waits, `a thought at ${view.clock.hour}:00 on day ${day} while something waited for you`);
+          check(!seen.includes(cue.line.row), `${cue.line.row} came twice`);
+          check(cue.line.row.includes(`_Quiet_${part()}_`), `${cue.line.row} at ${view.clock.hour}:00`);
+          seen.push(cue.line.row);
+          heardIn[part()] = (heardIn[part()] || 0) + 1;
+        }
+        quiet = waits || fresh.length ? 0 : quiet + 0.25;
+        if (day === 1) longest = Math.max(longest, quiet);
+        if (view.phone.unread > 0) { send('phone'); for (const thread of view.phone.threads) if (thread.unread > 0) send(`read ${thread.contact}`); }
+        for (const order of view.orders.filter((o) => o.status === 'Texted')) send(`decline ${order.id}`);
+        if (view.pot.soilLook === 'pale') { pour(1.2); }
+      }
+      // A run that is closed and opened again goes on where it was: nothing is said a second time.
+      take(core.importSave(core.exportSave()));
+      nextDay();
+    }
+    check(longest < 30, `day 1 was silent for ${longest} seconds, and docs/mobile-quality.md says never 30`);
+    same(Object.keys(heardIn).sort(), ['Afternoon', 'Evening', 'Morning'], 'the parts of the day with thoughts');
+  },
+
   'With nothing left to sell, the yawn comes after a quiet stretch'() {
     // The stash jar holds 8 g, so a first quarter leaves less than anybody orders.
     let seed = 1;

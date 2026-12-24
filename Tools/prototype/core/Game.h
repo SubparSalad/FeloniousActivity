@@ -294,6 +294,7 @@ namespace Proto
 		std::int64_t StepMs = 0;
 		std::int64_t QuietMs = 0;
 		bool bQuietNudged = false;
+		std::int64_t StillMs = 0; // how long nothing has happened, for a thought
 	};
 
 	class FGame
@@ -387,6 +388,9 @@ namespace Proto
 		void Buzz(bool bAgain); // the cue: a text nobody has picked the phone up for, or the same text an hour later
 		void Nudge(std::int64_t Ms);
 		void PlayNudge(const char* Step);
+		void ThinkAloud(std::int64_t Ms);
+		std::int64_t TunedMs(const char* Row) const { return static_cast<std::int64_t>(W.Tune(Row) * 1000.0); }
+		const FBarkRow* NextThought(const std::string& Situation);
 		void WritePlantLine();                 // at bedtime
 		void WriteMoneyLine(bool bPassedOut); // in the morning
 
@@ -480,7 +484,11 @@ namespace Proto
 		void Log(const SessionSim::FLine& Line) { Log(Line, Now(), 1); }
 
 		// ---- Cues for the page
-		void Cue(const std::string& Json) { Cues.push_back(Json); }
+		void Cue(const std::string& Json)
+		{
+			R.StillMs = 0;
+			Cues.push_back(Json);
+		}
 		void SayCue(const FSpoken& Said, const char* Where);
 
 		// ---- GameView.cpp
