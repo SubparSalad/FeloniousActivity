@@ -11,11 +11,14 @@
 
 #include "CrossBookFields.h"
 #include "FieldList.h"
+#include "SaveLimits.h"
 
 #include <cstddef>
 
 namespace SaveSim
 {
+	static_assert(PlantSim::MostCounted <= Limits::HighestCount, "the book would count past what its save can hold");
+
 	namespace
 	{
 		template <typename TFields, typename TCross>

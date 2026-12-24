@@ -28,6 +28,9 @@
 
 namespace PlantSim
 {
+	// No count in the book goes past this, because a save can't hold more. No real run gets near.
+	inline constexpr int MostCounted = 2000000000;
+
 	// What a plant or a seed is: a strain, and how many generations it was bred at home.
 	struct FBred
 	{
@@ -106,17 +109,19 @@ namespace PlantSim
 	std::string ProductOf(const FCrossBook& Book, const FPlantLine& Line);
 
 	// Pollen just reached the plant of this line. Father is what the plant that shed it is
-	// (BredOf). From here on every seed of hers is settled.
+	// (BredOf). From here on every seed of hers is settled. Call it once for each pot that
+	// SpreadPollen returns: a second call would roll her seeds again.
 	void PollenLanded(FCrossBook& Book, FPlantLine& Mother, const FBred& Father);
 
 	// Puts a plant's ripe seeds in an envelope at the end of the shelf and writes the cross
 	// down. Call it before she is cut, because the pot forgets her after that. Returns the
 	// envelope's number, or 0 when there is nothing to keep: no ripe seeds, no shelf, or
-	// they are kept already. A full shelf still takes it: ask EnvelopesOver.
-	int KeepSeeds(FCrossBook& Book, const FPlantLine& Mother, const std::string& StrainRow, const FPlantGenes& Genes,
+	// they are kept already. It takes the lot number out of her, so save her pot in the same
+	// action. A full shelf still takes the envelope: ask EnvelopesOver.
+	int KeepSeeds(FCrossBook& Book, FPlantLine& Mother, const std::string& StrainRow, const FPlantGenes& Genes,
 		const FPlant& Plant, const FGeneticsRules& Rules, const FShelfRules& Shelf);
 
-	// How many envelopes have to be tipped out before any seed is planted. 0: they all fit.
+	// How many envelopes have to be tipped out before a seed comes out of any. 0: they all fit.
 	int EnvelopesOver(const FCrossBook& Book, const FShelfRules& Shelf);
 
 	// Tips an envelope out. Its cross stays in the book. False: there is no such envelope.

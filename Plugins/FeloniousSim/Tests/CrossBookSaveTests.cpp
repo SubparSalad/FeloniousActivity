@@ -239,6 +239,44 @@ SIM_TEST("cross book save: a full envelope closed at any seed gives the same ten
 	}
 }
 
+SIM_TEST("cross book save: where packets come true to type, an envelope closed after every seed gives the same plants, a strain's own seeds too")
+{
+	const Pots::FGenetics& G = Pots::Genetics();
+	const FGeneticsRules& Cut = G.Genes.RulesRow("GrowersCut");
+	EXPECT_TRUE(Cut.bTrueToType, "the grower's cut, whose packets do");
+	for (const char* const MotherRow : { "RentParty", "QuietNeighbor", "ShortNotice" })
+	{
+		FPlantGenes Mother = SeedFromStrain(G.Genes.Line(MotherRow), Cut, SeedIdFor(8, 1));
+		FPlantGenes Father = SeedFromStrain(G.Genes.Line("QuietNeighborRegular"), Cut, SeedIdFor(8, 2));
+		Father.Genome.bMale = true;
+		FCrossBook Book;
+		FPlantLine Line;
+		EXPECT_TRUE(Pollinate(Mother, Play::InFlower(0.3f), Father, Play::InFlower(0.6f), Cut), "seeded");
+		PollenLanded(Book, Line, FBred{ "QuietNeighbor", 0 });
+		const int Lot = KeepSeeds(Book, Line, MotherRow, Mother, Play::InFlower(1.1f), Cut, Play::Shelf);
+		FCrossBook Closed = Book;
+		int Same = 0;
+		for (int Seed = 0; Seed < 10; ++Seed)
+		{
+			FCrossBook Back;
+			EXPECT_TRUE(ReloadBook(Closed, Back), "it loads");
+			Closed = Back;
+			FSownSeed One;
+			FSownSeed Two;
+			const bool bBoth = TakeSeed(Book, Lot, G.Genes.Line(MotherRow), Cut, Play::Shelf, Play::Run, One)
+				&& TakeSeed(Closed, Lot, G.Genes.Line(MotherRow), Cut, Play::Shelf, Play::Run, Two);
+			std::string Straight;
+			std::string Reloaded;
+			const FStrain A = Express(One.Genes, Cut);
+			const FStrain B = Express(Two.Genes, Cut);
+			SimTest::Put(Straight, "grows", A.MaxDryYieldGrams, A.PotencyPercent, A.FrameGrowthPerDay, A.FloweringDays, A.HeightAtFullFrameCm, A.Stability);
+			SimTest::Put(Reloaded, "grows", B.MaxDryYieldGrams, B.PotencyPercent, B.FrameGrowthPerDay, B.FloweringDays, B.HeightAtFullFrameCm, B.Stability);
+			Same += bBoth && Straight == Reloaded && SimTest::Difference(One.Genes, Two.Genes).empty() ? 1 : 0;
+		}
+		EXPECT_TRUE(Same == 10 && Book.Envelopes.empty() && Closed.Envelopes.empty(), std::string(MotherRow) + ": " + std::to_string(Same) + " of ten");
+	}
+}
+
 SIM_TEST("cross book save: a harvest and its seeds are one action, and a crash in the middle never leaves half of it")
 {
 	FCloset Before = Moved();
@@ -323,6 +361,27 @@ SIM_TEST("cross book save: a run from before the book opens with an empty one, a
 
 	FCrossBook Empty;
 	EXPECT_TRUE(ReloadBook(Empty, Empty) && IsEmpty(Empty), "an empty book is one, saved or not");
+}
+
+SIM_TEST("cross book save: a book at the very top of what a save can hold goes on, and never becomes one that can't be loaded")
+{
+	FCrossBook Book = System::Example();
+	Book.Lots = MostCounted;
+	Book.Crosses[0].Newest = MostCounted;
+	Book.Envelopes[0].Line.Generation = MostCounted;
+	Book.Loose[0].Planted = MostCounted;
+	std::string Log;
+	EXPECT_TRUE(ReloadBook(Book, Book), "it loads");
+	Play::Loose(Book, Book.Loose[0].SeedRow, "Bagseed", Log);
+	FSownSeed Mother = Play::Loose(Book, "RentParty", "RentParty", Log);
+	FSownSeed Father = Play::Loose(Book, "QuietNeighborRegular", "QuietNeighbor", Log);
+	Mother.Line.Own = Father.Line.Own = Book.Envelopes[0].Line;
+	Play::Breed(Book, Mother, Father, Log);
+	EXPECT_TRUE(Book.Envelopes.size() == 2, "with no number left for her seeds, none are kept");
+	EXPECT_TRUE(ReloadBook(Book, Book), "and it loads again");
+	Book.Lots = 7;
+	Play::Breed(Book, Mother, Father, Log);
+	EXPECT_TRUE(Book.Envelopes.size() == 3 && Book.Envelopes[2].Line.Generation == MostCounted && ReloadBook(Book, Book), "the oldest line there can be still gives seeds");
 }
 
 SIM_TEST("cross book save: three full envelopes add no more than 12 KB to the save")

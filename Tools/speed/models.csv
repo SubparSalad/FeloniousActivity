@@ -2,6 +2,7 @@ Model,PlayedBy,WhyNot
 Growing/PlantModel,Warehouse WarehouseCrowd,
 Growing/StrainGenetics,Warehouse WarehouseCrowd,
 Growing/ClosetPollen,,"Looks over the few pots of one closet, once an in-game hour"
+Growing/CrossBook,,"Runs when a player cuts a seeded plant, plants a seed or tips an envelope out"
 Growing/GrowRoom,Warehouse WarehouseCrowd,
 Growing/GrowProblems,Warehouse WarehouseCrowd,
 Crafting/CraftModel,,"Runs once, when a player finishes something by hand"
@@ -51,6 +52,7 @@ Saving/EconomySaveSections,Save Load,
 Saving/HeatSaveSections,Save Load,
 Saving/GrowRoomSaveSections,Save Load,
 Saving/ProductSaveSections,Save Load,
+Saving/CrossBookSave,,"Written only when a seed is made or planted, a few times a week at most"
 Saving/RegularsSave,Save Load,
 Saving/PlayerSaveSections,Save Load,
 Saving/GearSaveSections,Save Load,

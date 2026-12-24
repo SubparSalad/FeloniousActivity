@@ -1,15 +1,28 @@
 #include "Growing/CrossBook.h"
 
+#include "../Saving/RowNames.h"
+
 #include <algorithm>
 
 namespace PlantSim
 {
 	namespace
 	{
+		using SaveSim::SameRowName; // capitals don't count in the name of a strain or a seed
+
 		// Every envelope and every kind of loose seed rolls from a row of numbers of its own.
-		std::uint64_t RowOfSeeds(std::uint64_t Run, const std::string& Name)
+		std::uint64_t RowOfSeeds(std::uint64_t Run, std::string Name)
 		{
+			for (char& Letter : Name)
+			{
+				Letter = Letter >= 'A' && Letter <= 'Z' ? static_cast<char>(Letter - 'A' + 'a') : Letter;
+			}
 			return SeedIdFor(Run ^ LineIdFor(Name.c_str()), 0);
+		}
+
+		int OneMore(int Count)
+		{
+			return std::min(Count, MostCounted - 1) + 1;
 		}
 
 		std::uint64_t EnvelopeSeedId(std::uint64_t Run, int Lot, int Seed)
@@ -26,15 +39,15 @@ namespace PlantSim
 		// give that strain a generation on, and any other two the cross of their strains.
 		FBred WriteDown(FCrossBook& Book, const FBred& Mother, const FBred& Father)
 		{
-			const bool bOneStrain = Mother.Strain == Father.Strain;
+			const bool bOneStrain = SameRowName(Mother.Strain, Father.Strain);
 			FBred Child;
 			Child.Strain = Mother.Strain;
-			Child.Generation = bOneStrain ? std::max(Mother.Generation, Father.Generation) + 1 : 1;
+			Child.Generation = bOneStrain ? OneMore(std::max(Mother.Generation, Father.Generation)) : 1;
 			for (FCross& Cross : Book.Crosses)
 			{
-				const bool bSameParents = (Cross.Mother == Mother.Strain && Cross.Father == Father.Strain)
-					|| (Cross.Mother == Father.Strain && Cross.Father == Mother.Strain);
-				if (bOneStrain ? Cross.Key == Mother.Strain : bSameParents)
+				const bool bSameParents = (SameRowName(Cross.Mother, Mother.Strain) && SameRowName(Cross.Father, Father.Strain))
+					|| (SameRowName(Cross.Mother, Father.Strain) && SameRowName(Cross.Father, Mother.Strain));
+				if (bOneStrain ? SameRowName(Cross.Key, Mother.Strain) : bSameParents)
 				{
 					Child.Strain = Cross.Key;
 					Cross.Newest = std::max(Cross.Newest, Child.Generation);
@@ -43,8 +56,12 @@ namespace PlantSim
 			}
 			if (!bOneStrain)
 			{
-				// None ever leaves the book, so counting them never gives a key twice.
-				Child.Strain = "Cross" + std::to_string(Book.Crosses.size() + 1);
+				std::size_t Number = Book.Crosses.size();
+				do
+				{
+					Child.Strain = "Cross" + std::to_string(++Number);
+				}
+				while (FindCross(Book, Child.Strain) != nullptr);
 				Book.Crosses.push_back({ Child.Strain, Mother.Strain, Father.Strain, Child.Generation });
 			}
 			return Child;
@@ -60,7 +77,7 @@ namespace PlantSim
 	{
 		for (const FCross& Cross : Book.Crosses)
 		{
-			if (Cross.Key == Strain)
+			if (SameRowName(Cross.Key, Strain))
 			{
 				return &Cross;
 			}
@@ -93,14 +110,14 @@ namespace PlantSim
 	void PollenLanded(FCrossBook& Book, FPlantLine& Mother, const FBred& Father)
 	{
 		Mother.Father = Father;
-		Mother.Lot = ++Book.Lots;
+		Mother.Lot = Book.Lots < MostCounted ? ++Book.Lots : 0; // with none left to give out, her seeds can't be kept
 	}
 
-	int KeepSeeds(FCrossBook& Book, const FPlantLine& Mother, const std::string& StrainRow, const FPlantGenes& Genes,
+	int KeepSeeds(FCrossBook& Book, FPlantLine& Mother, const std::string& StrainRow, const FPlantGenes& Genes,
 		const FPlant& Plant, const FGeneticsRules& Rules, const FShelfRules& Shelf)
 	{
 		const int Seeds = std::min(RipeSeedCount(Genes, Plant, Rules), Shelf.SeedsPerEnvelope);
-		if (Seeds <= 0 || Shelf.EnvelopesKept <= 0 || Mother.Lot <= 0 || Mother.Father.Strain.empty()
+		if (Seeds <= 0 || Shelf.EnvelopesKept <= 0 || Mother.Lot <= 0 || Mother.Father.Strain.empty() || StrainRow.empty()
 			|| FindEnvelope(Book, Mother.Lot) != nullptr)
 		{
 			return 0;
@@ -112,6 +129,7 @@ namespace PlantSim
 		Envelope.Mother = Genes;
 		Envelope.Seeds = Seeds;
 		Book.Envelopes.push_back(Envelope);
+		Mother.Lot = 0; // her seeds are out of her: a second cut finds none, wherever the envelope went
 		return Envelope.Lot;
 	}
 
@@ -144,9 +162,8 @@ namespace PlantSim
 		if (FindCross(Book, Envelope->Line.Strain) == nullptr)
 		{
 			// Two of one bought strain are no strangers, even when one of them came in a packet.
-			const std::uint64_t Strain = LineIdFor(Envelope->Line.Strain.c_str());
-			TakeStrainPattern(Mother.Genome, Strain, Rules);
-			TakeStrainPattern(Mother.Father, Strain, Rules);
+			TakeStrainPattern(Mother.Genome, MothersRow.LineId, Rules);
+			TakeStrainPattern(Mother.Father, MothersRow.LineId, Rules);
 		}
 		Out = FSownSeed();
 		Out.StrainRow = Envelope->StrainRow;
@@ -162,11 +179,13 @@ namespace PlantSim
 	FPlantGenes TakeLooseSeed(FCrossBook& Book, const std::string& SeedRow, const FStrainLine& Line,
 		const FGeneticsRules& Rules, std::uint64_t Run)
 	{
-		auto Kind = std::find_if(Book.Loose.begin(), Book.Loose.end(), [&SeedRow](const FLooseSeeds& One) { return One.SeedRow == SeedRow; });
+		auto Kind = std::find_if(Book.Loose.begin(), Book.Loose.end(), [&SeedRow](const FLooseSeeds& One) { return SameRowName(One.SeedRow, SeedRow); });
 		if (Kind == Book.Loose.end())
 		{
 			Kind = Book.Loose.insert(Kind, FLooseSeeds{ SeedRow, 0 });
 		}
-		return SeedFromStrain(Line, Rules, SeedIdFor(RowOfSeeds(Run, SeedRow), Kind->Planted++));
+		const FPlantGenes Seed = SeedFromStrain(Line, Rules, SeedIdFor(RowOfSeeds(Run, SeedRow), Kind->Planted));
+		Kind->Planted = OneMore(Kind->Planted);
+		return Seed;
 	}
 }

@@ -93,7 +93,7 @@ namespace
 		InFlower(Mother, 1.1f);
 	}
 
-	int Keep(FCrossBook& Book, const FPot& Mother, const FShelfRules& Rule = Shelf)
+	int Keep(FCrossBook& Book, FPot& Mother, const FShelfRules& Rule = Shelf)
 	{
 		return KeepSeeds(Book, Mother.Line, Mother.StrainRow, Mother.Genes, Mother.Plant, Rules(), Rule);
 	}
@@ -278,6 +278,14 @@ SIM_TEST("cross book: an envelope holds ten seeds of one harvest and the rest go
 	const int Lot = Keep(Book, Mother);
 	EXPECT_TRUE(Book.Envelopes.size() == 1 && Lot > 0 && FindEnvelope(Book, Lot)->Seeds == 10 && FindEnvelope(Book, Lot)->Planted == 0, "ten of them are kept");
 	EXPECT_TRUE(Keep(Book, Mother) == 0 && Book.Envelopes.size() == 1, "one harvest never fills a second envelope");
+	while (FindEnvelope(Book, Lot) != nullptr)
+	{
+		Sow(Book, Lot);
+	}
+	EXPECT_TRUE(Keep(Book, Mother) == 0 && Book.Envelopes.empty(), "nor the same one again once it is empty");
+	Mother = Bought(Maui, false);
+	Cross(Book, Mother, BoughtMale(Kush));
+	EXPECT_TRUE(TipOut(Book, Keep(Book, Mother)) && Keep(Book, Mother) == 0 && Book.Envelopes.empty(), "nor once it is tipped out");
 
 	Mother = Bought(Maui, false);
 	Cross(Book, Mother, BoughtMale(Kush));
@@ -306,6 +314,9 @@ SIM_TEST("cross book: no seeds are kept from a plant that has none to plant, and
 	EXPECT_TRUE(Pollinate(Forgotten.Genes, Forgotten.Plant, BoughtMale(Kush).Genes, BoughtMale(Kush).Plant, Rules()), "seeded");
 	InFlower(Forgotten, 1.1f);
 	EXPECT_TRUE(Keep(Book, Forgotten) == 0, "seeds of a father nobody noted, as in a plant from an older save");
+	FPot Rowless = Pale;
+	Rowless.StrainRow.clear();
+	EXPECT_TRUE(Keep(Book, Rowless) == 0, "a mother with no strain row, whose seeds nothing could be grown from");
 	EXPECT_TRUE(Book.Envelopes.empty() && Book.Crosses.empty(), "nothing is written down");
 	EXPECT_TRUE(Keep(Book, Pale) > 0, "the same plant with a shelf");
 }
@@ -384,17 +395,21 @@ SIM_TEST("cross book: every seed is settled when the pollen lands, whichever pla
 	FPot Two = Bought(Maui, false, 2);
 	Cross(Book, One, BoughtMale(Kush));
 	Cross(Book, Two, BoughtMale(Kush));
-	EXPECT_TRUE(One.Line.Lot > 0 && Two.Line.Lot > 0 && One.Line.Lot != Two.Line.Lot, "each plant's seeds have a number of their own");
+	const int First = One.Line.Lot;
+	const int Second = Two.Line.Lot;
+	EXPECT_TRUE(First > 0 && Second > 0 && First != Second, "each plant's seeds have a number of their own");
 	FCrossBook Later = Book;
+	FPot LateOne = One;
+	FPot LateTwo = Two;
 	Keep(Book, One);
 	Keep(Book, Two);
-	InFlower(One, 1.3f);
-	Keep(Later, Two);
-	Keep(Later, One);
+	InFlower(LateOne, 1.3f);
+	Keep(Later, LateTwo);
+	Keep(Later, LateOne);
 	for (int Seed = 0; Seed < 10; ++Seed)
 	{
-		EXPECT_TRUE(SamePlant(Sow(Book, One.Line.Lot).Genes, Sow(Later, One.Line.Lot).Genes), "the first plant's seeds");
-		EXPECT_TRUE(SamePlant(Sow(Book, Two.Line.Lot).Genes, Sow(Later, Two.Line.Lot).Genes), "the second plant's seeds");
+		EXPECT_TRUE(SamePlant(Sow(Book, First).Genes, Sow(Later, First).Genes), "the first plant's seeds");
+		EXPECT_TRUE(SamePlant(Sow(Book, Second).Genes, Sow(Later, Second).Genes), "the second plant's seeds");
 	}
 }
 
@@ -428,6 +443,36 @@ SIM_TEST("cross book: the next loose seed of a kind is always the same plant")
 	FCrossBook NextRun;
 	EXPECT_TRUE(!SamePlant(TakeLooseSeed(NextRun, "Bagseed", RowOf("Bagseed"), Rules(), Run + 1), Bag[0]), "and another run finds others");
 	EXPECT_TRUE(Bag[0].Line.PotencyPercent == RowOf("Bagseed").Strain.PotencyPercent, "on its strain's row");
+}
+
+SIM_TEST("cross book: capitals in a row's name change nothing, since a packaged game may spell it another way")
+{
+	FCrossBook Book;
+	Envelope(Book, Bought(Maui, false), BoughtMale(Kush));
+	FPot Mother = Bought(Maui, false);
+	Mother.StrainRow = "rentParty";
+	FPot Father = BoughtMale(Kush);
+	Father.StrainRow = "Quietneighbor";
+	Cross(Book, Mother, Father);
+	EXPECT_TRUE(Keep(Book, Mother) > 0 && Book.Crosses.size() == 1, "the same two parents are the same cross");
+	const FPot Own = Bought(Kush, false);
+	Envelope(Book, Own, Father);
+	EXPECT_TRUE(Book.Crosses.size() == 1, "and two Afghan Kush are no cross");
+
+	FCrossBook Loose;
+	const FPlantGenes First = TakeLooseSeed(Loose, "Bagseed", RowOf("Bagseed"), Rules(), Run);
+	const FPlantGenes Second = TakeLooseSeed(Loose, "Bagseed", RowOf("Bagseed"), Rules(), Run);
+	FCrossBook Spelled;
+	EXPECT_TRUE(SamePlant(TakeLooseSeed(Spelled, "BagSeed", RowOf("Bagseed"), Rules(), Run), First)
+		&& SamePlant(TakeLooseSeed(Spelled, "bagseed", RowOf("Bagseed"), Rules(), Run), Second) && Spelled.Loose.size() == 1, "one kind of loose seed is counted once");
+}
+
+SIM_TEST("cross book: a new cross never gets the key of one there is")
+{
+	FCrossBook Book;
+	Book.Crosses = { { "Cross2", "Bagseed", Kush, 1 } };
+	Envelope(Book, Bought(Maui, false), BoughtMale(Kush));
+	EXPECT_TRUE(Book.Crosses.size() == 2 && Book.Crosses[1].Key == "Cross3", "even in a book with a gap in it: " + Book.Crosses[1].Key);
 }
 
 SIM_TEST("cross book: the grower's cut keeps three envelopes of ten, and version one none")
