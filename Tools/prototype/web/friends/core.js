@@ -9,7 +9,10 @@ import { walkedOff } from './seen.js';
 import { canConnect, connect } from './wire.js';
 
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ'; // no look-alikes
-const HISTORY = 'crew/friends.history';    // this device's copy of the room's list
+// This device's copy of the room's list. A room joined by link keeps its own, so that playing
+// at a friend's never writes over your crew's run.
+const JOINED = new URLSearchParams(location.search).has('join');
+const HISTORY = JOINED ? 'crew/friends.guest.history' : 'crew/friends.history';
 const DROP_MS = 10000;
 
 const pick = (count) => Array.from(crypto.getRandomValues(new Uint8Array(count)), (byte) => LETTERS[byte % LETTERS.length]).join('');
@@ -38,14 +41,39 @@ const copyOf = (code) => ({
       localStorage.setItem(HISTORY, JSON.stringify({ code, ...copy }));
     } catch (error) { /* full */ }
   },
+  aside(copy) {
+    try {
+      localStorage.setItem(`${HISTORY}.aside`, JSON.stringify(copy));
+    } catch (error) { /* full */ }
+  },
+  erase() {
+    for (const key of ['crew/friends.history', 'crew/friends.guest.history']) {
+      localStorage.removeItem(key);
+      localStorage.removeItem(`${key}.aside`);
+    }
+  },
 });
 
 // Which version of the game this page has: the rules' code and their tables. Both engines of
 // one build give the same answers, so it is the same stamp on every device.
+// A page that can't read its own code again (the link just went) joins without one.
 async function stamp(rules) {
-  const code = await (await fetch(new URL('../sim.mjs', import.meta.url))).text();
-  return String(fingerprint({ code, rules }));
+  try {
+    const answer = await fetch(new URL('../sim.mjs', import.meta.url));
+    return answer.ok ? String(fingerprint({ code: await answer.text(), rules })) : '';
+  } catch (error) {
+    return '';
+  }
 }
+
+// Whether the page is being come back to just now. This listener is added before the
+// screens' own, which may then send a line by itself.
+let returning = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  returning = true;
+  setTimeout(() => { returning = false; });
+});
 
 export async function loadCore(options) {
   const real = await loadGame(options);
@@ -57,7 +85,7 @@ export async function loadCore(options) {
   const code = asked || kept('code', () => pick(5));
   const key = kept('member', () => pick(20));
   const link = `${location.origin}${location.pathname}?join=${code}`;
-  const member = createMember(real, () => window.fa, { hosting: !asked, keep: copyOf(code) });
+  const member = createMember(real, () => window.fa, { hosting: !asked, keep: copyOf(code), returning: () => returning });
   const build = await stamp(real.rules);
   let wire = null;
   const panel = createPanel({

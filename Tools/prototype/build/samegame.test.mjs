@@ -6,6 +6,9 @@
 // conditions. Two games are "the same" when every answer matched and the save, the hidden
 // numbers, the whole view, the session log and the sticker book match at the end.
 //
+// The last checks go through the friends page's own code (web/friends/member.js and room.js),
+// wired together with no browser in between.
+//
 // There are two kinds of check:
 //   - What must hold. One that doesn't fails this test.
 //   - The gaps the audit found: ways two games drift apart today. Each is shown as "open"
@@ -18,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { crewWeek, dice, differing, fingerprint, isQuestion, play } from './crew-robot.mjs';
+import { counted, crewWeek, dice, differing, fingerprint, isQuestion, play, stepped } from './crew-robot.mjs';
 import { open, Robot } from './robot.mjs';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
@@ -164,19 +167,215 @@ console.log('The same list gives the same game:');
   must('after everybody plays the same "resume" line and the joins, for a page that joins late', !problem, problem);
 }
 
+// ---- What must hold: the list the friends page really makes
+
+{
+  // The room keeps clock steps counted together ("ticks 100 37"). That has to be the same game
+  // as the steps one by one, at every point where the two can be compared.
+  let problem = '';
+  let most = 0;
+  for (const week of weeks) {
+    const [single, joined] = [await fresh(), await fresh()];
+    const views = [{}, {}];
+    const tell = (call, at, line) => Object.assign(views[at], JSON.parse(call(line)).view);
+    const lines = stepped(week.lines);
+    let done = 0;
+    for (const [line, size] of counted(lines)) {
+      for (const one of lines.slice(done, done + size)) tell(single, 0, one);
+      tell(joined, 1, line);
+      done += size;
+      most = Math.max(most, size);
+      if (size > 1 && !problem) {
+        const [a, b] = [JSON.stringify(views[0], Object.keys(views[0]).sort()), JSON.stringify(views[1], Object.keys(views[0]).sort())];
+        if (a !== b) problem = `another view after line ${done} of the ${week.name} week ("${line}")`;
+        else if (single('view') !== joined('view')) problem = `another whole view after line ${done} of the ${week.name} week ("${line}")`;
+        else if (single('save') !== joined('save')) problem = `another save after line ${done} of the ${week.name} week ("${line}")`;
+      }
+    }
+    const parts = differing(fingerprint(single), fingerprint(joined));
+    if (parts.length) problem ||= `another ${parts.join(', ')} at the end of the ${week.name} week`;
+  }
+  if (most < 2) problem ||= 'no two steps followed each other, so nothing was compared';
+  must('with clock steps counted together ("ticks"), the views and saves match tick by tick', !problem, problem);
+}
+
+// A week alone, for a sticker book from an earlier run.
+const alone = {};
+{
+  const call = await fresh();
+  new Robot(call, { style: 'Careful', seed: 31, days: 5, reopen: [] }).play();
+  alone.book = JSON.parse(call('book')).book;
+}
+
+const web = (name) => import(pathToFileURL(join(folder, name)));
+const { loadCore } = await web('core.js');
+const { createRoom } = await web('friends/room.js');
+const { createMember } = await web('friends/member.js');
+
+// A core as a page just opened has it, on a device whose storage holds this sticker book.
+async function device(book = '') {
+  if (!book) return loadCore();
+  const kept = new Map([['felonious-prototype.book', book]]);
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: (key) => kept.get(key) ?? null,
+    setItem: (key, value) => kept.set(key, String(value)),
+    removeItem: (key) => kept.delete(key),
+  } });
+  try {
+    return await loadCore();
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'localStorage', before);
+    else delete globalThis.localStorage;
+  }
+}
+
+// A room with its host, and friends who come and go. Messages arrive at once.
+async function friendsRoom(book = '') {
+  let time = 0;
+  const clock = { now: () => time, every: () => {} };
+  const room = createRoom({ now: () => time });
+  const players = new Map(); // seat → player
+  const troubles = [];       // a game that differed and was played again, which would hide a drift
+  const open = async (hosting, seat) => {
+    const real = await device(hosting ? book : '');
+    const page = { view: { phase: 'title' }, take(reply) { this.view = reply.view; }, game: { refuse() {}, resume() { const reply = member.core.resume(); if (reply.ok) page.take(reply); } } };
+    const member = createMember(real, () => page, { hosting, clock });
+    const id = `id${seat}`;
+    const player = { id, seat, real, member, core: member.core, page, held: null };
+    member.connect({ send: (msg) => {
+      if (msg.t === 'resync') troubles.push(`player ${seat} asked for the list again`);
+      if (player.held) player.held.push(msg);
+      else room.receive(id, msg);
+    } });
+    players.set(seat, player);
+    room.join(id, { name: id, key: `key${seat}` }, member.onMessage);
+    return player;
+  };
+  const host = await open(true, 1);
+  return {
+    host,
+    players,
+    troubles,
+    join: (seat) => open(false, seat),
+    leave(seat) {
+      room.leave(players.get(seat).id);
+      players.delete(seat);
+    },
+    // The host's clock. Every beat stays under the most a window catches up at once.
+    tick(ms) {
+      for (let left = ms; left > 0; left -= 50000) {
+        time += Math.min(left, 50000);
+        host.member.beat();
+      }
+    },
+    // Everything a game can say of itself, friend against host. Asked right after a line of the
+    // host's, when the room has been told of every step.
+    differ(what) {
+      const of = ({ real }) => ({ view: JSON.stringify(real.view(), Object.keys(real.view()).sort()), save: real.exportSave(), truth: JSON.stringify(real.truth()), log: real.log() });
+      host.core.send('pour end'); // always listed, so steps held back go out with it
+      const mine = of(host);
+      for (const player of players.values()) {
+        if (player === host) continue;
+        const theirs = of(player);
+        const parts = Object.keys(mine).filter((part) => mine[part] !== theirs[part]);
+        if (parts.length) return `${what}: player ${player.seat} has another ${parts.join(', ')}`;
+      }
+      return '';
+    },
+  };
+}
+
+{
+  // A refused line can still change a game (it ends a pour, say), so the room lists it too.
+  // The crew's own lines, sent by the players they belong to.
+  let problem = '';
+  for (const week of weeks.slice(1)) {
+    const room = await friendsRoom();
+    let refused = 0;
+    for (const [index, line] of week.lines.entries()) {
+      const [verb, first, second] = line.split(' ');
+      if (isQuestion(line)) continue;
+      if (verb === 'new') room.host.core.newGame({ seed: Number(first), tester: second, phone: line.endsWith(' phone') });
+      // A clumsy crew also sends nonsense steps: those go to the rules as they are.
+      else if (verb === 'tick' && Number(first) > 0 && Number(first) <= 86400000) room.tick(Number(first));
+      else if (verb === 'join') { if (!room.players.has(Number(first))) await room.join(Number(first)); }
+      else if (verb === 'leave') room.leave(Number(first));
+      else if (verb === 'as') {
+        const player = room.players.get(Number(first));
+        const reply = player?.core.send(line.split(' ').slice(2).join(' '));
+        if (player === room.host && reply.ok === false) refused += 1;
+        if (player && player !== room.host && JSON.parse(week.answers[index]).ok === false) refused += 1;
+      } else room.host.core.send(line);
+      if (index % 250 === 249) problem ||= room.differ(`${week.name} week, line ${index + 1}`);
+      if (problem) break;
+    }
+    problem ||= room.differ(`${week.name} week, at the end`);
+    if (!problem) {
+      await room.join(room.players.has(3) ? 4 : 3);
+      problem ||= room.differ(`${week.name} week, a page that joins at the end`);
+    }
+    problem ||= room.troubles[0] ?? '';
+    if (!refused) problem ||= 'no line was refused, so nothing was shown';
+  }
+  must('in a friends room, with refused lines, players coming and going and a late joiner', !problem, problem);
+}
+{
+  // What only one page knows has to be in the list: who is in the room after another "new",
+  // also at another pace; the host's sticker book; and the Sandbox's numbers.
+  const room = await friendsRoom(alone.book);
+  const { host } = room;
+  await room.join(2);
+  const changes = Object.fromEntries(host.core.sliders.map(({ name, stops }) => [name, stops.at(-1)]));
+  const runs = [['a first run', {}], ["another run at a phone's pace", { phone: true }], ['back at the PC pace', {}], ['a Sandbox run', { numbers: changes }]];
+  let problem = '';
+  for (const [what, options] of runs) {
+    host.core.newGame({ seed: 5, tester: 'Crew', ...options });
+    for (const line of ['closet', 'soil', 'seed']) host.core.send(line);
+    room.players.get(2).core.send('pour 250');
+    room.tick(20000);
+    room.players.get(2).core.send('pour end');
+    problem ||= room.differ(what);
+    const seats = host.core.view().room?.players.join(' and ');
+    if (seats !== '1 and 2') problem ||= `${what}: the room's players are ${seats}`;
+    await room.join(3);
+    problem ||= room.differ(`${what}, a page that joins late`);
+    room.leave(3);
+  }
+  const list = host.member.log().entries.flatMap((entry) => entry.lines);
+  if (!list.some((line) => line.restart && Object.keys(line.restart).length)) problem ||= "the Sandbox's numbers are not in the list";
+  if (!list.includes('sandbox')) problem ||= '"sandbox" is not in the list';
+  if (!list.some((line) => typeof line === 'string' && line.startsWith('book new '))) problem ||= "the host's sticker book is not in the list";
+  problem ||= room.troubles[0] ?? '';
+  must("in a friends room, over new runs at both paces, with the host's sticker book and the Sandbox's numbers", !problem, problem);
+}
+{
+  // What a friend's page sends by itself (a tick, a look) is not played there until the host has.
+  const room = await friendsRoom();
+  room.host.core.newGame({ seed: 5, tester: 'Crew' });
+  const two = await room.join(2);
+  const before = JSON.stringify([two.real.truth(), two.real.view()]);
+  two.held = [];
+  two.core.tick(5000);
+  for (const line of ['look', 'closet', 'back', 'wake']) two.core.send(line);
+  const problem = JSON.stringify([two.real.truth(), two.real.view()]) === before ? '' : "the friend's own game changed before the host played the line";
+  must("a friend's page plays nothing of its own", !problem, problem);
+}
+{
+  // Another build of the game has other rules or tables: the room keeps it out.
+  const room = createRoom({ now: () => 0 });
+  const heard = [];
+  room.join('a', { key: 'a', build: 'one' }, () => {});
+  const same = room.join('b', { key: 'b', build: 'one' }, () => {});
+  const other = room.join('c', { key: 'c', build: 'two' }, (msg) => heard.push(msg.t));
+  must('a player with another build of the game is turned away', same === 2 && other === 0 && heard.includes('oldbuild'), `seats ${same} and ${other}, told "${heard}"`);
+}
+
 // ---- The gaps
 
 console.log('Gaps the audit found (docs/research/same-game-audit.md):');
 {
-  // 1. The room's list holds only the lines the rules accepted. A refused one can still end a
-  // pour, free the scale or the door, and count as "this player is not idle".
-  const week = weeks[2];
-  const kept = week.lines.filter((line, index) => isQuestion(line) || JSON.parse(week.answers[index]).ok !== false);
-  const parts = differing(play(await fresh(), kept).print, week.print);
-  gap('a refused line still changes the game', parts.length > 0, `without its ${week.lines.length - kept.length} refused lines the ${week.name} week ends with another ${parts.join(', ')}`);
-}
-{
-  // 2. A page that loads a save in the middle is not the page that kept playing.
+  // 4. A page that loads a save in the middle is not the page that kept playing.
   const week = weeks[0];
   const at = Math.floor(week.lines.length * 0.25);
   const playing = await fresh();
@@ -191,53 +390,8 @@ console.log('Gaps the audit found (docs/research/same-game-audit.md):');
   gap('a page that starts from a save is not the page that kept playing', parts.length > 0, `loaded at line ${at} of the ${week.name} week, it ends with another ${parts.join(', ')}`);
 }
 
-// A week alone, for what only shows without friends in the list.
-const alone = { lines: [] };
 {
-  const call = await fresh();
-  new Robot((line) => {
-    alone.lines.push(line);
-    return call(line);
-  }, { style: 'Careful', seed: 31, days: 5, reopen: [] }).play();
-  alone.print = fingerprint(call);
-  alone.book = JSON.parse(call('book')).book;
-}
-{
-  // 3. "new" keeps who was in the room, unless the run changes pace: then the room starts
-  // empty. So who is in after "new" depends on what the page played before, and a list has to
-  // say its joins after every "new" and "resume".
-  const call = await fresh();
-  call('rules');
-  call('new 1 Before');
-  call('join 2');
-  const parts = differing(play(call, alone.lines).print, alone.print);
-  gap('"new" keeps who was in the room before', parts.length > 0, `a week alone on a page that had a friend ends with another ${parts.join(', ')}`);
-
-  const room = async (before) => {
-    const page = await fresh();
-    for (const line of [...before, 'join 2', 'new 5 Crew phone']) page(line);
-    return JSON.parse(page('view')).room?.players.join(' and ') ?? '1 alone';
-  };
-  const [fromPc, fromPhone] = [await room(['rules']), await room(['rules', 'new 1 Before phone'])];
-  gap('a run at another pace starts with an empty room', fromPc !== fromPhone,
-    `after "join 2" and "new … phone", a page just opened has player ${fromPc}, and one that played at the phone's pace before has players ${fromPhone}`);
-}
-{
-  // 4. core.js gives every new run this device's own sticker book, past the page's send().
-  const lines = alone.lines.flatMap((line) => (line.startsWith('new ') ? [line, `book new ${alone.book}`] : [line]));
-  const parts = differing(play(await fresh(), lines).print, alone.print);
-  gap("each device adds its own sticker book to the run", parts.length > 0, `with a book from an earlier run the same week ends with another ${parts.join(', ')}`);
-}
-{
-  // 5. The Sandbox's numbers are written into the core's tables, and no line says so.
-  const { createNumbers } = await import(pathToFileURL(join(folder, 'numbers.js')));
-  const { sliders } = createNumbers((path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8'));
-  const changes = Object.fromEntries(sliders.map(({ name, stops }) => [name, stops.at(-1)]));
-  const parts = differing(play(await fresh('sim.mjs', changes), alone.lines).print, alone.print);
-  gap("the Sandbox's numbers are in no line", parts.length > 0, `with every slider at its far end the same lines end with another ${parts.join(', ')}`);
-}
-{
-  // 6. The list can't be made shorter by joining ticks, or re-cut: the log stamps what happened
+  // 7. The list can't be made shorter by joining ticks, or re-cut: the log stamps what happened
   // with the real time of the tick it happened in.
   const week = weeks[0];
   const cut = week.lines.flatMap((line) => {

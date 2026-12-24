@@ -15,10 +15,13 @@ export function createPanel({ missing = false, code, link, onPause, onTakeover, 
   const hosted = document.createElement('span');
   const busy = document.createElement('span');
   busy.style.color = '#c9b98a';
-  box.append(words, hosted, busy);
+  const buttons = document.createElement('span');
+  buttons.style.display = 'contents'; // they wrap along with the words
+  box.append(words, hosted, busy, buttons);
   document.body.append(box);
   if (missing) {
     words.textContent = "This browser can't play with friends: it has no shared workers. Try another browser. You're playing alone.";
+    setTimeout(() => box.remove(), 15000); // said once: it mustn't stay over the game
     return null;
   }
 
@@ -28,7 +31,7 @@ export function createPanel({ missing = false, code, link, onPause, onTakeover, 
     made.textContent = label;
     made.style.cssText = BUTTON;
     made.addEventListener('click', press);
-    box.append(made);
+    buttons.append(made);
     return made;
   };
   const copy = button('Copy invite link', async () => {
@@ -63,6 +66,12 @@ export function createPanel({ missing = false, code, link, onPause, onTakeover, 
     else if (msg.t === 'replaced') shut = 'You joined again in another window. This one has stopped.';
   };
   hear.update = (view, { seat, host, hosting, paused, lost }) => {
+    // Over the title, a menu or anything else opened, only the words, at the very top, and
+    // what is opened starts below them: nothing of it is hidden.
+    const screens = ['full', 'overlay'].map((id) => document.getElementById(id)).filter(Boolean);
+    const covered = screens.some((screen) => !screen.hidden);
+    box.style.top = covered ? '4px' : '64px';
+    buttons.style.display = covered ? 'none' : 'contents';
     const name = (other) => names.get(other) || `Player ${other}`;
     if (shut) write(words, shut);
     else if (seat && names.size) write(words, `Room ${code} · you are player ${seat} · ${count} of 4 here`);
@@ -71,6 +80,8 @@ export function createPanel({ missing = false, code, link, onPause, onTakeover, 
     hold.hidden = Boolean(shut) || (!(view?.room && view.room.players.length > 1) && !paused);
     write(hold, paused ? 'Carry on' : 'Pause for everyone');
     take.hidden = Boolean(shut) || hosting || !host || lost;
+    const below = covered ? `${box.offsetHeight + 8}px` : '';
+    for (const screen of screens) if (screen.style.paddingTop !== below) screen.style.paddingTop = below;
   };
   return hear;
 }

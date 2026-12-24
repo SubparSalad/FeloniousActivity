@@ -2,11 +2,13 @@
 
 (() => {
   // A room plays a crew run of its own: nothing on this page touches the solo run, its
-  // Continue card or its logs. Settings are shared.
+  // Continue card or its logs. Settings are shared. A room joined by link has a place of its
+  // own, so it never writes over the run of your own crew.
+  const room = new URLSearchParams(location.search).has('join') ? 'crew/guest/' : 'crew/';
   const game = (name) => name.startsWith('felonious-prototype.') || name.startsWith('fa.');
   const mine = (key) => {
     const name = String(key);
-    return name !== 'fa.settings' && game(name) ? `crew/${name}` : name;
+    return name !== 'fa.settings' && game(name) ? `${room}${name}` : name;
   };
   try {
     const solo = window.localStorage;
@@ -20,7 +22,8 @@
     Storage.prototype.key = function (index) {
       const name = list.call(this, index);
       if (this !== solo || name === null) return name;
-      if (name.startsWith('crew/')) return name.slice(5);
+      if (name.startsWith(room)) return name.slice(room.length);
+      if (name.startsWith('crew/')) return `other/${name}`;
       return game(name) ? `solo/${name}` : name;
     };
   } catch (error) {

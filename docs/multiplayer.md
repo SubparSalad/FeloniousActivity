@@ -29,7 +29,7 @@ Solo is a server with one player, so solo and co-op run the same code. That is w
 
 *Version 1, 23 December 2026. The developer decided that day that friends join the demo, to test it and to play it through together, so co-op for up to four no longer waits for stage 3. It is built in the [browser game](../Tools/prototype/README.md) first, because that already runs the same on Linux and Windows. The Unreal plan in the rest of this page is unchanged and comes later.*
 
-[The first steps are built](#build-order). Numbers marked *measured* come from the real rules, played by a robot on 23 December (scripts in the project files under `friends-in-the-demo/handover/`). Everything marked *assumption* is a call made without the developer and is easy to change.
+[Steps 1 to 3 are built](#build-order). Numbers marked *measured* come from the real rules, played by a robot on 23 December (scripts in the project files under `friends-in-the-demo/handover/`). Everything marked *assumption* is a call made without the developer and is easy to change.
 
 ### What the players do, feel and risk
 
@@ -128,7 +128,7 @@ Nothing is sent over to the new host. Every player's game has been playing the s
 
 - A room plays a **crew run**, kept apart from each player's solo run. Starting one from your solo run copies it; nothing earned with friends flows back.
 - **Every player's device keeps a copy of this sitting's list**, written every few seconds, and the host's device keeps the run's save. So when the room itself goes away, any member's device has something to carry on from.
-- **Which copy counts.** When a room starts again, each device says which run it holds and how far, and the room takes the copy that got furthest. If two copies went different ways (two rooms were opened from the same run), showing both, with the day and the cash, and letting the players choose is step 5. Nothing is ever merged.
+- **Which copy counts.** When a room starts again, each device says which run it holds and how far, and the room takes the copy that got furthest. If two copies went different ways (two rooms were opened from the same run), showing both, with the day and the cash, and letting the players choose is step 5. Nothing is ever merged. Until then, a device whose copy got further than the room's sets it aside (`crew/friends.history.aside` in the browser) instead of writing over it. A room joined by link keeps its run apart from the run of your own crew, so playing at a friend's never writes over yours.
 - **A room that starts again** waits `GatherMs` for members to say what they hold before it picks, and sets its term above the highest any of them has seen.
 - This differs from the Unreal plan on purpose, where [guests keep no copy](#saves-belong-to-a-crew) so nobody can edit one. Among invited friends, a run that survives a dropout matters more (*assumption*). Unreal keeps its own rule.
 - *Measured:* a save is 5 to 12 KB in the first two weeks and about 25 KB by day 35, because every text is kept.
@@ -168,7 +168,8 @@ Small JSON objects, passed to the shared worker today and as text over a WebSock
 
 | Kind | From, to | Carries |
 | --- | --- | --- |
-| `hello`, `welcome`, `full`, `replaced` | game, room | Name, member key, what the device holds of a run (its name, last number and term) and the timing rows; back: seat, the host's seat, the term, who is here. Or: the room is full, or a newer tab has taken this seat |
+| `hello`, `welcome`, `full`, `replaced` | game, room | Name, member key, build, what the device holds of a run (its name, last number and term) and the timing rows; back: seat, the host's seat, the term, who is here. Or: the room is full, or a newer tab has taken this seat |
+| `oldbuild` | room, game | This window has another build of the game: reload |
 | `who` | room, everybody | Who is here, the host's seat and the term |
 | `alive`, `here` | room, game | "Still there?" and "yes" |
 | `hosting`, `host`, `ready`, `failed` | room and hosts | Who is named and the term, then the steps of [handing over](#when-the-host-drops). `host` carries the last number |
@@ -232,7 +233,7 @@ The game's pages would also need a public address for the first way: the same Cl
 
 ### Debug
 
-A **Room** panel on the designer's readout: seats, names, each connection's numbers, the host, the term, the message number, the length of the list. Buttons: **Drop me for 10 seconds**, **Make me host**, **Cut the host off**, **Slow me down**, **Restart the room**. For tests with two tabs of one browser, a switch gives each tab its own storage and turns the hidden-tab rule off, because one of two tabs is always hidden. They are how a host change is tested without waiting for the weather. The Unreal seats model gets its `fa.Look` lines when Unreal co-op is built.
+A **Room** panel on the designer's readout: seats, names, each connection's numbers, the host, the term, the message number, the length of the list. Buttons: **Drop me for 10 seconds**, **Make me host**, **Cut the host off**, **Slow me down**, **Restart the room**. For tests with two tabs of one browser, a switch gives each tab its own storage and turns the hidden-tab rule off, because one of two tabs is always hidden. They are how a host change is tested without waiting for the weather. Built so far: **Drop me for 10 s** and **Make me host**, on the room's line at the top of the friends page. The Unreal seats model gets its `fa.Look` lines when Unreal co-op is built.
 
 ### Build order
 

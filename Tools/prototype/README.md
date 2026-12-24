@@ -72,7 +72,7 @@ Who does what, to try with the two windows:
 2. Cut a plant or seal your own first bag: the trim and the naming box open only for the player who started them.
 3. Lie down in one window: the line says **1 of 2 asleep**. The night passes when both have lain down, or when the other has done nothing for five minutes.
 4. **Pause for everyone** on the top line stops the clock for both, until either presses **Carry on**.
-5. Close the host's window while the other stays open, or press **Drop me for 10 s** in it. After a few seconds the other one hosts, with the same jar, plant and clock. What the old host did in the last second or two may be missing.
+5. Close the host's window while the other stays open, or press **Drop me for 10 s** in it. The other one hosts, at once after a close and after a few seconds after a drop, with the same jar, plant and clock. What the old host did in the last second or two may be missing.
 6. Press **Make me host** in the window that isn't hosting. The hosting moves over once nothing is held and nobody is at the door.
 
 A line in the core says whose it is (`as 2 pour 250`); `build/seats.test.mjs` has two robots share a run that way.
