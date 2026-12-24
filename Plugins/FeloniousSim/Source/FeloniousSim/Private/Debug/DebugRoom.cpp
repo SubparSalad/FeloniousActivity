@@ -389,7 +389,7 @@ namespace
 		const bool bByWeight = Args.Num() > 1 && Args[1] == TEXT("weighed");
 		const EEconomyOfferResult Result = Economy->DebugOfferBag(Visitors[0].OrderId, Grams, EProductGrade::Good, 100.f, bByWeight);
 		FeloniousDebug::Say(Out, FString::Printf(TEXT("Handed %.2f g to %s: %s"), Grams, *Visitors[0].Customer.ToString(),
-			*UEnum::GetValueAsString(Result)));
+			*StaticEnum<EEconomyOfferResult>()->GetNameStringByValue(static_cast<int64>(Result))));
 	}
 
 	void NextOrder(const TArray<FString>& Args, UWorld& World, FOutputDevice& Out)
