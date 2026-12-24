@@ -5,16 +5,16 @@ Fixed: 2026-12-24
 Where: browser prototype
 Commit: 015350d017a8
 Title: Five lines used a different apostrophe from the rest
-Page: people-and-words
+Page: browser-controls
 
 ## What was broken
 
 ```diff
 @@ jars.js @@
 - const SWEATING = 'Still sweating. A quick lift won’t clear it.';
-…
+ …
 -       if (capped) { nag('The lid’s on. Open it first.'); return; }
-…
+ …
 -       if (capped) { nag('The lid’s on.'); return; }
 ```
 
@@ -25,9 +25,9 @@ The words a player reads sit in the code between quote marks. These lines were t
 ```diff
 @@ jars.js @@
 + const SWEATING = "Still sweating. A quick lift won't clear it.";
-…
+ …
 +       if (capped) { nag("The lid's on. Open it first."); return; }
-…
+ …
 +       if (capped) { nag("The lid's on."); return; }
 ```
 
