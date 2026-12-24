@@ -640,6 +640,8 @@ UNREAL_FORGETS(UEconomyComponent, "it comes from the data tables, or is worked o
 UNREAL_FORGETS(UEconomyComponent, "it only matters while the game is open", bKeepSaveUntouched, SaveRun, TestClockTimer)
 
 UNREAL_FORGETS(FCommand, "it is a console command for testing, not part of the game", Command)
+UNREAL_FORGETS(UVoiceLineSubsystem, "it is the sound playing right now and what fa.Look says about it", Current, StopTimer, Result)
+NOT_SAVED_OTHER(VoiceReadout, "it adds the voice's line to what fa.Look shows, again each time the game loads")
 
 UNREAL_FORGETS(USaveGameSubsystem, "it is the save itself while it is open", Storage, Store, LoadReport, OpenFolder, bLoadAttempted,
 	bReportedOpenedElsewhere, ActionDepth, PendingChanges, WriteFrame, WritesThisFrame, bSaidManyWrites)
