@@ -251,8 +251,8 @@ await check('a friend can answer Val, sell to her and be paid into the shared ja
   start(hostPlayer);
   const two = await guest('two');
   const view = () => hostPlayer.core.view();
-  play(two, 'val now');
-  same(two.page.refused.splice(0), ['Unknown']);
+  for (const line of ['val now', 'val  now x']) play(two, line);
+  same(two.page.refused.splice(0), ['Unknown', 'Unknown']);
   play(hostPlayer, 'val now');
   play(two, 'val yes');
   assert.equal(view().val.coming, true);

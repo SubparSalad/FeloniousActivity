@@ -283,7 +283,7 @@ export function createMember(real, page, {
   // A friend's command.
   function run_({ seat: by, n: answers, line }) {
     if (line === 'pause' || line === 'unpause') { pause(line === 'pause' ? by : 0, by, answers); return; }
-    if (!PLAYER_VERBS.has(line.split(' ')[0]) || line === 'val now' || stopped()) { // `val now` is the tester's line
+    if (!PLAYER_VERBS.has(line.split(' ')[0]) || /^\s*val\s+now(\s|$)/.test(line) || stopped()) { // `val now` is the tester's line
       wire.send({ t: 'refused', term, seat: by, n: answers, why: 'Unknown' });
       return;
     }

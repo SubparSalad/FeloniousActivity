@@ -143,7 +143,7 @@ test('a run saved while she is coming opens with her still coming, at the same m
   check(view.val.coming && view.val.visitMinute === at, `after loading she is ${JSON.stringify(view.val)}`);
 });
 
-test('while she is on her way or at the door, nobody is sent to bed', () => {
+test('while she is on her way, nobody is sent to bed early', () => {
   for (let seed = 20; seed < 26; seed += 1) {
     textFrom(seed);
     send('val yes');
