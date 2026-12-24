@@ -148,6 +148,7 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
 - **What he's hiding.** He sleeps in the Halcyon's boiler room. Mr. Pruitt knows, and has never sent a text about it.
 - **Habits and tells.** Knocks once, low down, and steps back to where you can see his hands. Pays in ones and coins, already counted. Never asks for credit. Holds his own elbows. Looks at ceilings before he looks at people, and is always right about where it'll leak.
 - **How he talks.** Hoarse and jittery. The words tumble out, he stumbles on one and says it again, then he runs down and trails off. Sniffs and shaky breaths in between. Polite all the way through, and calls everybody "boss". Exact about two things: roofs and weather.
+- **Test voice.** "Dusty (Felonious Activity)" on ElevenLabs, voice `fANymSQxmXvSHn7cSK9X`: American, 36 but sounds 50, hoarse, cracked and thin, jittery, sniffs, soft and polite, never a cartoon. Designed from a description, not cloned from anybody.
 - **What he thinks of you.** You open the door all the way to the chain and talk to him as if he'd come about the roof. Not many do.
 - **What you can find out**
   1. *The ceiling.* He knows your dry corner. He won't say how.
@@ -227,6 +228,7 @@ On the PC, later on, somebody who buys by the ounce for others is also somebody 
 - **What she wants.** To open somebody else's box one day and find that somebody did look. She opens every one. She's never said what for.
 - **Habits and tells.** Puts a round orange price sticker on everything she buys, and forgets the ones on her sleeve. Weighs with a little brass spring scale that hangs off her thumb. Wheels a tartan shopping trolley with one bad wheel, so you hear her on the third floor. Names her price once. Looks round your room the way a tailor looks at a coat.
 - **What she thinks of you.** That she'd sooner buy your leftovers than your furniture.
+- **Test voice.** "Val, Jersey (Felonious Activity)" on ElevenLabs, voice `4K4yeS1CqWxIrEfiWIUT`: American, 61, a deep smoker's gravel, working-class New Jersey, a slow flat drawl, sardonic and unimpressed. Designed from a description, not cloned from anybody.
 - **What you can find out**
   1. *She did this room.* Before you: two bags and a lamp with no plug. She offered Mr. Pruitt five dollars for the mattress, then saw the other side of it.
   2. *She never clears under a floorboard.* "If they hid it, it's not mine to price." So she knew there was a loose one, and she left it.

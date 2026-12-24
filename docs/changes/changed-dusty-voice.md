@@ -1,1 +1,1 @@
-Dusty's character page now describes him as hoarse and jittery: he stumbles on words, sniffs and trails off, in place of slow. It matches the test voice the director picked. None of his written lines changed.
+Dusty's character page now describes him as hoarse and jittery in place of slow, and his page and Val's note the test voices the director picked. None of their written lines changed, and no voice is in either game.
