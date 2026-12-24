@@ -77,6 +77,8 @@ Who does what, to try with the two windows:
 
 A line in the core says whose it is (`as 2 pour 250`); `build/seats.test.mjs` has two robots share a run that way.
 
+**On two PCs at home.** `bash Tools/play-with-friends.sh` builds the page and runs the room program, so a friend on the same Wi-Fi can join. It is built and not yet tried on two real PCs. The steps are in [Play with a friend on your Wi-Fi](../../docs/guides/friends-at-home.md).
+
 ## Try a different number
 
 **On the page, right away.** **Sandbox** on the title screen has a slider each for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. The small mark on a slider is the game's own number, at the pace Settings is on: the day's mark sits at 12 minutes with Phone pace on and at 15 with it off. A run you start there plays by yours for as long as it lasts, and the pause screen and the playtest report say what was changed. Nothing in the project changes.
