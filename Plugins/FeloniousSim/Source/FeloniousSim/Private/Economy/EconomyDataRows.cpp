@@ -317,6 +317,7 @@ namespace EconomyRows
 			Out.ThinBagUrge = HaggleRules->ThinBagUrge;
 			Out.FatBagUrge = HaggleRules->FatBagUrge;
 			Out.KindUrge = HaggleRules->KindUrge;
+			Out.NamesPriceUpToShare = HaggleRules->NamesPriceUpToShare;
 
 			for (const TPair<FName, const FHaggleReasonRow*>& Pair : RowsInVersion<FHaggleReasonRow>(HaggleReasons, RowsVersion))
 			{

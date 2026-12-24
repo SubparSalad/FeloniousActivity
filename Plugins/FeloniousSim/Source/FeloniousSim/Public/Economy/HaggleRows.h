@@ -148,6 +148,11 @@ struct FELONIOUSSIM_API FHaggleRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Afterwards")
 	float KindUrge = 0.f;
 
+	/** Asked more than their most, they name their usual price instead of leaving, as long as you're no more
+	 *  than this share over it: 1 is up to double. 0 and they leave. Only where the price follows the bud. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Price")
+	float NamesPriceUpToShare = 0.f;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;
