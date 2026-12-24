@@ -137,7 +137,9 @@ namespace Proto
 			Json.Bool("waitingForNight", Look.bWaitingForNight);
 			if (HasLooseSeeds() && InPot.bPlanted && InPot.Genes.bSeeded)
 			{
-				Json.Str("seeded", PlantSim::SeedRipeness(InPot.Genes, InPot.Plant, *W.GeneticsRules) >= 1.f ? "dark" : "pale");
+				// Dark only if they can sprout: those of a female's own pollen never do, however old (RipeSeedCount).
+				const bool bCanSprout = !InPot.Genes.bFatherSexReversed || W.GeneticsRules->bPlayerBreeding;
+				Json.Str("seeded", bCanSprout && PlantSim::SeedRipeness(InPot.Genes, InPot.Plant, *W.GeneticsRules) >= 1.f ? "dark" : "pale");
 			}
 			if (JointShows(Index))
 			{
@@ -147,6 +149,22 @@ namespace Proto
 			return Json.Close().Text();
 		};
 		Part("pot", PotText(0));
+
+		// The shelf of seed envelopes, in a run with loose seeds.
+		if (HasLooseSeeds())
+		{
+			FJson Json;
+			Json.Object().Int("shelf", W.Shelf.EnvelopesKept).Int("over", PlantSim::EnvelopesOver(R.Book, W.Shelf)).Array("list");
+			for (const PlantSim::FEnvelope& Envelope : R.Book.Envelopes)
+			{
+				Json.Object().Int("lot", Envelope.Lot).Str("name", StrainTitle(Envelope.Line.Strain)).Int("seeds", Envelope.Seeds - Envelope.Planted).Close();
+			}
+			Part("envelopes", Json.Close().Close().Text());
+		}
+		else
+		{
+			Part("envelopes", "null"); // said when there is none too: the page keeps the last run's shelf otherwise
+		}
 
 		if (!W.SecondPacket.Strain.empty())
 		{

@@ -1,5 +1,6 @@
-// Breeding on the page, steps P1 to P3 of docs/proposals/your-own-cross.md: seeds that take
-// their chances, the close look at the joints, pulling a male, and the pollen of one left in.
+// Breeding on the page, steps P1 to P4 of docs/proposals/your-own-cross.md: seeds that take
+// their chances, the close look at the joints, pulling a male, the pollen of one left in, and
+// the envelope her ripe seeds go in when she is cut.
 // The rules are the simulation's (Growing/StrainGenetics.h, ClosetPollen.h and CrossBook.h);
 // this is what a player does with them.
 //
@@ -148,6 +149,49 @@ namespace Proto
 		{
 			TextScene("Plumber_Male_05");
 		}
+	}
+
+	void FGame::KeepSeeds(FRunPot& InPot)
+	{
+		// Nothing comes of a plant with no ripe seeds, which is every plant no male reached.
+		const int Lot = PlantSim::KeepSeeds(R.Book, InPot.Line, InPot.Strain, InPot.Genes, InPot.Plant, *W.GeneticsRules, W.Shelf);
+		if (Lot != 0)
+		{
+			Cue(FJson().Object().Str("cue", "Seeds").Int("lot", Lot).Int("seeds", PlantSim::FindEnvelope(R.Book, Lot)->Seeds).Close().Text());
+		}
+	}
+
+	void FGame::TipEnvelope(const std::string& Lot)
+	{
+		const auto Named = std::find_if(R.Book.Envelopes.begin(), R.Book.Envelopes.end(),
+			[&Lot](const PlantSim::FEnvelope& Envelope) { return std::to_string(Envelope.Lot) == Lot; });
+		if (Named == R.Book.Envelopes.end())
+		{
+			Refuse("NoEnvelope");
+		}
+		else if (PlantSim::EnvelopesOver(R.Book, W.Shelf) == 0)
+		{
+			Refuse("ShelfNotFull"); // nothing asks for one to go
+		}
+		else
+		{
+			PlantSim::TipOut(R.Book, Named->Lot);
+			Saved();
+		}
+	}
+
+	std::string FGame::StrainTitle(const std::string& Strain) const
+	{
+		const PlantSim::FCross* Cross = PlantSim::FindCross(R.Book, Strain);
+		if (Cross == nullptr)
+		{
+			return SeedKind(Strain).DisplayName;
+		}
+		const auto Parent = [this](const std::string& Of)
+		{
+			return PlantSim::FindCross(R.Book, Of) == nullptr ? StrainTitle(Of) : "(" + StrainTitle(Of) + ")";
+		};
+		return Parent(Cross->Mother) + " x " + Parent(Cross->Father);
 	}
 
 	void FGame::PollenHour()

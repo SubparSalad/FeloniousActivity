@@ -1,0 +1,1 @@
+The seed envelopes no longer get in the way: a new run starts without the last run's shelf, a friend can tip an envelope out, only the player who cut is shown a new envelope, and a shelf screen that can't be downloaded goes back to the room.

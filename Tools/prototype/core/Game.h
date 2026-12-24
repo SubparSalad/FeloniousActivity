@@ -645,7 +645,7 @@ namespace Proto
 		// The strain as this one plant has it: its own genes, or its strain's row.
 		PlantSim::FStrain StrainOf(const FRunPot& InPot) const;
 		PlantSim::FPlantGenes GenesFor(const std::string& Strain, FMinute PlantedAt) const;
-		// Breeding (Breeding.cpp, docs/proposals/your-own-cross.md, steps P1 to P3)
+		// Breeding (Breeding.cpp, docs/proposals/your-own-cross.md, steps P1 to P4)
 		bool HasLooseSeeds() const;              // the run has been given bag seed or regular seed
 		bool JointShows(std::size_t Pot) const;  // the pot's plant has started to flower in such a run
 		bool IsMalePlant(std::size_t Pot) const; // and it is a male
@@ -657,6 +657,9 @@ namespace Proto
 		void PollenHour();                       // rules 3 and 4: the closet is one air
 		bool Texted(const char* Row) const;
 		void TextScene(const std::string& Row);  // a scene's lines, as texts, from that row on
+		void KeepSeeds(FRunPot& InPot);          // her ripe seeds go in an envelope: call it before the pot forgets her
+		void TipEnvelope(const std::string& Lot); // one of too many envelopes is thrown out
+		std::string StrainTitle(const std::string& Strain) const; // a strain's name, or a cross's parents, mother first
 
 		std::string WhyNotSoil(std::size_t Pot = 0) const;
 		std::string WhyNotSeed(const std::string& Row, std::size_t Pot = 0) const;

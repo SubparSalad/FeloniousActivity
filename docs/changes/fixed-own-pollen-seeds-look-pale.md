@@ -1,0 +1,1 @@
+Seeds a female made with her own pollen, after broken nights, can't be planted, and the browser game now always marks them pale. Before, a plant left standing came to call them dark, the colour of seeds that can sprout.

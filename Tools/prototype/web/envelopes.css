@@ -1,0 +1,10 @@
+/* The shelf of seed envelopes (envelopes.js): brown paper with its name written on it. */
+.envelopes-said { margin: 0 0 10px; text-align: center; }
+.envelopes-shelf { display: grid; gap: 10px; max-width: 420px; margin: 0 auto; }
+.envelope { padding: 12px 14px; border-radius: 6px; background: #c9ab7c linear-gradient(176deg, #d8bd90 0 30%, #b8996a 30.5%, #c9ab7c 34%); color: #2b1f10; }
+.envelope h3 { margin: 14px 0 2px; font-size: 1.05rem; color: inherit; }
+.envelope p { margin: 0; }
+.envelope .btn { margin-top: 8px; width: 100%; }
+.screen-foot [data-done][hidden] { display: none; }
+/* What is said after a cut goes above the button, clear of the names. */
+#app[data-screen="envelopes"] #captions { top: auto; bottom: 72px; right: 8px; }
