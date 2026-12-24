@@ -115,7 +115,8 @@ public:
 
 	/**
 	 * Sets your price per gram, in dollars, kept within the game rules' limits. Returns the price set.
-	 * A price that isn't a real number is refused and the price stays as it was. Server only.
+	 * A price that isn't a real number is refused and the price stays as it was. It counts from your
+	 * next yes: an order you've already said yes to keeps the price it had then. Server only.
 	 */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	float SetPricePerGram(float PricePerGramUSD);

@@ -209,7 +209,7 @@ The careful player, quick seeds, by how they decide to cut:
 
 Found while teaching the simulated players the new rules. Each one changed a result by more than any table value.
 
-1. **The price is fixed when the buyer knocks.** A player who prices by the bud has to set it before the knock, not at the door. The simulated players set it at the door and lost a third of a week's money to buyers walking away. The page should show the next bag's bud beside the price.
+1. **The price is fixed when the buyer knocks.** A player who prices by the bud has to set it before the knock, not at the door. The simulated players set it at the door and lost a third of a week's money to buyers walking away. The page should show the next bag's bud beside the price. *Note, 24 December 2026: the price is now fixed at your yes to the text, so it has to be set before the yes, and the simulated players now set it there. The numbers on this page haven't been changed for it.*
 2. **Pale leaves have two causes,** hunger and poor health. A player who feeds whenever the plant looks pale overfeeds a sick plant and burns it. The hungry look has to be told apart from the sick one.
 3. **The pot has to last the dark.** A casual player who keeps the closet shut all night lost Maui Wowie to thirst in 30 of 100 runs until they topped the pot up at the last look before the lamp went off. A word from the game at that look would do it.
 4. **Cut in the evening.** Buds cut in the morning are dry too late to sell that day.
@@ -221,7 +221,7 @@ Found while teaching the simulated players the new rules. Each one changed a res
 
 `Tools/balance/CutSweep.cpp` plays the weeks with `Plugins/FeloniousSim/Tests/WeekPlaythroughTests.cpp`. That player learned the second packet, the dial and the closet door, capfuls, cutting by the hairs or the next morning, and the lesson's cut on the night of day 4. All of it is off unless a player is given the habit, so version one's weeks play as before.
 
-One habit changed for everybody who prices by the bud: they now set the price before the knock (point 1 above). That moved today's numbers in [the grower's cut sweep](grower-cut.md): careful $619 to $641, casual $553 to $574.
+One habit changed for everybody who prices by the bud: they now set the price before the knock (point 1 above). That moved today's numbers in [the grower's cut sweep](grower-cut.md): careful $619 to $641, casual $553 to $574. *Note, 24 December 2026: since the price is fixed at the yes, they set it before the yes. That moved the casual player from $574 to $572 and nobody else on today's tables. The tables on this page are from before that.*
 
 ## What this leaves out
 
