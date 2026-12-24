@@ -9,7 +9,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v1 | 9 | 394 |
 | v2 | 84 | 86 |
 | v3 | 190 | 527 |
-| v4 | 109 | 417 |
+| v4 | 111 | 417 |
 | v5 | 142 | 232 |
 | v6 | 131 | 768 |
 
@@ -593,6 +593,17 @@ Scenes play once, in order, starting from their first line. **▸** marks a choi
 **Plumber:** you planted the ones from the bottom of my jar? those aren't seeds. those are rumors
 
 **Plumber:** half of them come out male. i'll explain when it comes up. it comes up
+
+
+### Plumber_JarSeeds
+
+*v4 · phone text*
+
+> *The loose seeds (your-own-cross.md step P1); the Sandbox gives them for now.*
+
+**Plumber:** found some seeds at the bottom of a jar. don't ask which jar
+
+**Plumber:** threw in a couple of regular afghan too. half are male. that's biology, not me
 
 
 ### Plumber_Topping
