@@ -36,8 +36,12 @@ case "${1:-}" in
     ;;
 esac
 
-source "$(dirname "${BASH_SOURCE[0]}")/unreal-env.sh"
+# realpath finds the script itself when it was started through a link.
+source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/unreal-env.sh"
 
+if [[ -z "${BUILDS_DIR:-}" && -z "${HOME:-}" ]]; then
+  stop "HOME isn't set, so the usual place for builds (~/Dev/Builds) can't be worked out. Set BUILDS_DIR to the folder they go in."
+fi
 BUILDS_DIR="$(realpath -m "${BUILDS_DIR:-$HOME/Dev/Builds}")"
 if [[ "$BUILDS_DIR/" == "$REPO_ROOT"/* ]]; then
   stop "BUILDS_DIR is inside the repository. Builds are huge, so they go somewhere else, such as ~/Dev/Builds."

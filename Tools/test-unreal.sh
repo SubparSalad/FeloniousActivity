@@ -25,7 +25,8 @@ case "$NAME" in
     ;;
 esac
 
-source "$(dirname "${BASH_SOURCE[0]}")/unreal-env.sh"
+# realpath finds the script itself when it was started through a link.
+source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/unreal-env.sh"
 
 if ! command -v python3 >/dev/null 2>&1; then
   echo "Python 3 is needed to read the results. Install it with: sudo pacman -S python" >&2
