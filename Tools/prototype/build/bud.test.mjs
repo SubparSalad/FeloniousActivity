@@ -124,9 +124,22 @@ function tend({ gap, waterBelow, waterTo, wet, food, fedBy }) {
   return food;
 }
 
+const basket = () => (view.drying?.line.branches ?? []).filter((branch) => branch.place === 'basket').map((branch) => branch.id);
+const hanging = (ids) => view.drying.line.branches.filter((branch) => ids.includes(branch.id));
+// Buds come off wet: these branches go on the line, well apart, and come down when the stems snap.
+function hangAndDry(ids) {
+  check(ids.length > 0, 'the harvest is in the basket');
+  ids.forEach((id, i) => send(`clip ${id} line ${i * 250}`));
+  until(() => {
+    if (hour() >= 22) night();
+    return hanging(ids).every((branch) => branch.stem === 'snaps' || branch.stem === 'crumbles');
+  }, 'the stems to snap', 8000);
+  for (const id of ids) send(`down ${id}`);
+}
+
 // Grows one plant and cuts it. care: how far under the lamp, how wet, when to cut (a number is the game's
-// minute the last leaf comes off), how clean.
-function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.85, wet = false, cutAt = 'ready', trim = '8 8', feeds = true } = {}) {
+// minute the last leaf comes off), how clean. dry: hang it and take it down too, as far as the tray.
+function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.85, wet = false, cutAt = 'ready', trim = '8 8', dry = true, feeds = true } = {}) {
   let food = feeds;
   const fedBy = view.clock.day + 2; // the plant's third day
   send('closet');
@@ -145,7 +158,9 @@ function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.8
           while (view.clock.minute < cutAt) take(core.tick(100));
           same(view.clock.minute, cutAt, 'the minute of the cut');
         }
+        const others = basket(); // the Plumber's branch stays where it is
         send(`trim ${trim}`);
+        if (dry) hangAndDry(basket().filter((id) => !others.includes(id)));
         return harvest();
       }
       const before = hour();
@@ -192,12 +207,12 @@ function bag(size, from = harvest().key) {
 }
 
 // Sells the harvest until it runs out, the bed takes over or enough customers came. haggle picks
-// an answer to an offer. told is called on every Priced cue.
-function sell({ haggle = () => 'middle', visits = 1, days = 6 } = {}) {
+// an answer to an offer. told is called on every Priced cue. only: the one customer who gets a yes.
+function sell({ haggle = () => 'middle', visits = 1, days = 6, only = '' } = {}) {
   const priced = [];
   for (let day = 0; day < days && priced.length < visits; day += 1) {
     while (view.phase === 'awake' && hour() < 22 && priced.length < visits) {
-      for (const order of view.orders.filter((entry) => entry.status === 'Texted')) send(`accept ${order.id}`);
+      for (const order of view.orders.filter((entry) => entry.status === 'Texted')) send(`${!only || order.customer === only ? 'accept' : 'decline'} ${order.id}`);
       if (view.door.knocking && !view.door.open) send('door open');
       const { caller } = view.door;
       if (view.door.open && !caller) send('door close');
@@ -243,7 +258,7 @@ function lightBag(size, from = harvest().key) {
 function sellTo(who, { from = harvest().key, fill = bag } = {}) {
   until(() => {
     for (const order of view.orders) if (order.status === 'Texted' && order.customer === who) send(`accept ${order.id}`);
-    if (hour() >= 21) { send('sleep'); check(view.phase === 'summary', `waiting for ${who}, the run ended on day ${view.clock.day}`); send('wake'); }
+    if (hour() >= 21 && !view.door.knocking) { send('sleep'); check(view.phase === 'summary', `waiting for ${who}, the run ended on day ${view.clock.day}`); send('wake'); }
     return view.door.knocking;
   }, `${who} to knock`, 8000);
   send('door open');
@@ -364,14 +379,14 @@ const tests = {
   'Bud worth far less than you ask: one last offer, and holding out loses the sale'() {
     rough();
     send(`price ${DEAR}`);
-    const [{ cue, caller }] = sell({ haggle: (at) => (at.final ? 'hold' : 'middle') });
+    const [{ cue, caller }] = sell({ only: 'Kai', haggle: (at) => (at.final ? 'hold' : 'middle') });
     same([caller.final, caller.middleCents], [true, caller.offerCents], 'they named their price once');
     check(caller.offerCents < caller.askCents, 'below what you asked');
     same([cue.result, cue.askCents], ['WalkedAway', caller.askCents], 'holding out');
     addsUp(cue.story, 'the one that got away');
     rough();
     send(`price ${DEAR}`);
-    const [sold] = sell({ haggle: () => 'middle' });
+    const [sold] = sell({ only: 'Kai', haggle: () => 'middle' });
     same([sold.cue.result, sold.cue.paidCents], ['Sold', sold.caller.offerCents], 'taking the last offer');
   },
 
@@ -381,7 +396,8 @@ const tests = {
       [careful, /_Bud(Good|Great)$/, /_Bud(Leafy|Loose|Burnt|Weak|Sleepy)$/],
       // Watered well and trimmed clean, but cut far too early: worth less than ordinary bud, and nobody says "wow" first.
       [() => { start(); const made = grow({ cutAt: 'early' }); check(made.story.price.worthCents < made.story.price.usualCents, 'worth less'); send(`price ${DEAR}`); return made; }, /_BudWeak$/, /_Bud(Good|Great)$/, 1],
-      [() => { start(); return grow({ cutAt: 'late' }); }, /_BudSleepy$/, /_Bud(Great|Weak|Leafy|Loose|Burnt)$/],
+      // (Cut late on day 6 and no later, so it is dry and sold before the landlord comes.)
+      [() => { start(); return grow({ cutAt: minuteOf(6, 8) }); }, /_BudSleepy$/, /_Bud(Great|Weak|Leafy|Loose|Burnt)$/],
     ]) {
       make();
       sell({ visits, days: 8 });
@@ -466,7 +482,7 @@ const tests = {
 
   'Small slips that cost money are never called flawless, on time or nothing'() {
     let slips = null;
-    for (const trim of ['7 8', '15 16', '14 16', '6 8']) {
+    for (const trim of ['7 8', '6 8']) { // the trim is always 8 cuts
       start();
       const { story } = grow({ trim });
       addsUp(story, trim);
@@ -519,12 +535,14 @@ const tests = {
       return JSON.stringify(label);
     };
     start();
-    const first = grow({ cutAt: EARLY });
+    grow({ cutAt: EARLY, dry: false }); // the label is written at the cut
+    const first = harvest();
     const label = says(first);
+    hangAndDry(basket().slice(-4));
     sellTo('Nadia');
     same(cues('Priced').map((cue) => JSON.stringify(cue.story.label)), [label], 'at the door');
     sellTo('Kai'); // for the rent
-    says(grow({ cutAt: minuteOf(view.clock.day + 3, 11) }));
+    says(grow({ cutAt: minuteOf(view.clock.day + 3, 11), dry: false }));
     same(JSON.stringify(view.trays.find((tray) => tray.key === first.key).story.label), label, 'the first one, with a second beside it');
     // An hour after midnight, when the day has just changed and nobody has slept.
     start();

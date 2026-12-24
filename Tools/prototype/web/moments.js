@@ -34,17 +34,6 @@ export function moneyAt(day, ms) {
   return { in: came, out: went, jar: Math.max(0, day.jar - day.in + day.out + came - went) };
 }
 
-// Of two looks at the same row of pictures, what is new in the second and what has gone from the first.
-export function changed(before, now) {
-  const left = [...now];
-  const gone = before.filter((one) => {
-    const at = left.indexOf(one);
-    if (at >= 0) left.splice(at, 1);
-    return at < 0;
-  });
-  return { gone, came: left };
-}
-
 // Whether the rent went out of the jar this evening: it's the rent's own day of the week, and at least
 // that much went out. By then the card already speaks of the next one, a week from now.
 export function rentTaken(itsDay, out, line) {
@@ -89,33 +78,6 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
       const [panels, chain, knob, bolt] = rest;
       for (const node of [leaf, panels, knob]) moves(node, [{ scale: '2.04 1' }, { scale: '1 1' }], 380, HEAVY);
       for (const node of [chain, bolt]) later(node, [{ opacity: 0 }, { opacity: 1 }], 140, 240);
-    });
-  }
-
-  // ---- What is put down on the table, and what is picked up from it
-
-  function watchRow(row) {
-    const lifting = new WeakSet(); // on its way up and out: no longer one of the row
-    const lying = () => [...row.children].filter((node) => !lifting.has(node));
-    const looksOf = (list) => list.map((node) => node.innerHTML);
-    let nodes = lying();
-    let seen = looksOf(nodes);
-    watch(row, { childList: true }, () => {
-      const [old, before] = [nodes, seen];
-      nodes = lying();
-      seen = looksOf(nodes);
-      if (still()) return;
-      const { gone, came } = changed(before, seen);
-      if (gone.length && !came.length) {
-        for (const look of gone) {
-          const node = old[before.indexOf(look)];
-          lifting.add(node);
-          row.appendChild(node);
-          const lifted = moves(node, [{ opacity: 1 }, { opacity: 0, translate: '0 -22px' }], 150, 'ease-in');
-          if (lifted) lifted.onfinish = () => node.remove(); else node.remove();
-        }
-      }
-      if (came.length && !gone.length) for (const look of came) moves(nodes[seen.indexOf(look)], [{ opacity: 0, translate: '0 -16px' }, { opacity: 1, offset: 0.4 }, { translate: '0 0' }], 200, 'ease-in');
     });
   }
 
@@ -444,7 +406,6 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
 
   const part = (spot, id) => document.querySelector(`.spot[data-spot="${spot}"] [data-part="${id}"]`);
   if (part('door', 'slab')) watchDoor(part('door', 'slab'));
-  for (const id of ['can', 'bags']) if (part('table', id)) watchRow(part('table', id));
   watchChoices();
   watchBlack(byId('fade'));
   watchSales(byId('room'));

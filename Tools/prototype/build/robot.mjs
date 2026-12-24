@@ -18,17 +18,25 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // How each kind of player behaves. Shares are from 0 to 1.
+//
+// Where buds come off wet, `hang` is the rail they go on, how far apart (under 150 they touch), the
+// stem at which they come down, and whether the harvest goes in a jar.
 const STYLES = {
   // Looks after everything, and is quick to the door.
-  Careful: { waterBelow: 0.35, waterTo: 0.7, lampOff: 0, harvestEarly: false, price: 1000, yes: 1, middle: 1, offBy: 0, answers: 1, step: 625, bedtime: 22 },
+  Careful: { waterBelow: 0.35, waterTo: 0.7, lampOff: 0, harvestEarly: false, price: 1000, yes: 1, middle: 1, offBy: 0, answers: 1, step: 625, bedtime: 22,
+    hang: { rail: 'line', apart: 200, downAt: 'snaps', jar: false } },
   // Forgets things, haggles sometimes, and leaves the odd knock.
-  Casual: { waterBelow: 0.28, waterTo: 0.85, lampOff: 12, harvestEarly: false, price: 1200, yes: 0.9, middle: 0.6, offBy: 0.1, answers: 0.9, step: 1000, bedtime: 23 },
+  Casual: { waterBelow: 0.28, waterTo: 0.85, lampOff: 12, harvestEarly: false, price: 1200, yes: 0.9, middle: 0.6, offBy: 0.1, answers: 0.9, step: 1000, bedtime: 23,
+    hang: { rail: 'line', apart: 140, downAt: 'snaps', jar: false } },
   // Overwaters, cuts early, sells light bags dear and holds the price.
-  Greedy: { waterBelow: 0.45, waterTo: 0.9, lampOff: -10, harvestEarly: true, price: 1150, yes: 1, middle: 0.2, offBy: -0.2, answers: 1, step: 1000, bedtime: 25 },
+  Greedy: { waterBelow: 0.45, waterTo: 0.9, lampOff: -10, harvestEarly: true, price: 1150, yes: 1, middle: 0.2, offBy: -0.2, answers: 1, step: 1000, bedtime: 25,
+    // Takes them down early the first time, finds them damp, and has to hang them again.
+    hang: { rail: 'lamp', apart: 180, downAt: 'creaks', jar: false } },
   // Does nothing at all, and never goes to bed.
   Idle: { idle: true, step: 1000, bedtime: 99 },
   // Presses everything at any time, with numbers that make no sense.
-  Clumsy: { clumsy: true, waterBelow: 0.4, waterTo: 0.8, lampOff: 5, harvestEarly: false, price: 1000, yes: 0.8, middle: 0.5, offBy: 0.2, answers: 0.7, step: 437, bedtime: 23 },
+  Clumsy: { clumsy: true, waterBelow: 0.4, waterTo: 0.8, lampOff: 5, harvestEarly: false, price: 1000, yes: 0.8, middle: 0.5, offBy: 0.2, answers: 0.7, step: 437, bedtime: 23,
+    hang: { rail: 'line', apart: 90, downAt: 'snaps', jar: true } },
 };
 // Each week: who plays, the game's seed, how many days, and the mornings that start from the
 // save instead of going on, as a page that was closed and opened again.
@@ -49,7 +57,8 @@ const WEEKS = [
   { style: 'Idle', seed: 4, days: 8, reopen: [], back: { 3: 'morning', 4: 'evening' } },
   { style: 'Clumsy', seed: 5, days: 9, reopen: [4], cross: true }, // it sends 'back' among everything else
   // Every slider of the page at its one end, then at its other.
-  { style: 'Careful', seed: 6, days: 9, reopen: [3], slidersAt: 0 },
+  // `jar`: this week's player also puts each harvest in a jar and airs it.
+  { style: 'Careful', seed: 6, days: 9, reopen: [3], slidersAt: 0, jar: true },
   { style: 'Casual', seed: 7, days: 9, reopen: [4], slidersAt: -1, back: { 2: 'morning' } },
   // The second packet, with its door handle and its seeds closed and opened again. Its plants only grow
   // taller here: nothing turns the lamp's timer yet, so they never flower.
@@ -61,10 +70,12 @@ const WEEKS = [
 ];
 const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'pour -1', 'pour 250.5', 'lamp nan', 'lamp 1e9', 'price -100',
   'price 99999999', 'trim 9 8', 'trim 1 1', 'accept 0', 'decline 999', 'offer -1', 'offer', 'tray', 'tray Tray99', 'size Ton', 'add fistful', 'take all',
-  'name', 'name    ', 'name <b>"Héllo" \\ {Amount}</b>', `name ${'x'.repeat(500)}`, 'read Nobody', 'resume', 'resume zzzz', 'door', 'door ajar', 'wake', 'NEW 1 P1', 'seed seed'];
+  'name', 'name    ', 'name <b>"Héllo" \\ {Amount}</b>', `name ${'x'.repeat(500)}`, 'read Nobody', 'resume', 'resume zzzz', 'door', 'door ajar', 'wake', 'NEW 1 P1', 'seed seed',
+  'clip', 'clip 99 line 5', 'clip 5 roof 5', 'clip 5 line nan', 'clip 5 lamp -7', 'weigh 0', 'down x', 'fill', 'fill 9 1', 'fill 2 x', 'fill 2 -1', 'lid 2 ajar', 'lid 99 on'];
 const ACTIONS = ['closet', 'look', 'soil', 'seed', 'packet', 'seed RentParty', 'pour 250', 'pour end', 'feed', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
   'read Lenny', 'read Kai', 'price 1100', 'tray Tray1', 'tray Tray2', 'size Eighth', 'size Gram', 'add handful', 'add pinch', 'add crumb', 'take crumb', 'take handful',
-  'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'theirs', 'count', 'accept 1', 'accept 2', 'decline 3', 'back'];
+  'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'theirs', 'count', 'accept 1', 'accept 2', 'decline 3', 'back',
+  'clip 1 line 100', 'clip 5 lamp 500', 'clip 6 line 520', 'weigh 5', 'down 5', 'down 1', 'fill 1 100', 'fill 2 1', 'lid 1 off', 'lid 2 off', 'lid 2 on'];
 const LONGEST_WEEK = 60000; // lines; a week that needs more is stuck
 
 function dice(seed) {
@@ -103,7 +114,8 @@ export class Robot {
   constructor(call, week) {
     this.call = call;
     this.week = week;
-    this.style = STYLES[week.style];
+    const style = STYLES[week.style];
+    this.style = week.jar && style.hang ? { ...style, hang: { ...style.hang, jar: true } } : style;
     this.roll = dice(week.seed * 7919);
     this.lines = [];
     this.answers = [];
@@ -111,6 +123,7 @@ export class Robot {
     this.view = {};
     this.count = { sales: 0, harvests: 0, refused: 0, early: 0, hello: 0, quiet: 0 };
     this.ignored = new Set(); // knocks this player decided not to answer
+    this.pulled = new Set(); // branches this player has had off the rail once
   }
 
   ask(line) {
@@ -228,6 +241,7 @@ export class Robot {
     if (this.view.phone.priceCents !== this.style.price) this.send(`price ${this.style.price}`);
     if (this.view.can.stash === '') this.send('stash');
     this.garden();
+    this.dry();
   }
 
   minute() {
@@ -237,6 +251,7 @@ export class Robot {
     if (minute - this.looked >= 45) {
       this.looked = minute;
       this.garden();
+      this.dry();
       this.table();
     }
   }
@@ -277,13 +292,49 @@ export class Robot {
     }
   }
 
+  // Wet buds: hang what's in the basket, weigh it, take it down when the stem says so, and jar it.
+  dry() {
+    if (!this.view.drying) return;
+    const { hang } = this.style;
+    const branches = () => this.view.drying.line.branches;
+    for (const { id, stem, place } of [...branches()]) {
+      if (place !== 'line' && place !== 'lamp') continue;
+      const wanted = this.pulled.has(id) ? 'snaps' : hang.downAt;
+      const stems = ['bends', 'creaks', 'snaps', 'crumbles'];
+      if (stems.indexOf(stem) < stems.indexOf(wanted)) continue;
+      this.pulled.add(id);
+      this.send(`down ${id}`);
+    }
+    // After the taking down, so one that came off damp is back up at once.
+    for (const { id } of branches().filter((branch) => branch.place === 'basket')) {
+      const hung = branches().filter((branch) => branch.place === 'line' || branch.place === 'lamp').length;
+      if (!branches().find((branch) => branch.id === id)?.tag) this.send(`weigh ${id}`);
+      this.send(`clip ${id} ${hang.rail} ${hung * hang.apart}`);
+    }
+    if (!hang.jar) return;
+    const { tray, jars } = this.view.drying;
+    const empty = jars.find((jar) => jar.sign === 'empty');
+    if (empty && tray.grams > 0 && tray.damp === 0) {
+      this.send(`fill ${empty.id} ${empty.holds / 2}`);
+      this.send(`fill ${empty.id} ${empty.holds}`);
+    }
+    // A cured jar is aired in the morning and shut again after noon.
+    for (const jar of [...this.view.drying.jars]) {
+      if (jar.sign === 'empty') continue;
+      const morning = this.view.clock.hour < 12;
+      if (morning !== jar.lidOff) this.send(`lid ${jar.id} ${morning ? 'off' : 'on'}`);
+    }
+  }
+
   rules() {
     this.known ??= JSON.parse(this.answers[0]);
     return this.known;
   }
 
   phone() {
-    if (this.view.phone.unread === 0) return;
+    // A text that couldn't be taken for want of dry bud gets its answer once there is some.
+    const again = Boolean(this.view.drying) && this.view.can.accept === '' && this.view.orders.some((entry) => entry.status === 'Texted');
+    if (this.view.phone.unread === 0 && !again) return;
     this.send('phone');
     for (const thread of this.view.phone.threads) if (thread.unread > 0) this.send(`read ${thread.contact}`);
     for (const order of this.view.orders.filter((entry) => entry.status === 'Texted')) {

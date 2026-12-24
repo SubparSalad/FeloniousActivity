@@ -62,6 +62,10 @@ namespace SessionSim
 		inline constexpr const char* PlantHours = "Grow.Hours.Passed";
 		inline constexpr const char* Harvested = "Grow.Plant.Harvested";
 		inline constexpr const char* TrayHours = "Craft.Hours.Passed";
+		inline constexpr const char* TrayHung = "Craft.Tray.Hung";         // hung on the line or the lamp's rail, or moved
+		inline constexpr const char* TrayJarred = "Craft.Tray.Jarred";     // into its curing jar
+		inline constexpr const char* JarLid = "Craft.Jar.Lid";             // lifted or put back
+		inline constexpr const char* BranchGiven = "Craft.Branch.Given";   // the Plumber's branch arrived
 		inline constexpr const char* GrabAdded = "Craft.Scale.Added";
 		inline constexpr const char* GrabTaken = "Craft.Scale.Taken";
 		inline constexpr const char* BagSealed = "Craft.Bag.Sealed";
@@ -156,6 +160,12 @@ namespace SessionSim
 	FLine Harvested(const std::string& Pot, const std::string& Tray, float CleanShare, float TrimQuality, float GramsCut);
 	// The same for a tray of buds. Only if the game runs trays on; buds left alone keep their weight.
 	FLine TrayHours(const std::string& Tray, int Hours, float DryingSpeed);
+	// Where a tray of buds hangs (PlantSim::HangBatch), its move into a jar and the jar's lid.
+	FLine TrayHung(const std::string& Tray, bool bOnRail, float TouchingShare);
+	FLine TrayJarred(const std::string& Tray);
+	FLine JarLid(const std::string& Tray, bool bOff);
+	// A tray with a branch somebody else grew (PlantSim::GiftBranch), in the strain and rules named.
+	FLine BranchGiven(const std::string& Tray, const std::string& StrainRow, const std::string& RulesRow, float GramsOnceDry, float Quality);
 	// Grams is what the grab really moved.
 	FLine Grabbed(const std::string& Scale, const std::string& Tray, CraftSim::EGrab Grab, bool bAdded, float Grams);
 	// BagNumber counts the sitting's bags from 1: any already on the shelf at the start come first, in order.

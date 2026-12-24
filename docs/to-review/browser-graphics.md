@@ -22,10 +22,14 @@ The look and how it is made are in the [style guide](../visual-style.md#the-brow
 | How the title fits the game's start | **In two steps:** a small, soft picture with the start (9.7 KB with its code: the start goes from 379 to 389 of its 450 KB), the sharp one (49 KB) and the lights once the page has fetched nothing for two seconds | The start is the one thing with a limit, and the start-size job had just cut it from 435 to 379 KB. The sharp picture with the start would have taken most of what that freed | **The sharp picture with the start:** there at once, and the start at 440 of 450 KB. A few lines in `titleart.js` |
 | A patrol car on the title | **It passes every 26 seconds:** red and blue over the wall for three seconds | The game's threat in one glance, on a screen with nothing to read. Never more than 2.7 flashes a second, and not at all in calm mode | **No patrol car,** or a rarer one: one number in `title.css` |
 | The clock on the title | **The game's clock, hung 40 cm clear of the door, at twenty past four** | You said the clock was too close to the door in the closet. Here there is a whole wall for it | **Where the game has it,** 8 cm from the frame. Another time is two numbers in `title.py` |
+| How the table is lit in the game | **Three finished pictures of the room faded into each other** (day, dusk, night), with no WebGL | Nothing on the table's side ever moves its light, so the phone has less to do | **Light it on the phone like the closet,** which is only worth it if something there starts to glow or move |
+| What stands behind the table | **The game's own kitchen models, worn down:** fridge with Pruitt's note, sink, hot plate, shelf and radio | It's the real room of the game and it's free | **Bought models,** which would make the repository private |
+| How things on the table are lit at night | **A little stronger bulb and a weak fill of their own** | The scale, the phone and the bags have to be read at night | **The room's light alone,** darker and harder to read |
+| The names on the bags | **In Ash's hand,** as the drawn bags had them | One look for what Ash writes | **In the game's plain type,** larger |
 | Where the title's buttons sit | **At the bottom,** the smaller ones two to a row | In the thumb's reach, as phone games do it, and the picture gets the middle of the screen | **In the middle,** as they were |
 
 ## Not decided here
 
 - **A real phone.** Everything was measured in one browser on a server, which has no graphics chip. The polish job's list already asks you for ten minutes with a phone.
-- **The other three places.** The door, the table and the bed are still drawings. They are made the same way, one small pull request each.
-- **The title's small print.** It still says "Gray boxes on purpose". That is true of the table, the door and the bed, and no longer of the title or the closet. Say if it should change now.
+- **The other three places.** The door and the bed are still drawings. They are made the same way, one small pull request each.
+- **The title's small print.** It still says "Gray boxes on purpose". That is true of the door and the bed, and no longer of the title, the closet or the table. Say if it should change now.

@@ -81,6 +81,14 @@ function weigh(size, grams = 0) {
 // Puts every last bud of the tray on the pan.
 const emptyOntoPan = () => { while (take(core.send('add handful')).ok); };
 const newestBag = () => view.bags[view.bags.length - 1].number;
+// Buds come off wet: everything in the basket goes on the line, comes down once the stems snap, and is in the tray.
+function dryHarvest() {
+  const branches = () => view.drying.line.branches;
+  const ids = branches().filter((branch) => branch.place === 'basket').map((branch) => branch.id);
+  ids.forEach((id, i) => send(`clip ${id} line ${i * 220}`));
+  for (let night = 0; night < 4 && branches().some((branch) => branch.stem === 'bends' || branch.stem === 'creaks'); night += 1) nextDay();
+  for (const id of ids) send(`down ${id}`);
+}
 // A day-one player with a stash, a first order and whatever bag was asked for.
 function firstOrder(seed = 7, numbers = {}, phone = false) {
   start(seed, numbers, phone);
@@ -771,6 +779,8 @@ const scenarios = {
     send('cut');
     wait(8000);
     send('trim 6 8');
+    refused('tray Tray2', 'StillHanging'); // wet buds have nothing for the scale
+    dryHarvest();
     send('tray Tray1');
     for (let i = 0; i < 40 && view.trays.some((t) => t.key === 'Tray1' && t.grams > 0); i += 1) {
       while (view.scale.reading < 3 && take(core.send('add handful')).ok);
@@ -821,7 +831,9 @@ const scenarios = {
     refused('trim 4 4', 'BadNumber');
     send('trim 6 8');
     same(view.pot.planted, false, 'the pot after the harvest');
-    same(view.trays.map((t) => t.kind), ['stash', 'harvest'], 'the trays');
+    // The Plumber's branch came on day 2, and takes no number from your harvests.
+    same(view.trays.map((t) => [t.kind, t.key]), [['stash', 'Tray1'], ['harvest', 'Branch1'], ['harvest', 'Tray2']], 'the trays');
+    dryHarvest();
     same(view.scale.tray, 'Tray2', 'the tray the scale takes from');
     weigh('Gram');
     send('seal');
@@ -1090,8 +1102,9 @@ scenarios['When storage fills up, the logs of older sittings make room for the r
   await visit(anotherDay);
   same(logs(), [true, true], 'both logs, while there is room');
 
-  // Room for less than one more log: the third sitting's only fits once the first one's is gone.
-  device.room = device.used() + Math.floor(device.kept.get(`felonious-prototype.log.${sittings[0]}`).length * 3 / 4);
+  // Room for less than one more log: the third sitting's only fits once the first one's is gone. A sitting's
+  // log has the save it went on from, so the next one is about the size of the second, not of the first.
+  device.room = device.used() + Math.floor(device.kept.get(`felonious-prototype.log.${sittings[1]}`).length * 3 / 4);
   let clock = null;
   await visit((page) => {
     anotherDay(page);
@@ -1537,10 +1550,10 @@ scenarios['The report plays a phone run by the row its log names'] = async () =>
 // ---- How long a phone waits
 
 scenarios['The page is small enough that a phone on a weak connection has the game within seconds'] = () => {
-  // The report, the try-outs in hands/ and the friends page come down when somebody opens them, the
-  // sounds and the close-up drawings after the title, a rendered place at the first touch (first-touch.mjs
+  // The report, the try-outs in hands/, the friends page, and the drying line and jar screens come
+  // down when somebody opens them, the sounds and the close-up drawings after the title, a rendered place at the first touch (first-touch.mjs
   // has the list), and the -js builds only where WebAssembly is refused.
-  const files = readdirSync(folder, { recursive: true }).filter((name) => /\.(m?js|css|html)$/.test(name) && !/^(report|hands\/|friends[./]|closeups\/)|-js\./.test(name) && !atFirstTouch(name))
+  const files = readdirSync(folder, { recursive: true }).filter((name) => /\.(m?js|css|html)$/.test(name) && !/^(report|hands\/|friends[./]|closeups\/|(line|jars)\.(js|css)$|handsounds\.js$)|-js\./.test(name) && !atFirstTouch(name))
     .map((name) => [name, Math.round(statSync(`${folder}/${name}`).size / 1024)]).sort((a, b) => b[1] - a[1]);
   const kilobytes = files.reduce((sum, [, size]) => sum + size, 0);
   // At 200 KB a second, which is a weak phone connection, this is six seconds.

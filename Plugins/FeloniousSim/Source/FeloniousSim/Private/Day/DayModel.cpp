@@ -41,6 +41,20 @@ namespace DaySim
 		return PlantSim::Harvest(Grown, Strain, Rules, TrimQuality, OutBatch);
 	}
 
+	bool HangUntilDry(PlantSim::FBatch& Batch, const PlantSim::FRules& Rules)
+	{
+		// Looked at every biological hour, so it comes down once dry: a whole game hour can be
+		// most of a day of hanging too long, which costs smell.
+		PlantSim::FRules Watched = Rules;
+		Watched.BiologySpeed = std::min(Rules.BiologySpeed, 1.f);
+		const float Longest = static_cast<float>(PlantSim::HoursPerDay * JarDryDaysMax);
+		while (Watched.BiologySpeed > 0.f && Batch.DryProgress < 1.f && Batch.DryingHours < Longest)
+		{
+			PlantSim::AdvanceBatchGameHour(Batch, Watched, 1.f);
+		}
+		return Batch.DryProgress >= 1.f;
+	}
+
 	bool StartingJar(const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules, const PlantSim::FLamp& Lamp, float Grams,
 		PlantSim::FBatch& OutBatch)
 	{
@@ -51,16 +65,7 @@ namespace DaySim
 		}
 		if (Cut.Moisture > Rules.DryMoisture) // cut wet
 		{
-			// Looked at every biological hour, so it comes down once dry: a whole game hour can be
-			// most of a day of hanging too long, which costs smell.
-			PlantSim::FRules Watched = Rules;
-			Watched.BiologySpeed = std::min(Rules.BiologySpeed, 1.f);
-			const float Longest = static_cast<float>(PlantSim::HoursPerDay * JarDryDaysMax);
-			while (Watched.BiologySpeed > 0.f && Cut.DryProgress < 1.f && Cut.DryingHours < Longest)
-			{
-				PlantSim::AdvanceBatchGameHour(Cut, Watched, 1.f);
-			}
-			if (Cut.DryProgress < 1.f)
+			if (!HangUntilDry(Cut, Rules))
 			{
 				return false;
 			}

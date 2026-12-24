@@ -10,6 +10,7 @@
 //   GameView.cpp  what the screens are told
 //   GameSave.cpp  saving, loading and the start of a session log
 //   BudTalk.cpp   what a harvest is like, what it's worth, and what customers say about it
+//   Drying.cpp    buds cut wet: the line, the basket, the tray they come down into and the jars
 //   Stickers.cpp  the sticker book: the version-one achievements and the product names
 
 #pragma once
@@ -134,6 +135,33 @@ namespace Proto
 		std::vector<std::string> Heard; // "Kai BudLeafy": who said what about it. Nobody says the same thing twice
 		bool bToldLast = false;         // its last line has been in a summary, and read
 		bool bTelling = false;          // it has been in one that nobody has read yet: closing the page there doesn't lose it
+	};
+
+	// Where one branch of a harvest is, on the drying screen.
+	enum class ESpot : std::uint8_t
+	{
+		Basket,
+		Line,
+		Lamp,
+		Tray
+	};
+
+	// One of the branches a harvest shows as. They share their harvest's batch.
+	struct FSprig
+	{
+		ESpot Spot = ESpot::Basket;
+		int At = 0; // along the rail, 0 to 1000
+		bool bTagged = false;
+		float TagGrams = 0.f;
+		std::int64_t TagHour = 0; // the game hour it was weighed, counted from the start of the run
+	};
+
+	// What only this sitting keeps about a harvest that was cut wet. None of it is saved: after a
+	// load the branches are laid out again from what the batch remembers (bOnRail and Touching).
+	struct FHarvestLook
+	{
+		std::vector<FSprig> Sprigs;
+		float Poured = 0.f; // grams poured into its jar so far
 	};
 
 	// A sealed bag on the table.
@@ -289,6 +317,8 @@ namespace Proto
 		bool bAsleep = false;
 		int AwayDay = 0;                       // the last day a text was waiting for a player who had been away
 		int BagsNumbered = 0;
+		std::map<std::string, FHarvestLook> Drying; // by tray key (Drying.cpp)
+		bool bPourLidOff = false;                    // the lid of the jar being poured into
 
 		// Hands still on something: one watering or one lamp move is logged when they let go.
 		// Who holds what is nobody's to keep in a save: it is this sitting's.
@@ -457,6 +487,8 @@ namespace Proto
 		bool IsNamed(const DaySim::FBudStory& Story, DaySim::EBudCause Cause) const; // it cost enough to be worth a word
 		bool NothingToFault(const DaySim::FBudStory& Story, std::initializer_list<DaySim::EBudCause> Causes) const;
 		std::string BudJson(const FTray& Tray, int Package, bool bLines) const;
+		DaySim::FBudStory StoryOf(const FTray& Tray) const; // wet buds as they will be once dried with care
+		bool IsSpoiled(const FTray& Tray) const; // molded, or dried until the smell went
 		bool Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention);
 		bool RemarkAtDoor(const std::string& Speaker, const FMention& Mention); // whether anything was said
 		void RemarkLater(const std::string& Speaker, const FMention& Mention, bool bLightBag);
@@ -464,6 +496,39 @@ namespace Proto
 		void PricedCue(const std::string& Speaker, const char* Result, int Package, FCents Asked, FCents Paid);
 		void WriteHarvestLines(); // at bedtime
 		std::string LabelJson(const FTray& Tray) const; // the label on a jar: what was done, in the hand of whoever did it
+
+		// ---- Drying.cpp: cut wet, hung, taken down and jarred (DT_PlantRules says whether buds come off wet)
+		bool CutsWet() const { return W.PlantRules->WetMoisture > W.PlantRules->SellableMaxMoisture; }
+		static bool IsGift(const FTray& Tray);   // the branch the Plumber left: somebody else grew it
+		bool IsDamp(const FTray& Tray) const;    // too wet to bag
+		bool IsBranchy(const FTray& Tray) const; // shows as branches: in the basket, on the line or damp or dry in the tray
+		bool IsHanging(const FTray& Tray) const { return IsBranchy(Tray) && !Tray.bOnTable; }
+		float DryWeight(const PlantSim::FBatch& Batch) const; // what it weighs once dry, which is what it is sold by
+		bool PlayDrying(const std::string& Verb, const std::vector<std::string>& Words);
+		void Clip(const std::vector<std::string>& Words);
+		void WeighBranch(const std::vector<std::string>& Words);
+		void TakeDown(const std::vector<std::string>& Words);
+		void FillJar(const std::vector<std::string>& Words);
+		void Lid(const std::vector<std::string>& Words);
+		void DryHour();                              // an hour on the line and in the jars
+		void GiveBranch();                           // the Plumber's branch arrives
+		FMinute BranchMinute() const;                // when it does
+		void AddBranches(const FTray& Tray);         // a fresh harvest, all in the basket
+		void RebuildBranches();                      // after a load
+		void HangAll(const std::string& Clipped);    // tells each hanging batch its rail and how much of it touches
+		void JarHarvest(FTray& Tray);                // the whole of it is in: it moves to its jar
+		void ClampPour(FTray& Tray);                 // after a bag came out of a half poured tray
+		void SettlePanNow();                         // the scale never shows buds that dried away
+		bool Touches(const std::string& Key, std::size_t Index) const;
+		ESpot SpotOf(const FTray& Tray, const FSprig& Sprig) const; // where the page shows it
+		std::pair<FTray*, FSprig*> FindBranch(const std::string& Word);
+		int HarvestNumber(const FTray& Tray) const;  // 1 for the run's first harvest: its jar's id
+		int BranchesOf(const FTray& Tray) const;
+		FTray* PourTray();                           // the harvest in the tray that the next jar takes
+		const FTray* PourTray() const;
+		int EmptyJar() const;                        // the id of the jar to pour into
+		const FTray* JarredHarvest(int Jar) const;
+		std::string DryingJson() const;
 
 		// ---- Lessons.cpp
 		void UpdateLessons();

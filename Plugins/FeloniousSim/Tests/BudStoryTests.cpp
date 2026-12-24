@@ -98,6 +98,11 @@ namespace
 		}
 		PlantSim::FBatch Batch;
 		EXPECT_TRUE(PlantSim::Harvest(Plant, W.Strain, W.Rules, Grower.Trim, Batch), "the plant can be cut");
+		// The buds come off wet: hung with care, so the story is the grow's, the cut's and the trim's.
+		if (Batch.Moisture > W.Rules.SellableMaxMoisture)
+		{
+			EXPECT_TRUE(DaySim::HangUntilDry(Batch, W.Rules), "and it dries");
+		}
 		return Batch;
 	}
 

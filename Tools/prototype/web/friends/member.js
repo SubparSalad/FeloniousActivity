@@ -14,7 +14,7 @@ import { seen, touched } from './seen.js';
 // is the host's alone, so a friend can't start a run over or speed the clock up.
 export const PLAYER_VERBS = new Set(['closet', 'look', 'soil', 'packet', 'seed', 'feed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash',
   'phone', 'read', 'accept', 'decline', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door',
-  'offer', 'hold', 'middle', 'theirs', 'count', 'sleep', 'wake', 'letgo', 'saw']);
+  'offer', 'hold', 'middle', 'theirs', 'count', 'sleep', 'wake', 'letgo', 'saw', 'clip', 'weigh', 'down', 'fill', 'lid']);
 
 // The commands whose answer the view already knows, under `can`, so a friend's screens can
 // say no at once. The host's answer is the one that counts.

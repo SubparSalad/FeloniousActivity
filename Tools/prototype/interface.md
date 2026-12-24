@@ -72,7 +72,7 @@ Every action is one line. Words are separated by single spaces.
 | `lamp <cm>` | Move the lamp to this height above the soil. It is kept inside the chain's travel. | `BadNumber` |
 | `lamp end` | The hand left the chain. | |
 | `cut` | Start harvesting: the trimming mini-game opens. | `NothingToCut` |
-| `trim <clean> <of>` | The mini-game ended with this many clean cuts out of `TrimCuts`. The buds land in a new tray on the table. | `NotTrimming`, `BadNumber`, `TooFast` |
+| `trim <clean> <of>` | The mini-game ended with this many clean cuts out of `TrimCuts`. The buds land in a new tray on the table, or, where they come off wet, in the basket. | `NotTrimming`, `BadNumber`, `TooFast` |
 | `trim cancel` | Put the scissors down. The plant stays. | `NotTrimming` |
 | `clear` | Pull a dead plant out of the pot. | `NotDead` |
 | `stash` | Carry the stash jar from the closet shelf to the table. What the player thinks of it comes back as a `Say` cue. | `NoStash` |
@@ -81,16 +81,21 @@ Every action is one line. Words are separated by single spaces.
 | `accept <order>` | Say yes to an order text. | `NoSuchOrder`, `NothingToSell` |
 | `decline <order>` | Say no. | `NoSuchOrder` |
 | `price <cents>` | Set your price per gram. It counts from your next yes. It lands on the nearest `PriceStepCents` inside the rules' limits. | `BadNumber` |
-| `tray <key>` | Weigh from this tray. | `NoSuchTray`, `TrayInCloset`, `PanNotEmpty` |
+| `tray <key>` | Weigh from this tray. | `NoSuchTray`, `TrayInCloset`, `PanNotEmpty`, `StillHanging` |
 | `size <package>` | Make this bag size, such as `Eighth`. | `NoSuchSize` |
-| `add <grab>` | Drop a `handful`, `pinch` or `crumb` from the tray onto the pan. | `NothingToWeigh`, `TrayEmpty`, `NoSuchGrab` |
+| `add <grab>` | Drop a `handful`, `pinch` or `crumb` from the tray onto the pan. | `NothingToWeigh`, `TrayEmpty`, `NoSuchGrab`, `Damp`, `StillHanging` |
 | `take <grab>` | Take one back off the pan. | `PanEmpty`, `NoSuchGrab` |
-| `seal` | Seal what is on the pan into a bag. A harvest's bag carries the strain's name. The first bag of a cross you bred opens the naming box instead, and seals once the name is in. | `PanEmpty`, `NoBaggies`, `NameFirst` |
+| `seal` | Seal what is on the pan into a bag. A harvest's bag carries the strain's name. The first bag of a cross you bred opens the naming box instead, and seals once the name is in. | `PanEmpty`, `NoBaggies`, `NameFirst`, `Damp` |
 | `name <text>` | The name of the player's own cross, as they typed it. | `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused` |
 | `suggest` | Ask for an invented name to put in the box. It comes back as a cue. | `NotNaming` |
 | `door open` | Open the door as far as the chain. | |
 | `door close` | Close it. Somebody still waiting for a bag is sent away. | |
-| `offer <bag>` | Hand this bag through the gap. `bag` is the number on its label. | `DoorShut`, `NobodyThere`, `AnswerFirst`, `NoSuchBag`, `BagTooLight` |
+| `offer <bag>` | Hand this bag through the gap. `bag` is the number on its label. | `DoorShut`, `NobodyThere`, `AnswerFirst`, `NoSuchBag`, `BagTooLight`, `BagMoldy` |
+| `clip <branch> line\|lamp <at>` | Hang a branch, or move it. `at` runs from 0 to 1000 along the rail. A harvest hangs on one rail, so its other hung branches go along. | `NoBranch`, `NoPlace` |
+| `weigh <branch>` | Weigh a branch and write its tag. The tag keeps the first weight. | `NoBranch` |
+| `down <branch>` | Take a branch off the rail. Once all of a harvest's are off, it is in its tray. | `NoBranch`, `NotHung` |
+| `fill <jar> <grams>` | Pour this much of the harvest in the tray into the empty jar. It is jarred once all of it is in. | `NoJar`, `TrayEmpty`, `JarFull`, `NoAmount` |
+| `lid <jar> on\|off` | Take the lid off a jar, or put it back. | `NoJar`, `Unknown` |
 | `hold` | In a haggle: hold your price. | `NotHaggling` |
 | `middle` | In a haggle: meet in the middle. | `NotHaggling` |
 | `theirs` | In a haggle where they push for less (`push` isn't empty): let them have it for what they offer, or charge what a thin bag weighs. | `NotHaggling`, `Unknown` where the preset has no pushes |
@@ -154,9 +159,10 @@ While the naming box or the trimming is open, every other action but `saw` is re
 | `packets` | Only in a run whose preset has a second packet. `atDoor` is what hangs on the door handle, such as `{ "seed": "RentParty", "seeds": 2, "gear": "Timer_Outlet" }`, or null. `kinds` is every kind of seed this run has had, the starter's first, also when its last seed is planted: `left` seeds, and `can` is empty when `seed <kind>` would work now, or the reason it wouldn't. `gear` is what came with a packet, as `DT_Items` rows. What to print on a packet is in the `seeds` of [the rules](#rules). |
 | `pot` | `seeds` counts the starter's kind only; every kind is in `packets`. `strain` is the `DT_PlantStrains` row of the plant in the pot, or empty. `stage` is `Seed`, `Seedling`, `Vegetative`, `Flowering`, `Ripe`, `Overripe` or `Dead`, and empty with nothing planted. The numbers from `size` to `legginess` are the plant model's own look (`PlantSim::FLook`), each 0 to 1 except the height. `soilWater` runs from 0, dust dry, to 1, soaked, and already includes a pour in progress. `soilLook` is `pale` below the comfort band, `dark` inside it and `soaked` above it. `rootsSoaked` means the roots have stayed too wet for a while: a damp ring under the pot. `dripping` is true while water runs out of the bottom. `harvest` is `no`, `early`, `ready` or `late`. `feeding` is true where the rules let a plant go hungry, so there is a bottle; `capful` while one waits in the can. |
 | `lamp` | `gapCm` is from the lamp down to the top of the plant, or to the soil with nothing planted. `harsh` means closer than the burn distance. |
-| `trays` | Loose buds. `kind` is `stash` for the jar that was in the closet on day 1 and `harvest` for a tray you cut. `where` is `closet` or `table`. `grams` is what the tray weighs, to a tenth, without what is on the pan. `product` is empty for a harvest that has no name yet. `story` is [what the bud tells](#a-buds-story), or null. |
+| `trays` | Loose buds. `kind` is `stash` for the jar that was in the closet on day 1 and `harvest` for a tray you cut. `where` is `closet`, `table`, or `drying` for a harvest in the basket or on the line, which has 0 `grams`: its weight is in `drying`. `grams` is what the tray weighs, to a tenth, without what is on the pan. `product` is empty for a harvest that has no name yet. Where buds come off wet, `damp` is true while it is too wet to bag. `story` is [what the bud tells](#a-buds-story), or null. |
+| `drying` | Only where buds come off wet. [The line, the tray and the jars](#the-line-the-tray-and-the-jars). |
 | `scale` | `reading` is what the display shows: the true weight on the pan, rounded to the scale's step by the core. `exact` is true while the reading equals the target. |
-| `bags` | Sealed bags on the table. A label has the product and the size, never the weight and never whether it came out light. By the rules where the price follows the bud, `from` is the key of the tray it was filled from and `grade` the word stamped on it; otherwise both are empty. |
+| `bags` | Sealed bags on the table. A label has the product and the size, never the weight and never whether it came out light. By the rules where the price follows the bud, `from` is the key of the tray it was filled from and `grade` the word stamped on it; otherwise both are empty. `moldy` is there, and true, on a bag that would be refused at the door. |
 | `orders` | Open orders, oldest first. `status` is `Texted`, `Accepted`, `AtDoor` or `Haggling`. |
 | `phone` | `lit` means an unread text that nobody has picked the phone up for. An entry's `order` card keeps its last `status` after the order ends: `Declined`, `Missed`, `Sold`, `WalkedAway`, `GaveUp` or `SentAway`. Its `bagPriceCents` is what that bag costs at your price now until you say yes, the price you agreed from then on, and what was paid once it is sold. Threads are newest first; entries are oldest first. A text about a bag has `about`, the key of the tray the bag was filled from, so the page can put that tray's label under it. It's empty on every other text. |
 | `door` | Through a shut door there is only the knock. `caller` is filled in while the door is open and somebody is there: `{ "customer", "order", "package", "status", "firstVisit", "bagPriceCents", "askCents", "offerCents", "middleCents", "bag", "final", "push", "story" }`, the last seven only while haggling. `push` is `push` when they try for less, `thin` when the bag shows it's thin, and empty for a last offer or a run without pushes. `bag` is the number on the bag on offer. `final` means they have named their price once: `middle` takes the offer as it stands, and `hold` always loses the sale. `story` is [the bag's](#a-buds-story), priced for the size they came for. `behind` counts who waits in the hallway behind them. |
@@ -195,6 +201,7 @@ A cue is an object: its type under `cue`, and what it carries beside it, such as
 | `CallerLeft` | `customer`, `how` | The person at the door went: `Sold`, `WalkedAway`, `GaveUp` or `SentAway`. |
 | `Cash` | `cents` | Cash came through the gap into the jar. |
 | `JarCount` | `cents` | The jar was counted. |
+| `Branch` | `type`, which is `Branch` | The Plumber's branch is in the basket, once a run. |
 | `Sprout` | | The seed came up while the player was awake. |
 | `Stage` | `stage` | The plant moved to a new stage. |
 | `PotDrips` | | Water started running out of the bottom of the pot. |
@@ -209,7 +216,23 @@ Sounds for the player's own actions (the soil pouring, the snip) need no cue: th
 
 ### Reasons
 
-`NotStarted`, `NotAwake`, `NotAsleep`, `Unknown`, `BadNumber`, `NameFirst`, `TrimFirst`, `HasSoil`, `NeedsSoil`, `AlreadyPlanted`, `NoSeeds`, `NoPacket`, `NothingPlanted`, `NoFood`, `CapfulInCan`, `NothingToCut`, `NotTrimming`, `TooFast`, `NotDead`, `NoStash`, `NoSuchThread`, `NoSuchOrder`, `NothingToSell`, `NoSuchTray`, `TrayInCloset`, `PanNotEmpty`, `NoSuchSize`, `NoSuchGrab`, `NothingToWeigh`, `TrayEmpty`, `PanEmpty`, `NoBaggies`, `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused`, `DoorShut`, `NobodyThere`, `AnswerFirst`, `NoSuchBag`, `BagTooLight`, `NotHaggling`, and for a save that can't be read `BadSave` or `NewerSave`.
+`NotStarted`, `NotAwake`, `NotAsleep`, `Unknown`, `BadNumber`, `NameFirst`, `TrimFirst`, `HasSoil`, `NeedsSoil`, `AlreadyPlanted`, `NoSeeds`, `NoPacket`, `NothingPlanted`, `NoFood`, `CapfulInCan`, `NothingToCut`, `NotTrimming`, `TooFast`, `NotDead`, `NoStash`, `NoSuchThread`, `NoSuchOrder`, `NothingToSell`, `NoSuchTray`, `TrayInCloset`, `PanNotEmpty`, `NoSuchSize`, `NoSuchGrab`, `NothingToWeigh`, `TrayEmpty`, `PanEmpty`, `NoBaggies`, `NotNaming`, `NameEmpty`, `NameTooLong`, `NameRefused`, `DoorShut`, `NobodyThere`, `AnswerFirst`, `NoSuchBag`, `BagTooLight`, `NotHaggling`, `NoBranch`, `NoPlace`, `NotHung`, `NoJar`, `JarFull`, `NoAmount`, `Damp`, `StillHanging`, `BagMoldy`, and for a save that can't be read `BadSave` or `NewerSave`.
+
+## The line, the tray and the jars
+
+Only where buds come off wet (`WetMoisture` over `SellableMaxMoisture`, `core/Drying.cpp`).
+
+```
+{ "line": { "apart": 150, "branches": [ { "id": 5, "place": "line", "at": 200, "fat": 1.00, "wetGrams": 20.6, "grams": 6.2,
+              "stem": "creaks", "dryness": 0.820, "touching": [6], "moldy": false, "tag": { "grams": 12.3, "hour": 19 } } ] },
+  "tray": { "grams": 0.0, "damp": 0.000 },
+  "jars": [ { "id": 1, "grams": 0.0, "holds": 22.3, "lidOff": false, "sign": "empty", "damp": 0.000, "aired": false, "smell": "", "fog": 0.000 } ] }
+```
+
+- **Branches.** `place` is `basket`, `line`, `lamp` or `tray`; a harvest taken down still damp shows in the basket again. `stem` is `bends`, `creaks`, `snaps` or `crumbles`. `touching` lists the branches closer than `apart`. `tag.hour` is on `clock.hour`'s scale, so `clock.hour - tag.hour` is how many hours ago it was weighed, and it can be negative.
+- **Ids.** A jar's number is its harvest's, counting the Plumber's branch, and a branch's is `(harvest - 1) * BranchesPerHarvest + 1` and up. They aren't always 1, 2, 3.
+- **Jars.** One for each harvest that is curing, and one empty jar to pour into. `holds` is the whole harvest. `pouring` is there, and true, on the jar being filled; a jar with less than it `holds` and without it has been bagged from or has dried. `sign` is `empty`, `crisp`, `soft` or `fog`, `damp` is the sweat from 0 to 1, and `smell` is words.
+- **What a save keeps** is the batch: whether it was hung, on which rail, and the share that touched. Places, tags and a half-done pour are the open page's alone.
 
 ## A bud's story
 
@@ -232,6 +255,7 @@ What a harvest is like, why, and how that became its price. It's null by rules w
 
 - **`label`** is the writing on the jar: what was done to it, never how it turned out. `name` is the product, `hand` is who wrote it (`Plumber` on the stash jar, `Player` on your own) and `lines` are [lines](#lines). So far a label has one line, about the cut. A harvest saved before labels existed has none.
 - **Held against the best.** `bestCents` is what this strain could have fetched under this lamp, grown and cut with the most careful hands, and `bestGrams` what that would have weighed. The lamp itself is never blamed. `usualCents` is the street price of the bag, for ordinary bud.
+- **Wet buds** are priced as they will be if they come down as soon as they're dry. A moldy bud, or one dried until the smell went, is never `flawless`.
 - **It adds up.** `bestCents` and every step together are exactly `worthCents`, in whole dollars. The steps come in the order they happened. The model is `Day/BudStory.h` in the simulation, and Unreal's screens can use the same one.
 - **`kind`** is `Fine`, or what went wrong. Grow: `Dry`, `Soaked`, `Hungry`, `Burnt` (the lamp too close, or too much plant food), `Dim` (too far) or `Uneven` (nothing in particular, a little too often). Cut: `Early` or `Late`. Trim: `Rough`. A mistake is named from `BudRemarkPoints` in `tuning.csv` on; a smaller one is `Fine` and may still have a dollar in `cents`. `flawless` is true only when no step cost anything, so the page never says so beside money lost. Under rules without a bottle, a pot that ran out of food was washed out by the can and is told as `Soaked`.
 - **`look`** goes straight into the drawing (`web/closeups/bud.js`), and never shows a fault that the words leave out.
