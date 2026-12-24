@@ -1,0 +1,140 @@
+{
+  "fonts": {
+    "caveat-brush-more.woff2": {
+      "bytes": 21160,
+      "display": "block",
+      "family": "Caveat Brush",
+      "features": [],
+      "letters": "U+A1-A8, U+AA-AF, U+B1-B6, U+B8-D6, U+D8-F6, U+F8-17E, U+2BC, U+2C6, U+2DA, U+2DC, U+201A, U+201E, U+2020-2021, U+2030, U+2044, U+20AC, U+2122, U+2215",
+      "sha256": "155ebd802570af5da213f512282a7336f777d57ab9a40f936ee34403e237072c",
+      "source": "CaveatBrush-Regular.ttf",
+      "source_sha256": "e565bd7bffd895ca64f8d1cb77c816b9b38d9c010246386a07c9648592f6f282",
+      "style": "normal",
+      "weight": "400",
+      "with_the_title": false
+    },
+    "caveat-brush.woff2": {
+      "bytes": 45216,
+      "display": "block",
+      "family": "Caveat Brush",
+      "features": [
+        "dnom",
+        "frac",
+        "kern",
+        "liga",
+        "numr"
+      ],
+      "letters": "U+20-7E, U+A0, U+A9, U+B0, U+B7, U+D7, U+F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+2212",
+      "sha256": "699c6bb4b7fd77dff6153b3fdb1e6b59f1f072b5490d310df6b10c19c5ac2b56",
+      "source": "CaveatBrush-Regular.ttf",
+      "source_sha256": "e565bd7bffd895ca64f8d1cb77c816b9b38d9c010246386a07c9648592f6f282",
+      "style": "normal",
+      "weight": "400",
+      "with_the_title": false
+    },
+    "inter-italic.woff2": {
+      "bytes": 8720,
+      "display": "swap",
+      "family": "Inter",
+      "features": [
+        "kern"
+      ],
+      "letters": "U+20-7E, U+A0, U+A9, U+B0, U+B7, U+D7, U+F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+2190-2193, U+2212, U+2605, U+2713",
+      "sha256": "8600260822239580bca6e99ee07335de10bc0202b4a53c79864a3dcf1d7b2a10",
+      "source": "Inter-Italic.ttf",
+      "source_sha256": "bbc051dd204b5019a1aa0bc0ae2aa8a05ab13e7a3f979fa357631dc7feb6833a",
+      "style": "italic",
+      "weight": "400",
+      "with_the_title": true
+    },
+    "inter-more.woff2": {
+      "bytes": 23556,
+      "display": "swap",
+      "family": "Inter",
+      "features": [
+        "calt",
+        "ccmp",
+        "kern",
+        "mark",
+        "mkmk",
+        "tnum"
+      ],
+      "letters": "U+A1-A8, U+AA-AC, U+AE-AF, U+B1-B6, U+B8-D6, U+D8-F6, U+F8-148, U+14A-17F, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+2000-200B, U+2010-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027, U+202F-2038, U+203B-2055, U+2057, U+205F, U+20AC, U+2122, U+FEFF",
+      "sha256": "267411015037fa05e6d0ce035a8e3be9f916e09ff257e115207b8e789bf8705a",
+      "source": "Inter-Variable.woff2",
+      "source_sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
+      "style": "normal",
+      "weight": "400 900",
+      "with_the_title": false
+    },
+    "inter.woff2": {
+      "bytes": 20560,
+      "display": "swap",
+      "family": "Inter",
+      "features": [
+        "calt",
+        "kern",
+        "tnum"
+      ],
+      "letters": "U+20-7E, U+A0, U+A9, U+B0, U+B7, U+D7, U+F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+2190-2193, U+2212, U+2605, U+2713",
+      "sha256": "d3eec6fce3792deab017b600bd815fa1f6a9329a85948cb6c7c88432260a4fd2",
+      "source": "Inter-Variable.woff2",
+      "source_sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
+      "style": "normal",
+      "weight": "400 900",
+      "with_the_title": true
+    },
+    "jetbrains-mono-bold.woff2": {
+      "bytes": 11244,
+      "display": "swap",
+      "family": "JetBrains Mono",
+      "features": [
+        "ccmp",
+        "mark",
+        "mkmk"
+      ],
+      "letters": "U+20-7E, U+A0-131, U+134-17F, U+2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+2001, U+200B, U+2010, U+2013-2014, U+2016, U+2018-2022, U+2024, U+2026, U+2030, U+2032-2034, U+2039-203A, U+203C-203F, U+2044-2046, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+2713, U+FEFF, U+FFFD",
+      "sha256": "b13d5737ebab15ee0d14eac55871121d09fbc7af063db28783c040439002b421",
+      "source": "JetBrainsMono-Bold.ttf",
+      "source_sha256": "5590990c82e097397517f275f430af4546e1c45cff408bde4255dad142479dcb",
+      "style": "normal",
+      "weight": "700",
+      "with_the_title": false
+    },
+    "jetbrains-mono-regular.woff2": {
+      "bytes": 11088,
+      "display": "swap",
+      "family": "JetBrains Mono",
+      "features": [
+        "ccmp",
+        "mark",
+        "mkmk"
+      ],
+      "letters": "U+20-7E, U+A0-131, U+134-17F, U+2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+2001, U+200B, U+2010, U+2013-2014, U+2016, U+2018-2022, U+2024, U+2026, U+2030, U+2032-2034, U+2039-203A, U+203C-203F, U+2044-2046, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+2713, U+FEFF, U+FFFD",
+      "sha256": "31af34077e7041c09152e3481ce066d90af6a9143829cd934b2f5721f94b66a1",
+      "source": "JetBrainsMono-Regular.ttf",
+      "source_sha256": "a0bf60ef0f83c5ed4d7a75d45838548b1f6873372dfac88f71804491898d138f",
+      "style": "normal",
+      "weight": "400",
+      "with_the_title": false
+    }
+  },
+  "fonttools": "4.69.1",
+  "licences": {
+    "caveat-brush-license.txt": {
+      "bytes": 4351,
+      "sha256": "07d9c4636f2df38321fd3ff02fcedf69cf463f9399d413b02466428ccd2dbbd5",
+      "source": "CaveatBrush-License.txt"
+    },
+    "inter-license.txt": {
+      "bytes": 4380,
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+      "source": "Inter-License.txt"
+    },
+    "jetbrains-mono-license.txt": {
+      "bytes": 4399,
+      "sha256": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad",
+      "source": "JetBrainsMono-License.txt"
+    }
+  }
+}

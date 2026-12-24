@@ -1,0 +1,20 @@
+/* The interface kit: what every screen shares. So far that is the game's own three fonts, one voice
+   each (docs/visual-style.md, "Fonts"): Inter is the game's, JetBrains Mono is the landlord's and
+   machines', and Caveat Brush is Ash's hand. style.css asks for the first two as --ui and --mono.
+   The files are in fonts/, each with its license beside it. */
+
+:root {
+  /* Ash's handwriting: the name on a bag and on the label off a jar. It has one weight, so ask for
+     400. A letter it doesn't have is drawn in the game's own font. */
+  --hand: "Caveat Brush", var(--ui);
+}
+
+/* fonts: written by Tools/prototype/build/make-fonts.py from fonts/fonts.json. Run it again instead of changing these rules by hand. */
+@font-face { font-family: "Caveat Brush"; font-style: normal; font-weight: 400; font-display: block; src: url("fonts/caveat-brush-more.woff2") format("woff2"); unicode-range: U+A1-A8, U+AA-AF, U+B1-B6, U+B8-D6, U+D8-F6, U+F8-17E, U+2BC, U+2C6, U+2DA, U+2DC, U+201A, U+201E, U+2020-2021, U+2030, U+2044, U+20AC, U+2122, U+2215; }
+@font-face { font-family: "Caveat Brush"; font-style: normal; font-weight: 400; font-display: block; src: url("fonts/caveat-brush.woff2") format("woff2"); unicode-range: U+20-7E, U+A0, U+A9, U+B0, U+B7, U+D7, U+F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+2212; }
+@font-face { font-family: "Inter"; font-style: italic; font-weight: 400; font-display: swap; src: url("fonts/inter-italic.woff2") format("woff2"); unicode-range: U+20-7E, U+A0, U+A9, U+B0, U+B7, U+D7, U+F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+2190-2193, U+2212, U+2605, U+2713; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("fonts/inter-more.woff2") format("woff2"); unicode-range: U+A1-A8, U+AA-AC, U+AE-AF, U+B1-B6, U+B8-D6, U+D8-F6, U+F8-148, U+14A-17F, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+2000-200B, U+2010-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027, U+202F-2038, U+203B-2055, U+2057, U+205F, U+20AC, U+2122, U+FEFF; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("fonts/inter.woff2") format("woff2"); unicode-range: U+20-7E, U+A0, U+A9, U+B0, U+B7, U+D7, U+F7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+2190-2193, U+2212, U+2605, U+2713; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/jetbrains-mono-bold.woff2") format("woff2"); unicode-range: U+20-7E, U+A0-131, U+134-17F, U+2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+2001, U+200B, U+2010, U+2013-2014, U+2016, U+2018-2022, U+2024, U+2026, U+2030, U+2032-2034, U+2039-203A, U+203C-203F, U+2044-2046, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+2713, U+FEFF, U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/jetbrains-mono-regular.woff2") format("woff2"); unicode-range: U+20-7E, U+A0-131, U+134-17F, U+2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+2001, U+200B, U+2010, U+2013-2014, U+2016, U+2018-2022, U+2024, U+2026, U+2030, U+2032-2034, U+2039-203A, U+203C-203F, U+2044-2046, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+2713, U+FEFF, U+FFFD; }
+/* end of fonts */
