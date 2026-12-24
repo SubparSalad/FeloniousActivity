@@ -32,7 +32,7 @@ The smaller choices made on the way are in [the list to go through](../to-review
 
 ## It depends on where you live
 
-A country's law reaches the people who live there first. Whether it reaches a stranger abroad whose website can be opened there is much less sure, and I found no case of that against a game maker. So your own country matters more than every other row on this page.
+A country's law reaches the people who live there first. Whether it reaches a stranger abroad whose website can be opened there is much less sure, and I found no case of that against a game maker. So your own country matters more than every other row on this page. The United States has [a part of its own](#the-united-states-in-one-place), because the stores and the ad companies are there.
 
 This repository is public, so **don't write your country in it.** Find your own line in the tables below. If your country isn't there, or its line says medium or high, that's the first question for a lawyer, before anything goes public. Five things to find out for your own country:
 
@@ -48,7 +48,7 @@ The risk levels are my judgement, not a court's.
 
 | Place | What the law says | For this game |
 | --- | --- | --- |
-| **United States** | Games are protected like books and films: "Video games qualify for First Amendment protection" ([Brown v. EMA, 2011](https://www.law.cornell.edu/supct/html/08-1448.ZS.html)). Speech loses that only when it's aimed at "imminent lawless action" and likely to cause it ([Brandenburg v. Ohio](https://law.cornell.edu/supremecourt/text/395/444)). A federal law bans adverts that offer real drugs ([21 U.S.C. 843(c)](https://www.law.cornell.edu/uscode/text/21/843)), and a game offers none. State laws weren't read | **Low.** Growing handbooks are sold in bookshops there |
+| **United States** | Games are protected like books and films: "Video games qualify for First Amendment protection" ([Brown v. EMA, 2011](https://www.law.cornell.edu/supct/html/08-1448.ZS.html)). Speech loses that only when it's aimed at "imminent lawless action" and likely to cause it ([Brandenburg v. Ohio](https://law.cornell.edu/supremecourt/text/395/444)). A federal law bans adverts that offer real drugs ([21 U.S.C. 843(c)](https://www.law.cornell.edu/uscode/text/21/843)), and a game offers none. The states, ratings and privacy are in [the US part](#the-united-states-in-one-place) | **Low.** Growing handbooks are sold in bookshops there |
 | **United Kingdom** | The story is no crime. It's a crime to "incite another to commit" a drug offence ([Misuse of Drugs Act 1971, section 19](https://www.legislation.gov.uk/ukpga/1971/38/section/19)), or to encourage one on purpose ([Serious Crime Act 2007](https://www.legislation.gov.uk/ukpga/2007/27/part/2)) | **Low,** as long as nothing reads as a grower's guide. [One author was jailed](#the-real-risk-growing-instructions) |
 | **Canada** | Promoting cannabis is banned ([Cannabis Act, sections 16 and 17](https://laws-lois.justice.gc.ca/eng/acts/C-24.5/page-3.html)). A "literary, dramatic, musical, cinematographic, scientific, educational or artistic work" is let off "if no consideration is given, directly or indirectly" | **Low.** The let-off ends the day somebody pays to be in the game |
 | **Germany** | "Werbung und jede Form des Sponsorings für Cannabis" is banned: advertising and every kind of sponsoring ([KCanG §6](https://www.gesetze-im-internet.de/kcang/BJNR06D0B0024.html)). Publicly calling for a crime is an offence ([StGB §111](https://www.gesetze-im-internet.de/stgb/__111.html)) | **Low to medium.** A story is neither. A website aimed at Germany [needs more](#age-ratings-and-the-age-question) |
@@ -170,7 +170,7 @@ Today the browser game sends nothing to anybody ([how that was checked](../legal
 | **California** | A commercial site collects personal information from Californians. The law has no minimum size ([its text](https://codes.findlaw.com/ca/business-and-professions-code/bpc-sect-22575/)) | A privacy policy on the page. Assume it applies once there are ads |
 | **Google's own rule** | Ads are shown in the EU, the UK or Switzerland | A consent tool Google has approved, and its own is free ([ads page](ads-and-visitor-counts.md#what-each-choice-needs-from-you)). The publisher has to be 18 or older ([AdSense](https://support.google.com/adsense/answer/14230?hl=en)) |
 
-The new US state laws about ages in app stores (Texas, Utah, Louisiana, California) are written for app stores and the apps in them, not for a plain website. That's my reading of [a comparison](https://fpf.org/blog/comparing-enacted-app-store-accountability-acts/), not of the laws themselves.
+The new US state laws about ages in app stores are written for app stores and the apps in them, not for a plain website. They matter on the day the game goes into a phone store ([the US part](#where-the-states-differ)).
 
 **Friends in the demo changes this.** The [plan for playing with friends](../multiplayer.md#friends-in-the-demo-the-browser-game) has an online room and names that players type. A server then sees every player's internet address, and other people see the names. That's more to put in the privacy notice. Once strangers can meet, it also brings in the UK's online safety law and Australia's age checks ([chat, voice and servers](age-ratings-and-stores.md#chat-voice-and-servers)). Look at this again before friends can play over a public link.
 
@@ -233,6 +233,40 @@ US courts have refused to blame a publisher or a game maker for what a reader or
 | **Work made with AI** | The US Copyright Office protects what "a human author" shaped and not "the mere provision of prompts" ([its report](https://copyright.gov/newsnet/2025/1060.html)). The Supreme Court declined to hear a case about it on 2 March 2026 ([docket](https://www.supremecourt.gov/docket/docketfiles/html/public/25-449.html)). The front page says, honestly, that Claude writes the code and drafts the dialogue | Keep the proof of your part: the design pages, your choices in [to-review](../to-review/), your edits. Don't promise anybody that all of the game is yours alone. It's already [question 6](../legal/README.md#what-to-ask-a-lawyer) for the lawyer |
 | **Everything here is published** | Pages, tables and commit messages are public | The content rules cover the docs as well as the game. Rule 2 already says so |
 
+## The United States, in one place
+
+The stores, the ad companies and GitHub are American, and so are many players of games like this one. So US law gets a part of its own. It has two layers: one law for the whole country, called federal, and fifty states with laws of their own.
+
+**The short answer for the US:** the game is legal to make and to sell there, in my reading. The Supreme Court protects games like books and films, and I found no federal or state law against a story about drugs. No other place on this page protects stories as strongly.
+
+### The whole country
+
+| Topic | What the law says | For this game |
+| --- | --- | --- |
+| **Free speech** | "Video games qualify for First Amendment protection" ([Brown v. EMA, 2011](https://www.law.cornell.edu/supct/html/08-1448.ZS.html)). In that case the Supreme Court struck down a California law against selling violent games to minors | A state can't ban the game for its theme, in my reading of that case |
+| **Where that ends** | Words aimed at "imminent lawless action" ([Brandenburg v. Ohio](https://law.cornell.edu/supremecourt/text/395/444)). An advert that offers a real drug ([21 U.S.C. 843(c)](https://www.law.cornell.edu/uscode/text/21/843)). Helping a real crime with words: a man sold instructions for making a drug by mail, his buyer used them, and the court let the charge of helping him go to trial. The First Amendment "does not provide a defense to a criminal charge simply because the actor uses words" ([United States v. Barnett, 1982](https://openjurist.org/667/f2d/835), a ruling before the trial, not a verdict) | The same two lines as everywhere: no real instructions and no real offers. Growing handbooks are sold in US bookshops, so the bar is much higher than in Queensland |
+| **Cannabis itself** | For anything but medicine, cannabis is still in the strictest class of federal drug law. In April 2026 medical cannabis from state-licensed sellers moved to a lighter class. On 18 December 2026 the drug agency's own judge advised against moving the rest, and the agency's head decides ([a law review's report](https://natlawreview.com/article/not-so-fast-dea-judge-recommends-against-broader-marijuana-rescheduling-now-watch)) | What the player does, growing and selling without a license, is a crime in every state. That's what the story is about, as in a heist game. Never write that it's legal "where you live" |
+| **Ratings** | No law asks for one. "The rating system is voluntary", but console makers, some shops and some online storefronts want an ESRB rating, and games sold only online are "rated via IARC" ([ESRB](https://www.esrb.org/faqs/)) | Expect Mature 17+ ([ratings page](age-ratings-and-stores.md)). Steam asks for none. No ESRB logo until the game has a rating |
+| **Children's privacy** | The rule covers a site aimed at children under 13, and one that knows a visitor is under 13. It "does not require operators to ask the age of visitors" ([FTC](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions)) | Keep the look and the words adult. [More above](#age-ratings-and-the-age-question) |
+| **Honest words** | The law calls "unfair or deceptive acts or practices in or affecting commerce" unlawful ([15 U.S.C. 45](https://www.law.cornell.edu/uscode/text/15/45)). For praise that isn't free, the agency says of a reviewer who kept a game that "it might be deceptive" not to say so, and it tells companies: "Your company is ultimately responsible for what others do on your behalf" ([FTC](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking)) | The privacy words have to match what the page really sends. When keys go to streamers, ask each of them to say the key was free |
+| **Gear** | To "sell or offer for sale drug paraphernalia" is a federal crime, with up to three years. Things "traditionally intended for use with tobacco products" are left out ([21 U.S.C. 863](https://www.law.cornell.edu/uscode/text/21/863)) | The game sells nothing real. No grinders, pipes or growing gear as merchandise without a lawyer |
+| **Badges, real people, a player who copies the game** | Covered in [real people, police and other games](#real-people-police-and-other-games) and [if somebody copies the game](#if-somebody-copies-the-game-in-real-life) | US courts have refused to blame a game or a book, except for a real manual |
+
+### Where the states differ
+
+| Topic | What was found | For this game |
+| --- | --- | --- |
+| **Cannabis** | 24 states and Washington, D.C. allow adults to use it. Another 24 allow some medical use. Idaho and Kansas allow neither ([Pew, May 2026](https://www.pewresearch.org/short-reads/2026/05/26/facts-about-marijuana/)) | Nothing changes for a made-up game. It matters only if a real cannabis business ever comes near it, and [content rule 11](../content-rules.md#the-rules) keeps those away |
+| **Adverts for gear** | States have their own laws on gear. Florida's makes it a crime to place "any advertisement" whose purpose, "in whole or in part, is to promote the sale of objects designed or intended for use as drug paraphernalia", and its rules on gear reach things used to "plant, propagate, cultivate, grow, harvest" ([Florida Statutes 893.147](https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0800-0899/0893/Sections/0893.147.html)) | One more reason for rule 11: no adverts for shops that sell gear for growing cannabis, and no links to them |
+| **Privacy** | California asks any commercial site that collects personal information for a privacy policy ([above](#privacy-once-the-counter-and-the-ads-exist)). Its bigger law starts at 25 million dollars a year, or the personal information of 100,000 Californians, or half the income from selling data ([California's attorney general](https://www.oag.ca.gov/privacy/ccpa)). Nineteen states had such a law by late 2025 ([IAPP](https://www.iapp.org/resources/article/us-state-privacy-laws-overview)). Louisiana, Oklahoma, Alabama and Vermont passed theirs in 2026, to start in 2027 and 2028. Those four start at 25,000 to 100,000 people of that state, Vermont's at 3,000 for somebody who offers data for sale, and all four let people say no to targeted ads ([a law firm's summary](https://www.morganlewis.com/pubs/2026/07/new-us-state-consumer-privacy-laws-what-businesses-should-know)) | A counter that keeps nothing personal stays outside them. With personal ads, the page needs a way to say no once that many people of one state play. Google's consent tools do part of that |
+| **Ages in app stores** | Texas (in force since June 2026), California and Alabama (1 January 2027), Utah (May 2027) and Louisiana (July 2027). The store tells the app which age group the player is in, and the app has to act on it. Texas's and Alabama's are still being fought in court ([a summary from December 2026](https://securityboulevard.com/2026/12/app-store-age-laws-what-changes-on-january-1-2027/)) | Nothing for a website. On the day the game goes into a phone store, it has to take the store's age signal and keep minors out |
+| **ID checks for websites** | The laws of this kind that I found are about sex, not drugs. Texas's covers sites where more than a third is sexual material harmful to minors. The Supreme Court upheld it on 27 June 2025, six to three ([Free Speech Coalition v. Paxton](https://ballotpedia.org/Free_Speech_Coalition,_Inc._v._Paxton)) | Not this game, as long as it has no sexual content. If that ever changes, read this again |
+| **Faces and names** | Each state has its own law on using a real person's name or face. The cases are [above](#real-people-police-and-other-games) | No real people, as the notice says |
+
+**Your own money, for somebody who publishes from the US.** Without a company, the business's debts and lawsuits are the owner's own. A limited liability company keeps a house, a car and savings out of reach in most cases, says the [government's small business agency](https://www.sba.gov/business-guide/launch-your-business/choose-business-structure). In my understanding it shields money, and it doesn't shield anybody from a crime or from what they did wrong themselves. That's step 13 below, with the lawyer.
+
+**Not read for the US:** the other states' privacy laws one by one, each state's own drug and gear laws beyond Florida's, the rules for cannabis adverts that bind licensed sellers, and tax. The state rows above come from trackers' and law firms' summaries, except California's and Florida's, which are official pages.
+
 ## What a notice can and can't do
 
 **It can:**
@@ -278,6 +312,7 @@ Nothing here costs money before the lawyer's hour.
 
 12. **The lawyer's hour** that's already in the [business checklist](../business/checklist.md), with the questions below.
 13. **Decide on a company and insurance** with that lawyer.
+14. **Keys for streamers and reviewers** go out with one request: say that the key was free.
 
 ## What needs a real lawyer
 
@@ -297,7 +332,7 @@ None of them stops the private builds. All of them come before a sale. The first
 - **Australia:** whether the age checks reach a one-player game on its own site, whether a free browser game really needs a rating first, and what happens to a foreign site that has none. The other states' laws on instructions weren't read.
 - **France:** whether a court has ever applied the "good light" law to fiction.
 - **South Korea, Japan, Malaysia, China and Indonesia:** read too thinly to judge.
-- **US state laws.** Not read.
+- **US state laws.** Read on official pages: California's privacy rules and Florida's law on adverts for gear. The other states come from summaries, and their drug laws weren't read one by one.
 - **The EU product law:** whether each country has written it into its own law yet, and where "commercial" starts for a free game that advertises a paid one.
 - **Brazil:** whether its 2025 law catches an 18-rated game about drugs.
 - **Insurance:** what a policy for a solo developer really covers.
@@ -311,6 +346,7 @@ Three helpers read the laws on 23 and 24 December 2026, and wrote down for each 
 - France's article, Canada's sections, the EU directive, both Australian pages, the US agency's answers on children's privacy and the counting service's privacy page, through a reader that works from stored copies, some up to three weeks old
 - the US Supreme Court's docket
 - the age question's words and code, in pull request 350
+- for the US part: the federal laws on gear and on deceptive practices and Florida's statute on official pages, and the other US sources through the reader of stored copies. Its state rows lean on a research group's, a tracker's and two law firms' summaries, which are named there
 
 One helper's date was wrong and is corrected here: the EU law applies after 9 December 2026, not 8 December.
 
