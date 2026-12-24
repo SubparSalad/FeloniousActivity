@@ -5,12 +5,13 @@ import assert from 'node:assert/strict';
 
 const node = () => ({ rel: '', href: '' });
 globalThis.document = { createElement: node, head: { append() {} } };
-const { default: dark, shade } = await import('../web/parts/dark.js');
+const { default: dark, shade } = await import('../web/nights/dark.js');
 delete globalThis.document; // the parts' screens need a real page: here they are left out
-const { default: dial } = await import('../web/parts/dial.js');
-const { default: males } = await import('../web/parts/males.js');
+const { default: dial } = await import('../web/nights/dial.js');
+const { default: males } = await import('../web/nights/males.js');
 const { hidden } = await import('../web/malesscreen.js');
 const { plantParts } = await import('../web/plantshape.js');
+const { default: nights } = await import('../web/parts/nights.js');
 
 const scene = (things = []) => ({ id: 'x', build: () => '', update() {}, things: () => things });
 const view = (more = {}) => ({ clock: { day: 3, minute: 720 }, closet: { opened: true }, lamp: { on: true }, light: { switchOn: true, lit: true }, dial: null, pot: {}, ...more });
@@ -58,4 +59,22 @@ const plant = { planted: true, stage: 'Vegetative', size: 0.4, heightCm: 30 };
 assert.ok(plantParts({ ...plant, waitingForNight: true }).males.some((m) => m.hairs));
 assert.ok(!plantParts(plant).males.some((m) => m.hairs));
 assert.ok(!plantParts({ ...plant, stage: 'Flowering', budFill: 0.3, waitingForNight: true }).males.some((m) => m.hairs));
+// The way in: nothing is fetched until the rules have the timer, and then each place gets its own.
+let fetched = 0;
+let drawn;
+const redrawn = new Promise((done) => { drawn = done; });
+const way = nights({ ...app, game: {}, draw: () => drawn() }, () => {
+  fetched += 1;
+  globalThis.document = { createElement: node, head: { append() {} } };
+  return import('../web/nights/all.js');
+});
+const front = way.scenes.door(scene([{ id: 'door' }]));
+const root = { querySelector: () => null };
+assert.match(front.build(), /data-part="switch".*data-part="veil-door"/, 'the switch is drawn under the dark');
+front.update(root, { view: view({ dial: undefined }), page: {} });
+assert.equal(fetched, 0, "today's rules fetch nothing");
+front.update(root, { view: view({ door: { open: false } }), page: {} });
+await redrawn;
+assert.equal(fetched, 1);
+assert.deepEqual(front.things({ view: view({ door: { open: false } }), page: {} }).map((t) => t.id), ['door', 'switch']);
 console.log('nights: all good');

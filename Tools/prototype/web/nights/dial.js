@@ -3,7 +3,6 @@
 // Its dial is a screen of its own (dialscreen.js).
 
 import { painter } from '../dom.js';
-import { later } from '../later.js';
 
 const TIMER = { x: 106, y: 318, w: 34, h: 46 }; // where it hangs, inside the closet's left wall
 
@@ -11,18 +10,10 @@ export default function dialPart(app) {
   const paint = painter();
 
   return {
-    screens: typeof document === 'undefined' ? {} : { dial: later(app, () => import('../dialscreen.js')) },
-    runStarted() { app.page.sawTimerFor = ''; },
     scenes: {
       closet(scene) {
         return {
           ...scene,
-          // Under the dark that parts/dark.js lays over the place, so the timer dims with the rest.
-          build: () => {
-            const made = scene.build();
-            const layer = '<g data-part="timer"></g>';
-            return made.includes('<rect class="veil"') ? made.replace('<rect class="veil"', `${layer}<rect class="veil"`) : `${made}${layer}`;
-          },
           update(root, ui) {
             scene.update(root, ui);
             const { dial, closet, lamp } = ui.view;

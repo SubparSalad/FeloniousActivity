@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 
 globalThis.document = { createElement: () => ({}), head: { append() {} } };
-const { default: packets } = await import('../web/parts/packets.js');
+const { default: packets } = await import('../web/nights/packets.js');
 
 const kinds = [{ seed: 'ShortNotice', left: 2, can: '' }, { seed: 'RentParty', left: 2, can: '' }];
 const sent = [];

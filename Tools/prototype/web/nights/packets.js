@@ -61,11 +61,6 @@ export default function packets(app) {
     scenes: {
       door: (scene) => ({
         ...scene,
-        build: () => {
-          const made = scene.build();
-          const layer = '<g data-part="packet"></g>';
-          return made.includes('<rect class="veil"') ? made.replace('<rect class="veil"', `${layer}<rect class="veil"`) : `${made}${layer}`;
-        },
         update(root, ui) {
           scene.update(root, ui);
           const there = hanging(ui.view);

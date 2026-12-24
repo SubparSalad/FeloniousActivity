@@ -3,18 +3,9 @@
 // missing in a build without them, and then nothing here shows.
 
 import { canPick } from '../goals.js';
-import { later } from '../later.js';
 
 export default function males(app) {
-  const pinched = new Set(); // bunches already pinched off tonight
-
   return {
-    screens: typeof document === 'undefined' ? {} : { males: later(Object.assign(Object.create(app), { pinched }), () => import('../malesscreen.js')) },
-    view(before, after) {
-      // Kept for one day only: another day, the bunches sit elsewhere.
-      if (!after.pot?.maleFlowers || after.clock?.day !== before.clock?.day) pinched.clear();
-    },
-    runStarted() { pinched.clear(); },
     scenes: {
       closet(scene) {
         return {

@@ -36,7 +36,6 @@ export default function dark(app) {
   // Every place gets the dark laid over its drawing. What can be touched is named over it still.
   const veiled = (scene, place) => ({
     ...scene,
-    build: () => `${scene.build()}<rect class="veil" data-part="veil-${place}" x="-300" y="-600" width="960" height="1400"/>`,
     update(root, ui) {
       scene.update(root, ui);
       const veil = root.querySelector(`[data-part="veil-${place}"]`);
@@ -56,7 +55,6 @@ export default function dark(app) {
         send(app.view.light.switchOn ? 'switch off' : 'switch on', 'Tap');
       },
     },
-    runStarted() { app.page.shutOnce = false; },
     scenes: {
       door(scene) {
         const made = veiled(scene, 'door');
@@ -69,7 +67,6 @@ export default function dark(app) {
               ? `<rect x="${SWITCH.x + 4}" y="${SWITCH.y + (light.switchOn ? 5 : 13)}" width="10" height="10" rx="1.5" fill="#f4f1e8" stroke="#5c6470"/>`
               : ''));
           },
-          build: () => made.build().replace('<rect class="veil"', '<g data-part="switch"></g><rect class="veil"'),
           things(ui) {
             const list = made.things(ui);
             if (!ui.view.light) return list;
