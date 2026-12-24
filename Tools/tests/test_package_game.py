@@ -81,13 +81,14 @@ class PackageGameTest(unittest.TestCase):
         path.write_text(text, encoding="utf-8")
         path.chmod(0o755)
 
-    def package(self, *arguments, pushed=True, **environment):
+    def package(self, *arguments, pushed=True, script="Tools/package-game.sh", without=(), **environment):
         if pushed:      # as after Sync Changes: GitHub has the last commit
             self.repo.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        settings = {**os.environ, "HOME": str(self.home), "UE_ROOT": str(self.unreal), "BUILDS_DIR": str(self.builds),
+                    "UNREAL_ARGUMENTS": str(self.arguments), "PATH": f"{self.look}{os.pathsep}{os.environ['PATH']}", **environment}
         done = subprocess.run(
-            ["bash", "Tools/package-game.sh", *arguments], cwd=self.repo.root, capture_output=True, text=True,
-            env={**os.environ, "HOME": str(self.home), "UE_ROOT": str(self.unreal), "BUILDS_DIR": str(self.builds),
-                 "UNREAL_ARGUMENTS": str(self.arguments), "PATH": f"{self.look}{os.pathsep}{os.environ['PATH']}", **environment})
+            ["bash", str(script), *arguments], cwd=self.repo.root, capture_output=True, text=True,
+            env={name: value for name, value in settings.items() if name not in without})
         self.output = done.stdout + done.stderr
         return done.returncode
 
@@ -109,6 +110,22 @@ class PackageGameTest(unittest.TestCase):
         builds = list(self.builds.iterdir())
         self.assertEqual(len(builds), 1, builds)
         return builds[0]
+
+    # Wherever and however it's started
+
+    def test_through_a_link_it_still_finds_the_project(self):
+        link = self.builds.parent / "package-game"      # as a ~/bin folder or a launcher holds one
+        link.symlink_to(self.repo.root / "Tools/package-game.sh")
+        self.assert_packages(script=link)
+        self.assertIn(f"-project={self.repo.root}/FeloniousActivity.uproject", self.flags())
+
+    def test_without_home_it_packages_when_the_builds_folder_is_named(self):
+        self.assert_packages(without=("HOME",))
+        self.only_build()
+
+    def test_without_home_or_a_builds_folder_it_says_what_to_set(self):
+        self.assert_refuses(naming=("BUILDS_DIR",), without=("HOME", "BUILDS_DIR"))
+        self.assertNotIn("unbound variable", self.output)
 
     # A test build, for the developer
 
