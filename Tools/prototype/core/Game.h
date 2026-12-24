@@ -390,6 +390,7 @@ namespace Proto
 		// The answer being put together
 		std::string Why;
 		FCents HaggledFrom = 0; // what you asked in the haggle being answered, or 0
+		FCents WouldPay = 0;    // what they'd pay without a word for the bag being held out, or 0
 		std::vector<std::string> Cues;
 		std::map<std::string, std::string> Shown; // each part of the view as the page last got it
 
@@ -512,6 +513,7 @@ namespace Proto
 		bool IsSpoiled(const FTray& Tray) const; // molded, or dried until the smell went
 		bool Remark(const std::string& Speaker, FTray& Tray, const std::string& Situation, const FMention& Mention);
 		bool RemarkAtDoor(const std::string& Speaker, const FMention& Mention); // whether anything was said
+		bool RemarkUnderpriced(const std::string& Speaker, const FMention& Mention, FCents Paid); // whether it was said
 		void RemarkLater(const std::string& Speaker, const FMention& Mention, bool bLightBag);
 		void BudSold(float Grams, FCents Price);
 		void PricedCue(const std::string& Speaker, const char* Result, int Package, FCents Asked, FCents Paid);

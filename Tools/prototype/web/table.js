@@ -35,7 +35,7 @@ export function bagPiles(bags) {
   for (const bag of bags) {
     const pile = piles.find((p) => p.product === bag.product && p.size === bag.size && p.from === bag.from && p.grade === bag.grade && p.moldy === Boolean(bag.moldy));
     if (pile) pile.numbers.push(bag.number);
-    else piles.push({ product: bag.product, size: bag.size, from: bag.from, grade: bag.grade, moldy: Boolean(bag.moldy), numbers: [bag.number] });
+    else piles.push({ product: bag.product, size: bag.size, from: bag.from, grade: bag.grade, cutDay: bag.cutDay, moldy: Boolean(bag.moldy), numbers: [bag.number] });
   }
   return piles;
 }
@@ -183,7 +183,7 @@ export function createTable(game) {
       paint(root, 'bags', piles, () => piles.map((pile, i) => {
         const size = rules.packages.find((p) => p.row === pile.size);
         let out = '';
-        for (let n = most(pile); n >= 0; n -= 1) out += `<g transform="translate(${spots.x(i) + n * 4} ${BAG_Y - n * 4})">${art.bag(pile.product, size.displayName, 0.98 * art.bagScale(size.grams), n ? '' : pile.grade)}</g>`;
+        for (let n = most(pile); n >= 0; n -= 1) out += `<g transform="translate(${spots.x(i) + n * 4} ${BAG_Y - n * 4})">${art.bag(pile.product, size.displayName, 0.98 * art.bagScale(size.grams), n ? '' : pile.grade, pile.cutDay)}</g>`;
         if (pile.numbers.length > 1) out += countBadge(pile, spots.x(i), most(pile));
         return out;
       }).join(''));

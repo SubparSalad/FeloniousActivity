@@ -516,6 +516,10 @@ namespace EconomySim
 	// when you're asking by weight.
 	FCents PriceAsked(const FSetup& Setup, const FOrder& Order);
 
+	// What this regular pays for the size they ordered without a word, for bud worth what's in this
+	// bag. Ask it before the bag changes hands, which moves their trust. 0 for no such order.
+	FCents PaysWithoutAWord(const FEconomy& Economy, const FSetup& Setup, int OrderId, const FBag& Bag);
+
 	// Answers a counter-offer: hold your price (they may walk), meet in the middle or let them have it
 	// (they pay). A last offer and a bag that shows it's thin have no middle, so that's their price too.
 	// Where bDiscountTries is on, no answer by the time they'd leave is holding: the order can then end
