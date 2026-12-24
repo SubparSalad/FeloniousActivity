@@ -27,12 +27,17 @@ static_assert(static_cast<uint8>(EEconomyEventType::StoppedTexting) == static_ca
 static_assert(static_cast<uint8>(EEconomyEventType::GotSick) == static_cast<uint8>(EconomySim::EEventType::GotSick), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::PreRollsSold) == static_cast<uint8>(EconomySim::EEventType::PreRollsSold), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::OfferAnswered) == static_cast<uint8>(EconomySim::EEventType::OfferAnswered), "EEconomyEventType must match EconomySim::EEventType");
+static_assert(static_cast<uint8>(EEconomyEventType::PushSettled) == static_cast<uint8>(EconomySim::EEventType::PushSettled), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyTrustLevel::Wary) == static_cast<uint8>(EconomySim::ETrustLevel::Wary), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
 static_assert(static_cast<uint8>(EEconomyTrustLevel::Loyal) == static_cast<uint8>(EconomySim::ETrustLevel::Loyal), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
+static_assert(static_cast<uint8>(EEconomyHaggleAnswer::Hold) == static_cast<uint8>(EconomySim::EHaggleAnswer::Hold), "EEconomyHaggleAnswer must match EconomySim::EHaggleAnswer");
+static_assert(static_cast<uint8>(EEconomyHaggleAnswer::MeetInMiddle) == static_cast<uint8>(EconomySim::EHaggleAnswer::MeetInMiddle), "EEconomyHaggleAnswer must match EconomySim::EHaggleAnswer");
+static_assert(static_cast<uint8>(EEconomyHaggleAnswer::LetThemHaveIt) == static_cast<uint8>(EconomySim::EHaggleAnswer::LetThemHaveIt), "EEconomyHaggleAnswer must match EconomySim::EHaggleAnswer");
 static_assert(static_cast<uint8>(EEconomyOfferResult::NotAtDoor) == static_cast<uint8>(EconomySim::EOfferResult::NotAtDoor), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EEconomyOfferResult::WalkedAway) == static_cast<uint8>(EconomySim::EOfferResult::WalkedAway), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EEconomyOfferResult::AnswerFirst) == static_cast<uint8>(EconomySim::EOfferResult::AnswerFirst), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EEconomyOfferResult::BagMoldy) == static_cast<uint8>(EconomySim::EOfferResult::BagMoldy), "EEconomyOfferResult must match EconomySim::EOfferResult");
+static_assert(static_cast<uint8>(EEconomyOfferResult::Agreed) == static_cast<uint8>(EconomySim::EOfferResult::Agreed), "EEconomyOfferResult must match EconomySim::EOfferResult");
 static_assert(static_cast<uint8>(EProductGrade::Shake) == static_cast<uint8>(PlantSim::EGrade::Shake), "EProductGrade must match PlantSim::EGrade");
 static_assert(static_cast<uint8>(EProductGrade::Exotic) == static_cast<uint8>(PlantSim::EGrade::Exotic) && EconomySim::GradeCount == 5, "EProductGrade must match PlantSim::EGrade");
 
@@ -401,6 +406,7 @@ namespace EconomyRows
 		case ELine::GotDiscount:   return TEXT("GotDiscount");
 		case ELine::OfferTakes:    return TEXT("OfferTakes");
 		case ELine::OfferWaits:    return TEXT("OfferWaits");
+		case ELine::NoExtra:       return TEXT("NoExtra");
 		case ELine::None:
 		default:                  return NAME_None;
 		}

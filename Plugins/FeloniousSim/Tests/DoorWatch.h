@@ -30,15 +30,16 @@ namespace SimTest
 	{
 		// A field added to FEvent stops the build here until it is written down below too.
 		const auto& [Type, Minute, OrderId, Customer, Package, Bill, Amount, Asked, Grams, VisitMinute, bFirstVisit, Line, BagLine,
-			MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway, Offer, Reason, AskedPackage] = Event;
+			MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway, Offer, Reason, bByText,
+			bFoundAtHome, AskedPackage] = Event;
 		char Text[512];
 		std::snprintf(Text, sizeof(Text),
 			"type %d, minute %lld, order %d, customer %d, package %d, bill %d, amount %lld, asked %lld, grams %.9g, visit %lld, first visit %d, line %d, bag line %d, "
-			"memory line '%s', trust event %d, trust change %.17g, friend %d, on credit %d, trust level %d, memory detail %.9g, count %d, away %d, offer %d, reason %d, asked package %d",
+			"memory line '%s', trust event %d, trust change %.17g, friend %d, on credit %d, trust level %d, memory detail %.9g, count %d, away %d, offer %d, reason %d, by text %d, found at home %d, asked package %d",
 			static_cast<int>(Type), static_cast<long long>(Minute), OrderId, Customer, Package, Bill, static_cast<long long>(Amount), static_cast<long long>(Asked),
 			static_cast<double>(Grams), static_cast<long long>(VisitMinute), bFirstVisit ? 1 : 0, static_cast<int>(Line), static_cast<int>(BagLine),
 			MemoryLine.c_str(), static_cast<int>(TrustEvent), TrustChange, Friend, bOnCredit ? 1 : 0, static_cast<int>(TrustLevel),
-			static_cast<double>(MemoryDetail), Count, bAway ? 1 : 0, static_cast<int>(Offer), Reason, AskedPackage);
+			static_cast<double>(MemoryDetail), Count, bAway ? 1 : 0, static_cast<int>(Offer), Reason, bByText ? 1 : 0, bFoundAtHome ? 1 : 0, AskedPackage);
 		return Text;
 	}
 

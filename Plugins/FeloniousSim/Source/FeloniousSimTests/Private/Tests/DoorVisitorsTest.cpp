@@ -58,12 +58,13 @@ namespace
 	FString DoorEventText(const FEconomyEvent& Event)
 	{
 		const auto& [Type, Minute, OrderId, Customer, Package, Bill, AmountUSD, Grams, VisitMinute, bFirstVisit, Line, BagLine, MemoryLine,
-			TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, AskedPackage] = Event;
+			TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, AskedPackage, bByText, bFoundAtHome] = Event;
 		return FString::Printf(TEXT("%s, order %d for %s, knocked at %lld, due at %lld, first visit %d, says %s, or %s about %s (%.3f), trust level %d, type %d; ")
-			TEXT("and what a knock leaves empty: %s %.2f %.2f %s %.3f %s %d %d %s"),
+			TEXT("and what a knock leaves empty: %s %.2f %.2f %s %.3f %s %d %d %s %d %d"),
 			*Customer.ToString(), OrderId, *Package.ToString(), static_cast<long long>(Minute), static_cast<long long>(VisitMinute), static_cast<int32>(bFirstVisit),
 			*Line.ToString(), *MemoryLine.ToString(), *TrustEvent.ToString(), MemoryDetail, static_cast<int32>(TrustLevel), static_cast<int32>(Type),
-			*Bill.ToString(), AmountUSD, Grams, *BagLine.ToString(), TrustChange, *Friend.ToString(), static_cast<int32>(bOnCredit), Count, *AskedPackage.ToString());
+			*Bill.ToString(), AmountUSD, Grams, *BagLine.ToString(), TrustChange, *Friend.ToString(), static_cast<int32>(bOnCredit), Count, *AskedPackage.ToString(),
+			static_cast<int32>(bByText), static_cast<int32>(bFoundAtHome));
 	}
 
 	bool IsAtDoor(const FEconomyOrderView& Order)
