@@ -107,6 +107,13 @@ public:
 	/** How many writes from before the last Delete Save were refused since. For "fa.Look" and tests. */
 	int32 GetOldRunWritesRefused() const { return OldRunWritesRefused; }
 
+	/**
+	 * The kind of each section in the save that this version of the game doesn't know, one entry per
+	 * section. They came from a newer version: the game keeps them as they are and writes them back.
+	 * Empty before the save is loaded. For "fa.Look".
+	 */
+	TArray<int32> GetUnknownSectionKinds() const;
+
 	/** Saves a section, for whoever read the save in run FromRun (see Get Run Number). Cheap when nothing changed. */
 	bool WriteSection(uint16 Type, const FString& Key, SaveSim::FSection Section, int32 FromRun);
 

@@ -222,9 +222,9 @@ Why this order:
 
 **PC1, in the plugin:**
 
-- `CheckVersions` refuses a save with a kind from 1000 to 1999 that the game doesn't know. One test beside the one for kind 777. *Done on 24 December, with the last point of this list. The points between follow in a pull request of their own, which leaves the plugin's save files alone.*
-- `Tools/check-saves.py` fails on a value number used twice in one object, on a kind that isn't in this page's tables, and on a kind with no old save. Today it reads only `namespace Section`, so it has to learn the browser game's own kinds too.
-- One old save is frozen for the eight kinds that have none.
+- `CheckVersions` refuses a save with a kind from 1000 to 1999 that the game doesn't know. One test beside the one for kind 777. *All of this list was done on 24 December, in two pull requests.*
+- `Tools/check-saves.py` fails on a value number used twice in one object, on a kind that isn't in this page's tables, and on a kind with no old save. When this page was written it read only `namespace Section`, so it had to learn the browser game's own kinds too. *As built:* it reads the table under [Section kinds](#section-kinds) on this page, so a feature that isn't here adds its row there first. A number used twice is found among the names in one block of value numbers and among the writes of one function; it can't see a repeat across two functions.
+- One old save is frozen for the eight kinds that have none. *As built:* `Tests/Fixtures/LaterSystemsVersion1`, and `MakeFrozenSave` in `Tests/SaveFixtureMaker.h` freezes the next one (`SAVE_FIXTURE=add`, and never over a file that is there), and `MakeFrozenValues` writes every value it loads with beside it.
 - The write-back test in `Tests/SaveFixtureTests.cpp` names its folders and the kinds it knows by hand. It finds every folder in `Tests/Fixtures` by itself, so a new old save needs no line in a shared file.
 - The save stress tool invents value numbers up to 35 (`Tools/stress-saves/common.h`). It learns the blocks, so a damaged value at 200 is tried too.
 - `fa.Look` says how many sections were carried along unknown, and their kinds.
