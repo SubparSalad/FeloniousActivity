@@ -46,7 +46,8 @@ const STYLES = {
 // 'evening', when the day's texts are all in and a regular only says hello. `closes` are the
 // mornings on which the page is closed and opened again right after that, and says 'back' once more.
 //
-// `packet` is a player who takes the second packet in and plants from it whenever the pot is free.
+// `packet` is a player who takes the second packet in and plants from it whenever the pot is free. With
+// `dial` they put the lamp on 12 and 12 for it, and never shut the closet, so its nights are broken.
 //
 // `cross` is a player whose harvests are a cross they bred themselves, so they get to name it.
 const EVENING_HOUR = 20;
@@ -63,6 +64,7 @@ const WEEKS = [
   // The second packet, with its door handle and its seeds closed and opened again. Its plants only grow
   // taller here: nothing turns the lamp's timer yet, so they never flower.
   { style: 'Careful', seed: 9, days: 14, reopen: [4, 6], packet: true },
+  { style: 'Careful', seed: 10, days: 14, reopen: [6, 9], packet: true, dial: true },
   // The browser game's pace, the Phone row of DT_GameRules (docs/mobile-game.md, step 6). A Casual
   // week leaves a knock, so somebody waits that row's time at the door. Each time it is opened again
   // the game's own row is loaded first, as on a fresh page, and the save has to bring its own back.
@@ -70,9 +72,9 @@ const WEEKS = [
 ];
 const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'pour -1', 'pour 250.5', 'lamp nan', 'lamp 1e9', 'price -100',
   'price 99999999', 'trim 9 8', 'trim 1 1', 'accept 0', 'decline 999', 'offer -1', 'offer', 'tray', 'tray Tray99', 'size Ton', 'add fistful', 'take all',
-  'name', 'name    ', 'name <b>"Héllo" \\ {Amount}</b>', `name ${'x'.repeat(500)}`, 'read Nobody', 'resume', 'resume zzzz', 'door', 'door ajar', 'wake', 'NEW 1 P1', 'seed seed',
+  'name', 'name    ', 'name <b>"Héllo" \\ {Amount}</b>', `name ${'x'.repeat(500)}`, 'read Nobody', 'resume', 'resume zzzz', 'door', 'door ajar', 'wake', 'NEW 1 P1', 'seed seed', 'dial 24 -1', 'switch sideways',
   'clip', 'clip 99 line 5', 'clip 5 roof 5', 'clip 5 line nan', 'clip 5 lamp -7', 'weigh 0', 'down x', 'fill', 'fill 9 1', 'fill 2 x', 'fill 2 -1', 'lid 2 ajar', 'lid 99 on'];
-const ACTIONS = ['closet', 'look', 'soil', 'seed', 'packet', 'seed RentParty', 'pour 250', 'pour end', 'feed', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
+const ACTIONS = ['closet', 'look', 'soil', 'seed', 'packet', 'seed RentParty', 'closet shut', 'switch', 'dial 8 20', 'dial off', 'pick', 'pour 250', 'pour end', 'feed', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
   'read Lenny', 'read Kai', 'price 1100', 'tray Tray1', 'tray Tray2', 'size Eighth', 'size Gram', 'add handful', 'add pinch', 'add crumb', 'take crumb', 'take handful',
   'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'theirs', 'count', 'accept 1', 'accept 2', 'decline 3', 'back',
   'clip 1 line 100', 'clip 5 lamp 500', 'clip 6 line 520', 'weigh 5', 'down 5', 'down 1', 'fill 1 100', 'fill 2 1', 'lid 1 off', 'lid 2 off', 'lid 2 on'];
@@ -263,6 +265,7 @@ export class Robot {
     if (this.week.packet && this.view.packets.atDoor) this.send('packet');
     const second = this.week.packet && this.view.packets.kinds.find((kind) => kind.can === '' && kind.seed !== this.view.packets.kinds[0].seed);
     if (second) this.send(`seed ${second.seed}`);
+    if (this.week.dial && this.view.dial?.alwaysOn) this.send('dial 8 20');
     if (this.view.can.seed === '') this.send('seed');
     if (!this.view.pot.planted) return;
     this.send('look');
@@ -279,8 +282,9 @@ export class Robot {
       this.send(`lamp ${wanted}`);
       this.send('lamp end');
     }
+    if (this.view.can.pick === '') this.send('pick');
     // The first plant of the packet is left to dry out, so a dead one is cleared away too.
-    if (this.week.packet && this.view.pot.strain === 'RentParty' && this.view.packets.kinds.at(-1).left === 1) return;
+    if (this.week.packet && !this.week.dial && this.view.pot.strain === 'RentParty' && this.view.packets.kinds.at(-1).left === 1) return;
     if (this.view.pot.soilWater < style.waterBelow) {
       // A capful once the lower leaves pale, and never to a seedling.
       if (this.view.can.feed === '' && this.view.pot.yellowing > 0.1 && !['Seed', 'Seedling'].includes(this.view.pot.stage)) this.send('feed');

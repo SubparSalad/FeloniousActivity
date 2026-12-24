@@ -11,8 +11,9 @@ import { painter } from './dom.js';
 
 export const CUT_WORDS = 'Fresh buds are wet. Hang them on the drying line by the bed. Cut in the evening and they’re dry in time to sell.';
 export const BRANCH_WORDS = 'Plumber left a fresh-cut branch on your door handle. Hang it on the drying line by the bed.';
-// What the pot says before the cut. A branch takes about half a day on the line.
-export const cutWarning = (hour) => (hour >= 17 || hour < 4 ? 'Wet when cut. Dry by morning' : 'Wet when cut. Cut in the evening');
+// What the pot says before the cut. A ripe harvest's branches snap about twelve hours after they
+// are hung and crumble about two hours later, so one hung before seven is over-dry by morning.
+export const cutWarning = (hour) => (hour >= 19 || hour < 4 ? 'Wet when cut. Dry by morning' : 'Wet when cut. Cut in the evening');
 
 const LINE_Y = 316;
 const sag = (x) => 14 * Math.sin((Math.PI * (x + 20)) / 400);
