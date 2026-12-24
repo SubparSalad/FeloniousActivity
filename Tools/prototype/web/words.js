@@ -11,6 +11,8 @@ const REASONS = {
   DeadPlant: 'Clear it out first',
   NoSeeds: 'No seeds left',
   NothingPlanted: 'Nothing planted yet',
+  CapfulInCan: 'A capful is in the can already',
+  NoFood: 'There is no plant food here',
   NothingToCut: 'Not ready to cut',
   NotTrimming: '',
   TooFast: 'Too quick. Take your time',

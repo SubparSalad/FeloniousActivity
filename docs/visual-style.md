@@ -149,7 +149,7 @@ The closet's pictures weigh about 300 KB together. The game fetches them at the 
 
 ### The people at the door
 
-Lenny, Kai and Nadia are the [rendered cast](../SourceArt/Characters/Cast/README.md), and they move. Each is about sixty pictures of the same 3D person, in two layers, so a face can change while a hand is busy:
+Lenny, Kai and Nadia are the [rendered cast](../SourceArt/Characters/Cast/README.md), and they move. So do Opal, Winslow and Midge, who are asleep until their day comes. Each is about sixty pictures of the same 3D person, in two layers, so a face can change while a hand is busy:
 
 | Layer | What it has |
 | --- | --- |
@@ -159,11 +159,11 @@ Lenny, Kai and Nadia are the [rendered cast](../SourceArt/Characters/Cast/README
 
 The next picture fades in over the last in under a tenth of a second. Breathing and a slow lean from the feet are loops the phone runs by itself. What they do and in which order is in one file of plain lists, `Tools/prototype/web/callerscript.js`, so a gesture can be made longer or rarer without rendering anything.
 
-- **Everybody has a pace and a habit.** Lenny is slow and hitches up his groceries. Kai can't leave his phone alone. Nadia barely moves, and checks her watch.
+- **Everybody has a pace and a habit.** Lenny is slow and hitches up his groceries. Kai can't leave his phone alone. Nadia barely moves, and checks her watch. Opal bounces her bread in one palm, Winslow folds his gloves once more, and Midge looks up at the door's top hinge.
 - **They show what they know.** Somebody who feels a light bag at the door looks let down there. Nadia weighs hers at home, so at the door she gives nothing away, and her text does.
 - **One line at a time at the door.** Two captions used to cover the face that was talking.
 - **The hallway is dark at every hour.** It has no window, only a tube that is about to go.
-- Their pictures come when that person is on their way: about 600 KB each. Until then, or if they can't be had, the flat person stands in.
+- Their pictures come when that person is on their way: 600 to 750 KB each. Until then, or if they can't be had, the flat person stands in.
 
 ### Tone by place
 

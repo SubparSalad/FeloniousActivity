@@ -63,7 +63,8 @@ namespace CustodySim
 		{
 			using EconomySim::EOrderStatus;
 			const bool bAtTheDoor = Order.Status == EOrderStatus::AtDoor || Order.Status == EOrderStatus::Haggling;
-			const bool bTonight = (Order.Status == EOrderStatus::Texted || Order.Status == EOrderStatus::Accepted || Order.Status == EOrderStatus::PushedByText)
+			const bool bTonight = (Order.Status == EOrderStatus::Texted || Order.Status == EOrderStatus::Accepted || Order.Status == EOrderStatus::PushedByText
+				|| Order.Status == EOrderStatus::Offered)
 				&& CaseSim::DayOf(Order.VisitMinute) <= CaseSim::DayOf(Has.Economy->Minute);
 			return Has.bSomebodyStillHome && (bAtTheDoor || bTonight);
 		}

@@ -56,15 +56,15 @@ The page made from [`Tools/prototype`](../../Tools/prototype/README.md) uses no 
 
 ## The people's pictures
 
-The six people in [`SourceArt/Characters/Cast`](../../SourceArt/Characters/Cast/) are pictures rendered with [Blender](https://www.blender.org/) and [MPFB](https://github.com/makehumancommunity/mpfb2), the MakeHuman add-on. Neither asks for anything on the pictures it makes. The bodies, skins and some of the clothes are given to the public (CC0). The rest are from [MakeHuman's asset packs](https://static.makehumancommunity.org/assets/assetpacks.html) under [CC BY](https://creativecommons.org/licenses/by/4.0/), which asks for a credit and a word that they were changed. **They were:** recolored, dirtied, cut and posed.
+The nine people in [`SourceArt/Characters/Cast`](../../SourceArt/Characters/Cast/) are pictures rendered with [Blender](https://www.blender.org/) and [MPFB](https://github.com/makehumancommunity/mpfb2), the MakeHuman add-on. Neither asks for anything on the pictures it makes. The bodies, skins and some of the clothes are given to the public (CC0). The rest are from [MakeHuman's asset packs](https://static.makehumancommunity.org/assets/assetpacks.html) under [CC BY](https://creativecommons.org/licenses/by/4.0/), which asks for a credit and a word that they were changed. **They were:** recolored, dirtied, cut and posed.
 
 | Whose | What | Worn by |
 | --- | --- | --- |
-| Elvaerwyn | Hooded sweat jacket, men's trousers, shirt with a tucked tie | Kai, Dusty, Lenny, Deputy Coombs |
-| Mindfront (Sweden) | Oxford shoes for men and women, men's trousers 2, knitted hat 01, fishing hat 01 | Lenny, Nadia, Deputy Coombs, Dusty |
+| Elvaerwyn | Hooded sweat jacket, men's trousers, shirt with a tucked tie | Kai, Dusty, Lenny, Deputy Coombs, Opal |
+| Mindfront (Sweden) | Oxford shoes for men and women, men's trousers 2, knitted hat 01, fishing hat 01, women's biker boots | Lenny, Nadia, Deputy Coombs, Dusty, Winslow, Midge |
 | punkduck | Classic jeans, running shoes 01 (CC BY 3.0), medieval boots | Kai, Dusty, Mitch |
 
-**Lenny, Kai and Nadia are in the browser game,** so their clothes are credited on its **About** page (`NOTICE` in `Tools/prototype/web/about.js`) and in `credits.txt`. Dusty, Mitch and Deputy Coombs aren't in anything a player can open yet. When one of them is, add what they wear to both.
+**Lenny, Kai, Nadia, Opal, Winslow and Midge are in the browser game's build** (the last three are asleep), so their clothes are credited on its **About** page (`NOTICE` in `Tools/prototype/web/about.js`) and in `credits.txt`. Dusty, Mitch and Deputy Coombs aren't in anything a player can open yet. When one of them is, add what they wear to both.
 
 ## Adding something new
 

@@ -595,6 +595,7 @@ namespace Proto
 				InPot.Plant = PlantSim::NewPlant(*W.PlantRules);
 				InPot.bPlanted = true;
 				InPot.bWatered = false;
+				R.bCapfulInCan = false; // a capful meant for the last plant doesn't wait for a seedling
 				R.Seeds[Row] -= 1;
 				DaySim::SeedPlanted(R.Today);
 				R.Stickers.Planted();
@@ -620,6 +621,14 @@ namespace Proto
 				LetGoOfLamp();
 			}
 			Pour(Words);
+		}
+		else if (Verb == "feed")
+		{
+			Why = WhyNotFeed();
+			if (Why.empty())
+			{
+				R.bCapfulInCan = true;
+			}
 		}
 		else if (Verb == "lamp")
 		{
@@ -650,6 +659,7 @@ namespace Proto
 				StopPouring();
 				FRunPot& InPot = R.ThePot();
 				InPot.bPlanted = false;
+				R.bCapfulInCan = false;
 				InPot.Plant = PlantSim::FPlant();
 				Log(SessionSim::PotCleared(InPot.Key));
 				Saved();
@@ -716,8 +726,11 @@ namespace Proto
 			return;
 		}
 		FRunPot& InPot = R.ThePot();
+		const float Capfuls = R.bCapfulInCan ? 1.f : 0.f;
+		PlantSim::FeedCapfuls(InPot.Plant, *W.PlantRules, Capfuls);
 		PlantSim::Water(InPot.Plant, *W.PlantRules, InPot.PouredShare);
-		Log(SessionSim::Watered(InPot.Key, InPot.PouredShare));
+		Log(SessionSim::Watered(InPot.Key, InPot.PouredShare, Capfuls));
+		R.bCapfulInCan = false;
 		DaySim::Watered(R.Today);
 		SeatSim::LetGo(R.Holds, SeatSim::EThing::Can);
 		InPot.PouredShare = 0.f;
@@ -798,6 +811,7 @@ namespace Proto
 		Log(SessionSim::Harvested(InPot.Key, Tray.Key, CleanShare, Done.Finish, Tray.HarvestGrams));
 		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, GivenName(Tray.Strain), Tray.Strain.empty());
 		InPot.bPlanted = false;
+		R.bCapfulInCan = false;
 		InPot.Plant = PlantSim::FPlant();
 		if (!(R.Pan.TrueGrams > 0.f) && !SeatSim::AnotherHasIt(R.Holds, SeatSim::EThing::Scale, Seat))
 		{
@@ -1796,7 +1810,9 @@ namespace Proto
 	void FGame::WritePlantLine()
 	{
 		const DaySim::FPot Now = Pot();
-		const DaySim::EPlantLine Line = DaySim::TakePlantLine(R.Today, Now, *SeedKind(R.ThePot().Strain).Strain, *W.PlantRules, W.Lamp);
+		const bool bFeedBurnLine = std::any_of(W.Barks.begin(), W.Barks.end(),
+			[](const FBarkRow& Row) { return Row.Situation == DaySim::Situation(DaySim::EPlantLine::FeedBurned); });
+		const DaySim::EPlantLine Line = DaySim::TakePlantLine(R.Today, Now, *SeedKind(R.ThePot().Strain).Strain, *W.PlantRules, W.Lamp, bFeedBurnLine);
 		R.Summary.bNoPlant = DaySim::NoPlant(Now);
 		const FBarkRow* Row = nullptr;
 		if (const char* Fixed = DaySim::FixedRow(Line, R.Today.WokeDay))
@@ -2154,6 +2170,7 @@ namespace Proto
 		const EconomySim::FOrder* Order = EconomySim::FindOrder(R.Economy, Card.Id);
 		switch (Order != nullptr ? Order->Status : EconomySim::EOrderStatus::Planned)
 		{
+		case EconomySim::EOrderStatus::Offered: // nothing here offers less yet
 		case EconomySim::EOrderStatus::Texted: return "Texted";
 		case EconomySim::EOrderStatus::PushedByText: // at the door it is an accepted order, whose price still waits
 		case EconomySim::EOrderStatus::Accepted: return "Accepted";
@@ -2260,6 +2277,19 @@ namespace Proto
 	std::string FGame::WhyNotPour() const
 	{
 		return R.ThePot().bPlanted ? "" : "NothingPlanted";
+	}
+
+	std::string FGame::WhyNotFeed() const
+	{
+		if (!(W.PlantRules->FeedUseMultiplier > 0.f))
+		{
+			return "NoFood"; // rules without hunger, as an old run's, have no bottle
+		}
+		if (!R.ThePot().bPlanted)
+		{
+			return "NothingPlanted";
+		}
+		return R.bCapfulInCan ? "CapfulInCan" : "";
 	}
 
 	std::string FGame::WhyNotCut() const

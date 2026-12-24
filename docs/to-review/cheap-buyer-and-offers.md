@@ -1,6 +1,6 @@
 # To review: the cheap buyer, and offering less
 
-Picked without you while designing [both ideas](../proposals/cheap-buyer-and-offers.md). Nothing is built yet, so changing any of these is cheap. Every number is one cell in a table.
+Picked without you while designing [both ideas](../proposals/cheap-buyer-and-offers.md). The rules are built and switched off, so changing any of these is cheap. Every number is one cell in a table.
 
 ## Who buys the extra
 
@@ -23,4 +23,9 @@ Picked without you while designing [both ideas](../proposals/cheap-buyer-and-off
 | Their answers | **Take it or wait** | Buying elsewhere made the button worse than saying no, which costs nothing | A third answer, buy elsewhere, as shoppers do |
 | After a smaller bag | **They text again sooner,** by the part they didn't get | Nobody goes short for good, and it needs no new rule to learn | They wait the usual time. Offering less then costs you sales |
 | Who says yes | **Lenny nearly always, Kai often, Nadia seldom** | It fits who they are | The same chance for everybody |
+| When the smaller bag's price is set | **The moment you text the offer.** Moving the slider after that changes nothing | They answer a price you named, so it can't move under them | At their yes, or at the door |
+| A slow reply | **An offer counts as your reply,** so a late one still costs the trust a late yes would | You kept them waiting either way | An offer never counts as slow |
+| Somebody who wanted to pay later | **You can offer them less too.** They pay cash if they can pay for the small bag, and "I'll wait" isn't you refusing them credit | Being short isn't the same as saying no | Their "I'll wait" costs the trust a refused credit does |
+| Rivals | **An "I'll wait" doesn't send anybody to a rival crew.** Only your own no does | You wrote back and tried | It counts as turned away |
+| Friends they send | **Half a bag is half a sale** when they might bring a friend | Two small bags would else count double | Every bag counts the same |
 | Price of the smaller bag | **The same per gram as the bag they asked for** | Discounts are their own part of the game. And a quarter offered to somebody who wanted a cheap ounce would else bring nearly double | A gram costs more per gram, as it does in real shops |

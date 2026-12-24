@@ -119,6 +119,7 @@ namespace
 		case EEconomyOrderStatus::AtDoor: return TEXT("at the door");
 		case EEconomyOrderStatus::Haggling: return TEXT("haggling");
 		case EEconomyOrderStatus::PushedByText: return TEXT("pushing by text");
+		case EEconomyOrderStatus::Offered: return TEXT("thinking about a smaller bag");
 		}
 		return TEXT("?");
 	}
