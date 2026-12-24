@@ -8,6 +8,7 @@ import { sparkles } from './closet.js';
 import { copyText, moveSlider, setHtml, showQuestion, slider } from './dom.js';
 import { NAME_DRAFT } from './drafts.js';
 import { eveningLine, morningRows, overnight, overnightText, plantStands, tomorrowRows } from './morning.js';
+import { FOR_ADULTS } from './notice.js';
 import { drawPlant, drawPot } from './plant.js';
 import { ABOUT, ROWS, store, TABS } from './settings.js';
 import { openWalk } from './walk.js';
@@ -62,7 +63,7 @@ export function createTitle(game) {
         ${pasting ? `<textarea class="paste" rows="2" aria-label="A copied save" placeholder="Paste a copied save here"></textarea><button class="btn wide" data-act="load">Load this save</button>${ui.core.hasSave() ? '<p class="dim small">This replaces the run you have now.</p>' : ''}`
     : '<button class="btn quiet wide" data-act="paste">Use a copied save</button>'}</div>`}
       ${ui.core.storageLasts ? '' : notKept(ui.core)}
-      <p class="dim small foot">Browser prototype of demo version one. Gray boxes on purpose: it's here to find out whether growing, bagging and selling is fun.</p>`);
+      <p class="dim small foot">${FOR_ADULTS}<br>Browser prototype of demo version one. Gray boxes on purpose: it's here to find out whether growing, bagging and selling is fun.</p>`);
   };
   let ui = null;
   wire(root, {

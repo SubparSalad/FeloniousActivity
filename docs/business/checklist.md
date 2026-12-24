@@ -112,6 +112,8 @@ Any time one of these comes up, stop and ask Claude. For the ones in bold, ask a
 - You want to use a new AI tool. Check what its plan allows before anything from it goes in the game.
 - **Somebody sends you a contract, or wants a share of the game.**
 - **A lawyer writes, or somebody says you copied them.** Save it, and don't answer yet.
+- **A store, an agency or the police write that the game breaks a rule or a law.** Save it, and don't answer yet. [The laws to know](../research/laws-and-legal-protection.md) says which ones it could be.
+- A company that sells seeds, growing gear or cannabis offers money, free things or a swap of links. The answer is no ([content rule 11](../content-rules.md#the-rules)).
 - You get an email about a trademark, an invoice or your Steam account that you didn't expect. Many are fake. Go to the real site yourself, and don't click the link.
 - Something asks for a password, a code or your bank details, and you didn't start it.
 
