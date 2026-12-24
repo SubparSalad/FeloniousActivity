@@ -29,7 +29,7 @@ Solo is a server with one player, so solo and co-op run the same code. That is w
 
 *Version 1, 23 December 2026. The developer decided that day that friends join the demo, to test it and to play it through together, so co-op for up to four no longer waits for stage 3. It is built in the [browser game](../Tools/prototype/README.md) first, because that already runs the same on Linux and Windows. The Unreal plan in the rest of this page is unchanged and comes later.*
 
-[Steps 1 to 3 are built](#build-order). Numbers marked *measured* come from the real rules, played by a robot on 23 December (scripts in the project files under `friends-in-the-demo/handover/`). Everything marked *assumption* is a call made without the developer and is easy to change.
+The first three of its [eight steps](#build-order) are built: two windows on one computer share a room, up to four seats take turns in the rules, and somebody else takes over when the host drops. You can't play it with a friend on another computer yet. Numbers marked *measured* come from the real rules, played by a robot on 23 December (scripts in the project files under `friends-in-the-demo/handover/`). Everything marked *assumption* is a call made without the developer and is easy to change.
 
 ### What the players do, feel and risk
 
