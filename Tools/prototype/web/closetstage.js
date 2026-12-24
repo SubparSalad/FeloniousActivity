@@ -148,6 +148,7 @@ function build(node, things, plantPictures, mixer) {
   const potUnit = (key) => {
     if (units.has(key)) return units.get(key);
     const unit = make('div', 'pot-unit', under);
+    unit.dataset.pot = key; // motion.js finds one pot's pictures by it
     const pot = make('div', 'pot', unit);
     sprite(things, 'pot-empty', pot);
     const soil = { dry: sprite(things, 'pot-dry', pot), wet: sprite(things, 'pot-wet', pot), soaked: sprite(things, 'pot-soaked', pot) };

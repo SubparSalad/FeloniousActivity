@@ -133,10 +133,14 @@ function light(section, box, kind) {
 
 function picturesOf(section, id) {
   const own = section.querySelectorAll(`[data-touch="${CSS.escape(id)}"]`);
-  if (own.length || !PICTURES_OF[id]) return [...own];
-  const [rendered, drawn] = PICTURES_OF[id];
+  // With several pots each has an id of its own (closet.js), and its pictures a wrapper of their own.
+  const pot = /^pot-(Pot\d)$/.exec(id);
+  const kind = pot ? 'pot' : id;
+  if (own.length || !PICTURES_OF[kind]) return [...own];
+  const [rendered, drawn] = PICTURES_OF[kind];
   const stage = section.querySelector('.stage:not([hidden])');
-  if (stage) return rendered ? [...stage.querySelectorAll(rendered)] : [];
+  const within = (pot && stage?.querySelector(`.pot-unit[data-pot="${pot[1]}"]`)) || stage;
+  if (stage) return rendered ? [...within.querySelectorAll(rendered)] : [];
   return drawn.split(' ').filter(Boolean).flatMap((part) => [...section.querySelectorAll(`[data-part="${part}"]`)]);
 }
 

@@ -219,7 +219,8 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
   // the finger has slid off, when something came up over the room and when the hold is done. And it never
   // fills for a second finger, or for the first of two presses.
   function hold(id, section, pictures) {
-    if (!holds[id] || calm()) return null;
+    const kind = id.startsWith('pot-') ? 'pot' : id; // several pots: one effect, on the one pressed
+    if (!holds[kind] || calm()) return null;
     const fills = () => Number.parseFloat(section.querySelector(`[data-ring="${id}"]`)?.getAttribute('stroke-dasharray')) > 0;
     let giveBack = null;
     let over = false;
@@ -233,7 +234,7 @@ export function startMoments({ moves, dark, watch, NO, EASE, HEAVY }) {
       if (over) return;
       empty = fills() ? 0 : empty + 1;
       if (empty > 3) { end(); return; }
-      if (!empty && !giveBack) giveBack = holds[id](section, pictures);
+      if (!empty && !giveBack) giveBack = holds[kind](section, pictures);
       requestAnimationFrame(follow);
     };
     requestAnimationFrame(follow);

@@ -98,7 +98,7 @@ export function createCloset(game) {
       const half = several ? 35 : 44;
       const tap = () => game.focusPot(one.key);
       const base = {
-        id: several ? `pot-${one.key}` : 'pot', ...(several && view.potKey === one.key ? { alias: 'pot' } : {}), potKey: one.key, name: `${pot.planted ? 'Plant' : 'Pot'}${several ? ` ${one.key.slice(3)}` : ''}`,
+        id: 'pot', ...(several ? { id: `pot-${one.key}`, alias: view.potKey === one.key ? 'pot' : undefined } : {}), potKey: one.key, name: `${pot.planted ? 'Plant' : 'Pot'}${several ? ` ${one.key.slice(3)}` : ''}`,
         box: [x - half, 416, half * 2, 70], chipAt: [x, 512], chipUnder: CHIP_UNDER, mode: 'tap',
       };
       const tall = [x - (several ? half : 62), top, (several ? half : 62) * 2, 486 - top];
