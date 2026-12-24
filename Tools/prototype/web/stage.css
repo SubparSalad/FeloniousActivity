@@ -104,6 +104,9 @@
   background: linear-gradient(to right, #36591f, #7ba64a 36%, #4d7a2d 62%, #25401a);
 }
 
+
+
+
 /* A leaf's own stalk: one unit long, stretched to the length it has. */
 .stalk {
   top: -0.5px;
@@ -222,3 +225,4 @@
     transition: none;
   }
 }
+

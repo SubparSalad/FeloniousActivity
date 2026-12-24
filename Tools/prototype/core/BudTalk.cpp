@@ -65,7 +65,13 @@ namespace Proto
 		// What gone wrong with a grow looks like to a customer, and in the player's own hand.
 		const char* GrowWord(ETrouble Trouble)
 		{
-			return Trouble == ETrouble::Burnt ? "Burnt" : "Loose";
+			switch (Trouble)
+			{
+			case ETrouble::Burnt: return "Burnt";
+			case ETrouble::BrokenNights: return "Airy";
+			case ETrouble::Seeded: return "Seeded";
+			default: return "Loose";
+			}
 		}
 
 		const char* KindOf(const DaySim::FBudStory& Story, EBudCause Cause, bool bNamed)
@@ -124,7 +130,9 @@ namespace Proto
 
 	bool FGame::IsNamed(const DaySim::FBudStory& Story, EBudCause Cause) const
 	{
-		return Story.Lost(Cause) >= static_cast<float>(W.Tune("BudRemarkPoints"));
+		// Little leaves through the bud and seeds in it show for themselves, however few points they cost.
+		const bool bShows = Cause == EBudCause::Grow && (Story.Trouble == PlantSim::ETrouble::BrokenNights || Story.Trouble == PlantSim::ETrouble::Seeded);
+		return bShows || Story.Lost(Cause) >= static_cast<float>(W.Tune("BudRemarkPoints"));
 	}
 
 	// Nobody praises a bud whose small slips come to as much as a mistake they'd name.
@@ -192,7 +200,8 @@ namespace Proto
 			std::vector<std::string> Situations;
 			if (bGrow)
 			{
-				Situations.push_back(std::string("Look") + GrowWord(Story.Trouble));
+				// The one look that isn't the customers' word: "seeds", not "seeded".
+				Situations.push_back(Story.Trouble == ETrouble::Seeded ? std::string("LookSeeds") : std::string("Look") + GrowWord(Story.Trouble));
 			}
 			if (bCut)
 			{
@@ -412,7 +421,7 @@ namespace Proto
 			std::stable_sort(Counts.begin(), Counts.end(), [](const auto& A, const auto& B) { return A.second > B.second; });
 			for (std::size_t Index = 0; Index < Counts.size() && Index < 2; ++Index)
 			{
-				Add("Heard" + Counts[Index].first);
+				Add(Counts[Index].first == "Seeded" ? std::string("HeardSeeds") : "Heard" + Counts[Index].first);
 			}
 			if (!Lines.empty())
 			{

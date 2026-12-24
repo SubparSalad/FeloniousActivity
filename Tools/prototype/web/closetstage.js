@@ -18,6 +18,7 @@ import plantList from './pictures/plant.js';
 import ROOM_LIGHT from './roomlight.js';
 import { between, createMixer } from './light.js';
 import { createLivePlant } from './liveplant.js';
+import { seedsLeft } from './words.js';
 import { PICTURES, calm, loadSheet, make, openStage, over, sharedStyles, sprite, still, styles } from './stage.js';
 
 const SOIL = { x: 190, y: 424 };        // the middle of the soil, as in closet.js
@@ -166,7 +167,7 @@ function build(node, things, plantPictures, mixer) {
 
   // ---- The light
   const pace = mixer.cost('closet', lightOf('day')) > SLOW_MS ? SLOW : QUICK;
-  const now = { hour: '', room: null, lampCm: -1, lampShare: -1, swing: -1, opened: null, first: true, grew: '', glow: false, poured: false };
+  const now = { hour: '', room: null, lampCm: -1, lampShare: -1, lit: true, swing: -1, opened: null, first: true, grew: '', glow: false, poured: false };
   let stopDusk = null;
   let stopSwing = null;
   const dirty = { wall: false, door: false, queued: false, coarse: false, last: 0, rest: 0 };
@@ -186,7 +187,7 @@ function build(node, things, plantPictures, mixer) {
     }
     if (dirty.wall) {
       const light = { ...now.room };
-      if (now.lampShare > 0.004) for (const [index, share] of between(walls.lampHeights, now.lampCm)) light[`lamp${index}`] = LAMP.map((v) => v * share * now.lampShare);
+      if (now.lit && now.lampShare > 0.004) for (const [index, share] of between(walls.lampHeights, now.lampCm)) light[`lamp${index}`] = LAMP.map((v) => v * share * now.lampShare);
       mixer.show('closet', light, 1, dirty.coarse ? pace.moving : pace.resting);
     }
     dirty.wall = dirty.door = false;
@@ -307,6 +308,9 @@ function build(node, things, plantPictures, mixer) {
 
     // The lamp, and its light on the wall.
     const heightCm = view.lamp.heightCm;
+    // The timer's dark hours: the lamp hangs there unlit, with no beam and no pool under it.
+    const lit = view.lamp.on !== false;
+    if (lit !== now.lit) { now.lit = lit; inside.classList.toggle('lamp-off', !lit); repaint('wall'); }
     if (Math.abs(heightCm - now.lampCm) > 0.05) { const moved = now.lampCm >= 0; now.lampCm = heightCm; repaint('wall', moved); }
     lampTo(heightCm, view.lamp.gapCm, rules.lamp.bestGapCm || 40, rules.lamp.burnGapCm || 25, pot_.planted ? plant.topY : 0);
 
@@ -331,7 +335,7 @@ function build(node, things, plantPictures, mixer) {
     kit['soil-bag'].classList.toggle('taken', page.held === 'soil');
     kit['soil-bag'].firstChild.classList.toggle('nudge', page.nudge === 'FillPot');
     kit.seeds.classList.toggle('taken', page.held === 'seeds');
-    kit.seeds.classList.toggle('spent', pot_.seeds < 1);
+    kit.seeds.classList.toggle('spent', seedsLeft(view) < 1);
     kit.seeds.firstChild.classList.toggle('nudge', page.nudge === 'PlantSeed');
     const stash = view.trays.find((t) => t.where === 'closet');
     const level = stash ? Math.max(1, Math.min(3, Math.ceil((stash.grams / JAR_FULL) * 3))) : 0;

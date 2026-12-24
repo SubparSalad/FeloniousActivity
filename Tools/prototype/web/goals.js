@@ -9,7 +9,7 @@
 // to say about water, light or when to cut until the harm is done and anybody can
 // see it. Then it says how to save what is left (the rescue lines, below).
 import { bookCount, bookOpen } from './book.js';
-import { capital } from './words.js';
+import { capital, seedsLeft } from './words.js';
 import { countAt } from './juice.js';
 
 const nameOf = (ui, row) => (ui.rules.contacts.find((c) => c.row === row) || { displayName: row }).displayName;
@@ -120,6 +120,23 @@ function lessonGoal(view) {
 // leaves only hang once the plant has suffered, and buds past their best are worth less already, so
 // somebody who reads the plant is always ahead of the strip.
 const HANGS = 0.3; // of the leaves' whole way down: from here on anybody can see it
+// Once the male flowers have opened it is too late, and a dead plant has nothing to save.
+export const canPick = (pot) => Boolean(pot.maleFlowers) && !(pot.malesOpen >= 1) && pot.stage !== 'Dead';
+
+// The timer and the dark hours, each named once, the first time it matters, and never when.
+// view.dial is null until the timer is in.
+function nightGoal(view, page, goal) {
+  const { pot, dial, lamp, closet } = view;
+  if (canPick(pot)) return goal('males', 'Male flowers. Pick them off', 'closet', 'males');
+  if (!dial || !pot.planted) return null;
+  const young = ['Seed', 'Seedling'].includes(pot.stage);
+  const unseen = young && page.sawTimerFor !== pot.strain;
+  if (pot.strain === 'RentParty' && unseen && dial.alwaysOn) return goal('dial', 'Maui Wowie flowers on long nights. There is the timer', 'closet', 'timer');
+  if (pot.strain === 'ShortNotice' && unseen && !dial.alwaysOn) return goal('dial', 'Northern Lights flowers by age. The lamp can stay on', 'closet', 'timer');
+  if (pot.strain === 'RentParty' && lamp.on === false && closet.opened && !page.shutOnce) return goal('shut', 'The lamp is off. Shut the closet to keep the dark', 'closet', 'closet-shut');
+  return null;
+}
+
 function rescueGoal({ pot }, page, goal) {
   if (!pot.planted || pot.stage === 'Dead') return null;
   // Only over pale soil. Leaves hang from too much water as well, and then there is only waiting.
@@ -160,11 +177,13 @@ export function nextGoal(ui) {
   }
   if (door.knocking) return goal('knock', "Somebody's at the door", 'door', 'door');
 
-  if (!view.closet.opened) return carry();
+  // A closet that was never opened holds the stash. Once the timer is in, shut is a choice.
+  const shut = !view.closet.opened;
+  if (shut && (day1 || !view.dial)) return carry();
 
   // The first minute, in the order that gets a seed in the ground.
   const soil = () => (!pot.soil ? goal('soil', 'Fill the pot with soil', 'closet', page.held === 'soil' ? 'pot' : 'soil') : null);
-  const seed = () => (pot.soil && !pot.planted && pot.seeds > 0
+  const seed = () => (pot.soil && !pot.planted && seedsLeft(view) > 0
     ? goal('seed', 'Plant a seed in the pot', 'closet', page.held === 'seeds' ? 'pot' : 'seeds') : null);
   const clear = () => (pot.stage === 'Dead' ? goal('clear', 'Clear out the dead plant', 'closet', 'pot') : null);
   const water = () => {
@@ -177,7 +196,11 @@ export function nextGoal(ui) {
     return view.trays.some((t) => t.kind === 'stash' && t.where === 'closet' && t.grams > 0)
       ? carry() : null;
   };
-  const chores = () => soil() || seed() || clear() || water() || stash();
+  const chores = () => {
+    // Opening the closet for the stash in the dark hours would break the night.
+    const chore = soil() || seed() || clear() || water() || (shut && view.lamp.on === false && page.held !== 'stash' ? null : stash());
+    return chore && shut && chore.spot === 'closet' ? carry() : chore;
+  };
   const texted = orders.find((o) => o.status === 'Texted');
   const answer = () => (texted ? goal('answer', `Answer ${nameOf(ui, texted.customer)}'s text`, 'table', 'phone') : null);
   // At a phone's pace the first customer comes soon after their text, so saying yes doesn't wait for chores.
@@ -197,8 +220,8 @@ export function nextGoal(ui) {
   if (toBag) return goal('bag', `Bag ${sizeOf(ui, toBag.package)} for ${nameOf(ui, toBag.customer)} by ${core.clockText(toBag.visitMinute)}`, 'table', 'scale');
 
   // A plant that hangs lives for hours yet, so it comes after whatever has a time on it.
-  const rescue = rescueGoal(view, page, goal);
-  if (rescue) return rescue;
+  const rescue = rescueGoal(view, page, goal) || nightGoal(view, page, goal);
+  if (rescue) return rescue.spot === 'closet' && shut ? carry() : rescue;
 
   // The bud after the phone and the scale, which have a time on them.
   const lesson = lessonGoal(view);
@@ -225,7 +248,8 @@ export function nextGoal(ui) {
   if (forSale && !view.phone.threads.length && !view.clock.night) return goal('listen', 'Customers text. Listen for the phone');
   // Said instead of the rent line, except when the rent is close and the jar is short of it.
   const rentPressing = view.rent.daysUntil <= 1 && view.jar.cents < view.rent.cents;
-  if (!pot.planted && pot.seeds === 0 && !rentPressing) return goal('noseeds', 'No seeds left to plant');
+  if (view.packets?.atDoor && view.dial !== undefined && !door.open) return goal('packet', "Something's on your door handle", 'door', 'packet');
+  if (!pot.planted && seedsLeft(view) === 0 && !rentPressing) return goal('noseeds', 'No seeds left to plant');
 
   const weekday = core.dayText(view.rent.dueWeekday * 1440).split(' ')[0];
   const days = view.rent.daysUntil;
@@ -237,7 +261,7 @@ export function nextGoal(ui) {
 // first. A knock, a text or a hanging plant is something that came up, not something
 // done, and a line that only waits (the rent, a caller's time) is never "done".
 // `turnedAway` says that the caller at the door went without buying anything.
-const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'wilt', 'late', 'clear', 'short'];
+const CAME_UP = ['knock', 'haggle', 'answer', 'read', 'wilt', 'late', 'clear', 'short', 'males', 'shut', 'packet'];
 const ONLY_WAITS = ['wait', 'listen', 'noseeds', 'rent'];
 // What a lesson can push aside. The first day's chores go before lessons, so then they are done.
 const LATER = ['soil', 'seed', 'clear', 'stash', 'closet', 'bed'];

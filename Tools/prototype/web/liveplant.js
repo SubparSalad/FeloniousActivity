@@ -129,6 +129,7 @@ const place = {
   stalk: (p, tiny) => `scaleX(${tiny ? 0.01 : Math.max(0.01, p.stalk)})`,
   blade: (p, tiny) => `translateX(${tiny ? 0 : p.stalk}px) rotate(${p.drop}deg) scale(${tiny ? 0.02 : p.scale},${tiny ? 0.02 : round(p.scale * p.squeeze, 1000)})`,
   bud: (p, tiny) => `translate(${p.x}px,${p.y}px) rotate(${p.turn}deg) scale(${tiny ? 0.02 : p.scale})`,
+  male: (p, tiny) => `translate(${p.x}px,${p.y}px) scale(${tiny ? 0.02 : 1})`,
 };
 
 // Puts a plant on the stage. `sheet` is the plant's pictures, loaded (stage.js). Returns
@@ -171,6 +172,11 @@ export function createLivePlant(sheet, detail = 'full') {
       const face = sprite(sheet, p.picture, blade);
       return { box, bare, blade, face, offSheet: face.style.cssText, picture: p.picture, look: '' };
     },
+    male: (p) => {
+      const box = make('div', 'male-bunch', inside(p) || crown);
+      for (let i = 0; i < 3; i += 1) make('span', '', box);
+      return { box };
+    },
     bud: (p) => {
       const box = make('div', 'plant-bud', inside(p) || crown);
       const within = p.in ? box : sway(box, 7, round(own(p.x + 3) * 6, 10), 1);
@@ -199,6 +205,9 @@ export function createLivePlant(sheet, detail = 'full') {
         if (pictures.plain(p)) have.face.style.cssText = have.offSheet;
         else { const made = pictures.of(p); if (made.url) wear(made.url); else made.ready.then(wear); }
       }
+    } else if (p.kind === 'male') {
+      have.box.classList.toggle('burst', Boolean(p.open));
+        have.box.classList.toggle('white-hairs', Boolean(p.hairs));
     } else if (p.kind === 'bud') {
       for (const [ripeness, picture] of Object.entries(have.stages)) picture.style.opacity = ripeness === p.ripeness ? 1 : 0;
     }
@@ -222,7 +231,7 @@ export function createLivePlant(sheet, detail = 'full') {
       node.classList.toggle('slow', how === 'grow');
       // Sprays first: the leaves, twigs and buds after them are put inside.
       const wanted = new Map();
-      for (const [kind, list] of [['spray', next.sprays], ['stem', next.stem], ['twig', next.twigs], ['leaf', next.leaves], ['bud', next.buds]]) {
+      for (const [kind, list] of [['spray', next.sprays], ['stem', next.stem], ['twig', next.twigs], ['leaf', next.leaves], ['bud', next.buds], ['male', next.males]]) {
         for (const p of list) wanted.set(p.id + kind, { ...p, kind });
       }
 

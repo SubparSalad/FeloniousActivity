@@ -1,8 +1,8 @@
-Status: the rules half of slices 6 and 7 is built, reviewed, checked once more and in one pull request with a commit for each part.
-Frozen decisions touched: Growing (broken nights version 3, Maui Wowie's height and hardiness).
+Status: the core for slices 6 and 7 is on main (pull request 402); the screens are pull request 405, being played on the real rules.
+Frozen decisions touched: none beyond the rules half (broken nights version 3).
 Decisions: docs/to-review/seed-packets-and-nights.md.
-Done: night rules, DaySim::FCloset, the second packet (DaySim::TakeSecondPacket, five DT_GameRules columns), seeds in the bud (DT_GeneticsRules row GrowersCut, PlantSim::AdvancePlantHour), the two weeks at the real prices.
+Done: core and save; packet, dial, shut door, switch, dark and male flowers (web/nights/, fetched by web/parts/nights.js once view.dial exists), leaf, hairs and bunches on the live plant, goal lines, BrokenNights and Seeded named on the bud page.
 Open questions: none for d.
-Next 1: the screens of slices 6 and 7: the packet, either seed, the dial, the closet door, the switch, the leaf, male flowers and picking. Their core and save are built: Tools/prototype/interface.md says what to call.
-Next 2: name BrokenNights and Seeded on the bud page by the trouble alone, and give a seeded bud its own word and line in DT_Barks.
-Risks: once drying and hunger are switched on, the first slow sale slips past day 10 for a careful player in 35 of 100 weeks; the job that switches them on measures it again.
+Next 1: merge 405 once played (Tools/prototype/build/old-saves/2026-12-24-dial.save) and its checks pass.
+Next 2: update d's play page (git lfs pull first).
+Risks: once drying and hunger are switched on, the first slow sale slips past day 10 for a careful player in 35 of 100 weeks. The flat fallback drawing shows no male flowers or hairs.

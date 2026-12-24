@@ -490,3 +490,6 @@
     transition: none;
   }
 }
+
+/* The timer's dark hours: no beam, pool or glare under the lamp. */
+.lamp-off .beam, .lamp-off .pool, .lamp-off .glare { opacity: 0 !important; }

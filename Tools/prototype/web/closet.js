@@ -10,7 +10,7 @@
 import { LIGHT_DEFS, PX_PER_CM, drawLamp, drawLight, drawPlant, drawPot, lampY } from './plant.js';
 import * as art from './art.js';
 import { painter } from './dom.js';
-import { reasonText } from './words.js';
+import { reasonText, seedsLeft } from './words.js';
 
 const SOIL = { x: 190, y: 424 };   // the middle of the soil: the plant grows from here
 const LIGHT_HANDLE_Y = 190;        // a lamp hung high can be grabbed by its light, down to here
@@ -148,7 +148,7 @@ export function createCloset(game) {
       last = { root, ui };
       const { view, page } = ui;
       const pot = view.pot;
-      const lamp = { on: true, heightCm: view.lamp.heightCm, distanceCm: view.lamp.gapCm, bestCm: ui.rules.lamp.bestGapCm, burnCm: ui.rules.lamp.burnGapCm };
+      const lamp = { on: view.lamp.on !== false, heightCm: view.lamp.heightCm, distanceCm: view.lamp.gapCm, bestCm: ui.rules.lamp.bestGapCm, burnCm: ui.rules.lamp.burnGapCm };
 
       // The pictures are kept up to date from the moment they have come. When they show the closet
       // as it is, the drawing over them fades away, and from then on only the little that lies over
@@ -206,7 +206,7 @@ export function createCloset(game) {
         return page.stageGlow ? `<g class="stage-pop">${drawn.svg}</g>${sparkles(topY)}` : drawn.svg;
       });
       paint(root, 'light', [lamp, topY], () => drawLight(lamp, topY));
-      paint(root, 'lamp', lamp.heightCm, () => drawLamp(lamp, CEILING - SOIL.y));
+      paint(root, 'lamp', [lamp.heightCm, lamp.on], () => drawLamp(lamp, CEILING - SOIL.y));
       paint(root, 'pot', [pot.soil, pot.planted, Math.round(pot.soilWater * 50), pot.rootsSoaked, pot.dripping, pot.stage === 'Seed'], () => drawPot({
         hasSoil: pot.soil, planted: pot.stage === 'Seed', water: pot.soilWater, soaked: pot.rootsSoaked, dripping: pot.dripping, puddle: pot.dripping ? 0.7 : pot.rootsSoaked ? 0.4 : 0,
       }));
@@ -216,9 +216,9 @@ export function createCloset(game) {
 
       const jar = view.trays.find((t) => t.where === 'closet');
       const wiggle = (id) => (page.nudge === id ? ' class="nudge"' : '');
-      paint(root, 'shelf', [page.held === 'soil', page.held === 'seeds', pot.seeds, jar && jar.grams, page.nudge], () => `
+      paint(root, 'shelf', [page.held === 'soil', page.held === 'seeds', seedsLeft(view), jar && jar.grams, page.nudge], () => `
         ${page.held === 'soil' ? '' : `<g transform="translate(286 ${SHELF_Y})"><g${wiggle('FillPot')}>${art.soilBag()}</g></g>`}
-        ${page.held === 'seeds' ? '' : `<g transform="translate(325 ${SHELF_Y})"><g${wiggle('PlantSeed')}>${art.seedPacket(pot.seeds)}</g></g>`}
+        ${page.held === 'seeds' ? '' : `<g transform="translate(325 ${SHELF_Y})"><g${wiggle('PlantSeed')}>${art.seedPacket(seedsLeft(view))}</g></g>`}
         ${jar ? `<g transform="translate(302 ${BOX_Y})">${art.jar(jar.grams)}</g>` : ''}`);
       paint(root, 'can', [page.held === 'can', page.canAt, page.nudge], () => (page.canAt === 'closet' && page.held !== 'can'
         ? `<g transform="translate(116 ${FLOOR + 4}) scale(-1 1)"><g${wiggle('FirstWatering')}>${art.can()}</g></g>` : ''));

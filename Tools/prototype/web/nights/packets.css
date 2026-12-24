@@ -1,0 +1,26 @@
+/* The two seed packets in the bar under the room. */
+.kinds {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  text-align: center;
+}
+
+.kinds p {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.kinds .kind {
+  flex: 1;
+}
+
+.kinds .kind.on {
+  outline: 2px solid var(--accent, #d9b45b);
+  outline-offset: -2px;
+}
+
+.packet-hang {
+  transform-origin: 0 0;
+}

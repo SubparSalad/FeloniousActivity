@@ -30,6 +30,10 @@ const REASONS = {
   NameEmpty: 'It needs a name',
   NameTooLong: 'That name is too long',
   DoorShut: 'The door is shut',
+  ClosetShut: 'The closet is shut',
+  Dark: 'Too dark to see',
+  NoTimer: 'No timer yet',
+  NoMaleFlowers: 'Nothing to pick',
   NobodyThere: 'Nobody is there',
   NoSuchBag: 'That bag is gone',
   BagTooLight: "That's less than they asked for",
@@ -89,6 +93,9 @@ export function gramsText(grams) {
 export function sizeText(grams) {
   return `${Number(grams)} g`;
 }
+
+// Seeds left to plant, of every kind the run has had. pot.seeds counts only the starter's.
+export const seedsLeft = (view) => (view.packets ? view.packets.kinds.reduce((sum, kind) => sum + kind.left, 0) : view.pot.seeds);
 
 // What the scale said about a sealed bag, against the size it is sold as: "3.1 g, 0.4 under".
 // Within fairGrams of it there is nothing to add.

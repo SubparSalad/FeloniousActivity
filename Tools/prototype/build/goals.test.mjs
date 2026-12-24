@@ -517,14 +517,14 @@ const steps = {
   'an empty seed packet is said, not left to be found'() {
     take(core.newGame({ seed: 7, tester: 'P1', numbers: {} }));
     send('closet');
-    const day2 = { ...view, clock: { ...view.clock, day: 2 }, orders: [], trays: [], bags: [], mattress: { ...view.mattress, lit: false }, pot: { ...view.pot, soil: true, planted: false, seeds: 0, stage: 'Seed' } };
+    const day2 = { ...view, clock: { ...view.clock, day: 2 }, orders: [], trays: [], bags: [], mattress: { ...view.mattress, lit: false }, pot: { ...view.pot, soil: true, planted: false, seeds: 0, stage: 'Seed' }, packets: { atDoor: null, kinds: [] } };
     const said = nextGoal({ ...ui(), view: day2 });
     check(said.key === 'noseeds' && said.text === 'No seeds left to plant', `the strip says "${said.text}"`);
     check(!stepDone('noseeds', 'bed'), 'waiting is never a finished step');
     const due = { ...day2, jar: { cents: 0 }, rent: { ...day2.rent, daysUntil: 1 } };
     check(nextGoal({ ...ui(), view: due }).text === 'Rent is due tomorrow', 'a rent still to make is not hidden by the empty packet');
     check(nextGoal({ ...ui(), view: { ...due, jar: { cents: due.rent.cents } } }).key === 'noseeds', 'a covered rent leaves room for the packet');
-    const more = nextGoal({ ...ui(), view: { ...day2, pot: { ...day2.pot, seeds: 1 } } });
+    const more = nextGoal({ ...ui(), view: { ...day2, pot: { ...day2.pot, seeds: 1 }, packets: { atDoor: null, kinds: [{ seed: 'ShortNotice', left: 1 }] } } });
     check(more.key === 'seed', `with a seed left the strip says "${more.text}"`);
   },
   'somebody waiting with the pan short and no more on the table: the stash jar comes over first'() {
