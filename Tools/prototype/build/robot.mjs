@@ -49,14 +49,16 @@ const STYLES = {
 // `packet` is a player who takes the second packet in and plants from it whenever the pot is free. With
 // `dial` they put the lamp on 12 and 12 for it, and never shut the closet, so its nights are broken.
 //
-// `cross` is a player whose harvests are a cross they bred themselves, so they get to name it.
+// `bred` is a saved run with two crosses of the player's own drying in the trays, carried on for
+// `days` more days, so names get typed. The session log can't replay breeding, so such a week keeps
+// no log: the three builds still have to answer its lines alike.
 const EVENING_HOUR = 20;
 const WEEKS = [
   { style: 'Careful', seed: 1, days: 14, reopen: [3, 9], back: { 2: 'morning', 4: 'evening', 6: 'morning', 9: 'morning' }, closes: [6] },
   { style: 'Casual', seed: 2, days: 10, reopen: [], back: { 3: 'morning', 5: 'evening' }, closes: [3] },
-  { style: 'Greedy', seed: 3, days: 10, reopen: [2], cross: true },
+  { style: 'Greedy', seed: 3, days: 10, reopen: [2] },
   { style: 'Idle', seed: 4, days: 8, reopen: [], back: { 3: 'morning', 4: 'evening' } },
-  { style: 'Clumsy', seed: 5, days: 9, reopen: [4], cross: true }, // it sends 'back' among everything else
+  { style: 'Clumsy', seed: 5, days: 9, reopen: [4] }, // it sends 'back' among everything else
   // Every slider of the page at its one end, then at its other.
   // `jar`: this week's player also puts each harvest in a jar and airs it.
   { style: 'Careful', seed: 6, days: 9, reopen: [3], slidersAt: 0, jar: true },
@@ -72,6 +74,7 @@ const WEEKS = [
   // Offers a smaller bag whenever it's short, so the three builds and the replay of the log agree on that too.
   { style: 'Careful', seed: 11, days: 10, reopen: [3, 6], less: true },
   { style: 'Casual', seed: 12, days: 9, reopen: [4], pace: 'Phone', less: true },
+  { style: 'Careful', seed: 13, days: 8, reopen: [], bred: '2026-12-24-crosses-unnamed.save' },
 ];
 const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'pour -1', 'pour 250.5', 'lamp nan', 'lamp 1e9', 'price -100',
   'price 99999999', 'trim 9 8', 'trim 1 1', 'accept 0', 'decline 999', 'offer -1', 'offer', 'tray', 'tray Tray99', 'size Ton', 'add fistful', 'take all',
@@ -137,7 +140,8 @@ export class Robot {
     this.answers = [];
     this.sittings = [];
     this.view = {};
-    this.count = { sales: 0, harvests: 0, refused: 0, early: 0, hello: 0, quiet: 0 };
+    this.count = { sales: 0, harvests: 0, refused: 0, early: 0, hello: 0, quiet: 0, named: 0 };
+    this.lastDay = week.days;
     this.ignored = new Set(); // knocks this player decided not to answer
     this.pulled = new Set(); // branches this player has had off the rail once
   }
@@ -153,7 +157,6 @@ export class Robot {
   send(line) {
     const reply = this.ask(line);
     if (!reply.view) return reply;
-    if (this.week.cross && reply.ok && /^(new|resume) /.test(line)) this.ask('cross'); // a sitting forgets it
     Object.assign(this.view, reply.view);
     this.cues = reply.cues;
     if (!reply.ok) this.count.refused += 1;
@@ -169,16 +172,18 @@ export class Robot {
   play() {
     this.ask('rules');
     if (this.style.clumsy) this.mash(); // before the game has started
-    this.send(`new ${this.week.seed} ${this.week.style}${this.week.pace ? ' phone' : ''}`);
+    if (this.week.bred) this.send(`resume ${readFileSync(new URL(`./old-saves/${this.week.bred}`, import.meta.url), 'utf8').trim()}`);
+    else this.send(`new ${this.week.seed} ${this.week.style}${this.week.pace ? ' phone' : ''}`);
     if (this.week.pace) this.ask('rules'); // the Phone row's, which is what rules() keeps
     this.ask('view');
-    while (this.view.phase !== 'evicted' && this.view.clock.day <= this.week.days) {
+    if (this.week.bred) this.lastDay = this.view.clock.day + this.week.days - 1;
+    while (this.view.phase !== 'evicted' && this.view.clock.day <= this.lastDay) {
       this.day();
     }
     this.ask('truth');
     if (this.view.phase === 'evicted') {
       if (this.week.back) this.sendQuietBack(); // nothing to say to somebody who lost the flat
-      this.endSitting();
+      if (!this.week.bred) this.endSitting();
     }
   }
 
@@ -247,7 +252,7 @@ export class Robot {
       if (this.week.pace) this.ask('tables'); // the save was taken first: this ends the game that was on, as on a fresh page
       this.send(`resume ${save}`);
       if (this.week.pace && this.ask('rules').gameRules !== this.week.pace) throw new Error(`opened again, the week isn't on ${this.week.pace} any more`);
-    } else if (next > this.week.days) {
+    } else if (next > this.lastDay && !this.week.bred) {
       this.endSitting();
     }
   }
@@ -393,7 +398,7 @@ export class Robot {
     if (this.view.naming.open) {
       this.send('suggest');
       const offered = this.cues.find((cue) => cue.cue === 'NameSuggested');
-      this.send(`name ${offered ? offered.text : 'House Blend'}`);
+      if (this.send(`name ${offered ? offered.text : 'House Blend'}`).ok) this.count.named += 1;
     }
     return true;
   }
@@ -462,6 +467,7 @@ if (started !== realpathSync(fileURLToPath(import.meta.url))) {
     const changes = 'slidersAt' in week ? Object.fromEntries(sliders.map(({ name, stops }) => [name, stops.at(week.slidersAt)])) : null;
     const robot = new Robot(await open(built, 'sim.mjs', changes), week);
     robot.play();
+    if (week.bred && robot.count.named === 0) throw new Error('the bred week never named a cross');
     const name = join(out, [week.style, week.seed, week.pace].filter(Boolean).join('-'));
     writeFileSync(`${name}.lines`, `${robot.lines.join('\n')}\n`);
     writeFileSync(`${name}.wasm`, `${robot.answers.join('\n')}\n`);
@@ -474,7 +480,7 @@ if (started !== realpathSync(fileURLToPath(import.meta.url))) {
     const { count, view } = robot;
     for (const kind of Object.keys(cameBack)) cameBack[kind] += count[kind];
     summary.push(`  ${week.style}${week.pace ? ` on ${week.pace}` : ''}: ${robot.lines.length} lines, to day ${view.clock.day}${view.phase === 'evicted' ? ' (evicted)' : ''}, `
-      + `${count.harvests} harvests, ${count.sales} sales, $${(view.jar.cents / 100).toFixed(2)} left, ${count.refused} lines refused${week.back ? `, back: ${count.early} early, ${count.hello} hello, ${count.quiet} quiet` : ''}${changes ? `, with ${words(changes)}` : ''}`);
+      + `${count.harvests} harvests, ${count.sales} sales${week.bred ? `, ${count.named} crosses named` : ''}, $${(view.jar.cents / 100).toFixed(2)} left, ${count.refused} lines refused${week.back ? `, back: ${count.early} early, ${count.hello} hello, ${count.quiet} quiet` : ''}${changes ? `, with ${words(changes)}` : ''}`);
   }
   console.log(summary.join('\n'));
   // The builds are only compared on what happens, so both kinds of text have to have happened.

@@ -1,6 +1,6 @@
 // Breeding on the page, steps P1 to P4 of docs/proposals/your-own-cross.md: seeds that take
-// their chances, the close look at the joints, pulling a male, the pollen of one left in, and
-// the envelope her ripe seeds go in when she is cut.
+// their chances, the close look at the joints, pulling a male, the pollen of one left in,
+// the envelope her ripe seeds go in when she is cut, and planting out of it.
 // The rules are the simulation's (Growing/StrainGenetics.h, ClosetPollen.h and CrossBook.h);
 // this is what a player does with them.
 //
@@ -182,16 +182,48 @@ namespace Proto
 
 	std::string FGame::StrainTitle(const std::string& Strain) const
 	{
-		const PlantSim::FCross* Cross = PlantSim::FindCross(R.Book, Strain);
-		if (Cross == nullptr)
+		if (PlantSim::FindCross(R.Book, Strain) == nullptr)
 		{
 			return SeedKind(Strain).DisplayName;
 		}
+		const std::string& Given = GivenName(Strain);
+		return Given.empty() ? ParentsOf(Strain) : Given;
+	}
+
+	std::string FGame::ParentsOf(const std::string& Strain) const
+	{
+		const PlantSim::FCross* Cross = PlantSim::FindCross(R.Book, Strain);
+		if (Cross == nullptr)
+		{
+			return std::string();
+		}
+		// A parent that is a cross goes by its name, or in brackets by its own parents.
 		const auto Parent = [this](const std::string& Of)
 		{
-			return PlantSim::FindCross(R.Book, Of) == nullptr ? StrainTitle(Of) : "(" + StrainTitle(Of) + ")";
+			return PlantSim::FindCross(R.Book, Of) != nullptr && GivenName(Of).empty() ? "(" + StrainTitle(Of) + ")" : StrainTitle(Of);
 		};
 		return Parent(Cross->Mother) + " x " + Parent(Cross->Father);
+	}
+
+	void FGame::SowEnvelope(const std::string& Lot, std::size_t Pot)
+	{
+		const auto Named = std::find_if(R.Book.Envelopes.begin(), R.Book.Envelopes.end(),
+			[&Lot](const PlantSim::FEnvelope& Envelope) { return std::to_string(Envelope.Lot) == Lot; });
+		const bool bKnown = Named != R.Book.Envelopes.end() && W.KindOfStrain(Named->StrainRow) != nullptr && W.GeneticsRules != nullptr;
+		Why = !bKnown ? "NoEnvelope" : R.Pots[Pot].bPlanted ? "AlreadyPlanted" : !R.Pots[Pot].bSoil ? "NeedsSoil" : "";
+		PlantSim::FSownSeed Seed;
+		if (!Why.empty())
+		{
+			return;
+		}
+		// Which plant it grows into was settled when the pollen landed (rule 9): the envelope only counts them off.
+		if (!PlantSim::TakeSeed(R.Book, Named->Lot, W.Genetics.Line(Named->StrainRow), *W.GeneticsRules, W.Shelf, R.Seed, Seed))
+		{
+			Why = "ShelfFull"; // one has to be tipped out first
+			return;
+		}
+		PlantIn(Pot, Seed.StrainRow, Seed.Genes, Seed.Line);
+		Saved();
 	}
 
 	void FGame::PollenHour()

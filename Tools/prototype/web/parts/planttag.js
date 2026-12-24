@@ -31,16 +31,17 @@ const STRAINS = {
 
 // What the card says about the plant in this pot. seeds is what each packet says (rules.seeds).
 export function tagFacts(pot, seeds = []) {
-  const seed = seeds.find((kind) => kind.strain === pot.strain);
+  // pot.cross: a home cross, by its name or its parents. Its strain row is only the plant it came off.
+  const seed = pot.cross ? undefined : seeds.find((kind) => kind.strain === pot.strain);
   const byAge = seed?.flowersBy === 'age';
   // Where ripeness is read off the resin, the stake doesn't say it for you.
   const reading = pot.loupe && (pot.stage === 'Flowering' || pot.stage === 'Ripe');
   const [stage, length] = STAGES[reading ? 'Flowering' : pot.stage] || ['', () => ''];
   return {
-    name: seed?.displayName || 'My own cross',
+    name: pot.cross || seed?.displayName || 'My own cross',
     stage,
     length: length(byAge),
-    strain: STRAINS[pot.strain] || '',
+    strain: pot.cross ? '' : STRAINS[pot.strain] || '',
   };
 }
 
@@ -96,7 +97,7 @@ export default function planttag(app) {
           const { view, rules } = ui;
           const there = view.closet.opened && view.pot.planted;
           const dx = view.potDx || 0; // it stands in the pot in hand
-          paint(root, 'planttag', [there, view.pot.strain, dx], () => (there ? stakeArt(tagFacts(view.pot, rules.seeds).name, { x: SOIL.x + dx, y: SOIL.y }) : ''));
+          paint(root, 'planttag', [there, view.pot.strain, view.pot.cross, dx], () => (there ? stakeArt(tagFacts(view.pot, rules.seeds).name, { x: SOIL.x + dx, y: SOIL.y }) : ''));
           // Dark with the lamp off, like the other flat drawings over the closet's pictures (parts/feed.js).
           const drawn = root.querySelector('[data-part="planttag"]');
           const dim = view.lamp.on === false ? 'url(#closet-unlit)' : 'none';
