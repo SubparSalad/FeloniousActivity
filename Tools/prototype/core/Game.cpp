@@ -2089,6 +2089,7 @@ namespace Proto
 		switch (Order != nullptr ? Order->Status : EconomySim::EOrderStatus::Planned)
 		{
 		case EconomySim::EOrderStatus::Texted: return "Texted";
+		case EconomySim::EOrderStatus::PushedByText: // at the door it is an accepted order, whose price still waits
 		case EconomySim::EOrderStatus::Accepted: return "Accepted";
 		case EconomySim::EOrderStatus::AtDoor: return "AtDoor";
 		case EconomySim::EOrderStatus::Haggling: return "Haggling";

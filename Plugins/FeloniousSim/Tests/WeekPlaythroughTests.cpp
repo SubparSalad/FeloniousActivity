@@ -2218,7 +2218,7 @@ namespace
 					if (Result == EconomySim::EOfferResult::Haggling)
 					{
 						QuitHere("with a counter-offer waiting for an answer");
-						Log(SessionSim::HaggleAnswered(Event.OrderId, Style.Haggle == EconomySim::EHaggleAnswer::Hold));
+						Log(SessionSim::HaggleAnswered(Event.OrderId, Style.Haggle));
 						Result = EconomySim::AnswerHaggle(Economy, Setup(), Event.OrderId, Style.Haggle, More, Charm);
 					}
 					if (Result == EconomySim::EOfferResult::BagTooLight)

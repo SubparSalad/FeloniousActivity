@@ -624,6 +624,22 @@ class WhatTheGameNeeds(Workshop):
             self.set_cell(table, row, "Weight", "0")
         self.assert_says("Data/Economy/DT_HaggleReasons.csv", "needs a reason with a Weight above 0 that can be true", count=1)
 
+    def test_haggling_switched_on_needs_something_to_push_with_and_somebody_who_does(self):
+        rules, reasons, customers = "Core/DT_GameRules.csv", "Economy/DT_HaggleReasons.csv", "Economy/DT_Customers.csv"
+        self.set_cell(rules, "GrowersCut", "bDiscountTries", "True")
+        where = "Row GrowersCut, column bDiscountTries: "
+        path = self.root / "Data" / reasons
+        was = path.read_text(encoding="utf-8")
+        for row in ("ShortOnCash", "Regular", "LooksSmall", "LastWasLight", "NotAsGood", "RoundBills"):
+            self.set_cell(reasons, row, "Version", "2")
+        self.assert_says(where, "nothing to push with", count=2) # the Phone row follows GrowersCut's
+        path.write_text(was, encoding="utf-8")
+        with open(self.root / "Data" / customers, newline="", encoding="utf-8") as table:
+            names = [row["Name"] for row in csv.DictReader(table) if row["Version"] == "1"]
+        for name in names:
+            self.set_cell(customers, name, "DiscountTryChance", "0")
+        self.assert_says(where, "nobody would ever push", count=2)
+
     def test_haggling_numbers_and_words_stay_in_the_models_ranges(self):
         for table, row, column, value in (("Economy/DT_HaggleReasons.csv", "Regular", "Offer", "Half"),
                                           ("Economy/DT_HaggleRules.csv", "Demo", "ThinBagUrge", "0.5"),

@@ -955,6 +955,7 @@ namespace EconomySim
 						Event.OrderId = Order->Id;
 						Event.Package = Order->Package;
 						Event.VisitMinute = Order->VisitMinute;
+						Event.Asked = Order->AskPrice;
 					}
 					Economy.Orders.erase(Order);
 				}

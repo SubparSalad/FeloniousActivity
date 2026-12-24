@@ -7,6 +7,7 @@
 #include "HaggleData.h"
 #include "TestFramework.h"
 
+#include "Economy/EconomyModel.h"
 #include "Economy/Haggle.h"
 #include "Economy/HaggleColumns.h"
 

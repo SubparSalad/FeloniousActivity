@@ -139,7 +139,7 @@ namespace AwaySim
 			for (auto& Order : Orders)
 			{
 				auto& [Id, Customer, Package, Status, bFirstOrder, TextMinute, VisitMinute, LeaveMinute, Bag, AskPrice, OfferPrice, MiddlePrice, KnockMinute,
-					bOnCredit, bWaitingSent, bDoorAnswered, bBringIt, PreRolls] = Order;
+					bOnCredit, bWaitingSent, bDoorAnswered, bBringIt, PreRolls, Haggle] = Order;
 				Later(TextMinute);
 				Later(VisitMinute);
 				Later(LeaveMinute);

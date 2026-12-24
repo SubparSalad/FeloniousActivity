@@ -31,3 +31,10 @@ Choices made without you in [the price at the door](../mechanics/16-the-price-at
 | You don't answer a push at the door | **It counts as holding** | Waiting would be a free way out | They leave, and it costs nothing |
 | Halves and ounces: a second price dial? | **No. One dial, and the big bags go at half of it** | You pick one price and it means the same for every bag. It comes out at the prices the bigger bags page already has | A dial for each size |
 | Offering a customer less: can it send them somewhere else? | **No. They take it or they wait,** as you first described it: yes or no | With the risk in, offering less to Kai or Nadia was always worse than just saying no | Keep a small chance |
+
+**From building step 5, 24 December 2026.** All of it is behind the switch that is still off.
+
+| Choice | My pick | Why | Other option |
+| --- | --- | --- | --- |
+| Your price is above their usual and the bag shows it's thin | **They argue from their usual price,** less what's missing | Counted from yours, a dear price on a thin bag paid better than the same price on a full one | Always count from your price |
+| The label says the bag is full, though it isn't | **No word about the bag.** They may still push like on any other day | There is nothing to take off a full weight | They argue anyway |

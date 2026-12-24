@@ -5,9 +5,7 @@
 
 #pragma once
 
-#include "CaseData.h" // the True and False reader
-#include "HeatData.h" // the other cell readers
-#include "PlantData.h"
+#include "PlantData.h" // the CSV reader
 
 #include "Economy/Haggle.h"
 #include "Economy/HaggleColumns.h"
@@ -60,8 +58,35 @@ namespace SimTest
 			Problems.insert(Problems.end(), Table.Problems.begin(), Table.Problems.end());
 			return Table;
 		};
+		// The cell readers are here, not taken from CaseData.h and HeatData.h: the browser game downloads every
+		// table named in a file it's built from, and EconomyData.h is one of those files.
+		const auto Cell = [](const FCsvTable& Table, const std::vector<std::string>& Row, const std::string& Column)
+		{
+			const int Index = ColumnIndex(Table, Column);
+			return Index >= 0 && Index < static_cast<int>(Row.size()) ? Row[static_cast<size_t>(Index)] : std::string();
+		};
+		const auto BoolCell = [&Problems, &Cell](const FCsvTable& Table, const std::vector<std::string>& Row,
+			const std::string& Column, const std::string& Where)
+		{
+			const std::string Text = Cell(Table, Row, Column);
+			if (Text != "True" && Text != "False")
+			{
+				Problems.push_back(Where + ": " + Column + " must be True or False, not '" + Text + "'");
+			}
+			return Text == "True";
+		};
+		const auto VersionCell = [&Problems, &Cell](const FCsvTable& Table, const std::vector<std::string>& Row,
+			const std::string& Where)
+		{
+			float Value = 0.f;
+			if (!ParseNumber(Cell(Table, Row, "Version"), Value))
+			{
+				Problems.push_back(Where + ": Version isn't a number: '" + Cell(Table, Row, "Version") + "'");
+			}
+			return static_cast<int>(Value);
+		};
 		// One of a table's words, as the enum the model uses.
-		const auto WordCell = [&Problems](const auto& Words, const FCsvTable& Table, const std::vector<std::string>& Row,
+		const auto WordCell = [&Problems, &Cell](const auto& Words, const FCsvTable& Table, const std::vector<std::string>& Row,
 			const std::string& Column, const std::string& Where)
 		{
 			const std::string Text = Cell(Table, Row, Column);
@@ -99,7 +124,7 @@ namespace SimTest
 		for (const std::vector<std::string>& Row : Reasons.Rows)
 		{
 			const std::string Where = "DT_HaggleReasons.csv row " + (Row.empty() ? std::string("?") : Row[0]);
-			if (Row.empty() || WholeCell(Reasons, Row, "Version", Where, Problems) > DemoVersion)
+			if (Row.empty() || VersionCell(Reasons, Row, Where) > DemoVersion)
 			{
 				continue;
 			}
@@ -108,7 +133,7 @@ namespace SimTest
 			Reason.Where = WordCell(HaggleSim::WhereWords, Reasons, Row, "Where", Where);
 			Reason.TrueWhen = WordCell(HaggleSim::TrueWhenWords, Reasons, Row, "TrueWhen", Where);
 			Reason.Offer = WordCell(HaggleSim::OfferWords, Reasons, Row, "Offer", Where);
-			Reason.bCanBluff = CaseBoolCell(Reasons, Row, "bCanBluff", Where, Problems);
+			Reason.bCanBluff = BoolCell(Reasons, Row, "bCanBluff", Where);
 			ReadNumbers(Reasons, Row, HaggleSim::ReasonNumberColumns, Reason, Where, Problems);
 			Load.Data.Reasons.push_back(Reason);
 		}
@@ -117,13 +142,13 @@ namespace SimTest
 		for (const std::vector<std::string>& Row : Customers.Rows)
 		{
 			const std::string Where = "DT_Customers.csv row " + (Row.empty() ? std::string("?") : Row[0]);
-			if (Row.empty() || WholeCell(Customers, Row, "Version", Where, Problems) > DemoVersion)
+			if (Row.empty() || VersionCell(Customers, Row, Where) > DemoVersion)
 			{
 				continue;
 			}
 			HaggleSim::FPerson Person;
 			Person.Name = Row[0];
-			Person.bNeverHaggles = CaseBoolCell(Customers, Row, "bNeverHaggles", Where, Problems);
+			Person.bNeverHaggles = BoolCell(Customers, Row, "bNeverHaggles", Where);
 			ReadNumbers(Customers, Row, HaggleSim::PersonNumberColumns, Person, Where, Problems);
 			Load.Data.People.push_back(Person);
 		}
