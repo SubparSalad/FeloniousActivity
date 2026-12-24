@@ -180,7 +180,7 @@ def sheen(strength: float) -> None:
     """A slanted patch high on the far wall that only the phone's glass can mirror: a flat screen
     seen from above would otherwise be a plain black hole."""
     tint = {"day": (.70, .80, .95), "dusk": (1.0, .48, .18), "night": (1.0, .66, .36)}[HOUR]
-    strip = mesh_of("GlintSheen", [(-.98, 1.26, 2.1), (-.76, 1.26, 2.1), (-.50, 1.26, 2.9), (-.72, 1.26, 2.9)], [(0, 1, 2, 3)], rig.glow("Sheen", tint, strength))
+    strip = mesh_of("GlintSheen", [(-.02, 1.26, 2.1), (.14, 1.26, 2.1), (.34, 1.26, 2.7), (.18, 1.26, 2.7)], [(0, 1, 2, 3)], rig.glow("Sheen", tint, strength))
     strip.visible_camera = strip.visible_diffuse = strip.visible_transmission = strip.visible_shadow = False
 
 
@@ -494,7 +494,9 @@ def rounded(thing, start: str, radius: float) -> None:
 
 def phone():
     shell = worn("PhoneShell", (.050, .055, .066), .30, .4, scuff=.8, metal=.6)
-    glass = worn("PhoneGlass", (.008, .010, .013), .07, .5, size=45)
+    smeared = rig.Paint("PhoneGlass")
+    smeared.set(Base_Color=(.006, .008, .011), Roughness=smeared.ramp(smeared.noise(45, 6), [(.40, (.05,) * 3), (.66, (.20,) * 3)]))
+    glass = smeared.material
     things = load("UI/SM_Phone.glb", {"Graybox_Dark": shell, "Graybox_Screen": glass})
     for thing in things:
         rounded(thing, "PhoneShell", .010)
@@ -507,7 +509,7 @@ def phone():
         things.append(mesh_of(name, [(x0, .0712, .0082), (x1, .0712, .0082), (x1, .0737, .0082), (x0, .0737, .0082)], [(0, 1, 2, 3)], dark))
     place(things, Matrix.Diagonal((*PHONE_SIZE, 1)))
     move = stand(things, table.SPOTS["phone"], 94)
-    sheen(.16)
+    sheen(.34)
     # The model stands on end: turned a quarter, its top is to the left and its sides are near and far.
     wide, long, z = .033 * PHONE_SIZE[0], .070 * PHONE_SIZE[1], .0081 * PHONE_SIZE[2]
     return {"faces": {"screen": face(*(move @ Vector(p) for p in ((-wide, long, z), (-wide, -long, z), (wide, -long, z), (wide, long, z))))}}
