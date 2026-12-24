@@ -25,7 +25,7 @@ the save. Together they mean a new system can't be built and its saving left for
 What this can't see: anything kept in a Blueprint, and whether a component really calls the save. Two writes of one
 number are missed when only one of them follows an `if` without braces or is inside a `switch`, when the number is worked
 out while the game runs or sits inside a cast, or when the two are in different functions. A name that stands for
-different numbers in two lists is left alone. An old save holding a kind doesn't show that it
+different numbers in two lists is left alone. A kind written with braces (`Away{68}`) hides itself and the kinds after it. An old save holding a kind doesn't show that it
 holds every value of that kind.
 
 Usage: python3 Tools/check-saves.py

@@ -72,7 +72,8 @@ namespace SimTest
 	// each ("Custody: PriorArrests = 2"), from SimTest::InWords. Under the same two conditions as
 	// the save itself, so the list is as frozen as the save. The test that loads the save holds it
 	// against this list, and so notices what a byte-for-byte check can't: two values that swapped
-	// numbers in the reader and the writer alike.
+	// numbers in the reader and the writer alike. (Unless both held the same value when the save
+	// was frozen, so give neighbours of one type different values in the state you freeze.)
 	inline void MakeFrozenValues(const std::string& Folder, const std::map<std::string, std::vector<std::string>>& Values)
 	{
 		const char* Asked = std::getenv("SAVE_FIXTURE");

@@ -515,5 +515,5 @@ SIM_TEST("save fixtures: the save in LaterSystemsVersion1 loads with the values 
 	Got["Deputy"] = SimTest::InWords(Hour);
 	SimTest::MakeFrozenValues(Fixtures() + "LaterSystemsVersion1/", Got); // only with SAVE_FIXTURE=add and no list there yet
 	const int Checked = CheckAgainstValues(Fixtures() + "LaterSystemsVersion1/", Got);
-	EXPECT_TRUE(Checked > 150, "Values.txt lists every section's values: " + std::to_string(Checked));
+	EXPECT_TRUE(Checked == 404, "Values.txt still has all of its 404 lines (the list is frozen with the save): " + std::to_string(Checked));
 }
