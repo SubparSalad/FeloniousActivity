@@ -8,8 +8,12 @@ namespace StorySim
 {
 	namespace
 	{
-		constexpr std::string_view Personal = "Personal";
-		constexpr std::string_view PersonalRare = "PersonalRare_";
+		// Said once each, in the table's order, by rules of their own (Data/Story/README.md).
+		bool IsToldInOrder(std::string_view Situation)
+		{
+			return Situation == "Personal" || Situation.starts_with("PersonalRare_") || Situation.starts_with("Quiet_")
+				|| Situation.starts_with("Sharing_");
+		}
 
 		bool IsSpace(char Char)
 		{
@@ -148,9 +152,9 @@ namespace StorySim
 
 	std::vector<const FLine*> FLineBook::Candidates(const FMoment& Moment) const
 	{
-		if (Moment.Situation == Personal || Moment.Situation.rfind(PersonalRare, 0) == 0)
+		if (IsToldInOrder(Moment.Situation))
 		{
-			return {}; // told once each, in order, not drawn from a hat
+			return {}; // not drawn from a hat
 		}
 		const auto Of = [this, &Moment](const std::string& Situation)
 		{

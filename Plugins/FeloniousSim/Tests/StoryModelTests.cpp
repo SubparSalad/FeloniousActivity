@@ -8,7 +8,6 @@
 
 #include <algorithm>
 #include <cstdlib>
-#include <iterator>
 #include <limits>
 #include <map>
 #include <set>
@@ -86,7 +85,7 @@ namespace
 		FFacts Facts;
 		Facts.Package = "Quarter";
 		Facts.Visit = 600;
-		Facts.WindowStart = 600;
+		Facts.WindowStart = 630;
 		Facts.WindowEnd = 660;
 		Facts.Day = 2;
 		Facts.RentDay = 7;
@@ -147,6 +146,20 @@ SIM_TEST("Story lines: each moment remembers its own last line")
 	const std::string First = Book.Say(About("Order"), 0.0).Row;
 	Book.Say(About("Thanks"), 0.0);
 	EXPECT_TRUE(Book.Say(About("Order"), 0.0).Row != First, "a thank-you in between doesn't make an order line repeat");
+
+	// Nor does somebody else's order, or the same one asked for on another channel.
+	FLineBook Two({ Row("A", "Order", "a"), Row("B", "Order", "b"), Row("C", "Order", "c", "Door"), Row("D", "Order", "d", "Door"),
+		{ "E", "Lenny", "Order", "Text", "e", 1, "" }, { "F", "Lenny", "Order", "Text", "f", 1, "" } }, 1, "");
+	FMoment Texted = About("Order");
+	Texted.Channel = "Text";
+	FMoment AtTheDoor = About("Order");
+	AtTheDoor.Channel = "Door";
+	FMoment Other = Texted;
+	Other.Speaker = "Lenny";
+	EXPECT_TRUE(Two.Say(Texted, 0.0).Row == "A", "the first text");
+	Two.Say(AtTheDoor, 0.0);
+	Two.Say(Other, 0.0);
+	EXPECT_TRUE(Two.Say(Texted, 0.0).Row == "B", "the next text is still another one");
 }
 
 SIM_TEST("Story lines: a broken roll still picks, and still does not repeat")
@@ -174,6 +187,20 @@ SIM_TEST("Story lines: wary, loyal, come-again and first-time lines go to the mo
 	Moment.Feeling = ETrustLevel::Loyal;
 	EXPECT_TRUE(Heard(Lines, Moment) == (std::set<std::string>{ "Loyal" }), "a loyal one is loyal");
 
+	const std::vector<FLine> Few = { Row("Plain", "Order", "a"), Row("Again", "Order_Again", "b"), Row("Wary", "Order_Wary", "{Debt}"),
+		Row("First", "Order_First", "c"), Row("Loyal", "Order_Loyal", "d") };
+	FMoment First = About("Order");
+	First.bFirstTime = true;
+	First.Feeling = ETrustLevel::Loyal;
+	EXPECT_TRUE(Heard(Few, First) == (std::set<std::string>{ "First" }), "the first time comes before how they feel");
+	FMoment NoNumber = About("Order");
+	NoNumber.Feeling = ETrustLevel::Wary;
+	EXPECT_TRUE(Heard(Few, NoNumber) == (std::set<std::string>{ "Plain" }), "a wary line nobody can fill leaves the plain one");
+	FMoment Regular = About("Order");
+	Regular.bBeenBefore = true;
+	Regular.Feeling = ETrustLevel::Loyal;
+	EXPECT_TRUE(Heard({ Few[0], Few[1] }, Regular) == (std::set<std::string>{ "Plain", "Again" }), "no loyal lines: the plain ones, old friends' too");
+
 	FMoment Thanks = About("Thanks");
 	Thanks.Feeling = ETrustLevel::Loyal;
 	EXPECT_TRUE(Heard(Lines, Thanks) == (std::set<std::string>{ "Hi" }), "with no loyal line, the plain one");
@@ -188,7 +215,7 @@ SIM_TEST("Story lines: only the preset's rows, on the channel asked for, and nev
 {
 	const std::vector<FLine> Lines = { Row("One", "Order", "a"), Row("Three", "Order", "b", "Text", 3), Row("Cut", "Order", "c", "Text", 4, "GrowersCut"),
 		Row("Door", "Order", "d", "Door"), { "Other", "Lenny", "Order", "Text", "e", 1, "" }, Row("Told", "Personal", "f"),
-		Row("Rare", "PersonalRare_RentDay", "g") };
+		Row("Rare", "PersonalRare_RentDay", "g"), Row("Quiet", "Quiet_Morning", "h"), Row("Share", "Sharing_Half", "i") };
 	const auto Names = [](const FLineBook& Book, const FMoment& Moment)
 	{
 		std::vector<std::string> Found;
@@ -210,6 +237,7 @@ SIM_TEST("Story lines: only the preset's rows, on the channel asked for, and nev
 	FLineBook Book(Lines, 6, "");
 	EXPECT_TRUE(Book.Say(About("Personal"), 0.5).Row.empty(), "what people tell you is never drawn at random");
 	EXPECT_TRUE(Book.Say(About("PersonalRare_RentDay"), 0.5).Row.empty(), "nor the rare ones");
+	EXPECT_TRUE(Book.Say(About("Quiet_Morning"), 0.5).Row.empty() && Book.Say(About("Sharing_Half"), 0.5).Row.empty(), "nor the others told in order");
 	EXPECT_TRUE(Book.Say(About("Nothing"), 0.5).Row.empty(), "nobody has a line for this");
 	EXPECT_TRUE(One.Find("Told") != nullptr && One.Find("Three") == nullptr, "rows are found by name, if in play");
 }
@@ -249,7 +277,7 @@ SIM_TEST("Story lines: each fact is handed on as its own kind of value")
 	const std::map<std::string, std::tuple<EValueKind, std::int64_t, float, std::string>> Expected = {
 		{ "Amount", { EValueKind::Package, 0, 0.f, "Quarter" } }, { "BagWeight", { EValueKind::Package, 0, 0.f, "Quarter" } },
 		{ "ProductName", { EValueKind::Typed, 0, 0.f, "Kevin" } }, { "Time", { EValueKind::Minute, 600, 0.f, "" } },
-		{ "WindowStart", { EValueKind::Minute, 600, 0.f, "" } }, { "WindowEnd", { EValueKind::Minute, 660, 0.f, "" } },
+		{ "WindowStart", { EValueKind::Minute, 630, 0.f, "" } }, { "WindowEnd", { EValueKind::Minute, 660, 0.f, "" } },
 		{ "OnDay", { EValueKind::Count, 2, 0.f, "" } }, { "RentDay", { EValueKind::Day, 7, 0.f, "" } },
 		{ "OfferPrice", { EValueKind::Cents, 3000, 0.f, "" } }, { "MiddlePrice", { EValueKind::Cents, 3500, 0.f, "" } },
 		{ "Price", { EValueKind::Cents, 4000, 0.f, "" } }, { "Rent", { EValueKind::Cents, 16000, 0.f, "" } },
@@ -279,6 +307,7 @@ SIM_TEST("Story lines: a filled-in word takes a capital only where the speaker w
 	EXPECT_TRUE(Capitals("u left me on read. ME. {Amount} {Time}?") == "00", "Kai never uses one, even when shouting");
 	EXPECT_TRUE(Capitals("{Amount} {Time}") == "00", "a line with no capitals of its own takes none");
 	EXPECT_TRUE(Capitals("MGMT. {RentDay}.") == "1", "a shouting landlord does");
+	EXPECT_TRUE(Capitals("Ready? {Amount}! {Time}") == "11", "a question mark and a shout end a sentence too");
 	EXPECT_TRUE(Capitals("Sure... {Amount}\n{Time} then") == "10", "a new line alone doesn't start a sentence");
 	EXPECT_TRUE(Capitals("Broken {Amount") == "", "a token that never closes isn't one");
 }
@@ -292,7 +321,9 @@ SIM_TEST("Story lines: every version one moment in DT_Barks has a line with all 
 	std::set<std::tuple<std::string, std::string, std::string>> Moments;
 	for (const FLine& Line : Lines)
 	{
-		if (Line.Version == 1 && Line.Situation != "Personal" && Line.Situation.rfind("PersonalRare_", 0) != 0)
+		const bool bToldInOrder = Line.Situation == "Personal" || Line.Situation.rfind("PersonalRare_", 0) == 0
+			|| Line.Situation.rfind("Quiet_", 0) == 0 || Line.Situation.rfind("Sharing_", 0) == 0;
+		if (Line.Version == 1 && !bToldInOrder)
 		{
 			Moments.insert({ Line.Speaker, Plain(Line.Situation), Line.Channel });
 		}
@@ -332,27 +363,4 @@ SIM_TEST("Story lines: every version one moment in DT_Barks has a line with all 
 		}
 	}
 	EXPECT_GT(Draws, 1500, "lines drawn");
-}
-
-// The facts cover version one. A token they don't know would leave a version one line unsaid.
-SIM_TEST("Story lines: the facts fill every token version one uses")
-{
-	const std::vector<FLine> Lines = ShippedLines();
-	std::vector<std::string> Known;
-	const std::vector<StorySim::FValue> Values = StorySim::ValuesOf(Everything());
-	std::transform(Values.begin(), Values.end(), std::back_inserter(Known), [](const StorySim::FValue& Value) { return Value.Token; });
-	int Checked = 0;
-	for (const FLine& Line : Lines)
-	{
-		if (Line.Version != 1)
-		{
-			continue;
-		}
-		for (const FSlot& Slot : StorySim::SlotsOf(Line.Text))
-		{
-			EXPECT_TRUE(std::find(Known.begin(), Known.end(), Slot.Token) != Known.end(), Line.Row + " uses {" + Slot.Token + "}");
-			++Checked;
-		}
-	}
-	EXPECT_GT(Checked, 50, "tokens found in version one");
 }

@@ -9,8 +9,10 @@
 // (docs/translation/README.md, "Filling in the words"). The values are the ones the phone's log
 // keeps (Phone/PhoneLog.h), so a text can be stored as its row and raw values.
 //
-// Not picked here: Personal and PersonalRare_ rows, which are told once each in their own order,
-// and the scripted conversations in DT_StoryScenes.
+// Not picked here: Personal, PersonalRare_, Quiet_ and Sharing_ rows, which are said once each in
+// the table's order, and the scripted conversations in DT_StoryScenes. The day summary's
+// "nothing planted" line is one fixed row a day (DaySim::FixedRow): ask that first. No fact
+// fills {HarvestGrams} yet.
 //
 // Nothing here is random: the caller rolls the dice and hands in the roll. The book remembers
 // each moment's last row so that it isn't said twice in a row. That memory isn't saved, so the
@@ -94,7 +96,7 @@ namespace StorySim
 	struct FSlot
 	{
 		std::string Token;
-		bool bCapital = false; // its value starts a sentence and takes a capital: "A quarter"
+		bool bCapital = false; // its value starts a sentence and takes a capital: "A quarter". Never for what the player typed
 	};
 
 	// Every token of a line, in order, including one that comes up twice.
@@ -117,7 +119,8 @@ namespace StorySim
 		std::vector<const FLine*> Candidates(const FMoment& Moment) const;
 
 		// Picks one and remembers it, so the same moment's next line is another one, where
-		// there is another. Roll is one number from 0 up to (not including) 1.
+		// there is another. Roll is one number from 0 up to (not including) 1. Ask for a moment the
+		// same way each time, with its channel or without: the two are remembered apart.
 		FSaid Say(const FMoment& Moment, double Roll);
 
 		// A new run: nothing has been said yet.

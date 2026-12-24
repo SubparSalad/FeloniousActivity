@@ -43,7 +43,7 @@ Each row of `DT_StoryScenes.csv` is one line. Rows with the same **Scene** sit t
 
 `DT_Barks.csv` is for things that happen again and again. The game picks a random row that matches the **Speaker**, the **Situation** (such as `Order`, `Haggle` or `LightBag`) and the **Channel**. To add variety, add a row with the same three and a new row name.
 
-The PC game's rules for the pick are `StorySim::FLineBook` in `Plugins/FeloniousSim` (`Story/LinePicker.h`). A line with a token the moment has no value for isn't picked, and the same moment never gets the same line twice running.
+The PC game's rules for the pick are `StorySim::FLineBook` in `Plugins/FeloniousSim` (`Story/LinePicker.h`). A line with a token the moment has no value for isn't picked, and the same moment never gets the same line twice running, unless it is the only one.
 
 **What people tell you.** Two kinds of situation are never picked at random: `Personal` and the ones that start `PersonalRare_`. Each is said once a run, at the door, after a sale with a bag that isn't light: never on a first visit, and one a game day over everybody. The order of the rows is the order a person opens up in. A `PersonalRare_` row waits for the moment its situation names (`RentDay`, `LateNight`, `RecordPlaying` or `OwnHarvest`, with their hours in `Tools/prototype/tuning.csv`) and can come as soon as the steps above it have been told. `Tools/story.py` refuses a moment the game doesn't know.
 
