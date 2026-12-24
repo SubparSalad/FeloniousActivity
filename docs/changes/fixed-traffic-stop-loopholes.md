@@ -1,1 +1,0 @@
-Two gaps in traffic stops are closed: moving product after the officer reaches the window no longer hides it, and one empty stop no longer makes a car safe for twelve hours from reasons it hasn't been stopped for. The road is still switched off.

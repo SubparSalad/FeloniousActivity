@@ -1,3 +1,0 @@
-**Has Loaded Save**, which the title screen's Continue will go by, is now only true for a save that holds a run. Before, it was true whenever the save's files were there, and they are there after any start: the game notes which build opened the save every time. So a first launch closed at the title, or a Delete Save with nothing begun since, would have shown Continue with nothing to continue. Found by the independent review of this pull request, while its own in-editor test was being checked; `Tests/SaveFaultTests.cpp` now starts the game after each of those and checks nothing is offered.
-
-Coming: Continue only shows when there is a run to continue.

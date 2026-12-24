@@ -362,6 +362,8 @@ namespace
 			}
 			else if (Key == "count") { Out.CutBy = ECutBy::BrownHairs; Out.CountHoursAfterBrown = std::atoi(Value.c_str()); }
 			else if (Key == "count2") { Out.CountHoursAfterBrownSecond = std::atoi(Value.c_str()); }
+			else if (Key == "cloudy") { Out.CutAtCloudyPercent = std::atoi(Value.c_str()); }
+			else if (Key == "flower") { Out.CountHoursAfterFlower = std::atoi(Value.c_str()); }
 			else if (Key == "nofood") { Out.bFeeds = false; }
 			else if (Key == "best") { Out.bSellsBestFirst = true; }
 			else if (Key == "opensatnight") { Out.bKeepsNights = false; }

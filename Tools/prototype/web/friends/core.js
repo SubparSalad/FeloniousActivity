@@ -5,6 +5,7 @@
 import { loadCore as loadGame } from '../core.js';
 import { createMember, fingerprint } from './member.js';
 import { createPanel } from './panel.js';
+import { ROOM_ROWS } from './room.js';
 import { walkedOff } from './seen.js';
 import { canConnect, connect } from './wire.js';
 
@@ -55,10 +56,22 @@ const copyOf = (code, build, heard, lasts) => ({
       localStorage.setItem(`${HISTORY}.aside`, JSON.stringify(copy));
     } catch (error) { /* full */ }
   },
+  // Which run the save on this device is of.
+  saved() {
+    try {
+      return localStorage.getItem(`${HISTORY}.saved`);
+    } catch (error) {
+      return null;
+    }
+  },
+  save(run) {
+    try {
+      localStorage.setItem(`${HISTORY}.saved`, run);
+    } catch (error) { /* full */ }
+  },
   erase() {
     for (const key of ['crew/friends.history', 'crew/friends.guest.history']) {
-      localStorage.removeItem(key);
-      localStorage.removeItem(`${key}.aside`);
+      for (const part of ['', '.aside', '.saved']) localStorage.removeItem(key + part);
     }
   },
 });
@@ -74,6 +87,25 @@ async function stamp(rules) {
     return '';
   }
 }
+
+// "I can host", as this device last had it.
+const WILLING = 'crew/friends.willing';
+function isWilling() {
+  try {
+    return localStorage.getItem(WILLING) !== 'no';
+  } catch (error) {
+    return true;
+  }
+}
+function keepWilling(willing) {
+  try {
+    localStorage.setItem(WILLING, willing ? 'yes' : 'no');
+  } catch (error) { /* it lasts until the page closes */ }
+}
+
+// A phone puts a page to sleep as soon as it is put away, so it hosts only when nobody else
+// can. (An iPad says it is a Mac, but a Mac has no touch screen.)
+const isPhone = () => /Android|iPhone|iPad|iPod|Mobile/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 // Whether the page is being come back to just now. This listener is added before the
 // screens' own, which may then send a line by itself.
@@ -120,9 +152,23 @@ export async function loadCore(options) {
     code,
     link,
     onPause: () => member.core.send(member.paused() ? 'unpause' : 'pause'),
-    onTakeover: () => member.takeover(),
+    onTakeover: () => {
+      keepWilling(true);
+      member.say({ willing: true });
+      member.takeover();
+    },
+    onWilling: (willing) => {
+      keepWilling(willing);
+      member.say({ willing, ...(willing ? {} : { keep: false }) });
+    },
+    onKeep: (keep) => {
+      if (keep) keepWilling(true);
+      member.say({ keep, ...(keep ? { willing: true } : {}) });
+    },
     onDrop: () => wire.drop(DROP_MS),
   });
+  member.say({ hidden: document.hidden, phone: isPhone(), willing: isWilling() });
+  document.addEventListener('visibilitychange', () => member.say({ hidden: document.hidden }));
   member.listen(panel);
   // Back after a long sleep: what this window holds is old, and would be played over what
   // the others have. It starts fresh, as a new window does.
@@ -136,8 +182,7 @@ export async function loadCore(options) {
   wire = connect(code, {
     program: Boolean(home),
     hello: () => {
-      const { GoneMs, HostSilentMs, ReadyMs, GatherMs } = real.rules.tuning;
-      return { name: '', key, seat: member.seat(), build, holds: member.holds(), times: { GoneMs, HostSilentMs, ReadyMs, GatherMs } };
+      return { name: '', key, seat: member.seat(), build, holds: member.holds(), status: member.status(), times: Object.fromEntries(ROOM_ROWS.map((row) => [row, real.rules.tuning[row]])) };
     },
     onMessage: member.onMessage,
     leaving: () => member.keep(),
@@ -152,6 +197,7 @@ export async function loadCore(options) {
       host: member.hostSeat(),
       hosting: member.hosting(),
       paused: member.paused(),
+      status: member.status(),
       lost: wire.quiet() > real.rules.tuning.HostSilentMs,
     });
     if (!at) return;

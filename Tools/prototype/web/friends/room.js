@@ -8,15 +8,27 @@
 // in a small program on a PC or in a cloud worker. The messages are listed in
 // docs/multiplayer.md, "Friends in the demo".
 
+import { bySteadiness, clearlySteadier, createLink } from './steadiness.js';
+
 export const MAX_PLAYERS = 4;
 export const MAX_LINE = 200; // no command is near it, and the rules fall over on a huge one
 
-// The rows of tuning.csv the room goes by. A player brings them in its hello.
-const TIMES = { GoneMs: 5000, HostSilentMs: 4000, ReadyMs: 3000, GatherMs: 3000 };
+// The rows of tuning.csv the room goes by. The first player brings them in its hello.
+const TIMES = {
+  GoneMs: 5000, HostSilentMs: 4000, ReadyMs: 3000, GatherMs: 3000,
+  PingEveryMs: 1000, PingWindow: 900, GapMs: 2000, PingsToJudge: 60,
+  SteadierForSeconds: 60, MoveAgainMinutes: 15, ClearlyFewerGaps: 2, ClearlySlowerMs: 150,
+};
+export const ROOM_ROWS = Object.keys(TIMES);
+
+// What a player says about hosting: the tab is hidden, it is a phone, they don't mind
+// hosting, and, for the one who hosts, that it should stay so.
+const statusOf = (said) => ({ hidden: said?.hidden === true, phone: said?.phone === true, willing: said?.willing !== false, keep: said?.keep === true });
 
 export function createRoom({ maxPlayers = MAX_PLAYERS, now = () => Date.now(), times = {} } = {}) {
   const time = { ...TIMES, ...times };
-  const players = new Map(); // id → { seat, name, key, send, heard, holds }
+  const players = new Map(); // id → { seat, name, key, send, heard, holds, status, link, asked }
+  const links = new Map();   // member key → how steady they have been, over reloads and dropouts too
   const seats = new Map();   // member key → seat, so somebody who reloads sits down again
   let host = '';             // the id that plays the rules
   let pending = null;        // { id, since, asked }: named host, not yet ready
@@ -27,11 +39,32 @@ export function createRoom({ maxPlayers = MAX_PLAYERS, now = () => Date.now(), t
   let log = [];              // every `did` since the run was opened
   const failed = new Set();  // who couldn't take over this time
   let build = '';            // which version of the game the players in the room have
+  let pinged = -Infinity;    // when everybody was last asked "still there?"
+  let ping = 0;              // the number of that question
+  let beaten = 0;            // since when somebody else has been clearly steadier than the host
+  let asked = -Infinity;     // when the host was last asked to hand over
+  let askedFor = '';         // and for whom
+  let lastBeat = now();
+  let moved = -Infinity;     // when one last did for the sake of a steadier link
 
   const here = () => [...players.values()].map(({ seat, name }) => ({ seat, name })).sort((a, b) => a.seat - b.seat);
   const hostSeat = () => players.get(host)?.seat ?? 0;
   const tell = (msg) => { for (const p of players.values()) p.send(msg); };
   const who = () => tell({ t: 'who', here: here(), host: hostSeat(), term });
+  const linkOf = (key) => {
+    if (!links.has(key)) links.set(key, createLink({ window: () => time.PingWindow, gapMs: () => time.GapMs }));
+    return links.get(key);
+  };
+  // What the choice of a host goes by.
+  const steady = ({ seat, link, status }) => ({
+    seat, willing: status.willing, fits: !status.hidden && !status.phone, known: link.asked >= time.PingsToJudge, gaps: link.gaps, slow: link.slow, middle: link.middle,
+  });
+  // The same for the players to see.
+  const shown = () => [...players.values()].map((p) => {
+    const { seat, known, gaps, middle } = steady(p);
+    const { willing, phone, hidden, keep } = p.status;
+    return { seat, known, gaps, ms: Math.round(middle), keep, why: !willing ? 'unwilling' : phone ? 'phone' : hidden ? 'hidden' : '' };
+  });
   const history = () => ({ t: 'history', term, num: number, run, entries: log });
 
   // `had`: the seat somebody says they had, for a room that has started again.
@@ -43,18 +76,66 @@ export function createRoom({ maxPlayers = MAX_PLAYERS, now = () => Date.now(), t
     return 0;
   }
 
-  // Names the next host: the lowest seat heard from lately. (Picking the steadiest link is
-  // a later step.) Until they answer there is no host, and no command is taken.
-  function elect(but = '', asked = '') {
+  // Names the next host: the steadiest of those heard from lately, or the one asked for.
+  // Until they answer there is no host, and no command is taken.
+  function elect(but = '', wanted = '') {
     host = '';
     pending = null;
+    beaten = 0;
+    askedFor = '';
     const fit = [...players].filter(([id, p]) => id !== but && !failed.has(id) && now() - p.heard <= time.HostSilentMs);
-    fit.sort(([a, one], [b, other]) => (b === asked) - (a === asked) || one.seat - other.seat);
+    fit.sort(([a, one], [b, other]) => (b === wanted) - (a === wanted) || bySteadiness(steady(one), steady(other)));
     term += 1;
     tell({ t: 'hosting', term, seat: fit[0]?.[1].seat ?? 0 });
     if (!fit.length) return;
     pending = { id: fit[0][0], since: now() };
     fit[0][1].send({ t: 'host', term, num: number });
+  }
+
+  // Asks everybody "still there?", and counts the answers that didn't come.
+  function ask() {
+    for (const p of players.values()) {
+      while (p.asked.length && now() - p.asked[0].at >= time.GapMs) {
+        p.asked.shift();
+        p.link.add(time.GapMs);
+      }
+    }
+    if (now() - pinged < time.PingEveryMs) { tell({ t: 'alive' }); return; }
+    pinged = now();
+    ping += 1;
+    for (const p of players.values()) p.asked.push({ ping, at: pinged });
+    tell({ t: 'alive', ping, links: shown() });
+  }
+
+  // Moves the hosting while everybody is connected: to somebody who has been clearly
+  // steadier for a while, or at once from a host who would rather not. The host is asked,
+  // and picks a calm moment.
+  function judge() {
+    const current = players.get(host);
+    // Before a run is open, whoever made the room is still at the title, about to open one.
+    if (!current || !log.length || current.status.keep) { beaten = 0; return; }
+    const is = steady(current);
+    const by = { fewerGaps: time.ClearlyFewerGaps, slowerMs: time.ClearlySlowerMs };
+    // Two links as bad as each other would take turns at being the better one.
+    const resting = now() - moved < time.MoveAgainMinutes * 60000;
+    const better = [...players].filter(([id, p]) => {
+      if (id === host || now() - p.heard > time.GapMs) return false;
+      const other = steady(p);
+      return clearlySteadier(other, is, by) && !(resting && other.willing === is.willing && other.fits === is.fits);
+    })
+      .sort(([, a], [, b]) => bySteadiness(steady(a), steady(b)));
+    if (!better.length) { beaten = 0; return; }
+    beaten ||= now();
+    const wait = time.SteadierForSeconds * 1000;
+    if ((current.status.willing && now() - beaten < wait) || now() - asked < wait) return;
+    asked = now();
+    askHost(better[0][0]);
+  }
+
+  // Asks the host to hand over to somebody, or with '' to nobody after all.
+  function askHost(to) {
+    askedFor = to;
+    players.get(host).send({ t: 'ask', term, to });
   }
 
   // Without a list yet, a copy has to come first.
@@ -86,7 +167,7 @@ export function createRoom({ maxPlayers = MAX_PLAYERS, now = () => Date.now(), t
       const others = [...players].filter(([, p]) => p.key !== hello.key).length;
       if (others && build && hello.build && hello.build !== build) { send({ t: 'oldbuild' }); return 0; }
       build = hello.build || build;
-      Object.assign(time, hello.times);
+      if (!players.size) for (const row of ROOM_ROWS) if (Number.isFinite(hello.times?.[row]) && hello.times[row] > 0) time[row] = hello.times[row];
       // The same member in a second tab: the newer one plays.
       for (const [otherId, p] of players) {
         if (p.key === hello.key && otherId !== id) {
@@ -98,7 +179,7 @@ export function createRoom({ maxPlayers = MAX_PLAYERS, now = () => Date.now(), t
       const seat = known?.seat ?? freeSeat(hello.key, hello.seat);
       if (!seat) { send({ t: 'full' }); return 0; }
       const name = String(hello.name || `Player ${seat}`).slice(0, 20);
-      const player = { seat, name, key: hello.key, send, heard: now(), holds: hello.holds || null };
+      const player = { seat, name, key: hello.key, send, heard: now(), holds: hello.holds || null, status: statusOf(hello.status), link: linkOf(hello.key), asked: [] };
       players.set(id, player);
       seats.set(hello.key, seat);
 
@@ -123,9 +204,11 @@ export function createRoom({ maxPlayers = MAX_PLAYERS, now = () => Date.now(), t
     leave(id) {
       const player = players.get(id);
       if (!player) return;
+      if (now() - player.heard >= time.GapMs) player.link.add(time.GapMs); // they dropped
       players.delete(id);
       failed.delete(id);
       if (id === host || id === pending?.id) { if (gathering) { host = ''; pending = null; } else elect(); }
+      else if (id === askedFor && host) askHost(''); // a host still busy would give it to nobody
       who();
     },
 
@@ -160,9 +243,11 @@ export function createRoom({ maxPlayers = MAX_PLAYERS, now = () => Date.now(), t
         failed.add(id);
         elect();
       } else if (msg.t === 'takeover') {
-        if (host && id !== host) players.get(host).send({ t: 'ask', term, to: id });
+        if (host && id !== host && !players.get(host).status.keep) askHost(id);
       } else if (msg.t === 'yield') {
-        if (hosting) elect(id, msg.to);
+        if (!hosting) return;
+        if (msg.to) moved = now();
+        elect(id, msg.to);
       } else if (msg.t === 'history') { // the copy a restarted room asked for
         if (log.length || host) return;
         log = msg.entries;
@@ -170,6 +255,11 @@ export function createRoom({ maxPlayers = MAX_PLAYERS, now = () => Date.now(), t
         number = msg.num;
         for (const [otherId, p] of players) if (otherId !== id) p.send(history());
         elect('', id);
+      } else if (msg.t === 'here') {
+        const at = player.asked.findIndex((one) => one.ping === msg.ping);
+        if (at >= 0) player.link.add(now() - player.asked.splice(at, 1)[0].at);
+      } else if (msg.t === 'status') {
+        player.status = statusOf(msg);
       } else if (msg.t === 'resync') {
         player.send(history());
       }
@@ -177,6 +267,15 @@ export function createRoom({ maxPlayers = MAX_PLAYERS, now = () => Date.now(), t
 
     // Called a few times a second: who has gone quiet, and who has to take over.
     beat() {
+      // The room itself slept (a closed laptop): nobody was silent, it just didn't hear them.
+      const slept = now() - lastBeat;
+      lastBeat = now();
+      if (slept > time.GapMs) {
+        for (const p of players.values()) {
+          p.heard += slept;
+          p.asked = [];
+        }
+      }
       for (const [id, p] of players) if (now() - p.heard > time.GoneMs) this.leave(id);
       if (gathering && now() >= gathering) gathered();
       const current = players.get(host);
@@ -192,7 +291,8 @@ export function createRoom({ maxPlayers = MAX_PLAYERS, now = () => Date.now(), t
         failed.clear();
         again();
       }
-      tell({ t: 'alive' });
+      judge();
+      ask();
     },
   };
 }
