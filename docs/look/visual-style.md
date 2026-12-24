@@ -162,6 +162,7 @@ The next picture fades in over the last in under a tenth of a second. Breathing 
 - **Everybody has a pace and a habit.** Lenny is slow and hitches up his groceries. Kai can't leave his phone alone. Nadia barely moves, and checks her watch. Opal bounces her bread in one palm, Winslow folds his gloves once more, and Midge looks up at the door's top hinge.
 - **They show what they know.** Somebody who feels a light bag at the door looks let down there. Nadia weighs hers at home, so at the door she gives nothing away, and her text does.
 - **One line at a time at the door.** Two captions used to cover the face that was talking.
+- **With no deal, they say why before they go.** Whether the price was too high for them or you held yours, they stand in the gap until their line has been said, and only then turn and leave.
 - **The hallway is dark at every hour.** It has no window, only a tube that is about to go.
 - Their pictures come when that person is on their way: 600 to 750 KB each. Until then, or if they can't be had, the flat person stands in.
 
