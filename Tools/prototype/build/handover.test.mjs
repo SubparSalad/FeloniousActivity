@@ -106,7 +106,7 @@ async function open(device, hosting = false) {
   member = createMember(real, () => page.screen, {
     hosting,
     clock,
-    keep: { read: () => clone(device.copy), write: (copy) => { device.copy = clone(copy); } },
+    keep: { read: () => clone(device.copy), write: (copy) => { device.copy = clone(copy); }, saved: () => device.saved, save: (run) => { device.saved = run; } },
   });
   page.member = member;
   const { GoneMs, HostSilentMs, ReadyMs, GatherMs } = real.rules.tuning;
