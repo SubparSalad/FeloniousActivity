@@ -35,8 +35,8 @@ function packageName(rules, row) {
   return found ? found.displayName : String(row).toLowerCase();
 }
 
-// The drawing is long, and nobody sees a bud before a run is under way, so it comes down once
-// the title is up. Until then, and where it never arrives, its place on the card stays empty.
+// The drawing is long, and nobody sees a bud before a run is under way, so it comes down at
+// the first touch (main.js). Until then, and where it never arrives, its place on the card stays empty.
 const BUD_VIEW = '0 0 360 400';
 let drawing = null;
 let coming = null;
