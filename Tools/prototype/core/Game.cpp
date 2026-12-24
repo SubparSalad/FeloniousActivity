@@ -1948,7 +1948,8 @@ namespace Proto
 
 	void FGame::WritePlantLine()
 	{
-		const DaySim::FPot Now = Pot();
+		DaySim::FPot Now = Pot();
+		Now.Plant.Stage = LooksOf(R.ThePot()); // the narrator sees what you see: only the loupe says it is ripe
 		const bool bFeedBurnLine = std::any_of(W.Barks.begin(), W.Barks.end(),
 			[](const FBarkRow& Row) { return Row.Situation == DaySim::Situation(DaySim::EPlantLine::FeedBurned); });
 		const DaySim::EPlantLine Line = DaySim::TakePlantLine(R.Today, Now, StrainOf(R.ThePot()), *W.PlantRules, W.Lamp, bFeedBurnLine);
@@ -2358,8 +2359,9 @@ namespace Proto
 		const bool bPotsAreFine = std::all_of(R.Pots.begin(), R.Pots.end(), [this](const FRunPot& InPot)
 		{
 			const PlantSim::FPlant& Plant = InPot.Plant;
+			const PlantSim::EStage Looks = LooksOf(InPot);
 			return InPot.bPlanted ? Plant.Water >= W.PlantRules->WaterComfortMin && Plant.Stage != PlantSim::EStage::Dead
-					&& Plant.Stage != PlantSim::EStage::Ripe && Plant.Stage != PlantSim::EStage::Overripe && !InPot.HasFlowersToPick()
+					&& Looks != PlantSim::EStage::Ripe && Looks != PlantSim::EStage::Overripe && !InPot.HasFlowersToPick()
 				: InPot.bSoil && SeedsLeft() == 0;
 		});
 		const bool bNoOrders = std::none_of(R.Economy.Orders.begin(), R.Economy.Orders.end(),

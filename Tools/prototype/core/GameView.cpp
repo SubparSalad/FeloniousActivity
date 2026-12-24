@@ -30,6 +30,21 @@ namespace Proto
 		}
 	}
 
+	// Where the rules turn the hairs, ripeness is something to read, so the player is told how the
+	// plant looks and not how ripe it is: it looks ready once enough hairs have turned, which is
+	// before its resin is. Past its best shows on the whole bud, so that is told as it is.
+	PlantSim::EStage FGame::LooksOf(const FRunPot& InPot) const
+	{
+		const PlantSim::EStage Stage = InPot.Plant.Stage;
+		if (!InPot.bPlanted || !(W.PlantRules->HairsBrownRipeness > 0.f)
+			|| (Stage != PlantSim::EStage::Flowering && Stage != PlantSim::EStage::Ripe))
+		{
+			return Stage;
+		}
+		const float Turned = PlantSim::LookOf(InPot.Plant, StrainOf(InPot), *W.PlantRules).BrownHairShare;
+		return Turned >= static_cast<float>(W.Tune("LooksReadyHairShare")) ? PlantSim::EStage::Ripe : PlantSim::EStage::Flowering;
+	}
+
 	const char* FGame::StageRow(PlantSim::EStage Stage)
 	{
 		switch (Stage)
@@ -118,16 +133,9 @@ namespace Proto
 			const float Water = WaterWithPour();
 			const float Shown = std::clamp(Water, 0.f, 1.f);
 			const bool bCanCut = InPot.bPlanted && PlantSim::CanHarvest(InPot.Plant);
-			// Where the rules turn the hairs, ripeness is something to read, so the page is told how the plant
-			// looks and not how ripe it is: it looks ready once most hairs have turned, which is before its
-			// resin is. Past its best shows on the whole bud, so that is told as it is.
-			PlantSim::EStage Looks = InPot.Plant.Stage;
+			const PlantSim::EStage Looks = LooksOf(InPot);
 			const bool bReads = InPot.bPlanted && W.PlantRules->HairsBrownRipeness > 0.f
 				&& (Looks == PlantSim::EStage::Flowering || Looks == PlantSim::EStage::Ripe || Looks == PlantSim::EStage::Overripe);
-			if (bReads && Looks != PlantSim::EStage::Overripe)
-			{
-				Looks = Look.BrownHairShare >= static_cast<float>(W.Tune("LooksReadyHairShare")) ? PlantSim::EStage::Ripe : PlantSim::EStage::Flowering;
-			}
 			FJson Json;
 			Json.Object().Bool("soil", InPot.bSoil).Bool("planted", InPot.bPlanted).Int("seeds", SeedsOf(W.Starter().Row));
 			Json.Str("strain", InPot.bPlanted ? InPot.Strain : "");

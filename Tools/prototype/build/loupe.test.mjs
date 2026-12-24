@@ -12,6 +12,7 @@ const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const page = (file) => import(pathToFileURL(`${folder}/${file}`));
 const { loadCore } = await page('core.js');
 const { budShape, headsIn, CARD } = await page('loupescreen.js');
+const { tagFacts } = await page('parts/planttag.js');
 const core = await loadCore();
 
 const check = (isTrue, what) => { if (!isTrue) throw new Error(what); };
@@ -57,6 +58,8 @@ for (const hours of runs) {
     const looks = pot.hairShare >= core.rules.tuning.LooksReadyHairShare;
     check((pot.stage === 'Ripe') === looks && (pot.harvest === 'ready') === looks, `looks ready by the hairs: ${pot.stage} ${pot.harvest} ${pot.hairShare}`);
   }
+  // The stake in the pot says flowering until the plant is past its best.
+  check(seen.every((pot) => pot.stage === 'Overripe' || tagFacts(pot).stage === 'Flowering'), 'the stake never says it is ripe');
   const looked = seen.find((pot) => pot.harvest === 'ready');
   check(looked && looked.clearShare > 0.1, `it looks ready while heads are still clear: ${looked?.clearShare}`);
 }

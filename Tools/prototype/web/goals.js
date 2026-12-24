@@ -153,8 +153,9 @@ function nightGoal(view, page, goal) {
 // The loupe, named once for each plant: when its hairs start to turn, which is before its resin is
 // ready. It says to look, never that it is time.
 const TURNING = 0.15;
-function loupeGoal({ pot }, page, goal) {
-  if (!pot.loupe || !(pot.hairShare >= TURNING) || page.sawLoupeFor === pot.budSeed) return null;
+// Not while the lamp is off: the plant is in its night, and going to look would break it.
+function loupeGoal({ pot, lamp }, page, goal) {
+  if (!pot.loupe || lamp?.on === false || !(pot.hairShare >= TURNING) || page.sawLoupeFor === pot.budSeed) return null;
   return goal('loupe', 'The hairs are turning. Look with the loupe', 'closet', 'loupe');
 }
 

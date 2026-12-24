@@ -512,6 +512,7 @@ export default function loupe(app, root) {
 
   return {
     opened(ui) {
+      if (!ui.view.pot.loupe) { app.game.back(); return; } // no bud to hold it to any more
       take(ui);
       // Only a screen at the very top of the phone has to keep clear of the notch.
       root.classList.toggle('at-top', root.getBoundingClientRect().top < 1);
@@ -522,6 +523,8 @@ export default function loupe(app, root) {
       fit();
     },
     update(ui) {
+      // A friend cut it, or it died, while the loupe was up.
+      if (!ui.view.pot.loupe) { app.game.back(); return; }
       take(ui);
       draw();
     },
