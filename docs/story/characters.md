@@ -36,7 +36,7 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
 | **Nadia** | Short finished statements. Exact times and weights. A compliment with a warning in it | Records, numbers, what can be proved | An exclamation mark, small talk, asking twice |
 | **Wren** | "Hi." first, then an apology, then what Nadia told her to say | The index card, the bar, her hands | Bluffing. She can't |
 | **Opal** | "Good morning, hon", at six in the evening. Short orders, kindly meant | Dough, her hands, the wrong end of the clock, bowling | A scale. "I'm tired" |
-| **Dusty** | slow, polite, and he trails off... "boss" | Roofs, weather, what's already counted | Asking for credit. Saying where he sleeps |
+| **Dusty** | hoarse, jittery and polite, runs down and trails off... "boss" | Roofs, weather, what's already counted | Asking for credit. Saying where he sleeps |
 | **Winslow** | A letter of condolence. "There's no hurry." Never a contraction in writing | Arrangements, chairs, shoes, other people's flowers | The words "dead" and "body". Knowing he's funny |
 | **Midge** | A ride operator's shout with the voice gone: "Step up. Mind the gap." Three words, a breath, three more | Tickets, height, bolts, weather, how many to a car | Saying the fair left her. Sitting down |
 | **Mr. Pruitt** | CAPITALS signed -MGMT on the phone. Flat and quiet in person, bad news first | The building as if it were weather, tape, counting | Asking a question he'd have to do something about |
@@ -147,7 +147,8 @@ The quickest test: cover the name. If two people could have said it, it isn't fi
 - **What he wants.** To get to tomorrow. He counts the days and doesn't say the number unless somebody asks. He buys the smallest bag because it's the thing that isn't the other thing.
 - **What he's hiding.** He sleeps in the Halcyon's boiler room. Mr. Pruitt knows, and has never sent a text about it.
 - **Habits and tells.** Knocks once, low down, and steps back to where you can see his hands. Pays in ones and coins, already counted. Never asks for credit. Holds his own elbows. Looks at ceilings before he looks at people, and is always right about where it'll leak.
-- **How he talks.** Slow, polite, and he trails off. Calls everybody "boss". Exact about two things: roofs and weather.
+- **How he talks.** Hoarse and jittery. The words tumble out, he stumbles on one and says it again, then he runs down and trails off. Sniffs and shaky breaths in between. Polite all the way through, and calls everybody "boss". Exact about two things: roofs and weather.
+- **Test voice.** "Dusty (Felonious Activity)" on ElevenLabs, voice `fANymSQxmXvSHn7cSK9X`: American, 36 but sounds 50, hoarse, cracked and thin, jittery, sniffs, soft and polite, never a cartoon. Designed from a description, not cloned from anybody.
 - **What he thinks of you.** You open the door all the way to the chain and talk to him as if he'd come about the roof. Not many do.
 - **What you can find out**
   1. *The ceiling.* He knows your dry corner. He won't say how.
@@ -227,6 +228,7 @@ On the PC, later on, somebody who buys by the ounce for others is also somebody 
 - **What she wants.** To open somebody else's box one day and find that somebody did look. She opens every one. She's never said what for.
 - **Habits and tells.** Puts a round orange price sticker on everything she buys, and forgets the ones on her sleeve. Weighs with a little brass spring scale that hangs off her thumb. Wheels a tartan shopping trolley with one bad wheel, so you hear her on the third floor. Names her price once. Looks round your room the way a tailor looks at a coat.
 - **What she thinks of you.** That she'd sooner buy your leftovers than your furniture.
+- **Test voice.** "Val, Jersey (Felonious Activity)" on ElevenLabs, voice `4K4yeS1CqWxIrEfiWIUT`: American, 61, a deep smoker's gravel, working-class New Jersey, a slow flat drawl, sardonic and unimpressed. Designed from a description, not cloned from anybody.
 - **What you can find out**
   1. *She did this room.* Before you: two bags and a lamp with no plug. She offered Mr. Pruitt five dollars for the mattress, then saw the other side of it.
   2. *She never clears under a floorboard.* "If they hid it, it's not mine to price." So she knew there was a loose one, and she left it.
