@@ -68,6 +68,7 @@ function figure(parent, who, sheets) {
   const at = make('div', 'caller-at', parent);
   at.hidden = true;
   at.style.setProperty('--breath', `${breath}s`);
+  if (PEOPLE[who].back) at.style.scale = PEOPLE[who].back;
   make('div', 'caller-shadow', at);
   const stands = make('div', 'caller-stands', at);
   // Resting, the body is three pictures of one breath that fade into each other for as long as it lasts.
