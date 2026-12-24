@@ -806,6 +806,12 @@ button {
   animation: none;
 }
 
+/* A caller sent away is gone at once. Stopping the slide alone would leave them standing there. */
+:root.calm .caller-off {
+  animation: none;
+  opacity: 0;
+}
+
 :root.calm * {
   scroll-behavior: auto !important;
 }
