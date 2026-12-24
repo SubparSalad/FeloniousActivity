@@ -3,6 +3,7 @@ A seed planted as the lamp goes off now comes through its first night unhurt. It
 Found: 2026-12-23
 Fixed: 2026-12-24
 Where: game rules
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/348
 Commit: 6731316bb037
 Title: A seed planted at dusk was starved of light on its first night
 Page: growing
