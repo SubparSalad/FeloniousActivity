@@ -10,10 +10,10 @@ While other jobs were building, only safe things were changed. These were held b
 
 | Folder | What moves into it |
 | --- | --- |
-| `docs/design/` | The later-game designs: progression, crew, rivals, fronts, vehicles, products, street deputy, after the arrest |
-| `docs/demo/` | One-room demo, demo readiness, first ten minutes, people at the door, growing bigger |
-| `docs/browser/` | Mobile game, mobile quality |
-| `docs/look/` | Visual style (page, sheet and colors) |
+| A `design` folder | The later-game designs: progression, crew, rivals, fronts, vehicles, products, street deputy, after the arrest |
+| A `demo` folder | One-room demo, demo readiness, first ten minutes, people at the door, growing bigger |
+| A `browser` folder | Mobile game, mobile quality |
+| A `look` folder | Visual style (page, sheet and colors) |
 | stays in `docs/` | The index, roadmap, status, content rules |
 | stays in `docs/` until placed | Multiplayer, achievements, settings, translation, mods and cheats, builds and releases |
 
@@ -22,12 +22,12 @@ While other jobs were building, only safe things were changed. These were held b
 ## 2. Finished notes in `docs/resume/` (89 files)
 
 **Picked:** leave them for now, then delete the finished jobs' notes in the same quiet change. Git keeps the old copies.
-**Other option:** move them to `docs/resume/done/`.
+**Other option:** move them to a `done` folder inside it.
 
 ## 3. The scripts in `Tools/` (99 files and folders)
 
 **Picked:** don't move them. Checks, GitHub's workflows and every running job call them by path, for little gain.
-**Other option:** split them into `Tools/check/`, `Tools/make/` and so on, in the same quiet change.
+**Other option:** split them into folders by what they do, such as checking and making, in the same quiet change.
 
 ## 4. Generated pages
 
