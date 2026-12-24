@@ -1,12 +1,15 @@
 """Tests for Tools/check-saves.py: reads structs written in every style the models use, and leaves things out of the
-lists on purpose to see that the check names them.
+lists on purpose to see that the check names them. The checks on the save's numbers get small made-up projects.
 
 Run them from anywhere:  python3 -m unittest discover -s Tools/tests
 """
 
+import base64
 import importlib
 import sys
+import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent.parent
@@ -269,6 +272,206 @@ class TheSections(unittest.TestCase):
 
     def test_finding_none_at_all_is_a_problem(self):
         self.assertIn("No section numbers were found", self.problems(numbers="namespace Section {}")[0])
+
+
+class AMadeUpProject(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+
+    def write(self, path, text):
+        (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / path).write_text(text, encoding="utf-8")
+
+
+class ValueNumbers(AMadeUpProject):
+    def problems(self, code, path=check_saves.SAVING_CODE + "/BrickSaveSections.cpp"):
+        self.write(path, code)
+        return check_saves.problems_with_value_numbers(self.root)
+
+    def test_two_names_with_one_number_in_one_list_are_named(self):
+        problems = self.problems("namespace BrickField\n{\n\tconstexpr std::uint16_t Cash = 1;\n\tconstexpr std::uint16_t Finish = 1;\n}\n")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("BrickField gives Cash and Finish the same number, 1", problems[0])
+        game = check_saves.BROWSER_CODE + "/GameSave.cpp"
+        problems = self.problems("enum EExtra : std::uint16_t\n{\n\tSeed = 1,\n\tSoil, // 2\n\tDoor = 2,\n};\n", game)
+        self.assertIn("EExtra gives Soil and Door the same number, 2", problems[-1])
+
+    def test_the_same_number_in_two_lists_is_fine(self):
+        self.assertEqual(self.problems(
+            "namespace BrickField { constexpr std::uint16_t Cash = 1; }\nnamespace PileField { constexpr std::uint16_t Bricks = 1; }\n"
+            "enum EExtra : std::uint16_t { Seed = 1, Soil = 2, Last = Soil };\n"
+            "constexpr std::uint16_t ClockVersion = 1; constexpr std::uint16_t MoneyVersion = 1; // not value numbers\n"), [])
+
+    def test_one_function_writing_a_number_twice_is_named(self):
+        for second in ("Fields.Bool(1, bBanded);",
+                       "if (bBanded)\n\t{\n\t\tFields.Bool(1, bBanded);\n\t}",  # how a new value that is left out looks
+                       "Fields.Bool(BrickField::Cash, bBanded);"):
+            problems = self.problems("namespace BrickField { constexpr std::uint16_t Cash = 1; }\n"
+                                     "void BrickFields(TFields& Fields)\n{\n\tFields.Cents(1, Cash);\n\t" + second + "\n}\n")
+            self.assertEqual(len(problems), 1, second)
+            self.assertIn("BrickFields writes value number 1 twice into Fields (Cents, then Bool)", problems[0])
+        problems = self.problems("void Write(FFieldWriter& Out)\n{\n\tWriteStats(Out, 3, A);\n\tOut.WriteBool(3, B);\n}\n")
+        self.assertIn("writes value number 3 twice into Out", problems[0])
+
+    def test_a_number_written_again_for_a_good_reason_is_fine(self):
+        self.assertEqual(self.problems('''
+void BrickFields(TFields& Fields)
+{
+	Fields.Must(1);
+	Fields.Cents(1, Cash);
+	Fields.List(2, Bricks, Count, [](auto& Inner, auto& Brick)
+	{
+		Inner.Cents(1, Brick.Cash);
+		Inner.List(2, Brick.Marks, Marks, [](auto& Inner, auto& Mark) { Inner.Count(1, Mark); });
+	});
+	if constexpr (TFields::bReading)
+	{
+		Fields.Count(3, Old);
+	}
+	else if (bNew)
+	{
+		Fields.Count(3, New);
+	}
+	else
+		Fields.Count(3, Newest); // no braces: can't be compared
+	switch (Kind)
+	{
+	case 1: Fields.Bool(4, A); break;
+	default: Fields.Bool(4, B); break;
+	}
+	if (bShort)
+	{
+		Fields.Bool(5, A);
+		return;
+	}
+	Fields.Bool(5, B);
+#if WITH_EDITOR
+	Fields.Bool(6, A);
+#else
+	Fields.Bool(6, B);
+#endif
+}
+void PileFields(TFields& Fields) { Fields.Cents(1, Cash); }
+void Write(FFieldWriter& Out)
+{
+	for (const FPile& Pile : Piles)
+	{
+		FFieldWriter Object;
+		Object.WriteInt32(1, Pile.Count); // once for every pile, each into its own object
+		Out.WriteObject(2, Object);
+	}
+	for (const FBrick& Brick : Loose)
+	{
+		FFieldWriter Object;
+		Object.WriteInt32(1, Brick.Count);
+		Out.WriteObject(3, Object);
+	}
+}
+void Read(const FFieldReader& In) { In.ReadInt32(1, A); In.ReadInt64(1, B); } // reading again does no harm
+'''), [])
+
+
+class NewKinds(AMadeUpProject):
+    PLAN = ('## Reserved numbers\n\n### Section kinds\n\n| Kind | For | Taken by |\n| --- | --- | --- |\n| 5 | The last tenant | 12 |\n'
+            '| 13, 14 | The cross book | |\n| 71 to 79 | Police | |\n| 200 to 203, 250, 777 | Never. The tests use them | |\n'
+            "| 1000 to 1899 | \"Must know\": a feature's own kind plus 1000 | |\n| 60010 to 60099 | Browser | |\n\n### Value numbers\n\n"
+            "| Block | Feature |\n| --- | --- |\n| 500 to 519 | Never |\n")
+
+    def problems(self, plugin=(), browser=(), plan=PLAN):
+        kinds = {"Clock": 2, "Heat": 40, **dict(plugin)}
+        self.write(check_saves.SECTION_NUMBERS, "namespace Section\n{\n" +
+                   "".join(f"\tinline constexpr std::uint16_t {name} = {number};\n" for name, number in kinds.items()) + "}\n")
+        self.write(check_saves.BROWSER_CODE + "/GameSave.cpp", "".join(
+            f"constexpr std::uint16_t {name} = {number};\n" for name, number in {"ExtrasType": 60000, **dict(browser)}.items()))
+        self.write(check_saves.SAVE_PLAN, plan)
+        return check_saves.problems_with_new_kinds(self.root)
+
+    def test_kinds_from_before_and_from_the_table_are_fine(self):
+        self.assertEqual(self.problems(), [])
+        self.assertEqual(self.problems({"Tenant": 5, "Cross": 14, "Police": 79, "MustHeat": 1040, "MustCross": 1013},
+                                       {"SkinType": 60099}), [])
+
+    def test_a_kind_nobody_handed_out_is_named(self):
+        for kind in (6, 70 + 10, 500, 1006, 1200, 60002):
+            problems = self.problems({"Odd": kind})
+            self.assertEqual(len(problems), 1, kind)
+            self.assertIn(f"Section kind {kind} (Odd) is not one the save plan handed out. Take a number from the table", problems[0])
+        self.assertIn("Section kind 60002 (SkinType)", self.problems(browser={"SkinType": 60002})[0])
+
+    def test_a_kind_on_a_never_row_is_named(self):
+        for kind in (200, 777, 1250):
+            self.assertIn(f"Section kind {kind} (Odd)", self.problems({"Odd": kind})[0])
+
+    def test_a_table_that_cannot_be_read_is_a_problem(self):
+        for plan in ("", "### Section kinds\n\nSoon.\n", self.PLAN.replace("### Section kinds", "### Kinds"),
+                     self.PLAN.replace("| 13, 14 |", "| 13 and 14 |")):
+            problems = self.problems(plan=plan)
+            self.assertEqual(len(problems), 1, plan)
+            self.assertIn("can't be read", problems[0])
+        (self.root / check_saves.SAVE_PLAN).unlink()
+        self.assertIn("can't be read", check_saves.problems_with_new_kinds(self.root)[0])
+
+
+def number(value, size):
+    return value.to_bytes(size, "little")
+
+
+def a_section(kind):
+    """A section as a file holds it: its kind, the key "a", version 1, and three bytes in it."""
+    return number(kind, 2) + number(1, 2) + b"a" + number(1, 2) + number(3, 4) + b"xyz"
+
+
+def a_save(*kinds):
+    body = b"FASV" + number(2, 2) + number(1, 2) + number(7, 8) + number(len(kinds), 4) + b"".join(map(a_section, kinds))
+    return body + number(zlib.crc32(body), 4)
+
+
+def a_journal(*kinds):
+    """One record that removes a section of kind 9 and puts one of each of the kinds."""
+    removed = number(2, 1) + number(9, 2) + number(0, 2)
+    body = number(8, 8) + number(len(kinds) + 1, 2) + removed + b"".join(number(1, 1) + a_section(kind) for kind in kinds)
+    return b"FASV" + number(2, 2) + number(2, 2) + bytes(8) + number(len(body), 4) + number(zlib.crc32(body), 4) + body
+
+
+class OldSaves(AMadeUpProject):
+    FIXTURE = check_saves.FIXTURES + "/Version1/Run."
+
+    def setUp(self):
+        super().setUp()
+        self.write(check_saves.SECTION_NUMBERS, "namespace Section\n{\n\tinline constexpr std::uint16_t Clock = 2;\n"
+                                                "\tinline constexpr std::uint16_t Heat = 40;\n}\n")
+        self.write(check_saves.BROWSER_CODE + "/Stickers.h", "inline constexpr std::uint16_t StickersType = 60001;\n")
+
+    def browser_save(self, *kinds):
+        text = base64.urlsafe_b64encode(a_save(*kinds)).decode().rstrip("=")
+        self.write(check_saves.OLD_SAVES + "/day.save", text + ".not-part-of-it\n")
+
+    def problems(self):
+        return check_saves.problems_with_old_saves(self.root)
+
+    def test_every_kind_in_a_save_or_a_journal_is_fine(self):
+        self.write(self.FIXTURE + "fasave.hex", a_save(2).hex() + "\n")
+        self.write(self.FIXTURE + "fajournal.hex", a_journal(40).hex() + "\n")
+        self.browser_save(60001)
+        self.assertEqual(self.problems(), [])
+
+    def test_a_kind_in_no_old_save_is_named(self):
+        self.write(self.FIXTURE + "fasave.hex", a_save(2, 60001).hex())  # a browser kind counts only in the browser's saves
+        self.write(self.FIXTURE + "fajournal.hex", a_journal(40).hex()[:-2])  # a cut-off record doesn't count
+        self.browser_save(2, 40)
+        problems = self.problems()
+        self.assertEqual(len(problems), 2)
+        self.assertIn("Section kind 40 (Heat) is in no old save", problems[0])
+        self.assertIn("Section kind 60001 (StickersType) is in no old save", problems[1])
+
+    def test_a_damaged_save_is_named(self):
+        self.write(self.FIXTURE + "fasave.hex", a_save(2, 40).hex()[:-2] + "00")
+        self.browser_save(60001)
+        problems = self.problems()
+        self.assertIn("Run.fasave.hex can't be read as an old save", problems[0])
+        self.assertEqual(len(problems), 3)
 
 
 if __name__ == "__main__":
