@@ -2,7 +2,7 @@
 
 Unreal needs a **row struct** for each data table: a C++ struct whose properties have the same names as the CSV's columns. This file says where each table's struct lives, and holds the structs for tables of later versions that no code reads yet, ready to paste in when their version is built. For those it is also the column reference: every column has a one-line comment that says what it means and its unit.
 
-**Every table version one imports has its struct in the Felonious Sim plugin already,** as real C++ that is compiled and checked on every push, and so does every table a simulation reads. Nothing has to be pasted for the one-room demo. Each has a short section below that links to its header: the plant, genetics and grow room tables in `Public/Growing/`, the gear in `Public/Growing/EquipmentRow.h`, crafting in `Public/Crafting/CraftingRows.h`, the story tables in `Public/Story/StoryRows.h`, the refused names in `Public/Naming/NamingRows.h`, the nudges in `Public/Core/OnboardingRow.h`, settings, captions and screen text in `Public/UI/`, the soundscape in `Public/Audio/SoundscapeRow.h`, and the game rules and economy tables as listed [below](#coregamerulesrowh-and-economyeconomydatarowsh-in-the-felonious-sim-plugin).
+**Every table version one imports has its struct in the Felonious Sim plugin already,** as real C++ that is compiled and checked on every push, and so does every table a simulation reads. Nothing has to be pasted for the one-room demo. Each has a short section below that links to its header: the plant, genetics and grow room tables in `Public/Growing/`, the gear in `Public/Growing/EquipmentRow.h`, the places for pots and lamps in `Public/Growing/GrowSpotRow.h`, crafting in `Public/Crafting/CraftingRows.h`, the story tables in `Public/Story/StoryRows.h`, the refused names in `Public/Naming/NamingRows.h`, the nudges in `Public/Core/OnboardingRow.h`, settings, captions and screen text in `Public/UI/`, the soundscape in `Public/Audio/SoundscapeRow.h`, and the game rules and economy tables as listed [below](#coregamerulesrowh-and-economyeconomydatarowsh-in-the-felonious-sim-plugin).
 
 How to add the ones that are still written out here:
 
@@ -172,6 +172,10 @@ struct FELONIOUSACTIVITY_API FNerveBandRow : public FTableRowBase
 ## Equipment rows: in the FeloniousSim plugin
 
 `FEquipmentRow` (DT_Equipment: every piece of gear, from the starter kit to room items and upgrades) lives in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/EquipmentRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/EquipmentRow.h). Don't create it under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. The plant model reads the lamp columns. Version one imports the table in build week 1.
+
+## Grow spot rows: in the FeloniousSim plugin
+
+`FGrowSpotRow` (DT_GrowSpots: where a pot can stand and where a lamp hangs, in the closet and the tent) lives in the simulation plugin: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/GrowSpotRow.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Growing/GrowSpotRow.h). Don't create it under `Source/FeloniousActivity/` as well. Nothing in the game reads it yet, so version one doesn't need it imported.
 
 ## Growing/GearWearRow.h
 

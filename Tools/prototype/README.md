@@ -77,6 +77,8 @@ Who does what, to try with the two windows:
 
 A line in the core says whose it is (`as 2 pour 250`); `build/seats.test.mjs` has two robots share a run that way.
 
+**On two PCs at home.** `bash Tools/play-with-friends.sh` builds the page and runs the room program, so a friend on the same Wi-Fi can join. It is built and not yet tried on two real PCs. The steps are in [Play with a friend on your Wi-Fi](../../docs/guides/friends-at-home.md).
+
 ## Try a different number
 
 **On the page, right away.** **Sandbox** on the title screen has a slider each for the rent, the price your phone starts on, how late a first text can come, how fast plants grow and how long a day lasts. The small mark on a slider is the game's own number, at the pace Settings is on: the day's mark sits at 12 minutes with Phone pace on and at 15 with it off. A run you start there plays by yours for as long as it lasts, and the pause screen and the playtest report say what was changed. Nothing in the project changes.
@@ -110,6 +112,7 @@ bash Tools/package-web.sh
 
 - **The switches** for a counter and ads are in [website.json](website.json), all off. The script writes them into the folder's copy of `online.js`, never into the one in the repository. This repository is public, so whatever you commit in that file can be read by anybody.
 - **The title and the picture for shared links** go in by themselves once `site` in that file has an address. [What they say](../../docs/marketing/phone-game-page.md).
+- **The privacy page** goes in by itself when the counter is on: `privacy.html`, made from [the notice](../../docs/legal/privacy-notice.md#on-its-own-website-with-the-counter-on) with your name (`maker`) and `contact` filled in. Change its words there, and read the page before you upload it.
 - **If it stops,** it says why and what to do, and the folder from last time stays as it was.
 - **Don't add or change files in the upload folder.** The script only replaces a folder whose files are as it left them.
 - **Going public** is your own step: [the order to do it in](../../docs/research/ads-and-visitor-counts.md#your-own-website-the-picked-route).

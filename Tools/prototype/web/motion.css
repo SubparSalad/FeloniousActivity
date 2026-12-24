@@ -92,3 +92,54 @@ input[type="range"].pressed {
     transition: none;
   }
 }
+
+/* ---- Where single things move from (moments.js) */
+
+/* The front door turns on its hinge, at the left. */
+[data-part="slab"] > * {
+  transform-origin: 80px 300px;
+}
+
+/* A bud, a leaf, a note or a word moves about its own middle. */
+.falls > *,
+.trim-word {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The mark that slides from the old choice to the new one. */
+.choice-slides {
+  position: absolute;
+  z-index: 13;
+  box-sizing: border-box;
+  border: 2px solid var(--focus);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--focus) 14%, transparent);
+  pointer-events: none;
+}
+
+/* On the evening the rent was paid. */
+.stamped {
+  position: relative;
+}
+
+.paid-stamp {
+  position: absolute;
+  top: 6px;
+  right: 88px;
+  padding: 1px 9px;
+  border: 2px solid var(--good);
+  border-radius: 5px;
+  color: var(--good);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-7deg);
+}
+
+/* Large words need the whole line: the stamp moves to its end, over nothing. */
+:root.ts-large .paid-stamp,
+:root.ts-largest .paid-stamp {
+  right: 12px;
+}

@@ -25,20 +25,29 @@ function kept(name, make) {
   return value;
 }
 
-// The copy is of one room's run: another room's is left alone. A device that keeps nothing,
-// or has no room left, goes without.
-const copyOf = (code) => ({
+function crewCode() {
+  let code = localStorage.getItem('crew/friends.code');
+  if (!code) localStorage.setItem('crew/friends.code', code = pick(5));
+  return code;
+}
+
+// The copy is of one room's run: another room's is left alone. It is only good while the run
+// is warm, and for the version of the game that made it: the same lines would play
+// differently on other numbers, so a later day goes on from the save instead. A device
+// that keeps nothing, or has no room left, goes without.
+const copyOf = (code, build, heard, lasts) => ({
   read() {
     try {
       const saved = JSON.parse(localStorage.getItem(HISTORY));
-      return saved?.code === code ? saved : null;
+      const good = saved?.code === code && saved.build === build && Date.now() - saved.at < lasts;
+      return good ? saved : null;
     } catch (error) {
       return null;
     }
   },
   write(copy) {
     try {
-      localStorage.setItem(HISTORY, JSON.stringify({ code, ...copy }));
+      localStorage.setItem(HISTORY, JSON.stringify({ code, build, at: heard(), ...copy }));
     } catch (error) { /* full */ }
   },
   aside(copy) {
@@ -75,18 +84,37 @@ document.addEventListener('visibilitychange', () => {
   setTimeout(() => { returning = false; });
 });
 
+// Where the room is. The room program on a home network says so, with the links other PCs
+// can open; a page from anywhere else has its room in this browser.
+async function program() {
+  try {
+    const answer = await fetch(new URL('./room-here', import.meta.url));
+    const links = answer.ok ? (await answer.json()).links : null;
+    return Array.isArray(links) ? links : null;
+  } catch (error) {
+    return null;
+  }
+}
+
 export async function loadCore(options) {
   const real = await loadGame(options);
-  if (!canConnect()) {
+  const home = await program();
+  if (!home && !canConnect()) {
     createPanel({ missing: true });
     return real;
   }
   const asked = (new URLSearchParams(location.search).get('join') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
-  const code = asked || kept('code', () => pick(5));
+  // In the room program the crew's code stays, so yesterday's link and run still work.
+  const code = asked || (home ? crewCode() : kept('code', () => pick(5)));
   const key = kept('member', () => pick(20));
-  const link = `${location.origin}${location.pathname}?join=${code}`;
-  const member = createMember(real, () => window.fa, { hosting: !asked, keep: copyOf(code), returning: () => returning });
+  // The host opens the page as "localhost", which means nothing on another PC.
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  const link = `${(local && home?.[0]) || location.origin}${location.pathname}?join=${code}`;
   const build = await stamp(real.rules);
+  const lasts = real.rules.tuning.CopyCountsMinutes * 60000;
+  let heard = 0; // when the room last spoke, by the clock on the wall
+  const keep = copyOf(code, build, () => heard, lasts);
+  const member = createMember(real, () => window.fa, { hosting: !asked, keep, returning: () => returning });
   let wire = null;
   const panel = createPanel({
     code,
@@ -96,13 +124,20 @@ export async function loadCore(options) {
     onDrop: () => wire.drop(DROP_MS),
   });
   member.listen(panel);
+  // Back after a long sleep: what this window holds is old, and would be played over what
+  // the others have. It starts fresh, as a new window does.
+  member.listen(() => {
+    if (heard && Date.now() - heard > lasts) location.reload();
+    heard = Date.now();
+  });
   // A hidden window's timers slow to a crawl, but the room's messages still arrive: the
   // host's clock goes by those too.
   member.listen((msg) => { if (msg.t === 'alive') member.beat(); });
   wire = connect(code, {
+    program: Boolean(home),
     hello: () => {
       const { GoneMs, HostSilentMs, ReadyMs, GatherMs } = real.rules.tuning;
-      return { name: '', key, build, holds: member.holds(), times: { GoneMs, HostSilentMs, ReadyMs, GatherMs } };
+      return { name: '', key, seat: member.seat(), build, holds: member.holds(), times: { GoneMs, HostSilentMs, ReadyMs, GatherMs } };
     },
     onMessage: member.onMessage,
     leaving: () => member.keep(),
