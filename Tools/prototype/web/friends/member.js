@@ -11,13 +11,20 @@ import { seen, touched } from './seen.js';
 
 // The only lines a friend's window may send. Anything else (new, resume, tick, save, truth…)
 // is the host's alone, so a friend can't start a run over or speed the clock up.
-export const PLAYER_VERBS = new Set(['closet', 'look', 'soil', 'seed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash',
+export const PLAYER_VERBS = new Set(['closet', 'look', 'soil', 'packet', 'seed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash',
   'phone', 'read', 'accept', 'decline', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door',
   'offer', 'hold', 'middle', 'count', 'sleep', 'wake', 'letgo', 'saw']);
 
 // The commands whose answer the view already knows, under `can`, so a friend's screens can
 // say no at once. The host's answer is the one that counts.
 const CAN = new Set(['soil', 'seed', 'pour', 'lamp', 'cut', 'clear', 'stash', 'seal', 'accept', 'sleep']);
+
+// Why a line can't work now, as this player's view knows it. Each kind of seed has an answer of its own.
+export function whyNot(view, line) {
+  const [verb, which] = line.split(' ');
+  if (verb === 'seed' && which) return view.packets?.kinds.find((kind) => kind.seed === which)?.can ?? '';
+  return !line.endsWith(' end') && CAN.has(verb) ? view.can?.[verb] : '';
+}
 
 // What only the player who did it should hear or see.
 export const personal = (cue) => cue.cue === 'NameSuggested' || cue.cue === 'JarCount' || (cue.cue === 'Say' && cue.where === 'thought');
@@ -150,7 +157,7 @@ export function createMember(real, page, {
     const at = page();
     if (!at || real.view().phase === 'title') return;
     if (at.view.phase === 'title') {
-      if (!entered && !hosting) at.game.resume();
+      if (!entered && !hosting && at.open !== 'age') at.game.resume(); // a website asks its age question first
     } else at.take(answer(true, '', changed, cues));
     if (at.view.phase !== 'title') entered = true;
   }
@@ -473,7 +480,7 @@ export function createMember(real, page, {
     // What the page says by itself on being come back to is the host's to say: a friend
     // stepping back must not end everybody's night.
     if (verb === 'back' || (line === 'wake' && returning())) return answer(true);
-    const no = !line.endsWith(' end') && CAN.has(verb) ? mine().can?.[verb] : '';
+    const no = whyNot(mine(), line);
     if (no) return answer(false, no);
     // A screen that asks again on every redraw is asked once.
     if ((verb === 'read' || verb === 'letgo' || verb === 'saw') && [...waiting.values()].includes(line)) return answer(true);

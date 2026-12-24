@@ -82,7 +82,8 @@ namespace Proto
 		// ---- What happens in the game
 		void Planted();
 		void Thirsty();
-		void Harvested(float Trim, float Grams, const std::string& Product);
+		// bStarter: buds of the starter's strain, the only ones a name typed later can be for.
+		void Harvested(float Trim, float Grams, const std::string& Product, bool bStarter);
 		void Named(const std::string& Product);
 		void Heard(const EconomySim::FEvent& Event, bool bExactBag, bool bRent, EconomySim::FCents Cash, int WeekMinBags);
 		void EndOfDay(const std::vector<FJob>& Jobs); // sticks in whatever has been done
