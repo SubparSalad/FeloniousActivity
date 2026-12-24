@@ -95,6 +95,8 @@ export function createRoom({ host, strip, scenes, settings, onSpot, onUse }) {
     const part = parts.get(id);
     if (!part) return;
     const calm = document.documentElement.classList.contains('calm');
+    // The wait that follows the last movement (below) may still be running. This press is newer.
+    clearTimeout(scrollTimer);
     host.scrollTo({ left: part.section.offsetLeft, behavior: instant || calm ? 'auto' : 'smooth' });
     setSpot(id);
   }
