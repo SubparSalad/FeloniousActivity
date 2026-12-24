@@ -171,6 +171,10 @@ struct FELONIOUSSIM_API FCustomerRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Haggling")
 	bool bNeverHaggles = false;
 
+	/** Chance that they accept half of what they asked for when you offer less, 0 to 1. Other sizes follow in a straight line (Economy/OfferLess.h). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Offering less")
+	float TakesHalfChance = 0.f;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;
@@ -543,7 +547,9 @@ enum class EEconomyOrderStatus : uint8
 	/** They made a counter-offer: hold your price or meet in the middle. */
 	Haggling,
 	/** They want a discount by text, and wait for your answer. Nothing makes one yet. */
-	PushedByText
+	PushedByText,
+	/** You offered them a smaller bag by text, and they're thinking about it. */
+	Offered
 };
 
 UENUM(BlueprintType)
@@ -591,7 +597,11 @@ enum class EEconomyEventType : uint8
 	/** A bad bag made them sick, and they text about it. Line is BadBatch. Order Id is tonight's order, now off, or 0. */
 	GotSick,
 	/** Version 4: pre-rolls sold at the door, on top of the order, which is still open. Count says how many, Amount what they paid for all of them. */
-	PreRollsSold
+	PreRollsSold,
+	/** You texted them a smaller bag than they asked for. Package is that one, Asked Package the one they asked for, Amount its price. */
+	OfferedLess,
+	/** Their answer to it, with the same numbers. Line is OfferTakes (the order is now the smaller bag) or OfferWaits (the order is off). */
+	OfferAnswered
 };
 
 /** Version 3: how a regular feels about you as they say a line. */
@@ -894,6 +904,10 @@ struct FELONIOUSSIM_API FEconomyEvent
 	/** How many pre-rolls were sold (version 4). 0 on every other event. */
 	UPROPERTY(BlueprintReadOnly, Category = "Event")
 	int32 Count = 0;
+
+	/** Offered Less and Offer Answered: the size they first asked for, a row name in DT_PackageSizes. None on every other event. */
+	UPROPERTY(BlueprintReadOnly, Category = "Event")
+	FName AskedPackage;
 };
 
 struct FHaggleRulesRow; // Economy/HaggleRows.h

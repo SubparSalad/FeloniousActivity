@@ -92,9 +92,10 @@ namespace PhoneSim
 		GaveUp,     // they knocked and nobody opened
 		SentAway,   // you opened, and they left with nothing
 		CalledOff,  // they got sick, or won't be coming for some other reason of theirs
+		TheyWait,   // you offered them less, and they'd rather wait for the whole bag
 	};
-	inline constexpr const char* EndingNames[] = { "Open", "Declined", "Missed", "Sold", "WalkedAway", "GaveUp", "SentAway", "CalledOff" };
-	static_assert(std::size(EndingNames) == static_cast<std::size_t>(EEnding::CalledOff) + 1, "every ending needs its name");
+	inline constexpr const char* EndingNames[] = { "Open", "Declined", "Missed", "Sold", "WalkedAway", "GaveUp", "SentAway", "CalledOff", "TheyWait" };
+	static_assert(std::size(EndingNames) == static_cast<std::size_t>(EEnding::TheyWait) + 1, "every ending needs its name");
 
 	// The card under an order's text.
 	struct FCard
@@ -102,6 +103,7 @@ namespace PhoneSim
 		int Order = 0;                 // FOrder::Id
 		std::string Customer;          // DT_Customers row
 		std::string Package;           // DT_PackageSizes row
+		std::string AskedPackage;      // the bigger one they first asked for, once they've taken less. Empty on every other order
 		FMinute VisitMinute = 0;       // when they come
 		bool bOnCredit = false;        // they asked to pay later
 		EEnding Ended = EEnding::Open;

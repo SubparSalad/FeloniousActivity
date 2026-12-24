@@ -42,7 +42,7 @@ room.must('soil');
 room.must('seed');
 room.must('closet shut');
 same([room.view.closet.opened, room.view.can.pour, room.view.can.stash], [false, 'ClosetShut', 'ClosetShut'], 'behind the shut door');
-for (const line of ['look', 'pour 250', 'lamp 60', 'stash']) room.refused(line, 'ClosetShut');
+for (const line of ['look', 'feed', 'pour 250', 'lamp 60', 'stash']) room.refused(line, 'ClosetShut');
 room.must('closet');
 room.must('look');
 room.must('stash');

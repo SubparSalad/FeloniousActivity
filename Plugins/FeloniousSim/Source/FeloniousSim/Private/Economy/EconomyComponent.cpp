@@ -460,6 +460,7 @@ FEconomyEvent UEconomyComponent::ToBlueprintEvent(const EconomySim::FEvent& Even
 	Out.OrderId = Event.OrderId;
 	Out.Customer = CustomerName(Event.Customer);
 	Out.Package = PackageName(Event.Package);
+	Out.AskedPackage = PackageName(Event.AskedPackage);
 	Out.Bill = BillName(Event.Bill);
 	Out.AmountUSD = EconomyRows::ToDollars(Event.Amount);
 	Out.Grams = Event.Grams;

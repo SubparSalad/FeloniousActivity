@@ -17,6 +17,7 @@
 
 #include "Day/DayModel.h"
 #include "Economy/EconomyModel.h"
+#include "Economy/OfferLess.h"
 #include "Economy/PreRolls.h"
 #include "Phone/PhoneLog.h"
 #include "Saving/DaySaveSections.h"
@@ -75,6 +76,7 @@ namespace SimTest::PlayPhone
 			}
 		}
 		T.Selling = Economy.Setup;
+		T.Selling.Rules.bCanOfferLess = true; // no preset has the button yet
 		const SimTest::FPreRollDataLoad PreRolls = SimTest::LoadPreRollData(DataFolder(), Preset, Version);
 		T.Problems.insert(T.Problems.end(), PreRolls.Problems.begin(), PreRolls.Problems.end());
 		T.PreRolls = PreRolls.Data;
@@ -130,6 +132,8 @@ namespace SimTest::PlayPhone
 		case ELine::StopsTexting: return "StopsTexting";
 		case ELine::NoAnswer: return "NoAnswer";
 		case ELine::BadBatch: return "BadBatch";
+		case ELine::OfferTakes: return "OfferTakes";
+		case ELine::OfferWaits: return "OfferWaits";
 		default: return nullptr;
 		}
 	}
@@ -263,7 +267,20 @@ namespace SimTest::PlayPhone
 			{
 				if (Expected != nullptr && FindOrder(Economy, Order.Id) == nullptr)
 				{
-					const FEnds How = Ends(Order, Before);
+					// Somebody who took a smaller bag in this call goes on with that one, and whoever would rather wait is gone.
+					FOrder Then = Order;
+					bool bWaits = false;
+					for (const FEvent& Event : Events)
+					{
+						if (Event.Type == EEventType::OfferAnswered && Event.OrderId == Order.Id)
+						{
+							bWaits = Event.Line == ELine::OfferWaits;
+							Then.Status = EOrderStatus::Accepted;
+							Then.Package = Event.Package;
+							Then.AskPrice = Event.Amount;
+						}
+					}
+					const FEnds How = bWaits ? FEnds{ EEnding::TheyWait, Today(Order) } : Ends(Then, Before);
 					(*Expected)[Order.Id] = How;
 				}
 			}
@@ -307,7 +324,16 @@ namespace SimTest::PlayPhone
 				Economy.Regulars[static_cast<std::size_t>(Order.Customer)].SickMinute = Economy.Minute + 30; // something they bought last night wasn't good
 			}
 			const auto Never = [&](const FOrder& Other, const FEconomy&) -> FEnds { return { EEnding::Open, -Other.Id }; };
-			if (Order.Status == EOrderStatus::Texted && (bLiked || Dice.OneIn(5)))
+			if (Order.Status == EOrderStatus::Texted && Number % 5 == 3) // short this evening
+			{
+				const float Asked = Setup.PackageSizes[static_cast<std::size_t>(Order.Package)].Grams;
+				const std::vector<int> Sizes = OfferLessSim::SizesToOffer(Setup.PackageSizes, Order.Package, 0.9f * Asked);
+				if (!Sizes.empty())
+				{
+					Do(false, [&](FEvents& Events) { OfferLess(Economy, Setup, Order.Id, Sizes.front(), 0.9f * Asked, Number % 3 * 6, Events); }, Never);
+				}
+			}
+			else if (Order.Status == EOrderStatus::Texted && (bLiked || Dice.OneIn(5)))
 			{
 				const bool bAccept = bLiked || !Dice.OneIn(4);
 				Do(false, [&](FEvents& Events) { AnswerOrder(Economy, Setup, Order.Id, bAccept, Events); },

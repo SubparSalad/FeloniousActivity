@@ -90,6 +90,8 @@ Draft lines. The full set needs at least three of each, and goes in `DT_Barks`.
 
 | What | What the game does |
 | --- | --- |
+| They had asked to pay later | A yes keeps that, unless they can pay for the smaller bag: then it's cash. An "I'll wait" isn't you refusing them credit, so it costs no trust |
+| Rounding to whole dollars moves the price a gram | A regular who remembers prices takes half a dollar on the bag as the same price |
 | You sell the bud before they answer | Nothing special. It's a promise you can't keep, exactly like Accept today |
 | You go to bed while they're thinking | They answer, and a yes means a knock at the time they said. Sleep through it and it's a missed order, as it is today |
 | You hand over a fuller bag than agreed | Today's rule for a heavy bag, measured against the size you agreed, not the first one they asked for |
@@ -102,7 +104,7 @@ Draft lines. The full set needs at least three of each, and goes in `DT_Barks`.
 | Where | New | Starting value |
 | --- | --- | --- |
 | `Data/Economy/DT_Customers.csv` | `TakesHalfChance`: chance they accept half of what they asked | Lenny 0.90, Kai 0.75, Nadia 0.35, everybody later 0.60 |
-| `Data/Core/DT_GameRules.csv` | `bCanOfferLess`: the switch, per preset | True on `GrowersCut` and `Phone`, False on the rest until the PC phone has the button |
+| `Data/Core/DT_GameRules.csv` | `bCanOfferLess`: the switch, per preset | False everywhere until the button is built. Then True on `GrowersCut` and `Phone`, and on the rest when the PC phone has the button |
 
 ---
 
@@ -269,8 +271,8 @@ Each works alone. **Offering less goes first:** it's smaller, and it helps the p
 
 | Step | What the player gets | Files | Done when |
 | --- | --- | --- | --- |
-| **1a. The rule for offering less** *The rule by itself is built, `Economy/OfferLess.h`* | Nothing yet: no button calls it | `Economy/EconomyModel.h` and `.cpp`, `Economy/EconomyDataRows.h` and `.cpp`, `Core/GameRulesRow.h`, `Phone/PhoneLog.h` and `.cpp`, `Saving/EconomySaveSections.cpp`, `Saving/PhoneSaveSections.cpp`, `Data/Economy/DT_Customers.csv`, `Data/Core/DT_GameRules.csv`, `Data/row-structs.md`, `Tools/check-data.py`, `Tools/status/systems.toml`, `Tests/EconomyData.h` (it loads customers for the tests and the browser), new `Tests/OfferLessTests.cpp`, `Tests/SaveCoverageLists.h`, `Tests/SaveExamples.h`, `Tests/Fixtures/SaveRanges.txt` | Over 10,000 offers each answer comes within 2 points of its chance. With the switch off, a run plays event for event as before. A save made while they're thinking gives the same answer after loading |
-| **1b. The answers' words** | Nothing yet | `Data/Story/DT_Barks.csv` | Three lines for each answer each regular can give, and the data check passes |
+| **1a. The rule for offering less** *Built, behind a switch that is off* | Nothing yet: no button calls it | `Economy/EconomyModel.h` and `.cpp`, `Economy/EconomyDataRows.h` and `.cpp`, `Core/GameRulesRow.h`, `Phone/PhoneLog.h` and `.cpp`, `Saving/EconomySaveSections.cpp`, `Saving/PhoneSaveSections.cpp`, `Data/Economy/DT_Customers.csv`, `Data/Core/DT_GameRules.csv`, `Data/row-structs.md`, `Tools/check-data.py`, `Tools/status/systems.toml`, `Tests/EconomyData.h` (it loads customers for the tests and the browser), new `Tests/OfferLessTests.cpp`, `Tests/SaveCoverageLists.h`, `Tests/SaveExamples.h`, `Tests/Fixtures/SaveRanges.txt` | Over 10,000 offers each answer comes within 2 points of its chance. With the switch off, a run plays event for event as before. A save made while they're thinking gives the same answer after loading |
+| **1b. The answers' words** *Built* | Nothing yet | `Data/Story/DT_Barks.csv` | Three lines for each answer each regular can give, and the data check passes |
 | **2. The button in the browser game** | Offer less, dots, an answer | `Tools/prototype/core/Game.h`, `Game.cpp`, `GameView.cpp`, `GameSave.cpp`, `World.h` (nothing reads `ReplyMinutes` yet), `web/phone.js`, `web/goals.js`, `web/words.js`, `interface.md`, `build/goals.test.mjs`, `build/scenarios.mjs`. `WhyNotAccept` and `HasEnoughForAnOrder` change too: today under 3.5 g counts as nothing to sell, so a one-gram offer would be refused | On a phone, from the text to the answer in two or three taps. The button never shows a size you can't fill. No answer ever comes after the knock |
 | **3. Robots that offer less** | Nothing: it's the measuring | `Tests/WeekPlaythroughTests.cpp`, `Tools/balance/CutSweep.cpp`, `docs/balance/grower-cut.md`, made again on today's tables before anything changes | Careful still earns at least 25% more than the shortcut, and careless players pay rent 2 more often than without it |
 | **4a. Val's rule** *Built, all but the switch `bBuysExtra`* | Nothing yet: `bBuysExtra` is False everywhere | New `Economy/BulkBuyers.h` and `.cpp` (beside `PreRolls`), new table `DT_BulkBuyers` and its row struct, `Core/GameRulesRow.h`, `Data/Core/DT_GameRules.csv`, new `Saving/BulkBuyerSaveSections.cpp`, `Saving/SaveSections.h` and `.cpp`, `Data/row-structs.md`, `Data/README.md`, `Tools/check-data.py`, `Tools/check-docs.py`, `Tools/check-loaders.py`, `Tools/speed/models.csv`, `Tools/status/systems.toml`, new `Tests/BulkBuyersTests.cpp` and `Tests/BulkBuyerData.h`, and step 1a's three save files in `Tests/` | She never pays more than the cheapest regular would for the same bud, at any score from 0 to 100 and however small the pours. No bud appears or vanishes over 1,000 random visits |

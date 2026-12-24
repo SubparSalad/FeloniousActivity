@@ -714,11 +714,11 @@ name = "Offering less by text"
 about = "Short of bud, you offer a smaller bag, and they take it or wait for the whole one."
 stage = "1"
 design = ["docs/proposals/cheap-buyer-and-offers.md#part-1-offering-less-by-text"]
+numbers = ["Data/Economy/DT_Customers.csv"]
 code = ["Economy"]
-tests = ["OfferLessTests.cpp"]
-coming = ["numbers"]
-next = "The columns in the tables, the selling model, the save and the button"
-short = "The rule is built. Nothing in the game uses it yet"
+tests = ["OfferLessTests.cpp", "OfferLessOrderTests.cpp"]
+next = "The button in the browser game"
+short = "The rule, the lines and the save are built, behind a switch that is off"
 
 [[system]]
 name = "Regulars order bigger bags"

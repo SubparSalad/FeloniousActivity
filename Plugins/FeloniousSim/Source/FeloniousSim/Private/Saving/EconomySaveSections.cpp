@@ -24,7 +24,8 @@ namespace SaveSim
 	// whose size differs between compilers; the round-trip test covers its fields.)
 	static_assert(sizeof(EconomySim::FCustomerState) == 40, "EconomySim::FCustomerState changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FBag) == 20, "EconomySim::FBag changed: save its new field in EconomySaveSections.cpp, then update this size.");
-	static_assert(sizeof(EconomySim::FOrder) == 128, "EconomySim::FOrder changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FOrder) == 152, "EconomySim::FOrder changed: save its new field in EconomySaveSections.cpp, then update this size.");
+	static_assert(sizeof(EconomySim::FOrderOffer) == 24, "EconomySim::FOrderOffer changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FBillState) == 8, "EconomySim::FBillState changed: save its new field in EconomySaveSections.cpp, then update this size.");
 	static_assert(sizeof(EconomySim::FDayLedger) == 80, "EconomySim::FDayLedger changed: save its new field in EconomySaveSections.cpp, then update this size.");
 
@@ -63,6 +64,7 @@ namespace SaveSim
 			constexpr std::uint16_t Order = 2;       // one object per open order, repeated, oldest first
 			constexpr std::uint16_t NextOrderId = 3;
 			constexpr std::uint16_t RandomState = 4;
+			constexpr std::uint16_t OffersRandomState = 220; // only once somebody was offered less
 		}
 
 		// Inside a customer object.
@@ -99,6 +101,17 @@ namespace SaveSim
 			constexpr std::uint16_t PreRolls = 19;     // version 4
 			constexpr std::uint16_t BagScore = 20;     // only where the price follows the score
 			constexpr std::uint16_t BringIt = 21;      // only for one you take to them
+			constexpr std::uint16_t Offer = 220;       // object: only for one you offered less on. 220 to 239 are offering less's (docs/proposals/save-plan.md)
+		}
+
+		// Inside an order's offer object.
+		namespace OfferField
+		{
+			constexpr std::uint16_t Asked = 1;         // DT_PackageSizes row: what they first asked for
+			// Only while they're thinking about it:
+			constexpr std::uint16_t Offered = 2;       // DT_PackageSizes row
+			constexpr std::uint16_t AnswerMinute = 3;
+			constexpr std::uint16_t Price = 4;
 		}
 
 		namespace BillsField
@@ -144,6 +157,69 @@ namespace SaveSim
 		std::string NameOf(const std::vector<RowType>& Rows, int Index)
 		{
 			return Index >= 0 && Index < static_cast<int>(Rows.size()) ? Rows[static_cast<size_t>(Index)].Name : std::string();
+		}
+
+		// What an order remembers about being offered less, if it was.
+		void WriteOffer(FFieldWriter& Out, const EconomySim::FSetup& Setup, const EconomySim::FOrder& Order)
+		{
+			const std::string Asked = NameOf(Setup.PackageSizes, Order.Offer.Asked);
+			if (Asked.empty())
+			{
+				return;
+			}
+			FFieldWriter Object;
+			Object.WriteString(OfferField::Asked, Asked);
+			if (Order.Status == EconomySim::EOrderStatus::Offered)
+			{
+				Object.WriteString(OfferField::Offered, NameOf(Setup.PackageSizes, Order.Offer.Offered));
+				Object.WriteInt64(OfferField::AnswerMinute, Order.Offer.AnswerMinute);
+				Object.WriteInt64(OfferField::Price, Order.Offer.Price);
+			}
+			Out.WriteObject(OrderField::Offer, Object);
+		}
+
+		// Reads it back into an order whose status and size are already read. False when it is damaged.
+		// An offer that can't be answered any more, because a size is no longer in the tables or the
+		// offer is missing, is taken back: the order waits for your answer again.
+		bool ReadOffer(const FFieldReader& In, const EconomySim::FSetup& Setup, EconomySim::FOrder& InOut, std::vector<std::string>& OutNotes)
+		{
+			const bool bThinking = InOut.Status == EconomySim::EOrderStatus::Offered;
+			EconomySim::FOrderOffer Offer;
+			if (In.Has(OrderField::Offer))
+			{
+				FFieldReader Object;
+				if (!In.ReadObject(OrderField::Offer, Object) || !Object.IsValid())
+				{
+					return false;
+				}
+				std::string Asked;
+				std::string Offered;
+				Object.ReadString(OfferField::Asked, Asked);
+				Object.ReadString(OfferField::Offered, Offered);
+				Object.ReadInt64(OfferField::AnswerMinute, Offer.AnswerMinute);
+				Object.ReadInt64(OfferField::Price, Offer.Price);
+				if (!Limits::IsMinute(Offer.AnswerMinute) || !Limits::IsCents(Offer.Price))
+				{
+					return false;
+				}
+				Offer.Asked = IndexByName(Setup.PackageSizes, Asked);
+				Offer.Offered = IndexByName(Setup.PackageSizes, Offered);
+			}
+			if (!bThinking)
+			{
+				InOut.Offer.Asked = Offer.Asked; // nothing else is left of an offer they took
+				return true;
+			}
+			if (Offer.Asked != InOut.Package || Offer.Offered < 0)
+			{
+				OutNotes.push_back("The smaller bag offered on order " + std::to_string(InOut.Id) + " no longer matches the data tables, so the order waits for your answer again.");
+				InOut.Status = EconomySim::EOrderStatus::Texted;
+				return true;
+			}
+			// Never past their knock, or a damaged number would keep them thinking for good.
+			Offer.AnswerMinute = std::min(Offer.AnswerMinute, InOut.VisitMinute);
+			InOut.Offer = Offer;
+			return true;
 		}
 
 		void WriteLedger(FFieldWriter& Out, std::uint16_t Tag, const EconomySim::FDayLedger& Ledger)
@@ -273,10 +349,15 @@ namespace SaveSim
 				Object.WriteBool(OrderField::BringIt, true);
 			}
 			WriteOrderHaggle(Object, Order, Setup); // value 200, see HaggleSave.h
+			WriteOffer(Object, Setup, Order);
 			Orders.WriteObject(OrdersField::Order, Object);
 		}
 		Orders.WriteInt32(OrdersField::NextOrderId, Economy.NextOrderId);
 		Orders.WriteUInt64(OrdersField::RandomState, Economy.RandomState);
+		if (Economy.OffersRandomState != 0) // left out until somebody was offered less, so every other save stays as it was
+		{
+			Orders.WriteUInt64(OrdersField::OffersRandomState, Economy.OffersRandomState);
+		}
 		Save.Orders = FinishSection(OrdersVersion, Orders);
 
 		FFieldWriter Bills;
@@ -430,7 +511,7 @@ namespace SaveSim
 			Object.ReadBool(OrderField::BringIt, Order.bBringIt);
 			const bool bSensible = Object.IsValid() && Order.Id > 0 && Order.Id < Limits::HighestCount && Ids.count(Order.Id) == 0
 				&& Status >= static_cast<std::int32_t>(EconomySim::EOrderStatus::Planned)
-				&& Status <= static_cast<std::int32_t>(EconomySim::EOrderStatus::PushedByText)
+				&& Status <= static_cast<std::int32_t>(EconomySim::EOrderStatus::Offered)
 				&& Grade >= 0 && Grade < EconomySim::GradeCount
 				&& Limits::IsAmount(Order.Bag.Grams) && Limits::IsAmount(Order.Bag.Safety)
 				&& Limits::IsMinute(Order.TextMinute) && Limits::IsMinute(Order.VisitMinute)
@@ -454,8 +535,13 @@ namespace SaveSim
 				continue;
 			}
 			Order.Status = static_cast<EconomySim::EOrderStatus>(Status);
-			Order.bBringIt = Order.bBringIt && Order.Status >= EconomySim::EOrderStatus::Accepted;
+			Order.bBringIt = Order.bBringIt && Order.Status >= EconomySim::EOrderStatus::Accepted && Order.Status != EconomySim::EOrderStatus::Offered;
 			Order.Bag.Grade = static_cast<PlantSim::EGrade>(Grade);
+			if (!ReadOffer(Object, Setup, Order, Notes))
+			{
+				OutProblem = "An order in the save is damaged.";
+				return false;
+			}
 			Economy.Orders.push_back(Order);
 		}
 		// Every save has the next order's number and the random stream, orders or not.
@@ -465,6 +551,7 @@ namespace SaveSim
 			OutProblem = "The customers and orders in the save are damaged.";
 			return false;
 		}
+		Orders.ReadUInt64(OrdersField::OffersRandomState, Economy.OffersRandomState); // missing: nobody was offered less yet
 		Economy.NextOrderId = std::max(Economy.NextOrderId, HighestId + 1); // a new order never reuses an id
 
 		// ---- Bills ----

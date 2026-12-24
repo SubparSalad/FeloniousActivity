@@ -12,7 +12,7 @@ const LEAST_MS = 1500;  // and the least it has left once the finger lifts
 // A step that went fine but still cost a little has a word of its own, so no tick claims more
 // than the money says.
 const KINDS = {
-  Grow: { Fine: ['Fine'], Nearly: ['Nearly right'], Dry: ['Too dry', 'Grown too dry'], Soaked: ['Too wet', 'Grown too wet'], Hungry: ['Went hungry', 'Grown hungry'], Burnt: ['Lamp burn', 'Lamp burn'], Dim: ['Weak light', 'Weak light'], Airy: ['Broken nights', 'Loose, leafy buds'], Seeded: ['Went to seed', 'Seeds in the bud'], Uneven: ['Uneven care', 'Uneven care'] },
+  Grow: { Fine: ['Fine'], Nearly: ['Nearly right'], Dry: ['Too dry', 'Grown too dry'], Soaked: ['Too wet', 'Grown too wet'], Hungry: ['Went hungry', 'Grown hungry'], Burnt: ['Burnt tips', 'Burnt tips'], Dim: ['Weak light', 'Weak light'], Airy: ['Broken nights', 'Loose, leafy buds'], Seeded: ['Went to seed', 'Seeds in the bud'], Uneven: ['Uneven care', 'Uneven care'] },
   Cut: { Fine: ['On time'], Nearly: ['Nearly on time'], Early: ['Too early', 'Cut early'], Late: ['Too late', 'Cut late'] },
   Trim: { Fine: ['Clean'], Nearly: ['Nearly clean'], Rough: ['Rough', 'Rough trim'] },
 };

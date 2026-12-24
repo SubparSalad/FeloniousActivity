@@ -12,13 +12,13 @@ import { seen, touched } from './seen.js';
 
 // The only lines a friend's window may send. Anything else (new, resume, tick, save, truth…)
 // is the host's alone, so a friend can't start a run over or speed the clock up.
-export const PLAYER_VERBS = new Set(['closet', 'look', 'soil', 'packet', 'seed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash',
+export const PLAYER_VERBS = new Set(['closet', 'look', 'soil', 'packet', 'seed', 'feed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash',
   'phone', 'read', 'accept', 'decline', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door',
   'offer', 'hold', 'middle', 'count', 'sleep', 'wake', 'letgo', 'saw', 'switch', 'dial', 'pick']);
 
 // The commands whose answer the view already knows, under `can`, so a friend's screens can
 // say no at once. The host's answer is the one that counts.
-const CAN = new Set(['soil', 'seed', 'pour', 'lamp', 'cut', 'clear', 'pick', 'stash', 'seal', 'accept', 'sleep']);
+const CAN = new Set(['soil', 'seed', 'feed', 'pour', 'lamp', 'cut', 'clear', 'pick', 'stash', 'seal', 'accept', 'sleep']);
 
 // Why a line can't work now, as this player's view knows it. Each kind of seed has an answer of its own.
 export function whyNot(view, line) {

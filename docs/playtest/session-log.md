@@ -126,7 +126,7 @@ Each has a function in `Playtest/SessionLog.h` that fills in the details, so the
 | Line | Written by | From week |
 | --- | --- | --- |
 | `Grow.Seed.Planted`, `Grow.Pot.Cleared` | Plant Growth, on **Plant Seed** and when the pot is emptied | 9 |
-| `Grow.Plant.Watered` | Plant Growth, on **Add Water**, with the share of the pot poured | 9 |
+| `Grow.Plant.Watered` | Plant Growth, on **Add Water**, with the share of the pot poured, and `capfuls` when plant food was in the can | 9 |
 | `Grow.Lamp.Set` | Plant Growth, on **Set Lamp**, once the player lets go of the chain. If the lamp moved and an hour is about to pass, before that hour | 9 |
 | `Grow.Hours.Passed` | Plant Growth, on **Advance Game Hours**, with the hours. A night can be one line. `lamp=no` when a timer had the lamp off, and `lit=yes` when the room's light reached the plant in a way that counts; neither is written otherwise | 9 |
 | `Grow.MaleFlowers.Picked` | Browser game only so far: the male flowers after broken nights are picked off | |
@@ -144,7 +144,7 @@ Each has a function in `Playtest/SessionLog.h` that fills in the details, so the
 | Line | Written by | From week |
 | --- | --- | --- |
 | `Grow.Plant.StageChanged` | Plant Growth, on **On Stage Changed** | 9 |
-| `Order.Requested`, `Order.Declined`, `Order.Expired`, `Visitor.Arrived`, `Visitor.Left`, `Sale.Countered`, `Sale.Completed`, `Sale.Lost`, `Rent.Reminder`, `Rent.Paid`, `Rent.Missed`, `Demo.Ending.Evicted`, `Time.Day.Ended` | Economy, one for each event it sends out: hand the event to `SessionSim::Happened` and write what comes back | 14 |
+| `Order.Requested`, `Order.Declined`, `Order.Expired`, `Order.Offered` (you offered a smaller bag), `Order.Offer.Answered` (`takes` or `waits`), `Visitor.Arrived`, `Visitor.Left`, `Sale.Countered`, `Sale.Completed`, `Sale.Lost`, `Rent.Reminder`, `Rent.Paid`, `Rent.Missed`, `Demo.Ending.Evicted`, `Time.Day.Ended` | Economy, one for each event it sends out: hand the event to `SessionSim::Happened` and write what comes back | 14 |
 
 Version 3's regulars add `Visitor.Waiting`, `Sale.Tipped`, `Sale.Credit.Repaid`, `Regular.Referred`, `Regular.Remembered` and `Regular.Stopped` the same way, and version 4's pre-rolls add `Sale.PreRolls`, with nothing more to do. An event with no name yet is written as `Selling.Event` with its number, so none is ever lost.
 

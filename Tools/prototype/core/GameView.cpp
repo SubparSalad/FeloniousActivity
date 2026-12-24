@@ -125,6 +125,8 @@ namespace Proto
 			Json.Str("soilLook", !InPot.bSoil ? "" : Shown < W.PlantRules->WaterComfortMin ? "pale" : Shown > W.PlantRules->WaterComfortMax ? "soaked" : "dark");
 			Json.Bool("rootsSoaked", RootsSoaked());
 			Json.Bool("dripping", Held(SeatSim::EThing::Can) && Water > 1.f);
+			// Only where the rules let a plant go hungry is there a bottle. How much food the soil holds is not told: the leaves say it.
+			Json.Bool("feeding", W.PlantRules->FeedUseMultiplier > 0.f).Bool("capful", R.bCapfulInCan);
 			Json.Str("harvest", !bCanCut ? "no" : InPot.Plant.Stage == PlantSim::EStage::Ripe ? "ready" : InPot.Plant.Stage == PlantSim::EStage::Overripe ? "late" : "early");
 			Json.Bool("nightLeaves", Look.bNightLeaves).Bool("maleFlowers", Look.bMaleFlowers).Fixed("malesOpen", Look.MaleFlowersOpen, LookPlaces);
 			Json.Bool("waitingForNight", Look.bWaitingForNight);
@@ -325,7 +327,7 @@ namespace Proto
 			Part("room", RoomJson());
 		}
 		Part("can", FJson().Object().Str("soil", Can("soil", WhyNotSoil())).Str("seed", Can("seed", WhyNotSeed(W.Starter().Row)))
-			.Str("pour", Can("pour", WhyNotPour())).Str("cut", Can("cut", WhyNotCut())).Str("clear", Can("clear", WhyNotClear()))
+			.Str("pour", Can("pour", WhyNotPour())).Str("feed", Can("feed", WhyNotFeed())).Str("cut", Can("cut", WhyNotCut())).Str("clear", Can("clear", WhyNotClear()))
 			.Str("pick", Can("pick", R.ThePot().HasFlowersToPick() ? "" : "NoMaleFlowers"))
 			.Str("stash", Can("stash", WhyNotStash())).Str("weigh", Can("add", WhyNotWeigh())).Str("seal", Can("seal", WhyNotSeal()))
 			.Str("accept", WhyNotAccept()).Str("sleep", "").Close().Text());

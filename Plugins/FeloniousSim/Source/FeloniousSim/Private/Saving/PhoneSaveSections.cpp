@@ -56,7 +56,7 @@ namespace SaveSim
 		template <typename TFields, typename TCard>
 		void CardFields(TFields& Fields, TCard& Card)
 		{
-			auto& [Order, Customer, Package, VisitMinute, bOnCredit, Ended, Price] = Card;
+			auto& [Order, Customer, Package, AskedPackage, VisitMinute, bOnCredit, Ended, Price] = Card;
 			Fields.Whole(1, Order, 1, Limits::HighestCount);
 			Fields.Check(Order > 0); // it is 0 when the save has none, or has something else there
 			Fields.Text(2, Customer);
@@ -66,6 +66,10 @@ namespace SaveSim
 			Fields.Must(6); // read as open, a sold order would ask for an answer again
 			Fields.Named(6, Ended, PhoneSim::EndingNames);
 			Fields.Cents(7, Price);
+			if (TFields::bReading || !AskedPackage.empty()) // left out on every other order, so their saves stay as they were
+			{
+				Fields.Text(220, AskedPackage); // offering less has 220 to 239 (docs/proposals/save-plan.md)
+			}
 		}
 
 		bool HasTwoOfOneOrder(const std::vector<PhoneSim::FCard>& Cards)

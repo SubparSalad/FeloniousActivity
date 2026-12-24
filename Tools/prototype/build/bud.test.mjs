@@ -108,19 +108,27 @@ function sameFromSave(what, playOn) {
   check(step < 0 && played.length === again.length, `${what}, ${step === 0 ? 'as the save opens' : `${step} steps after the save opened`}: ${step < 0 ? 'more happened' : unlike(JSON.parse(played[step]), JSON.parse(again[step] ?? '{}'))}`);
 }
 
-// The lamp where it should hang, and water once the soil is this dry.
-function tend({ gap, waterBelow, waterTo, wet }) {
+// The lamp where it should hang, and water once the soil is this dry. food is a plant's one capful,
+// given when its lower leaves first pale or on the evening of day `fedBy`, whichever comes first (left
+// until they pale, they can do it in the night, and that costs a dollar). false once it has had it.
+function tend({ gap, waterBelow, waterTo, wet, food, fedBy }) {
   send(`lamp ${(view.pot.heightCm + gap).toFixed(1)}`);
   send('lamp end');
-  if (view.pot.soilWater < waterBelow) {
+  const pale = food && !['Seed', 'Seedling'].includes(view.pot.stage) && (view.pot.yellowing > 0 || (view.clock.day >= fedBy && hour() >= 19));
+  if (view.pot.soilWater < waterBelow || (pale && view.pot.soilWater < waterTo)) {
+    if (pale) send('feed');
     for (let i = 0; i < 40 && (wet || view.pot.soilWater < waterTo); i += 1) { send('pour 250'); take(core.tick(250)); }
     send('pour end');
+    return food && !pale;
   }
+  return food;
 }
 
 // Grows one plant and cuts it. care: how far under the lamp, how wet, when to cut (a number is the game's
 // minute the last leaf comes off), how clean.
-function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.85, wet = false, cutAt = 'ready', trim = '8 8' } = {}) {
+function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.85, wet = false, cutAt = 'ready', trim = '8 8', feeds = true } = {}) {
+  let food = feeds;
+  const fedBy = view.clock.day + 2; // the plant's third day
   send('closet');
   if (!view.can.soil) send('soil'); // the pot keeps it after a harvest
   send('seed');
@@ -129,7 +137,7 @@ function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.8
     : typeof cutAt === 'number' ? view.clock.minute >= cutAt - 100 : view.pot.harvest !== 'early');
   for (let days = 0; days < 12; days += 1) {
     while (hour() < 21) {
-      tend({ gap, waterBelow, waterTo, wet });
+      food = tend({ gap, waterBelow, waterTo, wet, food, fedBy });
       if (!view.can.cut && isTime()) {
         send('cut');
         wait(8);
@@ -153,7 +161,7 @@ function grow({ gap = core.rules.lamp.bestGapCm, waterBelow = 0.5, waterTo = 0.8
 }
 
 const careful = () => { start(); return grow(); };
-const careless = () => { start(); return grow({ waterBelow: 0.1, waterTo: 0.3, cutAt: 'early', trim: '2 8' }); };
+const careless = () => { start(); return grow({ waterBelow: 0.1, waterTo: 0.3, cutAt: 'early', trim: '2 8', feeds: false }); };
 
 const DEAR = 1200; // cents a gram: more than rough bud is worth, and still less than sends everybody away
 
@@ -325,7 +333,8 @@ const tests = {
   'Each mistake alone is told as itself'() {
     for (const [mistake, cause, kind] of [
       [{ waterBelow: 0.12, waterTo: 0.3 }, 'Grow', 'Dry'],
-      [{ waterBelow: 0.95, wet: true }, 'Grow', 'Soaked'],
+      [{ waterBelow: 0.95, waterTo: 0.97 }, 'Grow', 'Soaked'], // kept sopping
+      [{ waterBelow: 0.95, wet: true }, 'Grow', 'Hungry'], // flooded: the food washes out, and that hurts more
       [{ gap: core.rules.lamp.bestGapCm * 0.35 }, 'Grow', 'Burnt'],
       [{ gap: core.rules.lamp.bestGapCm * 2.6 }, 'Grow', 'Dim'],
       [{ cutAt: 'early' }, 'Cut', 'Early'],
