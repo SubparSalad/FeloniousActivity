@@ -136,11 +136,15 @@ export function createTable(game) {
       const spots = pileSpots(piles.length);
       const most = (pile) => Math.min(3, pile.numbers.length) - 1;
 
-      if (stage.shown) {
-        for (const gone of ['room', 'baggies', 'scissors', 'can', 'trays', 'scale', 'phone', 'bags']) paint(root, gone, 'pictures', () => '');
+      // The pictures have no grade tags or counts. They are drawn here from the moment the drawing
+      // starts to go, over its own, so that they don't blink.
+      if (stage.fading) {
         paint(root, 'marks', piles, () => piles.map((pile, i) => (
           (pile.grade ? `<g transform="translate(${spots.x(i)} ${BAG_Y})">${gradeTag(pile.grade)}</g>` : '')
           + (pile.numbers.length > 1 ? countBadge(pile, spots.x(i), most(pile)) : ''))).join(''));
+      }
+      if (stage.shown) {
+        for (const gone of ['room', 'baggies', 'scissors', 'can', 'trays', 'scale', 'phone', 'bags']) paint(root, gone, 'pictures', () => '');
         return;
       }
 
