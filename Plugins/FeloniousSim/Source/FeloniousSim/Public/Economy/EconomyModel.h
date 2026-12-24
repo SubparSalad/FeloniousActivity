@@ -93,6 +93,7 @@ namespace EconomySim
 		int DoorWaitMinutes = 0;                    // how long a customer waits at the door before giving up
 		int FirstVisitHoursAfterText = 0;           // the run's very first visit comes this long after its text (0: like every other)
 		bool bDiscountTries = false;                // customers push for a discount now and then (Economy/Haggle.h)
+		bool bCanOfferLess = false;                 // you can text back a smaller bag than they asked for (OfferLess below)
 		bool bPriceFollowsScore = false;            // what they'll pay moves with the harvest's score, point by point, not by grade
 		float RefuseBelowSafety = 0.f;              // a bag with less FBag::Safety than this is refused at the door (0: never)
 		float BranchGrams = 0.f;                    // Plumber's branch: its weight once dry (0: no branch)...
@@ -126,6 +127,7 @@ namespace EconomySim
 		float AsksForCreditChance = 0.f;     // chance they ask to pay later when their budget can't cover their usual
 		int ReferredBy = -1;                 // index into FSetup::Customers of whoever sends them, or -1
 		bool bUndercover = false;            // a police officer: his bag goes into an evidence bag, so it never makes him sick
+		float TakesHalfChance = 0.f;         // where bCanOfferLess is on: chance they accept half of what they asked for (Economy/OfferLess.h)
 	};
 
 	// One row of DT_Bills. Version one has one bill, rent, at a fixed amount.
@@ -173,7 +175,18 @@ namespace EconomySim
 		Accepted, // they'll knock at VisitMinute
 		AtDoor,   // knocking, waiting until LeaveMinute
 		Haggling, // they made a counter-offer; waiting for your answer
-		PushedByText // they want a discount by text, and wait for your answer. Nothing makes one before step 9 of haggling
+		PushedByText, // they want a discount by text, and wait for your answer. Nothing makes one before step 9 of haggling
+		Offered       // you offered them a smaller bag by text, and they're thinking about it
+	};
+
+	// What an order remembers about being offered less. All at its defaults on an order that never was.
+	struct FOrderOffer
+	{
+		int Asked = -1;           // the size they first asked for: an index into FSetup::PackageSizes. It stays once they've taken less
+		// While they're thinking (Offered), and back at the defaults after.
+		int Offered = -1;         // the smaller size
+		FMinute AnswerMinute = 0; // when their answer comes
+		FCents Price = 0;         // what the smaller bag costs, as you told them
 	};
 
 	// An open order. Orders leave the list once they end; the events say how.
@@ -204,6 +217,7 @@ namespace EconomySim
 		// Version 4.
 		int PreRolls = 0;             // pre-rolls they've bought on this visit (PreRolls.h)
 		HaggleSim::FOrderHaggle Haggle; // where bDiscountTries is on
+		FOrderOffer Offer;            // where bCanOfferLess is on
 	};
 
 	// What the model remembers about a regular.
@@ -260,6 +274,9 @@ namespace EconomySim
 		// never moves the dice of the rest of the economy. Saved with the regulars.
 		std::uint64_t RegularsRandomState = 0;
 		std::vector<FRegular> Regulars;        // version 3: trust, memories and what they owe; same order as FSetup::Customers
+		// The answers to offers of less have a stream of their own too. 0 until the first answer, which starts it
+		// from RandomState without moving that one, so a run where nobody is offered less stays as it was.
+		std::uint64_t OffersRandomState = 0;
 	};
 
 	// The situations in Data/Story/DT_Barks.csv, so the game can pick a line.
@@ -293,7 +310,9 @@ namespace EconomySim
 		NoAnswer,      // nobody opened the door, so they text (version 3 says GaveUp instead)
 		BadBatch,      // version 3: the bag made them sick
 		ThinBag,       // haggling: the bag shows it's thin. {OfferPrice} is what it's worth
-		GotDiscount    // haggling: you let them have it
+		GotDiscount,   // haggling: you let them have it
+		OfferTakes,    // offered less: the smaller bag will do
+		OfferWaits     // offered less: they'd rather wait for the whole one
 	};
 
 	enum class EEventType : std::uint8_t
@@ -320,7 +339,10 @@ namespace EconomySim
 		StoppedTexting, // their trust just fell below StopsOrderingBelowTrust: they won't text again unless it recovers (Line: StopsTexting)
 		GotSick,        // a bag you sold them made them sick, and they text about it (Line: BadBatch; OrderId is tonight's order, now off, or 0)
 		// Version 4.
-		PreRollsSold    // pre-rolls sold at the door on top of the order, which is still open (Count, and Amount for all of them)
+		PreRollsSold,   // pre-rolls sold at the door on top of the order, which is still open (Count, and Amount for all of them)
+		// Every version. New kinds go last.
+		OfferedLess,    // you texted them a smaller bag (Package is that one, AskedPackage what they asked for, Amount its price)
+		OfferAnswered   // their answer, with the same numbers. Line OfferTakes: the order is now the smaller bag. OfferWaits: the order is off
 	};
 
 	struct FEvent
@@ -356,6 +378,8 @@ namespace EconomySim
 		// (an index into FSetup::Haggle.Reasons, or -1). Whether it's true is never told.
 		HaggleSim::EOpenOffer Offer = HaggleSim::EOpenOffer::None;
 		int Reason = -1;
+		// OfferedLess and OfferAnswered: the size they first asked for, an index into FSetup::PackageSizes.
+		int AskedPackage = -1;
 	};
 
 	using FEvents = std::vector<FEvent>;
@@ -417,6 +441,14 @@ namespace EconomySim
 	// Accepts or declines a texted order. A yes fixes its price: your price per gram now, times the
 	// size they asked for. Returns false if there is no such order waiting.
 	bool AnswerOrder(FEconomy& Economy, const FSetup& Setup, int OrderId, bool bAccept, FEvents& OutEvents);
+
+	// Texts back a smaller bag than they asked for (Economy/OfferLess.h has the rules). Package is one of
+	// the sizes OfferLessSim::SizesToOffer gives for SpareGrams, the bud you hold that isn't promised to
+	// anybody. ReplyMinutes is how long they take to answer (DT_PhoneContacts); never past their knock.
+	// The answer comes out of AdvanceTo as OfferAnswered, or right here when it can't wait. One offer an
+	// order. Returns false, and changes nothing, where the switch is off, the order isn't waiting for your
+	// answer, or the size isn't one to offer.
+	bool OfferLess(FEconomy& Economy, const FSetup& Setup, int OrderId, int Package, float SpareGrams, int ReplyMinutes, FEvents& OutEvents);
 
 	// What the seller's Charm does at the door (SkillSim::CharmFor). All 0, as in version one,
 	// is a seller with no such skill.

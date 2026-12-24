@@ -231,6 +231,7 @@ namespace Proto
 		std::map<std::string, std::int32_t> Gear;  // what else they own, by DT_Equipment row: the lamp's timer. The baggies are counted apart
 		std::vector<FRunPot> Pots = { FRunPot(PotKey) }; // exactly one for now
 		std::int64_t SincePourMs = 0; // how long the can has been still. There is one can, so it isn't a pot's
+		bool bCapfulInCan = false; // plant food tipped into the can, to go in with the next pour. Not saved: it costs nothing
 		float LampCm = 0.f; // the lamp's height, not a pot's
 
 		// The pot the player acts on. Only here is it said which one that is.
@@ -506,6 +507,8 @@ namespace Proto
 		std::string WhyNotSoil() const;
 		std::string WhyNotSeed(const std::string& Row) const;
 		std::string WhyNotPour() const;
+		DaySim::FBudStory TellBudHere(const PlantSim::FBatch& Batch, const std::string& Strain) const;
+		std::string WhyNotFeed() const;
 		std::string WhyNotCut() const;
 		std::string WhyNotClear() const;
 		std::string WhyNotStash() const;

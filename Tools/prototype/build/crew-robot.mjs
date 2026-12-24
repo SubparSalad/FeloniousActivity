@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { Robot } from './robot.mjs';
 
 // What a player does in the run. The rest (new, tick, rules, view…) is the host's own.
-const PLAYER = new Set(['closet', 'look', 'soil', 'seed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash', 'phone', 'read', 'accept',
+const PLAYER = new Set(['closet', 'look', 'soil', 'seed', 'feed', 'pour', 'lamp', 'cut', 'trim', 'clear', 'stash', 'phone', 'read', 'accept',
   'decline', 'price', 'tray', 'size', 'add', 'take', 'seal', 'name', 'suggest', 'door', 'offer', 'hold', 'middle', 'theirs', 'count', 'sleep',
   'wake', 'letgo', 'getup']);
 // What the others do meanwhile. A calm crew mostly looks; a rough one grabs everything.

@@ -71,6 +71,7 @@ namespace Walk
 		case EconomySim::EOrderStatus::AtDoor: return "AtDoor";
 		case EconomySim::EOrderStatus::Haggling: return "Haggling";
 		case EconomySim::EOrderStatus::PushedByText: return "PushedByText";
+		case EconomySim::EOrderStatus::Offered: return "Offered";
 		}
 		return "Unknown";
 	}

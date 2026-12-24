@@ -17,7 +17,7 @@ Economy/BulkBuyers,,"Nothing calls it yet. A few comparisons each time the clock
 Economy/CashBricks,,Runs when a player bands or spends cash
 Economy/EconomyModel,Town TownCrowd,
 Economy/Haggle,,"The selling model asks it once for each visit, where bDiscountTries is on"
-Economy/OfferLess,,"Nothing calls it yet. A few sums when a player offers a smaller bag"
+Economy/OfferLess,,"A few sums when a player offers a smaller bag. No preset has bCanOfferLess on"
 Economy/PreRolls,,Runs when a player rolls or sells one
 Economy/RegularsModel,Town TownCrowd,
 Fronts/FrontModel,Shops,

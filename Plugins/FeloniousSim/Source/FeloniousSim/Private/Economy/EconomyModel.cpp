@@ -2,6 +2,7 @@
 
 #include "Economy/EconomyModel.h"
 
+#include "Economy/OfferLess.h"
 #include "RegularsHooks.h"
 
 #include <algorithm>
@@ -51,6 +52,9 @@ namespace EconomySim
 			const std::uint64_t Span = static_cast<std::uint64_t>(High - Low);
 			return Low + static_cast<std::int64_t>(NextRandom(State) % Span);
 		}
+
+		// Where the answers to offers of less get their numbers from: no other system starts from the run's with this one.
+		constexpr std::uint64_t OffersStream = 0x71C9E2B45D0F3A97ull;
 
 		// For amounts the model works out itself. Anything DollarsToCents refuses counts as nothing.
 		FCents ToCents(double Dollars)
@@ -165,12 +169,31 @@ namespace EconomySim
 			}
 		}
 
+		// Your yes to the bag they asked for. Whatever an offer left on the order is over.
+		void SayYes(const FEconomy& Economy, const FSetup& Setup, FOrder& Order)
+		{
+			Order.Status = EOrderStatus::Accepted;
+			Order.Offer = FOrderOffer();
+			AgreePrice(Economy, Setup, Order);
+		}
+
 		// A yes from a save made before the price was fixed at the yes has none yet, and gets it when you meet.
 		void AgreeOlderPrice(const FEconomy& Economy, const FSetup& Setup, FOrder& Order)
 		{
 			if (Order.AskPrice <= 0)
 			{
 				AgreePrice(Economy, Setup, Order);
+			}
+		}
+
+		// The very first customer's knock can come within the hour, so a yes that is close to it, or after it,
+		// moves it: there is always an hour to weigh the bag.
+		void KeepAnHourToWeigh(const FEconomy& Economy, const FSetup& Setup, FOrder& Order)
+		{
+			if (IsEarlyFirst(Setup, Order) && Order.VisitMinute < Economy.Minute + MinutesPerHour)
+			{
+				const FMinute Soon = Economy.Minute + MinutesPerHour + MinutesPerHour / 4 - 1;
+				Order.VisitMinute = Soon - Soon % (MinutesPerHour / 4);
 			}
 		}
 
@@ -199,6 +222,7 @@ namespace EconomySim
 			case EOrderStatus::AtDoor: return Regulars::NextDoorMinute(Setup, Order); // from version 3, a text from outside first
 			case EOrderStatus::Haggling: return Order.LeaveMinute;
 			case EOrderStatus::PushedByText: return Order.bBringIt ? Order.LeaveMinute : Order.VisitMinute;
+			case EOrderStatus::Offered: return Order.Offer.AnswerMinute;
 			}
 			return Order.VisitMinute;
 		}
@@ -429,6 +453,19 @@ namespace EconomySim
 			}
 		}
 
+		// How much of a want this bag fills. One of the size they asked for fills it; somebody who took less is
+		// still partly short, so they text again sooner.
+		double WantUsed(const FSetup& Setup, const FOrder& Order)
+		{
+			if (!IsValidPackage(Setup, Order.Offer.Asked) || !IsValidPackage(Setup, Order.Package))
+			{
+				return 1.0;
+			}
+			const double Used = OfferLessSim::UrgeUsed(OfferLessSim::EAnswer::Takes, Setup.PackageSizes[static_cast<size_t>(Order.Offer.Asked)].Grams,
+				Setup.PackageSizes[static_cast<size_t>(Order.Package)].Grams);
+			return Used > 0.0 ? Used : 1.0; // the sizes have changed in the tables since: an ordinary sale
+		}
+
 		void CompleteSale(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FCents Price, ELine Line, const FCharm& Charm,
 			FEvents& OutEvents)
 		{
@@ -449,7 +486,8 @@ namespace EconomySim
 				State.BudgetLeft = std::max<FCents>(0, State.BudgetLeft - Price);
 				Economy.Today.MoneyIn += Price;
 			}
-			State.Urge = std::max(0.0, State.Urge - 1.0);
+			const double Used = WantUsed(Setup, Order);
+			State.Urge = std::max(0.0, State.Urge - Used);
 			if (Setup.Rules.bDiscountTries)
 			{
 				State.Haggle.LastGrade = static_cast<int>(Order.Bag.Grade); // for "it's not as good as last time"
@@ -474,7 +512,7 @@ namespace EconomySim
 			Event.bOnCredit = Order.bOnCredit;
 			OutEvents.push_back(Event);
 			const size_t First = OutEvents.size();
-			Regulars::OnSale(Economy, Setup, Order, Price, Charm.ReferralBonus, OutEvents);
+			Regulars::OnSale(Economy, Setup, Order, Price, Used, Charm.ReferralBonus, OutEvents);
 			for (size_t Index = First; Index < OutEvents.size(); ++Index) // a tip, what they owed, a friend: there too
 			{
 				OutEvents[Index].bAway = Order.bBringIt;
@@ -586,6 +624,47 @@ namespace EconomySim
 			}
 		}
 
+		// They've thought about the smaller bag. A yes makes it the order, at the price you told them. After a
+		// no the order is off, and they text again another day.
+		void AnswerOffer(FEconomy& Economy, const FSetup& Setup, FOrder& Order, FEvents& OutEvents)
+		{
+			const FOrderOffer Offer = Order.Offer;
+			OfferLessSim::EAnswer Answer = OfferLessSim::EAnswer::Waits;
+			if (IsValidCustomer(Setup, Order.Customer) && IsValidPackage(Setup, Offer.Asked) && IsValidPackage(Setup, Offer.Offered))
+			{
+				const FCustomer& Customer = Setup.Customers[static_cast<size_t>(Order.Customer)];
+				if (Economy.OffersRandomState == 0)
+				{
+					Economy.OffersRandomState = Economy.RandomState ^ OffersStream;
+				}
+				Answer = OfferLessSim::Answer({ Customer.Name, Customer.TakesHalfChance }, Setup.PackageSizes[static_cast<size_t>(Offer.Asked)].Grams,
+					Setup.PackageSizes[static_cast<size_t>(Offer.Offered)].Grams, RandomUnit(Economy.OffersRandomState));
+			}
+			const bool bTakes = Answer == OfferLessSim::EAnswer::Takes;
+			if (bTakes)
+			{
+				Order.Status = EOrderStatus::Accepted;
+				Order.Package = Offer.Offered;
+				Order.AskPrice = Offer.Price;
+				Order.Offer = FOrderOffer();
+				Order.Offer.Asked = Offer.Asked;
+				// Somebody who asked to pay later because the big bag was too dear pays now, if they can pay for this one.
+				Order.bOnCredit = Order.bOnCredit && Economy.Customers[static_cast<size_t>(Order.Customer)].BudgetLeft < Offer.Price;
+				KeepAnHourToWeigh(Economy, Setup, Order);
+			}
+			FEvent Event = EventFor(Economy, Setup, Order, EEventType::OfferAnswered, bTakes ? ELine::OfferTakes : ELine::OfferWaits);
+			Event.Package = Offer.Offered;
+			Event.AskedPackage = Offer.Asked;
+			Event.Amount = Offer.Price;
+			Event.bOnCredit = Order.bOnCredit;
+			OutEvents.push_back(Event);
+			if (!bTakes)
+			{
+				KeepOneWant(Economy, Order);
+				RemoveOrder(Economy, Order.Id);
+			}
+		}
+
 		// Moves every order whose moment has come, until nothing more is due at this minute.
 		void ProcessDueOrders(FEconomy& Economy, const FSetup& Setup, FEvents& OutEvents)
 		{
@@ -680,6 +759,9 @@ namespace EconomySim
 					case EOrderStatus::PushedByText:
 						// Only out of a save from a newer game: they come at the price you agreed on.
 						Order.Status = EOrderStatus::Accepted;
+						break;
+					case EOrderStatus::Offered:
+						AnswerOffer(Economy, Setup, Order, OutEvents);
 						break;
 					}
 					bChanged = true;
@@ -867,6 +949,10 @@ namespace EconomySim
 			if (!(Customer.WalkAwayChanceAtLimit >= 0.f && Customer.WalkAwayChanceAtLimit <= 1.f))
 			{
 				Problems.push_back(Where + "WalkAwayChanceAtLimit must be from 0 to 1");
+			}
+			if (!(Customer.TakesHalfChance >= 0.f && Customer.TakesHalfChance <= 1.f))
+			{
+				Problems.push_back(Where + "TakesHalfChance must be from 0 to 1");
 			}
 		}
 		for (const FBill& Bill : Setup.Bills)
@@ -1072,15 +1158,8 @@ namespace EconomySim
 		}
 		if (bAccept)
 		{
-			Order->Status = EOrderStatus::Accepted;
-			AgreePrice(Economy, Setup, *Order);
-			// A yes that comes close to the early first visit, or after it, moves the knock: there is always
-			// an hour to weigh the bag.
-			if (IsEarlyFirst(Setup, *Order) && Order->VisitMinute < Economy.Minute + MinutesPerHour)
-			{
-				const FMinute Soon = Economy.Minute + MinutesPerHour + MinutesPerHour / 4 - 1;
-				Order->VisitMinute = Soon - Soon % (MinutesPerHour / 4);
-			}
+			SayYes(Economy, Setup, *Order);
+			KeepAnHourToWeigh(Economy, Setup, *Order);
 			Regulars::OnAnswered(Economy, Setup, *Order, true, OutEvents);
 			return true;
 		}
@@ -1092,6 +1171,36 @@ namespace EconomySim
 		return true;
 	}
 
+	bool OfferLess(FEconomy& Economy, const FSetup& Setup, int OrderId, int Package, float SpareGrams, int ReplyMinutes, FEvents& OutEvents)
+	{
+		FOrder* Order = FindOpenOrder(Economy, OrderId);
+		if (!Setup.Rules.bCanOfferLess || Economy.bEvicted || Order == nullptr || Order->Status != EOrderStatus::Texted
+			|| !IsValidPackage(Setup, Order->Package))
+		{
+			return false;
+		}
+		const std::vector<int> Sizes = OfferLessSim::SizesToOffer(Setup.PackageSizes, Order->Package, SpareGrams);
+		if (std::find(Sizes.begin(), Sizes.end(), Package) == Sizes.end())
+		{
+			return false;
+		}
+		const float Asked = Setup.PackageSizes[static_cast<size_t>(Order->Package)].Grams;
+		Order->Status = EOrderStatus::Offered;
+		Order->Offer.Asked = Order->Package;
+		Order->Offer.Offered = Package;
+		Order->Offer.AnswerMinute = OfferLessSim::AnswerMinute(Economy.Minute, ReplyMinutes, Order->VisitMinute);
+		Order->Offer.Price = OfferLessSim::OfferPrice(BagPrice(Economy.PricePerGram, Asked), Asked, Setup.PackageSizes[static_cast<size_t>(Package)].Grams);
+		FEvent Event = EventFor(Economy, Setup, *Order, EEventType::OfferedLess, ELine::None);
+		Event.Package = Package;
+		Event.AskedPackage = Order->Offer.Asked;
+		Event.Amount = Order->Offer.Price;
+		OutEvents.push_back(Event);
+		// It costs no trust, but it is your reply to their text, so a slow one still counts as slow.
+		Regulars::OnAnswered(Economy, Setup, *Order, true, OutEvents);
+		ProcessDueOrders(Economy, Setup, OutEvents); // with the knock this close, they answer at once
+		return true;
+	}
+
 	bool AcceptToBring(FEconomy& Economy, const FSetup& Setup, int OrderId, FMinute GiveUpMinute, FEvents& OutEvents)
 	{
 		FOrder* Order = FindOpenOrder(Economy, OrderId);
@@ -1100,9 +1209,8 @@ namespace EconomySim
 			return false;
 		}
 		Order->bBringIt = true;
-		Order->Status = EOrderStatus::Accepted;
 		Order->LeaveMinute = GiveUpMinute;
-		AgreePrice(Economy, Setup, *Order);
+		SayYes(Economy, Setup, *Order);
 		Regulars::OnAnswered(Economy, Setup, *Order, true, OutEvents);
 		return true;
 	}

@@ -14,6 +14,7 @@ static_assert(static_cast<uint8>(EGameWeekday::Sunday) == static_cast<uint8>(Eco
 static_assert(static_cast<uint8>(EEconomyOrderStatus::Planned) == static_cast<uint8>(EconomySim::EOrderStatus::Planned), "EEconomyOrderStatus must match EconomySim::EOrderStatus");
 static_assert(static_cast<uint8>(EEconomyOrderStatus::Haggling) == static_cast<uint8>(EconomySim::EOrderStatus::Haggling), "EEconomyOrderStatus must match EconomySim::EOrderStatus");
 static_assert(static_cast<uint8>(EEconomyOrderStatus::PushedByText) == static_cast<uint8>(EconomySim::EOrderStatus::PushedByText), "EEconomyOrderStatus must match EconomySim::EOrderStatus");
+static_assert(static_cast<uint8>(EEconomyOrderStatus::Offered) == static_cast<uint8>(EconomySim::EOrderStatus::Offered), "EEconomyOrderStatus must match EconomySim::EOrderStatus");
 static_assert(static_cast<uint8>(EHaggleWhere::Either) == static_cast<uint8>(HaggleSim::EWhere::Either), "EHaggleWhere must match HaggleSim::EWhere");
 static_assert(static_cast<uint8>(EHaggleTrueWhen::OverRoundTen) == static_cast<uint8>(HaggleSim::ETrueWhen::OverRoundTen), "EHaggleTrueWhen must match HaggleSim::ETrueWhen");
 static_assert(static_cast<uint8>(EHaggleOffer::RoundTen) == static_cast<uint8>(HaggleSim::EOffer::RoundTen), "EHaggleOffer must match HaggleSim::EOffer");
@@ -25,6 +26,7 @@ static_assert(static_cast<uint8>(EEconomyEventType::Remembered) == static_cast<u
 static_assert(static_cast<uint8>(EEconomyEventType::StoppedTexting) == static_cast<uint8>(EconomySim::EEventType::StoppedTexting), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::GotSick) == static_cast<uint8>(EconomySim::EEventType::GotSick), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyEventType::PreRollsSold) == static_cast<uint8>(EconomySim::EEventType::PreRollsSold), "EEconomyEventType must match EconomySim::EEventType");
+static_assert(static_cast<uint8>(EEconomyEventType::OfferAnswered) == static_cast<uint8>(EconomySim::EEventType::OfferAnswered), "EEconomyEventType must match EconomySim::EEventType");
 static_assert(static_cast<uint8>(EEconomyTrustLevel::Wary) == static_cast<uint8>(EconomySim::ETrustLevel::Wary), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
 static_assert(static_cast<uint8>(EEconomyTrustLevel::Loyal) == static_cast<uint8>(EconomySim::ETrustLevel::Loyal), "EEconomyTrustLevel must match EconomySim::ETrustLevel");
 static_assert(static_cast<uint8>(EEconomyOfferResult::NotAtDoor) == static_cast<uint8>(EconomySim::EOfferResult::NotAtDoor), "EEconomyOfferResult must match EconomySim::EOfferResult");
@@ -126,6 +128,7 @@ namespace EconomyRows
 		OutRules.FirstVisitHoursAfterText = Rules.FirstVisitHoursAfterText;
 		OutRules.bPriceFollowsScore = Rules.bPriceFollowsScore;
 		OutRules.bDiscountTries = Rules.bDiscountTries;
+		OutRules.bCanOfferLess = Rules.bCanOfferLess;
 		OutRules.RefuseBelowSafety = Rules.RefuseBelowSafety;
 		OutRules.BranchGrams = Rules.BranchGrams;
 		OutRules.BranchQuality = Rules.BranchQuality;
@@ -168,6 +171,7 @@ namespace EconomyRows
 			Customer.ReferralChancePerWeek = Row.ReferralChancePerWeek;
 			Customer.AsksForCreditChance = Row.AsksForCreditChance;
 			Customer.bUndercover = Row.bIsUndercover;
+			Customer.TakesHalfChance = Row.TakesHalfChance;
 			OutSetup.Customers.push_back(Customer);
 		}
 		// Who sends whom, once every customer of this version is known.
@@ -381,6 +385,8 @@ namespace EconomyRows
 		case ELine::BadBatch:      return TEXT("BadBatch");
 		case ELine::ThinBag:       return TEXT("ThinBag");
 		case ELine::GotDiscount:   return TEXT("GotDiscount");
+		case ELine::OfferTakes:    return TEXT("OfferTakes");
+		case ELine::OfferWaits:    return TEXT("OfferWaits");
 		case ELine::None:
 		default:                  return NAME_None;
 		}

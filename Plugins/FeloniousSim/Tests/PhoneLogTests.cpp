@@ -180,6 +180,8 @@ SIM_TEST("phone log: every event of the selling model ends the right card the ri
 		{ EEventType::StoppedTexting, ELine::StopsTexting, EEnding::Open, 0 }, // an order you've already heard about goes on
 		{ EEventType::GotSick, ELine::BadBatch, EEnding::CalledOff, Asking },
 		{ EEventType::PreRollsSold, ELine::None, EEnding::Open, 0 },
+		{ EEventType::OfferedLess, ELine::None, EEnding::Open, 0 },
+		{ EEventType::OfferAnswered, ELine::OfferWaits, EEnding::TheyWait, Asking }, // a yes has a test of its own
 	};
 	FLog Two;
 	Orders(Two, 7, 600);
@@ -222,7 +224,16 @@ SIM_TEST("phone log: every event of the selling model ends the right card the ri
 		Hear(After, Event);
 		EXPECT_TRUE(Difference(Over, After).empty(), What + " can't change how an order ended");
 	}
-	EXPECT_TRUE(static_cast<int>(Tried.size()) == static_cast<int>(EEventType::PreRollsSold) + 1, "every kind of event was tried: " + std::to_string(Tried.size()));
+	EXPECT_TRUE(static_cast<int>(Tried.size()) == static_cast<int>(EEventType::OfferAnswered) + 1, "every kind of event was tried: " + std::to_string(Tried.size()));
+
+	// A yes to a smaller bag: the order goes on as that one, and the card remembers what they first asked for.
+	EconomySim::FEvent Yes = Happens(EEventType::OfferAnswered, 7, ELine::OfferTakes);
+	Yes.AskedPackage = Yes.Package;
+	Yes.Package = 0; // a gram
+	FLog Less = Two;
+	Hear(Less, Yes);
+	EXPECT_TRUE(CardOf(Less, 7).Package == Play::People().PackageSizes[0].Name && CardOf(Less, 7).AskedPackage == CardOf(Two, 7).Package
+		&& EndingOf(Less, 7) == EEnding::Open && Difference(CardOf(Two, 8), CardOf(Less, 8)).empty() && Less.Texts.size() == Two.Texts.size(), "the card has the smaller bag, and both sizes");
 
 	FLog Evicted = Two;
 	Hear(Evicted, Happens(EEventType::SaleCompleted, 8, ELine::Thanks, 1));
@@ -646,12 +657,12 @@ SIM_TEST("phone log: through weeks of selling with every kind of answer, each op
 	}
 
 	// The weeks were worth playing: every event and every ending was in them, and the phone filled up.
-	for (int Type = 0; Type <= static_cast<int>(EEventType::PreRollsSold); ++Type)
+	for (int Type = 0; Type <= static_cast<int>(EEventType::OfferAnswered); ++Type)
 	{
 		EXPECT_TRUE(Counts.Events[static_cast<EEventType>(Type)] > 0, "event " + std::to_string(Type) + " happened");
 	}
 	std::string Endings;
-	for (int Ending = 1; Ending <= static_cast<int>(EEnding::CalledOff); ++Ending)
+	for (int Ending = 1; Ending <= static_cast<int>(EEnding::TheyWait); ++Ending)
 	{
 		const int Times = Counts.Endings[static_cast<EEnding>(Ending)];
 		EXPECT_TRUE(Times > 2, std::string("an order ended as ") + EndingNames[Ending] + ": " + std::to_string(Times));

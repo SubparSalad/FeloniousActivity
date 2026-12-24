@@ -306,9 +306,6 @@ namespace SimTest
 	// DT_PlantRules and this goes.
 	inline PlantSim::FRules WithFeedingAndLoupe(PlantSim::FRules Rules)
 	{
-		Rules.StartFeed = 0.45f;
-		Rules.FeedUseMultiplier = 4.5f;
-		Rules.FeedPerCapful = 0.4f;
 		Rules.AmberPotencyLoss = 0.35f;
 		Rules.RipeBudGrowthLoss = 0.6f;
 		Rules.RipeningSpreadGameHours = 15.f;

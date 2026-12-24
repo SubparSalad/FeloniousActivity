@@ -111,7 +111,7 @@ SAVE_FIELDS(DaySim::FCloset, bDoorOpen, bSwitchOn, bLitThisHour, LampOnHour, Lam
 SAVE_FIELDS(PhoneSim::FLog, Texts, OnTheWay, Cards)
 SAVE_FIELDS(PhoneSim::FText, Thread, Minute, Table, Row, Values, Order, bRead)
 SAVE_FIELDS(PhoneSim::FValue, Token, Kind, Whole, Grams, Name)
-SAVE_FIELDS(PhoneSim::FCard, Order, Customer, Package, VisitMinute, bOnCredit, Ended, Price)
+SAVE_FIELDS(PhoneSim::FCard, Order, Customer, Package, AskedPackage, VisitMinute, bOnCredit, Ended, Price)
 
 // Growing: sections 10 to 12
 SAVE_FIELDS(SaveSim::FPlantSave, bHasPlant, StrainRow, RulesRow, Plant, Troubles, Genes, LampLightOutput, LampBestDistanceCm, LampBurnDistanceCm,
@@ -159,10 +159,11 @@ SAVE_FIELDS(PreRollSim::FPile, Count, Safety)
 
 // Selling and the regulars: sections 30 to 33
 SAVE_FIELDS(EconomySim::FEconomy, Minute, Cash, PricePerGram, Customers, Orders, Bills, Today, Yesterday, NextOrderId, RandomState, bEvicted,
-	RegularsRandomState, Regulars)
+	RegularsRandomState, Regulars, OffersRandomState)
 SAVE_FIELDS(EconomySim::FCustomerState, Urge, BudgetLeft, bHasTexted, Visits, Haggle)
 SAVE_FIELDS(EconomySim::FOrder, Id, Customer, Package, Status, bFirstOrder, TextMinute, VisitMinute, LeaveMinute, Bag, AskPrice, OfferPrice,
-	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, bBringIt, PreRolls, Haggle)
+	MiddlePrice, KnockMinute, bOnCredit, bWaitingSent, bDoorAnswered, bBringIt, PreRolls, Haggle, Offer)
+SAVE_FIELDS(EconomySim::FOrderOffer, Asked, Offered, AnswerMinute, Price)
 SAVE_FIELDS(EconomySim::FBag, Grams, Grade, Safety, Score, ShownGrams)
 SAVE_FIELDS(HaggleSim::FOrderHaggle, Dice, Reason, Open, Text, bReasonTrue, bByWeight, bTurnedDownExtra)
 SAVE_FIELDS(HaggleSim::FCustomerHaggle, bRemembersThinBag, LastGrade, LastScore)
@@ -341,7 +342,7 @@ NOT_SAVED(EconomySim::FTrustEventRule, FromTables)
 NOT_SAVED(EconomySim::FTrustRules, FromTables)
 NOT_SAVED(EconomySim::FTrust, FromTables)
 NOT_SAVED(EconomySim::FEvent, HandedOver, Type, Minute, OrderId, Customer, Package, Bill, Amount, Asked, Grams, VisitMinute, bFirstVisit, Line, BagLine,
-	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway, Offer, Reason)
+	MemoryLine, TrustEvent, TrustChange, Friend, bOnCredit, TrustLevel, MemoryDetail, Count, bAway, Offer, Reason, AskedPackage)
 NOT_SAVED(EconomySim::FCharm, WorkedOut, BetterPriceShare, ReferralBonus)
 NOT_SAVED(CashSim::FRules, FromTables)
 NOT_SAVED(CashSim::FData, FromTables)

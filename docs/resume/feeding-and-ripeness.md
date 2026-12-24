@@ -1,13 +1,13 @@
-# Resume: feeding and ripeness (rules half of slices 4 and 5)
+# Resume: feeding and ripeness (slices 4 and 5)
 
-**Status (24 December 2026):** rules half (PR 276) and "Hairs only hint" (PR 375) merged. d's card "ripening varies 15 hours" is built, in its own small PR.
+**Status (24 December 2026):** rules (PR 276), hairs hint (PR 375) and ripening spread (PR 383) merged. The browser game's plant-food bottle is built in its own PR.
 
-**Decisions:** new numbers are `DT_PlantRules` columns, off on every row: new browser runs play `GrowersCut`. The page half puts in the tuned values (design doc; `SimTest::WithFeedingAndLoupe`, then delete it). Feeding stays deadly (d's card). Hair spread 9 h (the card's 3 did nothing), ripening spread 15 h (d's card).
+**Decisions:** feeding stays deadly (d's card). Hunger is on for `GrowersCut`; the loupe's six values stay off until its screen. The bottle is free and never runs out (assumption: a food-left count and price wait for a shop). A capful in the can isn't saved.
 
-**Done:** ripening hour, amber loss, creeping weight, brown hairs and their scatter, `FeedCapfuls`, soil food cap, stash jar, food-burn line, sweep players `flower=N` and `cloudy=N`.
+**Done:** `feed` in the browser core, `web/parts/feed.js`, `capfuls` in the session log and replay, the food-burn line in the day's summary, hunger in the bud's story, `build/feed.test.mjs`.
 
 **Open questions:** none.
 
-**Next 3 actions:** merge the 15 h PR when checks pass; hand back; the page half (feed bottle and loupe, never feed a seedling) waits its turn on `web/main.js`.
+**Next 3 actions:** merge when checks pass; update d's play page; hand back.
 
-**Risks:** other branches add fields to the same save files; take tags from `SaveSections.cpp`, never reuse one.
+**Risks:** the loupe's screen is the other half of slice 5 and isn't built here.
