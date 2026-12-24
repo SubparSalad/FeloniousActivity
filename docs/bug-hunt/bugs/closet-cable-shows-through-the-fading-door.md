@@ -4,7 +4,7 @@ what is inside the closet during that fade, and the cable is drawn with the fram
 under the door (`paint(root, 'frame', ...)` in `Tools/prototype/web/closet.js`). Seen in the numbers of the fade, not
 yet by eye.
 
-Now the end of the cable is now taken away at once, with everything else behind the door.
+Now the end of the cable is taken away at once, with everything else behind the door.
 
 Found: 2026-12-23
 Fixed: 2026-12-24
