@@ -39,6 +39,16 @@ bash Tools/build-prototype.sh
 
 The test says whether every picture is where its list says and whether the game has all the pictures it asks for. How it looks is for your eyes: open the built page, tap once, and go to the closet.
 
+## Making the title again
+
+```
+~/bl/bin/python Tools/browser-art/title.py ~/art/title threads=4
+```
+
+About ten minutes on four cores. It writes three pictures into `Tools/prototype/web/title/`: `room-sharp.webp` (800 by 1736), `room.webp` (the same picture at 240 by 520, the only one that counts in the game's start: `title.test.mjs` lets it weigh 5 KB) and `lights.webp` (the lamp's last fifth and a patrol car's red and blue, side by side). They are not in `pictures/`, because that folder waits for the first touch and a title can't. It also writes `~/art/title/layout.json`: if the camera moved, copy its `bloom` numbers to the top of `Tools/prototype/web/title.css`.
+
+Add `draft look=1` (or 2 or 3) for a quick, grainy try of one of the three compositions, and `sheet=1` to see the drafts side by side. After changing only a strength or a color in `MIX`, `title.py ~/art/title bake` makes the pictures again without rendering. How the page shows them is in `titleart.js` and the [style guide](../../docs/visual-style.md#the-title-screen).
+
 ## What each script does
 
 | Script | What it does |
@@ -50,6 +60,7 @@ The test says whether every picture is where its list says and whether the game 
 | `leaves.py` | Renders the leaves and buds the plant is grown from |
 | `pack.py` | Cuts each loose thing out with its own soft shadow and packs them onto one sheet with its list |
 | `tone.py` | Turns light into screen colors. The game does the same sum in `light.js`, and the test checks that the two agree |
+| `title.py` | Builds the same closet with its door ajar at night and renders the title screen's picture: a sharp one, a small one for the game's start, and three small pictures of light |
 
 ## Adding a place
 

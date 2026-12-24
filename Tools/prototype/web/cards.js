@@ -47,6 +47,7 @@ export function createTitle(game) {
   const root = make('screen title');
   let asking = false;
   let pasting = false;
+  let hung = false; // the picture behind the title, fetched once
   const draw = (ui) => {
     const last = game.lastRun();
     const canContinue = ui.core.hasSave();
@@ -77,7 +78,14 @@ export function createTitle(game) {
     paste: () => { pasting = true; draw(ui); },
     load: () => game.paste(root.querySelector('.paste').value),
   });
-  return { el: root, region: 'full', pauses: true, opened(next) { ui = next; asking = false; pasting = false; draw(ui); }, update(next) { ui = next; draw(ui); } };
+  return { el: root, region: 'full', pauses: true, opened(next) {
+    ui = next;
+    asking = false;
+    pasting = false;
+    draw(ui);
+    // Fetched only now, so the title never waits for it. Where it doesn't arrive, the title stays plain.
+    if (!hung) { hung = true; import('./titleart.js').then((art) => art.hangTitleArt(root)).catch(() => {}); }
+  }, update(next) { ui = next; draw(ui); } };
 }
 
 export function createNote(game) {

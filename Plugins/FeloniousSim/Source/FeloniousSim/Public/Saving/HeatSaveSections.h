@@ -4,8 +4,8 @@
 // heat, the same "what gave you away" list and the same patrols and knocks:
 //   - every heat mark, with its event by name, how much heat it added and when;
 //   - the random stream, so loading can't re-roll a patrol or a knock;
-//   - which once-only warnings have happened and the highest level reached, by
-//     DT_HeatLevels row name;
+//   - which once-only warnings have happened, the highest level reached and the last
+//     hour's, by DT_HeatLevels row name;
 //   - today's log and the heat each event ever added (the case file), by event name;
 //   - when the announced inspection comes, on the save's clock (0 for none).
 //
@@ -59,7 +59,7 @@ namespace SaveSim
 	//     left out, since nothing can fade or show it;
 	//   - a once-only warning or highest level whose DT_HeatLevels row is gone is
 	//     forgotten: the warning can come again, and the highest level rises again from
-	//     the next hour's heat.
+	//     the next hour's heat. The last hour's level is then worked out from the heat.
 	bool ReadHeat(const FSection& Section, const std::vector<std::string>& LevelNames, FHeatSave& Out, std::string& OutProblem);
 
 	// The heat model on its own, for any section that holds one.

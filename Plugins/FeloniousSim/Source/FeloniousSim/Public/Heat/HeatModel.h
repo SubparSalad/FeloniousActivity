@@ -195,7 +195,7 @@ namespace HeatSim
 
 	// Room for every mark of a demo run: smell adds one an hour and keeps it for
 	// five days, about 120 marks. If the list ever fills (an event tuned to fade
-	// over months), the oldest mark merges into the next mark of the same event in
+	// over months), the two marks of the same event closest in time merge into one, in
 	// a way that keeps heat right.
 	inline constexpr int MaxMarks = 512;
 	inline constexpr int MaxResponsesPerDay = 4;
@@ -225,7 +225,8 @@ namespace HeatSim
 		int MarkCount = 0;
 		std::uint64_t RandomState = 0;
 		std::uint32_t OnceFired = 0;  // one bit per level whose once-only response has happened
-		int HighestLevel = -1;        // highest level reached this run, -1 for none
+		int HighestLevel = -1;        // highest level the game showed this run, -1 for none
+		int LastLevel = -1;           // the level the last hour's report gave (a new run's: its first), -1 when not known
 		FDayLog Today;
 		float LifetimeAdded[EventCount] = {}; // all the heat each event ever added: the case file
 		std::int64_t InspectionAtMinute = 0; // when the announced inspection comes; 0 when none is announced
@@ -245,7 +246,7 @@ namespace HeatSim
 	{
 		float Heat = 0.f;
 		int Level = -1;         // index into FData::Levels, -1 when there are no levels
-		int PreviousLevel = -1; // the level an hour ago
+		int PreviousLevel = -1; // the Level of the report before this one: a sale or a knock since then shows as a change here
 		bool bNewDay = false;   // a new day started (at the wake-up hour, unless that was retuned), and Response is today's
 		EResponse Response = EResponse::None;
 		int ResponseLevel = -1; // the level whose response it is
@@ -301,7 +302,8 @@ namespace HeatSim
 	float RecordSale(FHeat& Heat, const FData& Data, bool bUndercoverBuyer);
 
 	// An electric bill arrived. Returns true, and adds PowerBillSpike, if it is more
-	// than PowerSpikePercent above what normal living would have used.
+	// than PowerSpikePercent above what normal living would have used. False with heat
+	// switched off: nobody noticed, so say nothing of it.
 	bool RecordPowerBill(FHeat& Heat, const FData& Data, float BilledKWh, float NormalLivingKWh);
 
 	// Somebody noticed something another system decides on, such as the landlord
@@ -316,7 +318,7 @@ namespace HeatSim
 	// Somebody sends the inspector, whatever the heat: a rival has a word with the
 	// landlord (Rivals/RivalStreet.h). The notice goes up now, and the visit comes
 	// InspectionDelayDays later like any other. False, changing nothing, when there are
-	// no inspections yet or one is announced already.
+	// no inspections yet, heat is switched off or one is announced already.
 	bool OrderInspection(FHeat& Heat, const FData& Data);
 
 	// True from the inspection's hour until ResolveInspection: also after a reload
