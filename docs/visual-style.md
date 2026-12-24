@@ -153,7 +153,7 @@ This is not a bright, happy game. The room is dreary, and it only brightens wher
 | --- | --- | --- | --- |
 | The room: door, table, bed | Dreary. Tired, cheap, a little too dark | Gray by day, deep orange at dusk, near dark at night under one weak bulb | Heavily. Things start slowly and stop slowly. Nothing bounces |
 | The closet with the lamp on | The one warm, bright spot, at every hour | The lamp's warm white, strong enough that the wall behind the plant glows | Lightly. Leaves sway, the plant perks up when it is watered and bobs when it reaches a new stage |
-| Screens and cards | Near-black, calm | Their own, as under [Colors on a screen](#colors-on-a-screen) | As the motion rules of the screens say |
+| Screens and cards | Near-black, calm | Their own, as under [Colors on a screen](#colors-on-a-screen) | Quickly and calmly, as under [What answers a touch](#what-answers-a-touch). Nothing bounces |
 
 So a new place starts with one question: does the player feel safe and proud here, or watched and broke? A grow space, later a drying room, gets the warm light and the springy motion. A hallway, a street or a police desk stays gray and heavy. People are lit by the same file as the room they stand in, and they move the way the place does.
 
@@ -165,6 +165,18 @@ So a new place starts with one question: does the player feel safe and proud her
 - **The light is part of the motion.** Dusk comes on over a couple of seconds. Dragging the lamp moves its glow on the wall with it.
 - **Motion can be turned down.** With *Camera movement: Reduced*, or the phone's own setting, the loops stop and every change simply happens: nothing sways, tips or drops.
 - **A place you aren't looking at stands still.** Its loops stop until you face it again.
+
+### What answers a touch
+
+`motion.js` does this for the whole game by itself. A screen or a place doesn't have to ask for it:
+
+- **Under the finger, at once.** A button lights up and gives way by five pixels at each end. A thing in the room lights up with its words, and its picture sinks a little: pale and heavy in the room, warm and springy under the closet's lamp.
+- **Letting go** brings it back up. Even the quickest tap stays down long enough to be seen.
+- **"Not yet."** A thing or a button that can't be used now shakes its head.
+- **Coming and going.** A card, a page or a message slides in within 300 ms and leaves in 150. The phone comes up from below, a deeper page from the right and an earlier one from the left. Nobody waits for any of it: what comes in already works, and what leaves lets every tap through.
+- **With movement on Reduced** things light up under the finger, and nothing moves.
+
+A new rendered place gets the light for free. To let a picture in it sink under the finger too, put `data-touch="<the id of the thing>"` on the box that holds the picture. That box may have a `transform` of its own: `motion.js` only ever uses `translate`, `scale` and opacity.
 
 ### Chips, labels and dots on a picture
 
