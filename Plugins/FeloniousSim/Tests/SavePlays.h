@@ -845,7 +845,7 @@ namespace SimTest::PlayRoad
 			}
 		}
 		const int Car = CarCount > 0 ? Cars[Dice.Below(CarCount)] : 0;
-		FLoad Load; // the same through a whole stop, as the server keeps it
+		FLoad Load; // the stop keeps the one the officer arrived to
 		Load.At[static_cast<int>(EPlace::OnYou)].Grams = 4.f * static_cast<float>(Traveler.Handed % 3);
 		int Choice = CarCount < 2 ? 0 : 1 + Dice.Below(10);
 		int Result = 0;
@@ -866,7 +866,7 @@ namespace SimTest::PlayRoad
 				{
 					Row = (Row + 1) % Tables().AnswerCount;
 				}
-				Result = static_cast<int>(Answer(Road, Tables(), Player, Row, static_cast<EReason>(Dice.Below(ReasonCount)), 10, Load, End));
+				Result = static_cast<int>(Answer(Road, Tables(), Player, Row, static_cast<EReason>(Dice.Below(ReasonCount)), 10, End));
 			}
 			PutEnd(Log, End);
 		}

@@ -8,7 +8,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | --- | --- | --- |
 | v1 | 9 | 253 |
 | v2 | 84 | 80 |
-| v3 | 190 | 512 |
+| v3 | 190 | 515 |
 | v4 | 109 | 386 |
 | v5 | 142 | 232 |
 | v6 | 131 | 79 |
@@ -7414,6 +7414,18 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Notebook_DislikedSample** · paper note · v3
 
 - Gave {Customer} the bottom of the jar. {Customer} could tell.
+
+**Notebook_BroughtLate** · paper note · v3
+
+- Got to {Customer}'s late. Blamed the road.
+
+**Notebook_NeverBrought** · paper note · v3
+
+- Said I'd bring it to {Customer}. Didn't.
+
+**Notebook_LeftTheirDoor** · paper note · v3
+
+- Went all the way to {Customer}'s and sold nothing. Good walk.
 
 **Notebook_PaidBack** · paper note · v3
 
