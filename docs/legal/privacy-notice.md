@@ -128,11 +128,11 @@ It takes the place of the notice above. `Tools/package-web.sh` makes the page `p
 > - **Your settings,** which hints you've already seen, and the numbers you set in the Sandbox.
 > - **The days you've played:** how many, and the last one. And when a customer last wrote to you because you were away.
 > - **That you said you're an adult.**
-> - **A second run, with a sticker book and a list of its own,** if you use the page for playing with friends.
+> - **More runs, each with a sticker book and a list of its own,** if you use the page for playing with friends.
 >
 > Apart from the totals above, I only see any of it if you copy it and send it to me. The page sets no cookies, the small files that websites use to know you again.
 >
-> To delete it all, close any other tab that has the game open. Then open **Settings**, **About** on the game's main page and press **Delete everything**. On the page for playing with friends, that button deletes only the second run and what goes with it.
+> To delete it all, close any other tab that has the game open. Then open **Settings**, **About** on the game's main page and press **Delete everything**. On the page for playing with friends, that button leaves your own run and what goes with it.
 >
 > **The website itself**
 >
