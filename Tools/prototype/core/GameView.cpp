@@ -210,7 +210,7 @@ namespace Proto
 				{
 					Json.Bool("moldy", true);
 				}
-				Json.Close();
+				Json.Fixed("grams", Bag.Bag.ShownGrams, 1).Close(); // what your scale said, which is all you know
 			}
 			Part("bags", Json.Close().Text());
 		}
@@ -473,6 +473,7 @@ namespace Proto
 		Json.Object("water").Fixed("comfortMin", W.PlantRules->WaterComfortMin, 3).Fixed("comfortMax", W.PlantRules->WaterComfortMax, 3).Close();
 		Json.Object("scale").Fixed("stepGrams", W.ScaleStepGrams, 3).Close();
 		Json.Object("price").Int("minCents", Rules.PlayerMinPricePerGram).Int("maxCents", Rules.PlayerMaxPricePerGram).Int("startCents", Rules.StartingPricePerGram).Close();
+		Json.Fixed("fairBagGrams", Setup().Haggle.Rules.FairBagGrams, 2); // this close to its size, a bag is simply right
 		Json.Array("seeds"); // what each packet says
 		for (const FSeedKind& Kind : W.SeedKinds)
 		{

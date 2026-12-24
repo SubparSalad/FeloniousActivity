@@ -150,6 +150,16 @@ Nothing shows these yet: [the block](../../docs/mobile-game.md#four-small-parts)
 
 **Four regulars who come later:** Opal, Dusty, Winslow and Midge have every line a regular needs, and rows in `DT_Customers`, `DT_Characters`, `DT_HallPeople` and `DT_PhoneContacts`. Their `FirstDay` is 31 to 52, so they stay asleep. `ReferredBy` is None for now, and the sender's name is in their `Notes`: Kai, Lenny, Wren and Dusty. Naming the sender there makes the sender roll dice for them, and needs a `Referral` line from each. Who they are is in [the characters' page](../../docs/story/characters.md#opal).
 
+## Lines for a quiet room
+
+What your character thinks when nothing has happened for a while. Only the browser game shows them so far: [when, and why](../../docs/mobile-game.md#thoughts-in-a-quiet-room).
+
+| Situation | Speaker, Channel | When |
+| --- | --- | --- |
+| `Quiet_Morning`, `Quiet_Afternoon`, `Quiet_Evening` | Player: `Thought` | Before noon, before 5 p.m., and after that. Once each in a run, in the table's order |
+
+**A line may only say what is true on any day.** It can come on day 1 or day 5, with a plant or without. So no weather, no plant, no money in the jar, nobody the player hasn't met, and no knock on your own door or buzz of your own phone, because those two mean something. It never gives advice either. The building's other tenants may be heard and not named: the saw is 3C, and the record is 4C.
+
 ## The grow cycle's lines
 
 The words for [one grow, as it plays](../../docs/proposals/perfect-weed-simulator.md#one-grow-as-it-plays). Nothing shows them yet: each slice's code picks them up by Situation. Their rows are Version 4, so version one never sees them, and their `Note` starts `Grow cycle:`, so the rows for the cut's slice can be tagged in one go.

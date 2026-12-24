@@ -9,7 +9,7 @@ Every line of dialogue in the one-room demo. **v1** to **v6** say which version 
 | v1 | 9 | 360 |
 | v2 | 84 | 80 |
 | v3 | 190 | 515 |
-| v4 | 109 | 388 |
+| v4 | 109 | 412 |
 | v5 | 142 | 232 |
 | v6 | 131 | 740 |
 
@@ -7720,6 +7720,42 @@ Lines the game picks from when a situation comes up, such as an order text or a 
 **Inspect_Exhaust_FanBox** · looking at something · v5
 
 - Homemade. It sounds homemade.
+
+**Quiet_Morning** · a thought, shown as a subtitle · v4  
+*A quiet room in the browser game, once a run, in this order. Only what is true on any day: no weather, no plant, no names you haven't met.*
+
+- Nobody texts this early. The whole trade runs on people who sleep in.
+- Somebody downstairs is sawing something. I've decided it's wood.
+- The radiator ticks twice and gives up. I respect the routine.
+- There's a record playing through the wall. One side, then the other, then the first side again.
+- The number nine pulls up outside, late. Nobody at the stop looks surprised.
+- Four floors of other people's breakfast come up the stairs. Mine was tap water.
+- A door closes on every floor, one after the other. People with jobs.
+- The mail's here. Somebody on this floor gets to it before it lands.
+- There are two stains on the ceiling. I've started calling them partners.
+- Water runs through the wall for a long time. Somebody's having a better start than me.
+- I practice my face for the door. It needs work.
+
+**Quiet_Afternoon** · a thought, shown as a subtitle · v4  
+*A quiet room in the browser game, once a run, in this order. Only what is true on any day: no weather, no plant, no names you haven't met.*
+
+- The building goes quiet after lunch. Everybody who works is out. Everybody who doesn't is listening.
+- A dog barks downstairs, once, like it's filing a complaint.
+- I could clean. The room and I look at each other, and we both let it go.
+- Somebody stops in the hall. Somebody goes on. I can breathe any time now.
+- Rent's a small number if you say it fast.
+- Somebody next door laughs at something. I wait to hear whether it's me.
+- I add it all up in my head again. The rent hasn't moved.
+
+**Quiet_Evening** · a thought, shown as a subtitle · v4  
+*A quiet room in the browser game, once a run, in this order. Only what is true on any day: no weather, no plant, no names you haven't met.*
+
+- Somebody's frying onions downstairs. I hope they never stop.
+- A siren, a long way off. It goes the other way. They always sound like they're thinking about it.
+- The number nine again, still late. It's the only thing in Corvale you can count on.
+- The third stair from the top creaks. I never noticed that before I had something to hide.
+- This is the hour other people watch television. I can hear most of it.
+- Across the street the windows go dark one by one. Every one of them has a door that locks.
 
 **PatrolOutside** · a thought, shown as a subtitle · v2
 

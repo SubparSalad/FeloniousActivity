@@ -97,6 +97,16 @@ The game moves the hosting by itself too. When the host drops, the steadiest of 
 2. To change your own name, click **Change name**, type it and click **Save**.
 3. To take somebody out, click **Remove** next to their name, then **Really remove?**. Only the player who opened the room first sees this button. They have to ask again to come back.
 
+## When there are two copies of your run
+
+This happens when one of you played on without the other. A card shows both copies, each with its day, time and cash. Nothing changes until somebody picks.
+
+1. Agree which one you want to go on with.
+2. Click **Play this one** next to it, or **Keep this one** if it is the one you are playing now.
+3. The button changes to **Really? The other is set aside.** Click it again.
+
+Everybody then plays that copy. The other stays on its own computer, but there is no button yet that opens it again.
+
 ## Stop
 
 1. Click the terminal that is running the game.
