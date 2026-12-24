@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Packs rendered things (closet_things.py, leaves.py) into one picture the game loads, and its list.
 
-    python3 Tools/browser-art/pack.py <rendered folder> <sheet name> [names...] [--exposure=0.65] [--out=<folder>]
+    python3 Tools/browser-art/pack.py <rendered folder> <sheet name> [names...] [--exposure=0.65] [--shadow=0.6] [--out=<folder>]
 
 Each thing was rendered as light on a clear background, with a note beside it (<name>.json) that
 says which box of the scene it fills. This turns the light into screen colors (tone.py), trims away
@@ -34,7 +34,7 @@ QUALITY = 86
 WIDEST = 1024
 
 
-SHADOW = 0.6     # how much of a thing's own shadow on the floor is kept
+SHADOW = 0.6     # how much of a thing's own shadow on the floor is kept (--shadow= changes it: a table under one bulb wants more)
 
 
 def lift_veil(light):
@@ -98,7 +98,7 @@ def pack(folder: Path, sheet: str, names: list[str], out: Path = WEB, exposure: 
         per = note["per"]
         part = {"at": [px, py], "size": [cut.shape[1], cut.shape[0]], "per": per,
                 "stands": [round(note["box"][0] + left / per, 2), round(note["box"][1] + top / per, 2)]}
-        for key in ("tips", "spout"):
+        for key in ("tips", "spout", "faces"):
             if key in note:
                 part[key] = note[key]
         parts[name] = part
@@ -116,6 +116,7 @@ if __name__ == "__main__":
     names = [a for a in sys.argv[3:] if not a.startswith("--")] or sorted(p.stem for p in folder.glob("*.json") if (folder / f"{p.stem}.npy").exists())
     where = next((Path(a[6:]) for a in sys.argv if a.startswith("--out=")), WEB)
     exposure = next((float(a[11:]) for a in sys.argv if a.startswith("--exposure=")), 1.0)
+    SHADOW = next((float(a[9:]) for a in sys.argv if a.startswith("--shadow=")), SHADOW)
     where.mkdir(parents=True, exist_ok=True)
     made = pack(folder, sys.argv[2], names, where, exposure)
     print(sys.argv[2], made["size"], f"{(where / made['file']).stat().st_size / 1024:.0f} KB", len(made["parts"]), "things")

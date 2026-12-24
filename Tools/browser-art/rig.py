@@ -51,18 +51,21 @@ HOURS = room_light()
 EXPOSURE = 1.0
 
 
-def at(x: float, y: float, depth: float = 0.0, floor: float = 498.0) -> Vector:
-    """A point given by where it is SEEN: scene units on the wall, `depth` meters behind it."""
+def at(x: float, y: float, depth: float = 0.0, floor: float = 498.0, eye=None) -> Vector:
+    """A point given by where it is SEEN: scene units on the wall, `depth` meters behind it.
+    `eye` is the scene point straight ahead of the camera, for a place that isn't seen from EYE (table.py)."""
+    eye = eye or EYE
     spread = (DISTANCE + depth) / DISTANCE
-    wide = EYE[0] + (x - EYE[0]) * spread
-    high = EYE[1] + (y - EYE[1]) * spread
+    wide = eye[0] + (x - eye[0]) * spread
+    high = eye[1] + (y - eye[1]) * spread
     return Vector((wide * UNIT, depth, (floor - high) * UNIT))
 
 
-def seen(point, floor: float = 498.0):
+def seen(point, floor: float = 498.0, eye=None):
     """The other way round from at(): where the camera sees a point of the set, in scene units."""
+    eye = eye or EYE
     spread = DISTANCE / (DISTANCE + point.y)
-    return (EYE[0] + (point.x / UNIT - EYE[0]) * spread, EYE[1] + ((floor - point.z / UNIT) - EYE[1]) * spread)
+    return (eye[0] + (point.x / UNIT - eye[0]) * spread, eye[1] + ((floor - point.z / UNIT) - eye[1]) * spread)
 
 
 def on_wall(x: float, y: float, depth: float = 0.0, floor: float = 498.0) -> Vector:
@@ -106,8 +109,10 @@ def ambient(strength: float, color) -> None:
     sky.inputs[1].default_value = strength
 
 
-def frame(left: float, top: float, right: float, bottom: float, pixels: float, floor: float = 498.0) -> None:
-    """Points the camera so the picture covers exactly this box of the scene."""
+def frame(left: float, top: float, right: float, bottom: float, pixels: float, floor: float = 498.0, eye=None) -> None:
+    """Points the camera so the picture covers exactly this box of the scene. The camera always looks
+    level: `eye` and `floor` say how high it stands, and the lens is shifted to the box."""
+    eye = eye or EYE
     scene = bpy.context.scene
     wide, high = right - left, bottom - top
     scene.render.resolution_x = round(wide * pixels)
@@ -117,14 +122,14 @@ def frame(left: float, top: float, right: float, bottom: float, pixels: float, f
         camera = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
         scene.collection.objects.link(camera)
         scene.camera = camera
-    camera.location = (EYE[0] * UNIT, -DISTANCE, (floor - EYE[1]) * UNIT)
+    camera.location = (eye[0] * UNIT, -DISTANCE, (floor - eye[1]) * UNIT)
     camera.rotation_euler = (math.radians(90), 0, 0)
     lens = camera.data
     lens.sensor_fit = "HORIZONTAL"
     lens.sensor_width = 36
     lens.lens = 36 * DISTANCE / (wide * UNIT)
-    lens.shift_x = ((left + right) / 2 - EYE[0]) / wide
-    lens.shift_y = (EYE[1] - (top + bottom) / 2) / wide
+    lens.shift_x = ((left + right) / 2 - eye[0]) / wide
+    lens.shift_y = (eye[1] - (top + bottom) / 2) / wide
     lens.clip_start = 0.05
 
 
