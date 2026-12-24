@@ -3,6 +3,7 @@ Most lines use a straight apostrophe, but five used a curly one, so the same wor
 Found: 2026-12-24
 Fixed: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/432
 Commit: 015350d017a8
 Title: Five lines used a different apostrophe from the rest
 Page: browser-controls

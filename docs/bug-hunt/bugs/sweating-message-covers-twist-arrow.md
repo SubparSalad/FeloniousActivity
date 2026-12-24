@@ -2,3 +2,4 @@ On a jar that's still sweating, the message "Still sweating. A quick lift won't 
 
 Found: 2026-12-24
 Where: browser prototype
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/432
