@@ -13,7 +13,7 @@
 | **You feel** | Honest and a bit exposed: you admit you're short, then wait for the reply | Relief, then a small sting: it's gone, and it was worth three times that |
 | **You do** | Tap a smaller size on an order text | Say yes to her Saturday text, then pour bud into her tin until you want to stop |
 | **You get** | Part of a sale you'd have lost | $4 a gram for bud nobody ordered, where regulars pay about $9 to $11.50 |
-| **You risk** | They buy somewhere else this time | Selling her what Lenny asks for on Sunday |
+| **You risk** | They'd rather wait, and you've told them you're short | Selling her what Lenny asks for on Sunday |
 
 ## How it really goes
 
@@ -24,7 +24,7 @@
 | More weight means a lower price per gram. In US self-reports the price per gram falls by about 0.24% for each 1% more bought. By that rule an ounce costs about 39% less per gram than an eighth (my arithmetic) | [Munksgaard and others, 2024](https://vbn.aau.dk/ws/portalfiles/portal/742802313/Conference_submission.pdf) | An ordinary ounce deal would be about $6 where regulars pay $10. Val's $4 is below even that, because nobody else is asking |
 | In legal shops an eighth costs about 16% less per gram than a single gram | [Smart and others, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5673542) | A customer who wanted an eighth has a reason to turn down one gram |
 | Most people get theirs from somebody they know: 89% from a friend or relative | [Caulkins and Pacula](https://www.ojp.gov/ncjrs/virtual-library/abstracts/marijuana-markets-inferences-reports-household-population) | Regulars would rather take less from you than start again with a stranger. And Val hears about you through Kai |
-| When a shop is out of something, 19% of shoppers take another size, 26% another brand, 31% go to another shop, 15% wait and 9% give up | Gruen and others, 2002, as quoted by [the University of Regensburg](https://epub.uni-regensburg.de/21309/1/Diskussionsbeitrag_Stock-out__management.pdf) | The three answers a customer can give: take less, wait, or go elsewhere |
+| When a shop is out of something, 19% of shoppers take another size, 26% another brand, 31% go to another shop, 15% wait and 9% give up | Gruen and others, 2002, as quoted by [the University of Regensburg](https://epub.uni-regensburg.de/21309/1/Diskussionsbeitrag_Stock-out__management.pdf) | Two answers a customer can give: take less, or wait. Going elsewhere was the third, until [it was dropped](#the-answers-a-customer-can-give) |
 
 **Not found:** any study of what a customer says when a dealer offers less by text. The chances below are my assumptions, built from the last two rows. They're higher than the shop's 19% because you know each other, and because you make the offer yourself.
 
@@ -50,7 +50,8 @@ Lenny texts for a quarter. You have 5 grams. Today you can say yes and disappoin
 | --- | --- | --- |
 | **"That'll do"** | The order becomes the smaller bag, already accepted. They knock at the time they first said | They're still partly short, so they text again **sooner** |
 | **"I'll wait"** | The order is off, as if you had said no. They try again another day | Nothing lost, nothing earned |
-| **"I'll ask around"** | The order is off, and they've bought it somewhere else | That sale is gone, and they text again a full wait later |
+
+**Changed on 24 December 2026: nobody buys elsewhere because you offered less.** There was a third answer, "I'll ask around". [The exploit hunt](../research/exploit-hunt.md#dead-options) worked out that it made the button a mistake with Kai ($12.00 worse than Decline each time) and Nadia ($3.05 worse), because Decline is free and they text again tomorrow. Without it, counted one order at a time, offering less comes out 45 cents ahead of Decline with Lenny, 15 with Nadia and level with Kai.
 
 **How much sooner:** each regular has a want that fills up over the days and empties when they buy. A half-size bag empties it half way. So Lenny, who wants a quarter about every three days, is back in about a day and a half after an eighth. Nobody ends up buying less in a week: they buy in smaller pieces.
 
@@ -58,12 +59,12 @@ Lenny texts for a quarter. You have 5 grams. Today you can say yes and disappoin
 
 > chance of yes = their number × (offered grams ÷ asked grams) ÷ 0.5, and never more than 1
 
-| Asks, and is offered | Takes it | Waits | Goes elsewhere | Why (all assumptions) |
-| --- | --- | --- | --- | --- |
-| **Lenny:** a quarter, offered an eighth | 90% | 10% | 0% | You're the only door he has |
-| Lenny: offered one gram | 26% | 74% | 0% | A gram is under half a day for him |
-| **Kai:** an eighth, offered one gram | 43% | 23% | 34% | He knows a lot of people, and he's impatient |
-| **Nadia:** an eighth, offered one gram | 20% | 72% | 8% | She asked for 3.5 and she meant 3.5 |
+| Asks, and is offered | Takes it | Waits | Why (all assumptions) |
+| --- | --- | --- | --- |
+| **Lenny:** a quarter, offered an eighth | 90% | 10% | You're the only door he has |
+| Lenny: offered one gram | 26% | 74% | A gram is under half a day for him |
+| **Kai:** an eighth, offered one gram | 43% | 57% | Half of it was for his friends anyway |
+| **Nadia:** an eighth, offered one gram | 20% | 80% | She asked for 3.5 and she meant 3.5 |
 
 **The dice.** One roll decides an order's answer. It comes from the simulation's own random numbers, in a stream of its own that is saved, the way the regulars' memory already has one. So closing the game and opening it again never changes an answer, and adding this never changes who texts when.
 
@@ -73,16 +74,16 @@ Lenny texts for a quarter. You have 5 grams. Today you can say yes and disappoin
 
 Draft lines. The full set needs at least three of each, and goes in `DT_Barks`.
 
-| Who | Takes it | Waits | Goes elsewhere |
-| --- | --- | --- | --- |
-| Lenny | *That's fine. I'll make it last. I won't, but it's good to have a plan - Lenny* | *That's all right. Write to me when there's a whole one. I'm not going anywhere, that's my whole situation - Lenny* | He never does |
-| Kai | *works. it was gonna be half my friends anyway* | *nah ill hold out for a real one* | *all good, somebody at the depot has some. one time thing* |
-| Nadia | *That will do. Thank you for saying so before I was on the stairs.* | *No, thank you. I'll wait for the right amount.* | *Then not this week. I've made another arrangement.* |
+| Who | Takes it | Waits |
+| --- | --- | --- |
+| Lenny | *That's fine. I'll make it last. I won't, but it's good to have a plan - Lenny* | *That's all right. Write to me when there's a whole one. I'm not going anywhere, that's my whole situation - Lenny* |
+| Kai | *works. it was gonna be half my friends anyway* | *nah ill hold out for a real one* |
+| Nadia | *That will do. Thank you for saying so before I was on the stairs.* | *No, thank you. I'll wait for the right amount.* |
 
 ### What goes in, what comes out
 
-- **In:** an order with status `Texted`, the bag sizes in `DT_PackageSizes`, what you hold that isn't promised yet, and the customer's two new numbers.
-- **Out:** two new events, `OfferedLess` and `OfferAnswered`, which the phone turns into bubbles, and an order that is smaller, off, or gone elsewhere.
+- **In:** an order with status `Texted`, the bag sizes in `DT_PackageSizes`, what you hold that isn't promised yet, and the customer's new number.
+- **Out:** two new events, `OfferedLess` and `OfferAnswered`, which the phone turns into bubbles, and an order that is smaller or off.
 - **The phone's history** keeps the size they asked for and the size they took.
 
 ### When something goes wrong
@@ -101,7 +102,6 @@ Draft lines. The full set needs at least three of each, and goes in `DT_Barks`.
 | Where | New | Starting value |
 | --- | --- | --- |
 | `Data/Economy/DT_Customers.csv` | `TakesHalfChance`: chance they accept half of what they asked | Lenny 0.90, Kai 0.75, Nadia 0.35, everybody later 0.60 |
-| Same | `WaitsIfNotChance`: if they don't take it, the chance they wait instead of going elsewhere | Lenny 1.0, Kai 0.4, Nadia 0.9, everybody later 0.5 |
 | `Data/Core/DT_GameRules.csv` | `bCanOfferLess`: the switch, per preset | True on `GrowersCut` and `Phone`, False on the rest until the PC phone has the button |
 
 ---
@@ -156,6 +156,7 @@ $4.00 a gram for bud that scores 64 or more, which is where regulars pay their f
 - **She never beats a regular,** whatever the bud. A flat $4 would have: it's more than Lenny pays for Shake.
 - **Good care is wasted on her.** So the best jar goes to Nadia and the worst goes in the tin, and learning which is which is part of the game.
 - **Several jars in one tin:** each jar's grams are priced for that jar's bud, added up exactly, and rounded to the dollar **once, when the tin closes**. Rounding every pour would let a player tip in a pinch at a time and earn over $6 a gram.
+- **Wet bud is refused too:** her tin takes only bud that's dry enough to seal in a bag. Fresh bud weighs 3.52 times what it does dry, so by weight alone her $4 would be $14 for a dry gram, more than any regular usually pays ([the exploit hunt](../research/exploit-hunt.md), finding 6).
 - **Moldy bud is refused:** anything under her own `RefuseBelowSafety`. The regulars' line of the same name is 0, never, on every preset today.
 
 ### What it risks
@@ -227,7 +228,7 @@ The numbers were tried on a scratch copy of the simulation: 100 runs of 14 days 
 **What that says**
 
 - **Offering less helps most where it hurts most.** A careless player is short of bud, and it saves about 27 runs in 100 from eviction.
-- **It can cost money.** A casual player loses about $30 with every step on: some customers go elsewhere who would have come back the next day, when there was bud. That's the risk working. If it feels unfair in play, raise `WaitsIfNotChance`.
+- **It can cost money.** A casual player loses about $30 with every step on: some customers go elsewhere who would have come back the next day, when there was bud. *These numbers are from before that answer was dropped. Step 3 measures it again.*
 - **For the careful player, Val rewards keeping some back.** Selling her everything earns them $28 over two weeks. Keeping 7 grams back earns $85. With every step on, selling her everything leaves them $66 worse off than with no Val at all.
 - **For the casual player, she's simply good.** With every step on they end each fortnight with a whole harvest unsold, and she turns it into about $100.
 - **In the first two weeks she can miss your last harvest.** With every step on it's cut on day 13 and still wet that evening. She takes it the Saturday after, and the run goes on after the result card, so it still pays.
@@ -251,7 +252,7 @@ The numbers were tried on a scratch copy of the simulation: 100 runs of 14 days 
 | Command (new) | What it does |
 | --- | --- |
 | `fa.Val` | She texts now, whatever day it is and however little you have |
-| `fa.OfferAnswer Takes`, `Waits` or `Elsewhere` | The next offer gets that answer |
+| `fa.OfferAnswer Takes` or `Waits` | The next offer gets that answer |
 | `fa.Look` | Two new lines: spare grams and her next visit, and for each regular how full their want is |
 
 Step 9 builds them. In the browser game, the playtest page's list gets the same two commands in steps 2 and 5.

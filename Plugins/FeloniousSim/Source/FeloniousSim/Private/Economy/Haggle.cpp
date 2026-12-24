@@ -291,7 +291,14 @@ namespace HaggleSim
 	FAftermath AfterSale(const FRules& Rules, const FPerson& Person, const FHandover& Sale, const FDice& Dice)
 	{
 		FAftermath After;
-		if (Person.bNeverHaggles || IsBroken(Sale.OrderedGrams) || IsBroken(Sale.ChargedGrams))
+		if (IsBroken(Sale.OrderedGrams) || IsBroken(Sale.ChargedGrams))
+		{
+			return After;
+		}
+		// Counted in their usual order, so a gram of extra does the same whatever size the bag was.
+		const float Usual = IsBroken(Sale.UsualGrams) ? Sale.OrderedGrams : Sale.UsualGrams;
+		After.ExtraWantUsed = std::max(0.f, Sale.ChargedGrams - Sale.OrderedGrams) / Usual;
+		if (Person.bNeverHaggles)
 		{
 			return After;
 		}
@@ -312,13 +319,14 @@ namespace HaggleSim
 			After.ThinBag = EThinBag::Remembered;
 			return After;
 		}
-		if (Over > Tolerance)
+		if (Over > Tolerance && !Sale.bTurnedDownExtra) // you asked money for it first, so it's no surprise
 		{
-			const float Full = Rules.FullGiftShare * Sale.OrderedGrams;
+			const float Full = Rules.FullGiftShare * Usual;
 			After.Urge += Rules.FatBagUrge * (Over < Full ? Over / Full : 1.f);
 		}
 		const bool bKind = Sale.bLetThemHaveIt && Sale.bReasonWasTrue;
 		After.Urge += bKind ? Rules.KindUrge : 0.f;
+		After.Urge = std::min(After.Urge, Sale.OrderedGrams / Usual); // buying never leaves them wanting more than before
 		After.ThinBag = bShort && !bKind ? EThinBag::Unchanged : EThinBag::Forgiven;
 		return After;
 	}

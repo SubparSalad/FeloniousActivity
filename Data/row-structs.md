@@ -57,13 +57,13 @@ These are the numbers for [the price at the door](../docs/mechanics/16-the-price
 
 - `TextShare`: the share of pushes that come by text, right after the yes.
 - `AfterThinBag`: added to the chance of a push while they remember a thin bag.
-- `BluffWalkShare`: how much of the walk-out chance is left when the reason was a bluff.
+- `BluffWalkShare`: how much of the walk-out chance is left when the reason was a bluff. At 0 a bluffer always pays.
 - `CaughtWalkPush`: the `WalkPush` when the bag shows it's thin and you hold your price.
 - `MostWalkChance`: the walk-out chance never goes above this.
 - `FairBagGrams`: a bag this close to the ordered weight, on the scale's reading, is a fair bag.
 - `EyeNoticeShare`: a bag short by this share of the order shows at the door.
 - `MostExtraShare`: with more extra than this share of the order, nobody pays for it.
-- `FullGiftShare`: this much extra, given away, earns the whole `FatBagUrge`.
+- `FullGiftShare`: this much extra, as a share of their usual order and given away, earns the whole `FatBagUrge`.
 - `ThinBagUrge`: added to how much they want to buy when they find out about a thin bag. 1 is one order, and it is 0 or less.
 - `FatBagUrge`: the same, after a gift.
 - `KindUrge`: the same, after you give them their price for a reason that was true.
