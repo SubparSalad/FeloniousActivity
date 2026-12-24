@@ -128,6 +128,8 @@ export const canPick = (pot) => Boolean(pot.maleFlowers) && !(pot.malesOpen >= 1
 function nightGoal(view, page, goal) {
   const { pot, dial, lamp, closet } = view;
   if (canPick(pot)) return goal('males', 'Male flowers. Pick them off', 'closet', 'males');
+  // Never says which. A shut closet in its dark hours stays shut: the look can wait for morning.
+  if (pot.joint && !pot.joint.looked && pot.stage !== 'Dead' && (closet.opened || lamp.on !== false)) return goal('joint', 'Flowering. Look at the joints', 'closet', 'joint');
   if (!dial || !pot.planted) return null;
   const young = ['Seed', 'Seedling'].includes(pot.stage);
   const unseen = young && page.sawTimerFor !== pot.strain;
