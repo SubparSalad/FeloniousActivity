@@ -121,6 +121,7 @@ const NOT_YET = "Not in the game yet, so these don't count, show or ask anything
 const asleep = join(scratch, 'asleep');
 const unwired = copyOfBase();
 const mainFile = join(unwired, 'main.js');
+rmSync(join(unwired, 'parts', 'website.js')); // the file that puts all three in
 writeFileSync(mainFile, readFileSync(mainFile, 'utf8').replace(/^import .*(count|adspot|age)\.js.*$/gm, ''));
 said = works(['--from', unwired, '--values', valuesFile(FULL), asleep]);
 check(said.includes(`${NOT_YET}counter, adSpot, ageQuestion`), `It didn't say which switches do nothing:\n${said}`);

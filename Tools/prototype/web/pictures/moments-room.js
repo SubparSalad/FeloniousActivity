@@ -1,0 +1,3 @@
+// Made by Tools/browser-art/sill.py from its renders. Don't change it by hand: change the script and run it again.
+// Boxes are in percent of the picture, from its left and top.
+export default {"night": {"plate": "moment-night.webp", "jar": {"file": "moment-night-jar.webp", "box": {"x": 54.028, "y": 23.59, "w": 31.944, "h": 22.372}, "tiles": 5}, "glass": {"x": 11.2, "y": 0.0, "w": 84.6, "h": 36.3}}, "sale": {"plate": "moment-sale.webp", "after": {"file": "moment-sale-after.webp", "box": {"x": 26.944, "y": 45.513, "w": 40.0, "h": 31.474}}, "notes": {"file": "moment-sale-notes.webp", "tiles": 4, "w": 40.694}, "mouth": {"x": 31.842, "y": 46.874, "w": 28.295, "h": 2.482}}};

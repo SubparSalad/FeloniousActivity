@@ -404,6 +404,7 @@ const game = {
     store.clear();
     page.evening = null;
     settings.forget();
+    parts.tell('forgotten');
     this.quit();
     toast('Everything is deleted');
   },

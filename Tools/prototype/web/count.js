@@ -49,6 +49,8 @@ export function createCounter({ switches = ONLINE, allowed = () => true, mayLook
 
   return {
     noted,
+    // After "Delete everything" the days dropped in start over. Today isn't counted twice.
+    forget() { if (days) days = 1; },
     // Called as the page opens, and again each time the player returns to it.
     opened(visitDays) {
       const now = mayLook() ? Math.max(visitDays, 1) : 1; // on a first visit the page says 0 until a run starts

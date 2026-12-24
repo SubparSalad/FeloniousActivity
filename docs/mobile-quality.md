@@ -7,8 +7,8 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | | |
 | --- | --- |
 | **Fits** | The [browser prototype](../Tools/prototype/README.md) as a phone game. How it *plays* is on [its own page](mobile-game.md). This page is about how finished it is |
-| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **31 pass**. The plan. Nothing in the game changed with this page |
-| **What doesn't** | 43 lines fail, and 5 were never measured |
+| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **32 pass**. The plan. Nothing in the game changed with this page |
+| **What doesn't** | 42 lines fail, and 5 were never measured |
 | **Not here** | The Unreal demo, and the rules of the game |
 
 ## The short version
@@ -31,7 +31,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
   ```
 
   It prints what passed, what failed, what wasn't measured and which lines changed since this page was last updated. `--write` puts the results into this page. `--only T2,L4` measures just those lines. [What else it can do](../Tools/prototype/build/quality.mjs) is at the top of the file.
-- **Last measured by the command:** 55 lines at 02:44 UTC on 24 December 2026, on main at `7493d5d5` with the fix `64e1b285` on it. 24 passed and 31 failed.
+- **Last measured by the command:** 55 lines at 02:44 UTC on 24 December 2026, on main at `7493d5d5` with the fix `64e1b285` on it. 24 passed and 31 failed. Since then: M3, M4, M6, P3 at 03:12 UTC on 24 December 2026, on commit `e52e09ca` with changes that aren't committed. F4, F6 at 03:12 UTC on 24 December 2026, on commit `c7f8c74a`.
 - **What it never guesses:** 16 lines need a person's eyes or a real phone (A1 to A6, A8, M7, M8, U6, F2, P4, L5, V2, X2 and R8). In some others a machine can find a fault but can't say that all is well, such as whether a menu's empty list really helps. Those lines keep what the last person wrote, which was on 23 December, for `main` at 19:18 UTC (commit `5cb92b7`), unless the line says otherwise.
 - **The phone:** a 390 × 844 screen, and again at 320 × 568 and with the largest text, in Chromium with imitated fingers on a server, with its processor slowed four times. **It is not a real phone.** Nothing here says how the game feels in a hand, sounds from a phone's speaker, or behaves in Safari.
 - **A line passes only if it was measured or watched to pass.** Where the page gives no number, the command uses the first score's. "Not measured" counts as not passed. "Read in the code" is said where nobody watched it happen.
@@ -47,13 +47,13 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | [Touch](#touch) | 5 | 3 | 2 | | Fast, and everything gives way under your finger. Some buttons are too small |
 | [Sound and music](#sound-and-music) | 7 | 7 | 0 | | Real sounds, loud enough, each place has its own, and there is music. Nobody has judged it by ear on a phone yet |
 | [Interface and type](#interface-and-type) | 8 | 1 | 6 | 1 | Its own three fonts now. Still a web form's look, and too many sizes |
-| [The first minute](#the-first-minute) | 6 | 5 | 1 | | Starts at once, and the first sale comes in about three minutes. The quiet stretches are too long |
+| [The first minute](#the-first-minute) | 6 | 6 | 0 | | Starts at once, and the first sale comes in about three minutes. Quiet stretches have short thoughts now |
 | [Pacing and rewards](#pacing-and-rewards) | 7 | 3 | 4 | | Fair and clear. The big moments are small |
 | [Loading and speed](#loading-and-speed) | 8 | 4 | 3 | 1 | A quick start. Some moments still hold the page up |
 | [Saves and offline](#saves-and-offline) | 7 | 3 | 4 | | Safe on Android. An iPhone forgets |
 | [Access](#access) | 7 | 2 | 3 | 2 | Good settings. The largest text cuts things off, and two sounds have no words |
 | [No rough edges](#no-rough-edges) | 8 | 0 | 7 | 1 | Testers' words show, hints cover buttons, and the Back button isn't handled |
-| **All** | **79** | **31** | **43** | **5** | |
+| **All** | **79** | **32** | **42** | **5** | |
 
 ## The checklist
 
@@ -64,7 +64,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | A1 | **One light.** Every room, thing and person is lit from the upper left by one warm light. Shadows are blue-gray, never black. No outlines. Rooms are dark and worn, and bright only where the place earns it | **Fail.** Flat colors everywhere. Only the closet's lamp throws light (`44-closet-ripe`) |
 | A2 | **Everything stands on something.** Each thing that stands or hangs has a shadow where it touches | **Fail.** None has one. The stash jar hangs off the counter (`09-table`) |
 | A3 | **Depth.** Each screen has a back, a middle and a front that differ in brightness, so the thing you use stands out (*ours*) | **Fail.** Only the open closet has it |
-| A4 | **No bare screens.** The title, the day's cards, rent, eviction, naming and trimming each show the game's world, not a form | **Fail.** The title is words on black with a note about gray boxes (`01-title`). Rent paid and eviction are lists (`54-rent-paid`, `57-eviction`). Naming and trimming are half empty (`47-naming`, `45-trim`) |
+| A4 | **No bare screens.** The title, the day's cards, rent, eviction, naming and trimming each show the game's world, not a form | **Fail.** Since 24 December rent paid, eviction and the end of the day show the game's world (looked at in Chromium). Naming and trimming are still half empty (`47-naming`, `45-trim`). The title wasn't looked at again |
 | A5 | **The plant is the star.** At every stage it's drawn true to [the books](research/cannabis-books.md), and thirst, hunger, burn and ripeness show at a glance | **Fail.** The right shape, but flat and small. The ripe top bud draws as separate balls, an open bug |
 | A6 | **People you'd know again.** Each has their own outline, face and clothes, and at least four expressions | **Fail.** Flat figures with one face each (`28-door-caller`, `42-haggle`) |
 | A7 | **Nothing too small to read.** No word on a thing is under 11 px | **Fail.** 10 words drawn on things are under 11 px: "Plumber's" 3.9 px, "Choice" 3.9 px, "A quarter" 3.9 px and more. |
@@ -125,7 +125,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | F1 | **Playing in one tap.** Nothing to read or choose first | **Pass.** 1 tap on "New run" starts the game with no card in the way, and the next tap (Open Closet door) works. |
 | F2 | **Taught by doing, one line at a time** | **Pass.** The strip leads from the closet to a planted seed in 6 presses, and has said its part by press 8 |
 | F3 | **The first sale inside 4 minutes,** [the build order's own bar](mobile-game.md#the-build-order) | **Pass.** First sale after 2.9 to 3.2 minutes of clock time in 3 runs, against 4. The robot's taps take no time. |
-| F4 | **No dead air.** Never 30 seconds in the first ten minutes with nothing to do and nothing to watch (*ours*) | **Fail.** Longest stretch with no tap asked and nothing new to see: 88 s (day 1, "Customers text. Listen for the phone"), against 30. |
+| F4 | **No dead air.** Never 30 seconds in the first ten minutes with nothing to do and nothing to watch (*ours*) | **Pass.** Longest stretch with no tap asked and nothing new to see: 21 s (day 1, "Customers text. Listen for the phone"), against 30. |
 | F5 | **Help is never gone.** The goal and the controls can be read again at any time | **Pass.** From all 4 places the controls are 1 tap away on the pause card, and the goal can be read on the strip. |
 | F6 | **Following the strip is enough for week one.** A player who does only what it says keeps the plant alive | **Pass.** Doing only what the strip says, the plant is alive after 7 days in all 3 runs. |
 
@@ -136,7 +136,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | P1 | **Leave at any moment.** The day waits, and you come back to where you were | **Fail.** 1 of 8 leavings come back wrong. with the phone open, closed: you're at the closet, not the table. |
 | P2 | **Something new every day of the first week:** a person, a tool, a stage of the plant, a screen | **Pass.** Every day of week one brings something new. New things on days 1 to 7: 10, 4, 2, 1, 3, 3, 1. |
 | P3 | **You see every reward land** where it's counted, counting up | **Fail.** 1 of 6 rewards are seen landing where a number counts up: cash. Not: a sealed bag, a harvest, a sticker, the rent, the end of the day. |
-| P4 | **The big moments are big.** The first harvest, the first sale of your own bud, rent paid and eviction each fill the screen with a picture, movement and a sound of their own | **Fail.** 0 of 4. Rent paid is a line in italics on the usual card |
+| P4 | **The big moments are big.** The first harvest, the first sale of your own bud, rent paid and eviction each fill the screen with a picture, movement and a sound of their own | **Fail.** All 4 now fill the screen with a picture and movement (filmed 24 December). 2 of 4 have a sound of their own: rent paid and eviction. The first harvest shares its sound with weighing, and the first sale of your own bud sounds like any sale |
 | P5 | **The next goal is always in sight** | **Pass.** The strip, with the jar against the rent |
 | P6 | **A reason to come back tomorrow** that belongs to the story | **Fail** in this build. Texts while you were out merged later the same evening (pull request 274) and will pass at the next scoring |
 | P7 | **Never punished for being away.** No energy, no timers that stop you, no streak to lose | **Pass.** Thirty real days away, tried 10 ways: money, plant, rent day, bags and orders are untouched, and no count of days is reset. |
@@ -259,7 +259,7 @@ Measured at 02:40 UTC on 24 December, on `main` with the fonts (pull request 380
 | 3 | **Give the game its sound** | `sound.js`, `samples.js`, `sound-picks.js`, `handsounds.js`, `sounds/`, `listen/`, and a new `music/` | S1 to S7 pass, measured by a script. The music is in `music/`, loads last, has its switch in Settings, and is skipped on a phone that says it's saving data | Running |
 | 4 | **One command that scores this page** | `build/quality.mjs` and the files in `build/quality/` | It prints pass or fail for every line a machine can judge, and the daily play runs it | Done on 24 December: [how to run it](#how-the-score-was-taken) |
 | 5 | **One interface kit** | New: `kit.css` and a `fonts/` folder. Then `settings.js`, `sliders.js`, `book.js`, `about.js` | U1 to U7, X1 and X5 pass at all three sizes | **The fonts are in since 24 December,** and U1 passes: `fonts/`, the first lines of `kit.css`, and [the script that cuts them](../Tools/prototype/README.md#the-fonts). Next: U2's few sizes, corners and buttons into `kit.css`, then the four screens. About's first credit [runs off the screen](bug-hunt/bugs/about-credit-runs-off-the-screen.md) at every size, which belongs to this job too |
-| 6 | **Make the big moments big** | `cards.js`, `resultcard.js`, `morning.js`, `bed.js` | P3, P4, M6 and A4 pass | Now. Pull requests 284 and 291 have merged |
+| 6 | **Make the big moments big** | `cards.js`, `resultcard.js`, `morning.js`, `bed.js` | P3, P4, M6 and A4 pass | Pictures and movement done on 24 December (`bigmoments.js`). Still open: two sounds (P4), rewards that fly to a counting number (P3, M6), naming and trimming (A4) |
 | 7 | **Never lose a run, and say so** | `core/core.js`, `main.js`. A home-screen file, icons and an offline file, all switched off | V3 passes. V2, V4 and V5 are one switch away | Now. Pull requests 284 and 291 have merged. The switch needs the owner's yes |
 | 8 | **Read every word** | `words.js`, `captions.js`, `about.js`, `cover.js` | R1 to R5, R7, R8 and X4 pass | Now. Pull request 291, the play-test fixes, has merged |
 | 9 | **Hold it in a hand** | None. A one-page list for a real phone | L5, U8, X2 and X6 are answered, and so is how it feels and sounds | When the first sitting is finished. It needs the owner's phone |

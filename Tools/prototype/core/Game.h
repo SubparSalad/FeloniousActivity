@@ -122,6 +122,7 @@ namespace Proto
 		std::string Key;
 		bool bStash = false;   // the jar that was in the closet on day 1
 		bool bOnTable = false; // false: still on the closet shelf
+		std::string Strain;    // DT_PlantStrains row of what grew it. Empty: the starter's, or the jar
 		PlantSim::FBatch Batch;
 
 		FMinute Cut = 0; // when it came off the plant, for its label. 0: not known, or the jar
@@ -141,6 +142,7 @@ namespace Proto
 		int Number = 0;        // as this sitting's session log counts them
 		bool bStash = false;
 		std::string From;      // the key of the tray it was filled from. Empty: from a save that didn't say
+		std::string Strain;    // as the tray's
 		CraftSim::FBag Bag;
 	};
 
@@ -206,6 +208,7 @@ namespace Proto
 		bool bSoil = false;
 		bool bPlanted = false;
 		bool bWatered = false; // this plant has had the can at least once
+		std::string Strain; // DT_PlantStrains row of the plant in it
 		PlantSim::FPlant Plant;
 
 		// The pour in progress into this pot. Whose hand holds the can, and since when it has been
@@ -224,7 +227,8 @@ namespace Proto
 
 		// The closet
 		bool bClosetOpened = false;
-		int Seeds = 0;
+		std::map<std::string, std::int32_t> Seeds; // left, by DT_Seeds row. The second packet's row is only here once it has been taken in
+		std::map<std::string, std::int32_t> Gear;  // what else they own, by DT_Equipment row: the lamp's timer. The baggies are counted apart
 		std::vector<FRunPot> Pots = { FRunPot(PotKey) }; // exactly one for now
 		std::int64_t SincePourMs = 0; // how long the can has been still. There is one can, so it isn't a pot's
 		float LampCm = 0.f; // the lamp's height, not a pot's
@@ -294,6 +298,7 @@ namespace Proto
 		std::int64_t StepMs = 0;
 		std::int64_t QuietMs = 0;
 		bool bQuietNudged = false;
+		std::int64_t StillMs = 0; // how long nothing has happened, for a thought
 	};
 
 	class FGame
@@ -387,6 +392,9 @@ namespace Proto
 		void Buzz(bool bAgain); // the cue: a text nobody has picked the phone up for, or the same text an hour later
 		void Nudge(std::int64_t Ms);
 		void PlayNudge(const char* Step);
+		void ThinkAloud(std::int64_t Ms);
+		std::int64_t TunedMs(const char* Row) const { return static_cast<std::int64_t>(W.Tune(Row) * 1000.0); }
+		const FBarkRow* NextThought(const std::string& Situation);
 		void WritePlantLine();                 // at bedtime
 		void WriteMoneyLine(bool bPassedOut); // in the morning
 
@@ -395,12 +403,43 @@ namespace Proto
 		FSpoken Fill(const std::string& Row, const std::string& Text, const FMention& Mention) const;
 		// Says a character's next line for a situation, wherever its row says it is said.
 		void Say(const std::string& Speaker, const std::string& Situation, const FMention& Mention, int OrderId = 0);
-		const std::string& Product(bool bStash) const { return DaySim::NameOnBag(R.ProductName, W.StrainDisplayName, W.StashName, bStash); }
-		const std::string& ProductOnSale() const
+		// What a tray or a bag of it is called. A name the player typed is the starter strain's: a bought
+		// strain sells under its own (docs/proposals/your-own-cross.md, "Saves").
+		template <typename TBuds>
+		const std::string& Product(const TBuds& Buds) const { return DaySim::NameOnBag(GivenName(Buds.Strain), SeedKind(Buds.Strain).DisplayName, W.StashName, Buds.bStash); }
+		const std::string& ProductOnSale() const // the newest harvest's
 		{
-			const bool bHarvested = std::any_of(R.Trays.begin(), R.Trays.end(), [](const FTray& Tray) { return !Tray.bStash; });
-			return DaySim::NameOnSale(R.ProductName, W.StrainDisplayName, W.StashName, bHarvested);
+			const auto Newest = std::find_if(R.Trays.rbegin(), R.Trays.rend(), [](const FTray& Tray) { return !Tray.bStash; });
+			const std::string Strain = Newest == R.Trays.rend() ? "" : Newest->Strain;
+			return DaySim::NameOnSale(GivenName(Strain), SeedKind(Strain).DisplayName, W.StashName, Newest != R.Trays.rend());
 		}
+		const std::string& GivenName(const std::string& Strain) const
+		{
+			static const std::string None;
+			return Strain.empty() ? R.ProductName : None;
+		}
+
+		// ---- Seeds
+		const FSeedKind& SeedKind(const std::string& Strain) const
+		{
+			const FSeedKind* Kind = W.KindOfStrain(Strain);
+			return Kind == nullptr ? W.Starter() : *Kind; // empty: the starter's. A save with a strain this game doesn't know is refused
+		}
+		int SeedsOf(const std::string& Row) const
+		{
+			const auto Found = R.Seeds.find(Row);
+			return Found == R.Seeds.end() ? 0 : Found->second;
+		}
+		int SeedsLeft() const // of every kind
+		{
+			int Left = 0;
+			for (const auto& [Row, Count] : R.Seeds)
+			{
+				Left += W.KindOfSeed(Row) != nullptr ? Count : 0;
+			}
+			return Left;
+		}
+		bool PacketAtDoor() const { return DaySim::SecondPacketIsHere(W.SecondPacket, Now()) && R.Seeds.count(W.SecondPacket.Strain) == 0; }
 
 		// ---- What people tell you
 		// After a sale: perhaps one more line at the door, about the person who bought the bag.
@@ -465,7 +504,7 @@ namespace Proto
 		bool MattressLit() const;
 		// Why each action wouldn't work right now, or nothing if it would.
 		std::string WhyNotSoil() const;
-		std::string WhyNotSeed() const;
+		std::string WhyNotSeed(const std::string& Row) const;
 		std::string WhyNotPour() const;
 		std::string WhyNotCut() const;
 		std::string WhyNotClear() const;
@@ -480,7 +519,11 @@ namespace Proto
 		void Log(const SessionSim::FLine& Line) { Log(Line, Now(), 1); }
 
 		// ---- Cues for the page
-		void Cue(const std::string& Json) { Cues.push_back(Json); }
+		void Cue(const std::string& Json)
+		{
+			R.StillMs = 0;
+			Cues.push_back(Json);
+		}
 		void SayCue(const FSpoken& Said, const char* Where);
 
 		// ---- GameView.cpp

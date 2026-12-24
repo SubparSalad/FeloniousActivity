@@ -65,6 +65,7 @@ namespace SessionReplay
 		float ScaleStepGrams = 0.f;
 		float BaggieSmellCut = 0.f;
 		double RealMinutesPerGameDay = 0.0;
+		std::string StarterStrain;
 		std::vector<std::string> Problems;
 	};
 
@@ -84,6 +85,7 @@ namespace SessionReplay
 			return Out;
 		}
 		const auto Rule = [&](const char* Column) { return SimTest::FCraftData::Text(Out.Crafts.GameRules, GameRulesRow, Column); };
+		Out.StarterStrain = Rule("StarterStrain");
 		Out.CraftRules = Out.Crafts.RulesFor(Rule("CraftRules"), Rule("SkillRules"));
 		Out.WeighStep = Out.Crafts.Recipe("Bag_Zip").Steps[0];
 		Out.ScaleStepGrams = SimTest::FCraftData::Number(Out.Crafts.Equipment, "Scale_Pocket", "EffectAmount");
@@ -225,6 +227,7 @@ namespace SessionReplay
 		CraftSim::FBag Bag;
 		bool bSold = false;
 		bool bOwnHarvest = false; // from a plant cut in this sitting
+		std::string ProductKey = SaveSim::FirstProductSaveKey; // what it is of, as the save has it
 	};
 
 	struct FReplay
@@ -537,7 +540,7 @@ namespace SessionReplay
 					bRead = SaveSim::ReadBags(Section, Shelf, Why);
 					for (const SaveSim::FBagSave& Bag : Shelf.Bags)
 					{
-						R.Bags.push_back({ static_cast<int>(R.Bags.size()) + 1, Bag.Bag, false, false });
+						R.Bags.push_back({ static_cast<int>(R.Bags.size()) + 1, Bag.Bag, false, false, Bag.ProductKey });
 					}
 				}
 				if (!bRead)
@@ -610,6 +613,14 @@ namespace SessionReplay
 					R.Bags[Bag->second].bSold = true;
 				}
 			}
+		}
+
+		// As the game saves a pot with nothing in it: with the starter's strain.
+		void Empty(SaveSim::FPlantSave& Pot)
+		{
+			Pot.bHasPlant = false;
+			Pot.Plant = PlantSim::FPlant();
+			Pot.StrainRow = T.StarterStrain;
 		}
 
 		// A pot with a plant whose rows are still in the tables, or null with the reason said.
@@ -734,8 +745,7 @@ namespace SessionReplay
 				if (SaveSim::FPlantSave* Pot = GrowingPot(Line))
 				{
 					Facts.PlantsDied += Pot->Plant.Stage == PlantSim::EStage::Dead ? 1 : 0;
-					Pot->bHasPlant = false;
-					Pot->Plant = PlantSim::FPlant();
+					Empty(*Pot);
 				}
 				return true;
 			}
@@ -819,6 +829,10 @@ namespace SessionReplay
 				Line.GetReal("grams", Cut.Grams);
 				SaveSim::FBatchSave Tray;
 				Tray.RulesRow = Pot->RulesRow;
+				if (Pot->StrainRow != T.StarterStrain)
+				{
+					Tray.ProductKey = Pot->StrainRow; // another bought strain is a product of its own
+				}
 				Tray.bHasBatch = PlantSim::Harvest(Pot->Plant, *Strain(Pot->StrainRow), *PlantRules(Pot->RulesRow), Trim, Tray.Batch);
 				Grams = Tray.bHasBatch ? PlantSim::WeightGrams(Tray.Batch) : 0.f;
 				if (std::fabs(Grams - Cut.Grams) > GramsTolerance)
@@ -827,8 +841,7 @@ namespace SessionReplay
 				}
 				R.Trays[TrayKey] = Tray;
 				CutHere[TrayKey] = true;
-				Pot->bHasPlant = false;
-				Pot->Plant = PlantSim::FPlant();
+				Empty(*Pot);
 				Facts.Harvests.push_back(Cut);
 				LookedAtPlant(Line);
 				return true;
@@ -941,6 +954,7 @@ namespace SessionReplay
 				Differ("the log has " + Words(Line) + ", the replay sealed " + SessionSim::RealToText(Sealed.Bag.TrueGrams) + " g");
 			}
 			Sealed.bOwnHarvest = CutHere[TrayKey];
+			Sealed.ProductKey = Tray->second.ProductKey.empty() ? SaveSim::FirstProductSaveKey : Tray->second.ProductKey;
 			R.Bags.push_back(Sealed);
 			return true;
 		}

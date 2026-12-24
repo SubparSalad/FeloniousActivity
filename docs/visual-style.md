@@ -147,7 +147,7 @@ The closet's pictures weigh about 300 KB together. The game fetches them at the 
 
 ### The people at the door
 
-Lenny, Kai and Nadia are the [rendered cast](../SourceArt/Characters/Cast/README.md), and they move. Each is about sixty pictures of the same 3D person, in two layers, so a face can change while a hand is busy:
+Lenny, Kai and Nadia are the [rendered cast](../SourceArt/Characters/Cast/README.md), and they move. So do Opal, Winslow and Midge, who are asleep until their day comes. Each is about sixty pictures of the same 3D person, in two layers, so a face can change while a hand is busy:
 
 | Layer | What it has |
 | --- | --- |
@@ -157,11 +157,11 @@ Lenny, Kai and Nadia are the [rendered cast](../SourceArt/Characters/Cast/README
 
 The next picture fades in over the last in under a tenth of a second. Breathing and a slow lean from the feet are loops the phone runs by itself. What they do and in which order is in one file of plain lists, `Tools/prototype/web/callerscript.js`, so a gesture can be made longer or rarer without rendering anything.
 
-- **Everybody has a pace and a habit.** Lenny is slow and hitches up his groceries. Kai can't leave his phone alone. Nadia barely moves, and checks her watch.
+- **Everybody has a pace and a habit.** Lenny is slow and hitches up his groceries. Kai can't leave his phone alone. Nadia barely moves, and checks her watch. Opal bounces her bread in one palm, Winslow folds his gloves once more, and Midge looks up at the door's top hinge.
 - **They show what they know.** Somebody who feels a light bag at the door looks let down there. Nadia weighs hers at home, so at the door she gives nothing away, and her text does.
 - **One line at a time at the door.** Two captions used to cover the face that was talking.
 - **The hallway is dark at every hour.** It has no window, only a tube that is about to go.
-- Their pictures come when that person is on their way: about 600 KB each. Until then, or if they can't be had, the flat person stands in.
+- Their pictures come when that person is on their way: 600 to 750 KB each. Until then, or if they can't be had, the flat person stands in.
 
 ### Tone by place
 
@@ -205,6 +205,23 @@ So a new place starts with one question: does the player feel safe and proud her
 These look for the parts of today's drawings. `moments.test.mjs` says which, and fails when a drawing no longer has them. A place that gets rendered pictures brings its own movements, as the closet does, and takes its old ones out of `moments.js`.
 
 A new rendered place gets the light for free. To let a picture in it sink under the finger too, put `data-touch="<the id of the thing>"` on the box that holds the picture. That box may have a `transform` of its own: `motion.js` and `moments.js` only ever use `translate`, `scale`, opacity and, for a falling leaf and closing blades, `rotate`.
+
+### The big moments
+
+`bigmoments.js` gives the big ones a picture each. Its pictures come from `Tools/browser-art/sill.py` (the night on the sill and the sale) and `hall.py` (the rent and the eviction).
+
+| Moment | What fills the screen | What moves |
+| --- | --- | --- |
+| The end of a day | The window sill at night, with the money jar filled to the quarter of the rent you hold | Notes fly from the card's **In** line into the jar |
+| The rent | An envelope pushed under the door, by the hall's light | The envelope slides in, then the light goes out |
+| The first bag sold, and the first of your own bud | The jar from above on a table | A second after the sale, once the cash has landed, notes drop into its mouth and the jar holds more |
+| The first harvest | The bud you cut, alone in a warm light | It comes up out of the dark, then the card takes its place. Afterwards it flies to the table |
+| The eviction | The door of the flat from the hall, open and dark | The door swings shut and the tube stutters |
+
+- **Dark and dreary.** One weak warm light in a cold room. Nothing celebrates.
+- **A tap ends it.** No scene ever holds up the next thing you want to do.
+- **Loaded late.** The pictures are asked for after the game has started, never before the title. A moment whose pictures have not arrived plays as it did before.
+- **Reduced movement** shows the same pictures, still.
 
 ### Chips, labels and dots on a picture
 
