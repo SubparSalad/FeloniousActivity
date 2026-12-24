@@ -12,6 +12,7 @@ export default function dialPart(app) {
 
   return {
     screens: typeof document === 'undefined' ? {} : { dial: later(app, () => import('../dialscreen.js')) },
+    runStarted() { app.page.sawTimerFor = ''; },
     scenes: {
       closet(scene) {
         return {

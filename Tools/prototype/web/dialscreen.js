@@ -37,13 +37,13 @@ export default function dialScreen(app, root) {
     if (reply.ok) app.sound.play('Tap');
     else app.refuse(reply.why);
     app.draw();
+    return reply.ok;
   };
   const move = (end, hour) => {
     const dial = app.view.dial;
-    if (dial.can) return; // refused already, and said why: a drag doesn't say it again
     const next = turned(dial, end, hour);
     if (!next || (!dial.alwaysOn && next.on === dial.onHour && next.off === dial.offHour)) return;
-    set(`dial ${next.on} ${next.off}`);
+    return set(`dial ${next.on} ${next.off}`);
   };
   const step = (end, by) => {
     const dial = app.view.dial;
@@ -93,7 +93,8 @@ export default function dialScreen(app, root) {
     ring.setPointerCapture(event.pointerId);
     event.preventDefault();
   });
-  ring.addEventListener('pointermove', (event) => { if (dragging) move(dragging, hourUnder(event)); });
+  // A refused turn says why once and lets go of the tab.
+  ring.addEventListener('pointermove', (event) => { if (dragging && move(dragging, hourUnder(event)) === false) dragging = ''; });
   for (const kind of ['pointerup', 'pointercancel']) ring.addEventListener(kind, () => { dragging = ''; });
   root.addEventListener('click', (event) => {
     const button = event.target.closest('button');

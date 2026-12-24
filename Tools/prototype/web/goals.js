@@ -189,7 +189,7 @@ export function nextGoal(ui) {
   };
   const chores = () => {
     // Opening the closet for the stash in the dark hours would break the night.
-    const chore = soil() || seed() || clear() || water() || (shut && view.lamp.on === false ? null : stash());
+    const chore = soil() || seed() || clear() || water() || (shut && view.lamp.on === false && page.held !== 'stash' ? null : stash());
     return chore && shut && chore.spot === 'closet' ? carry() : chore;
   };
   const texted = orders.find((o) => o.status === 'Texted');
