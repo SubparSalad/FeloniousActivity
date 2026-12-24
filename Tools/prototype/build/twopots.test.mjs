@@ -145,5 +145,6 @@ assert.equal(hand.lampDx, potDx(whole.lamps[1]));
 assert.ok(Math.abs(hand.lamp.gapCm - Math.max(0, hand.lamp.heightCm - tallestCm(view()))) < 0.01, 'its distance is to the tallest plant');
 // A plant that has grown past the left lamp is still measured from the right one.
 assert.equal(gapOf({ pot: { planted: true, heightCm: 70 }, lamp: { heightCm: 53, gapCm: 0 } }, { heightCm: 95 }), 25);
+assert.equal(gapOf({ pot: { planted: true, heightCm: 2.3 } }, { heightCm: 32.3 }), 30);
 
 console.log(`two and three pots and two lamps on the page: all good (${done.length} taps)`);

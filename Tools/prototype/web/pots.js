@@ -24,7 +24,8 @@ export function focused(view, key, lampKey) {
 
 export const lampsOf = (view) => (view.lamps?.length > 1 ? view.lamps : [{ key: 'Lamp1', sideCm: 0, heightCm: view.lamp.heightCm }]);
 // How far a lamp hangs above the tallest plant, as the core works it out for `view.lamp` (which may be resting on it).
-export const gapOf = (view, one) => Math.max(0, one.heightCm - tallestCm(view));
+// Rounded to the core's one decimal, or 32.3 - 2.3 would read as under 30.
+export const gapOf = (view, one) => Math.max(0, Math.round((one.heightCm - tallestCm(view)) * 10) / 10);
 
 const ABOUT_A_POT = /^(soil|seed|pour|look|pick|cut|clear|joint|pull)( |$)/;
 
