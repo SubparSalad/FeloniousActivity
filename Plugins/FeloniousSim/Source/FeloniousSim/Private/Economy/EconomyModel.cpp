@@ -1211,12 +1211,18 @@ namespace EconomySim
 			HaggleSim::FPush Push;
 			if (!Order->Haggle.bByWeight && HaggleSim::ShowsThin(Setup.Haggle.Rules, Person, Grams, Bag.Grams))
 			{
-				Push = HaggleSim::ThinBagWord(Setup.Haggle.Rules, Order->AskPrice, Grams, ShownGrams(Order->Bag));
+				// Of a price above their usual, the word starts at their usual. Otherwise a dear price on a
+				// thin bag would pay better than the same price on a full one.
+				Push = HaggleSim::ThinBagWord(Setup.Haggle.Rules, std::min(Order->AskPrice, Usual), Grams, ShownGrams(Order->Bag));
+			}
+			if (Push.bPushes)
+			{
 				Open = HaggleSim::EOpenOffer::ThinBag;
 				Line = ELine::ThinBag;
 			}
 			else
 			{
+				// Nothing to say about the bag, or the scale says there's nothing to take off.
 				Push = HaggleSim::PushNow(Setup.Haggle, Person, MomentAtTheDoor(Economy, Setup, *Order, Usual, Limit),
 					HaggleSim::DiceFor(Order->Haggle.Dice));
 				Open = Push.Reason >= 0 ? HaggleSim::EOpenOffer::Discount : HaggleSim::EOpenOffer::OverUsual;
