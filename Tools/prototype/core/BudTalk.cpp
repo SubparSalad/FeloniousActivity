@@ -27,16 +27,9 @@ namespace Proto
 			return "";
 		}
 
-		// What the player did, not what the plant felt. Nobody can feed it in this game yet, so a pot
-		// only runs out of food when the can has washed it out: too much water, told as that.
-		ETrouble DoneByPlayer(ETrouble Trouble)
-		{
-			return Trouble == ETrouble::Hungry ? ETrouble::Soaked : Trouble;
-		}
-
 		const char* TroubleName(ETrouble Trouble)
 		{
-			switch (DoneByPlayer(Trouble))
+			switch (Trouble)
 			{
 			case ETrouble::None: return "Uneven"; // no single thing: a pot a bit too dry, too often
 			case ETrouble::Dry: return "Dry";
@@ -54,7 +47,7 @@ namespace Proto
 		// The names web/closeups/bud.js draws a trouble by.
 		const char* TroubleDrawn(ETrouble Trouble)
 		{
-			switch (DoneByPlayer(Trouble))
+			switch (Trouble)
 			{
 			case ETrouble::None: return "none";
 			case ETrouble::Dry: return "dry";
@@ -89,6 +82,18 @@ namespace Proto
 			}
 			return "";
 		}
+	}
+
+	// What the player did, not what the plant felt. Where there is no bottle, a pot only runs out of
+	// food when the can has washed it out: too much water, told as that.
+	DaySim::FBudStory FGame::TellBudHere(const PlantSim::FBatch& Batch) const
+	{
+		DaySim::FBudStory Story = DaySim::TellBud(Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		if (!(W.PlantRules->FeedUseMultiplier > 0.f) && Story.Trouble == PlantSim::ETrouble::Hungry)
+		{
+			Story.Trouble = PlantSim::ETrouble::Soaked;
+		}
+		return Story;
 	}
 
 	const char* FGame::GradeWord(PlantSim::EGrade Grade)
@@ -141,7 +146,7 @@ namespace Proto
 		{
 			return "null";
 		}
-		const DaySim::FBudStory Story = DaySim::TellBud(Tray.Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		const DaySim::FBudStory Story = TellBudHere(Tray.Batch);
 		const DaySim::FBudPrice Price = DaySim::PriceBud(Story, Setup(), *W.PlantRules, Package);
 		// The jar came from somebody else, so it has a price but no story of the player's.
 		const auto Named = [this, &Tray, &Story](EBudCause Cause) { return !Tray.bStash && IsNamed(Story, Cause); };
@@ -273,7 +278,7 @@ namespace Proto
 		{
 			return false;
 		}
-		const DaySim::FBudStory Story = DaySim::TellBud(Tray->Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		const DaySim::FBudStory Story = TellBudHere(Tray->Batch);
 		const bool bGrow = IsNamed(Story, EBudCause::Grow);
 		const bool bTrim = IsNamed(Story, EBudCause::Trim);
 		if (!bGrow && !bTrim)
@@ -311,7 +316,7 @@ namespace Proto
 			}
 			return;
 		}
-		const DaySim::FBudStory Story = DaySim::TellBud(Tray->Batch, W.BestHarvest, *W.Strain, *W.PlantRules);
+		const DaySim::FBudStory Story = TellBudHere(Tray->Batch);
 		if (IsNamed(Story, EBudCause::Cut))
 		{
 			Remark(Speaker, *Tray, Story.Cut == ECutTime::Late ? "BudSleepy" : "BudWeak", Mention);

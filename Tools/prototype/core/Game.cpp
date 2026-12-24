@@ -587,6 +587,7 @@ namespace Proto
 				R.Plant = PlantSim::NewPlant(*W.PlantRules);
 				R.bPlanted = true;
 				R.bWatered = false;
+				R.bCapfulInCan = false; // a capful meant for the last plant doesn't wait for a seedling
 				R.Seeds -= 1;
 				DaySim::SeedPlanted(R.Today);
 				R.Stickers.Planted();
@@ -601,6 +602,14 @@ namespace Proto
 				LetGoOfLamp();
 			}
 			Pour(Words);
+		}
+		else if (Verb == "feed")
+		{
+			Why = WhyNotFeed();
+			if (Why.empty())
+			{
+				R.bCapfulInCan = true;
+			}
 		}
 		else if (Verb == "lamp")
 		{
@@ -630,6 +639,7 @@ namespace Proto
 			{
 				StopPouring();
 				R.bPlanted = false;
+				R.bCapfulInCan = false;
 				R.Plant = PlantSim::FPlant();
 				Log(SessionSim::PotCleared(PotKey));
 				Saved();
@@ -694,8 +704,11 @@ namespace Proto
 		{
 			return;
 		}
+		const float Capfuls = R.bCapfulInCan ? 1.f : 0.f;
+		PlantSim::FeedCapfuls(R.Plant, *W.PlantRules, Capfuls);
 		PlantSim::Water(R.Plant, *W.PlantRules, R.PouredShare);
-		Log(SessionSim::Watered(PotKey, R.PouredShare));
+		Log(SessionSim::Watered(PotKey, R.PouredShare, Capfuls));
+		R.bCapfulInCan = false;
 		DaySim::Watered(R.Today);
 		SeatSim::LetGo(R.Holds, SeatSim::EThing::Can);
 		R.PouredShare = 0.f;
@@ -773,6 +786,7 @@ namespace Proto
 		Log(SessionSim::Harvested(PotKey, Tray.Key, CleanShare, Done.Finish, Tray.HarvestGrams));
 		R.Stickers.Harvested(Done.Finish, Tray.HarvestGrams, R.ProductName);
 		R.bPlanted = false;
+		R.bCapfulInCan = false;
 		R.Plant = PlantSim::FPlant();
 		if (!(R.Pan.TrueGrams > 0.f) && !SeatSim::AnotherHasIt(R.Holds, SeatSim::EThing::Scale, Seat))
 		{
@@ -1719,7 +1733,9 @@ namespace Proto
 	void FGame::WritePlantLine()
 	{
 		const DaySim::FPot Now = Pot();
-		const DaySim::EPlantLine Line = DaySim::TakePlantLine(R.Today, Now, *W.Strain, *W.PlantRules, W.Lamp);
+		const bool bFeedBurnLine = std::any_of(W.Barks.begin(), W.Barks.end(),
+			[](const FBarkRow& Row) { return Row.Situation == DaySim::Situation(DaySim::EPlantLine::FeedBurned); });
+		const DaySim::EPlantLine Line = DaySim::TakePlantLine(R.Today, Now, *W.Strain, *W.PlantRules, W.Lamp, bFeedBurnLine);
 		R.Summary.bNoPlant = DaySim::NoPlant(Now);
 		const FBarkRow* Row = nullptr;
 		if (const char* Fixed = DaySim::FixedRow(Line, R.Today.WokeDay))
@@ -2174,6 +2190,19 @@ namespace Proto
 	std::string FGame::WhyNotPour() const
 	{
 		return R.bPlanted ? "" : "NothingPlanted";
+	}
+
+	std::string FGame::WhyNotFeed() const
+	{
+		if (!(W.PlantRules->FeedUseMultiplier > 0.f))
+		{
+			return "NoFood"; // rules without hunger, as an old run's, have no bottle
+		}
+		if (!R.bPlanted)
+		{
+			return "NothingPlanted";
+		}
+		return R.bCapfulInCan ? "CapfulInCan" : "";
 	}
 
 	std::string FGame::WhyNotCut() const

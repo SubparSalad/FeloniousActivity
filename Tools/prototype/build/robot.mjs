@@ -57,7 +57,7 @@ const WEEKS = [
 const NONSENSE = ['', ' ', 'tick -5', 'tick 99999999999999999999', 'tick x', 'pour -1', 'pour 250.5', 'lamp nan', 'lamp 1e9', 'price -100',
   'price 99999999', 'trim 9 8', 'trim 1 1', 'accept 0', 'decline 999', 'offer -1', 'offer', 'tray', 'tray Tray99', 'size Ton', 'add fistful', 'take all',
   'name', 'name    ', 'name <b>"Héllo" \\ {Amount}</b>', `name ${'x'.repeat(500)}`, 'read Nobody', 'resume', 'resume zzzz', 'door', 'door ajar', 'wake', 'NEW 1 P1', 'seed seed'];
-const ACTIONS = ['closet', 'look', 'soil', 'seed', 'pour 250', 'pour end', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
+const ACTIONS = ['closet', 'look', 'soil', 'seed', 'pour 250', 'pour end', 'feed', 'lamp 25', 'lamp 140', 'lamp end', 'cut', 'trim 3 8', 'trim cancel', 'clear', 'stash', 'phone',
   'read Lenny', 'read Kai', 'price 1100', 'tray Tray1', 'tray Tray2', 'size Eighth', 'size Gram', 'add handful', 'add pinch', 'add crumb', 'take crumb', 'take handful',
   'seal', 'suggest', 'door open', 'door close', 'offer 1', 'offer 2', 'hold', 'middle', 'count', 'accept 1', 'accept 2', 'decline 3', 'back'];
 const LONGEST_WEEK = 60000; // lines; a week that needs more is stuck
@@ -257,6 +257,8 @@ export class Robot {
       this.send('lamp end');
     }
     if (this.view.pot.soilWater < style.waterBelow) {
+      // A capful once the lower leaves pale, and never to a seedling.
+      if (this.view.can.feed === '' && this.view.pot.yellowing > 0.1 && !['Seed', 'Seedling'].includes(this.view.pot.stage)) this.send('feed');
       for (let slices = 0; this.view.pot.soilWater < style.waterTo && slices < 40; slices += 1) {
         this.send('pour 100');
         this.send('tick 100');

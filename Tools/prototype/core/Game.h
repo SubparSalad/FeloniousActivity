@@ -205,6 +205,7 @@ namespace Proto
 		bool bSoil = false;
 		bool bPlanted = false;
 		bool bWatered = false; // this plant has had the can at least once
+		bool bCapfulInCan = false; // plant food tipped into the can, to go in with the next pour. Not saved: it costs nothing
 		int Seeds = 0;
 		PlantSim::FPlant Plant;
 		float LampCm = 0.f;
@@ -445,6 +446,8 @@ namespace Proto
 		std::string WhyNotSoil() const;
 		std::string WhyNotSeed() const;
 		std::string WhyNotPour() const;
+		DaySim::FBudStory TellBudHere(const PlantSim::FBatch& Batch) const;
+		std::string WhyNotFeed() const;
 		std::string WhyNotCut() const;
 		std::string WhyNotClear() const;
 		std::string WhyNotStash() const;

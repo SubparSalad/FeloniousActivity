@@ -741,6 +741,11 @@ namespace SessionReplay
 					FPour Pour{ Line.RealMs, Line.GameMinute, Pot->Plant.Water, 0.f, false };
 					const PlantSim::FRules& Rules = *PlantRules(Pot->RulesRow);
 					Pour.bWasThirsty = Pour.Before < Rules.WaterComfortMin;
+					float Capfuls = 0.f;
+					if (Line.GetReal("capfuls", Capfuls))
+					{
+						PlantSim::FeedCapfuls(Pot->Plant, Rules, Capfuls);
+					}
 					PlantSim::Water(Pot->Plant, Rules, Amount);
 					Pour.After = Pot->Plant.Water;
 					Facts.Pours.push_back(Pour);
