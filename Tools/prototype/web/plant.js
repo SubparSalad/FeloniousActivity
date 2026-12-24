@@ -180,6 +180,7 @@ function bud(x, y, angle, length, width, ripeness, random) {
   const base = ripeness > 1 ? mix(BUD, '#a8924a', ripeness - 1) : BUD;
   const shade = ripeness > 1 ? mix(BUD_SHADE, '#7a6a32', ripeness - 1) : BUD_SHADE;
   let shapes = '';
+  let creases = '';
   let hairs = '';
   let frost = '';
   for (let i = 0; i < count; i += 1) {
@@ -188,6 +189,8 @@ function bud(x, y, angle, length, width, ripeness, random) {
     const cy = y + dy * length * t + (random() - 0.5) * width * 0.15;
     const r = (width / 2) * lerp(1, 0.5, t) * (0.9 + random() * 0.2);
     shapes += `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(r)}" ry="${f1(r * 0.82)}"/>`;
+    // The underside of each calyx, so a solid bud still looks bumpy.
+    if (r > 2.4) creases += `M${f1(cx - r * 0.7)} ${f1(cy + r * 0.3)}q${f1(r * 0.7)} ${f1(r * 0.55)} ${f1(r * 1.4)} 0`;
     if (ripeness > 0.55) {
       const strands = r > 3 ? 2 : 1;
       for (let h = 0; h < strands; h += 1) {
@@ -198,13 +201,20 @@ function bud(x, y, angle, length, width, ripeness, random) {
       if (r > 2.4) frost += `<circle cx="${f1(cx - r * 0.3)}" cy="${f1(cy - r * 0.3)}" r="0.7"/>`;
     }
   }
-  let out = `<g fill="${base}" stroke="${shade}" stroke-width="0.7">${shapes}</g>`;
+  // A tapered core under the calyxes fills the space between them, up to a rounded tip. All the
+  // shapes are drawn with an outline and then again without one, so only the outside edge shows.
+  const point = (along, side) => `${f1(x + dx * along - dy * side)} ${f1(y + dy * along + dx * side)}`;
+  const low = width * 0.36;
+  const high = width * 0.18;
+  const core = `<path class="bud-core" d="M${point(0, low)}Q${point(length / 2, width * 0.34)} ${point(length, high)}Q${point(length + high * 2, 0)} ${point(length, -high)}Q${point(length / 2, -width * 0.34)} ${point(0, -low)}Z"/>`;
+  let out = `<g fill="${base}" stroke="${shade}" stroke-width="1.4">${core}${shapes}</g><g fill="${base}">${core}${shapes}</g>`;
+  if (creases) out += `<path d="${creases}" stroke="${shade}" stroke-width="0.7" stroke-linecap="round" fill="none"/>`;
   if (hairs) {
     const hairColour = ripeness > 1 ? mix(HAIR, '#7d4a1c', ripeness - 1) : HAIR;
     out += `<path d="${hairs}" stroke="${hairColour}" stroke-width="0.9" stroke-linecap="round" fill="none"/>`;
   }
   if (frost) out += `<g fill="#f6f8ee" opacity="0.9">${frost}</g>`;
-  return out;
+  return `<g class="bud">${out}</g>`;
 }
 
 // A bunch of male flowers: three little balls on short stalks, green while shut,
