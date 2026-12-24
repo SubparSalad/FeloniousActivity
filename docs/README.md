@@ -178,6 +178,7 @@ These pages are for whoever builds the game.
 | Page | What it answers |
 | --- | --- |
 | [Project setup](guides/project-setup.md) | How do you install the tools on CachyOS? |
+| [Play with a friend on your Wi-Fi](guides/friends-at-home.md) | How do you host the browser game on your PC and have a friend join from theirs? |
 | [Saving your work](guides/saving-your-work.md) | How do you commit, sync and undo mistakes with Git? |
 | [Backups and recovery](guides/backups-and-recovery.md) | How do you get everything back after a dead drive or lost account? |
 | [Working with Claude](guides/working-with-claude.md) | How do you describe a feature or report a problem to Claude? |

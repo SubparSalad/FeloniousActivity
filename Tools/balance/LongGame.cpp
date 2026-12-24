@@ -733,6 +733,9 @@ namespace LongGame
 				}
 				double Smell = 0.0;
 				double Watts = Site.Filters * World.FilterWatts;
+				// At home the first plant growing stands in the middle, under a lamp of its own. Every
+				// other plant, at home or anywhere else, shares a tent's big lamp with the rest of its tent.
+				bool bOwnLampFree = Place == Home;
 				for (FLot& Lot : Site.Lots)
 				{
 					switch (Lot.Stage)
@@ -743,13 +746,16 @@ namespace LongGame
 						{
 							Lot.LightHours = 12;
 						}
-						const bool bBigLamp = Place != Home || Site.Slots > 1 || bHomeLamp;
-						const PlantSim::FLamp& Lamp = bBigLamp ? World.BigLamp : World.StarterLamp;
+						const bool bOwnLamp = bOwnLampFree && Lot.Count == 1; // home lots are one plant each
+						bOwnLampFree = bOwnLampFree && !bOwnLamp;
+						const bool bBigLamp = Site.Slots > 1 || bHomeLamp;
 						const bool bOn = Hour < Lot.LightHours;
-						Watts += bOn ? Lot.Count * (bBigLamp ? World.BigWatts : World.StarterWatts) : 0.0;
+						const PlantSim::FLight& Alone = bBigLamp ? World.BigAlone : World.StarterAlone;
+						const double OwnWatts = bBigLamp ? World.BigWatts : World.StarterWatts;
+						Watts += bOn ? (bOwnLamp ? OwnWatts : Lot.Count * World.BigWatts / World.TentSlots) : 0.0;
 						const PlantSim::FPlant Before = Lot.Plant;
 						const std::uint32_t Happened = PlantSim::AdvanceGameHour(Lot.Plant, *Lot.Strain, *World.PlantRules,
-							PlantSim::LightAtCanopy(Lamp, bOn, Lamp.BestDistanceCm));
+							bOn ? (bOwnLamp ? Alone : World.BigShared) : PlantSim::FLight{});
 						if (!Inside())
 						{
 							SkillSim::PracticePlantHour(Skills, World.Skills.Data, Before, Lot.Plant, Happened, *World.PlantRules, Economy.Minute, Practices);
