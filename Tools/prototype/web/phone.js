@@ -150,6 +150,7 @@ export function createPhone(game) {
       next.dataset.contact = waiting.contact;
     }
     if (changed && scroll) at('page').scrollTop = at('page').scrollHeight;
+    return changed;
   }
 
   // Somebody on a keyboard always has a button under Enter. Picking the phone up takes the keyboard
@@ -254,7 +255,8 @@ export function createPhone(game) {
       ui = next;
       const thread = page === 'thread' && threadOf(contact);
       if (thread && thread.unread) game.send(`read ${contact}`);
-      draw(Boolean(thread && thread.entries.length !== before));
+      // A new text or a lapsed order can take away the button the keyboard was on.
+      if (draw(Boolean(thread && thread.entries.length !== before))) keepKeyboard();
     },
   };
 }

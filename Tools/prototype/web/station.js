@@ -81,7 +81,7 @@ export function createStation(game) {
     let words = '';
     if (!tray || tray.grams <= 0) {
       const next = scale.reading > 0 ? 'Seal the pan, or take it back'
-        : trays.some((t) => t.grams > 0) ? 'Pick another tray below' : nextGoal(ui).text;
+        : trays.some((t) => t.grams > 0 && !t.damp) ? 'Pick another tray below' : nextGoal(ui).text;
       words = `<p class="dim small center" style="width: 100%; margin: 0 0 4px">Nothing left on the tray. ${escapeHtml(next)}</p>`;
     }
     setHtml(at('trays'), words + buttons);

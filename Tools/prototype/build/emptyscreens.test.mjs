@@ -191,6 +191,15 @@ async function play(address, url) {
     const said = await words('.station .orders');
     check(/^No orders to fill\. Answer .+'s text on your phone$/.test(said), `the scale says "${said}"`);
     await page(`window.fa.game.close()`);
+    // The button under the keyboard goes away without anybody pressing it: the order is answered
+    // from outside the phone, as one that lapses would be. The run is put back after.
+    const save = await page('window.fa.core.exportSave()');
+    await pickUpByKey();
+    await page(`window.fa.game.send('accept ' + window.fa.view.orders.find((o) => o.status === 'Texted').id)`);
+    await wait(600);
+    check(['down', 'next'].includes(await focused()), `after the page changed by itself, the keyboard is on "${await focused()}"`);
+    await page(`window.fa.game.close()`);
+    await page(`window.fa.take(window.fa.core.importSave(${JSON.stringify(save)}))`);
     await pickUpByKey();
     check(await focused() === 'accept', `the keyboard is on "${await focused()}", not on Accept`);
     await wait(500); // past the double-tap guard
