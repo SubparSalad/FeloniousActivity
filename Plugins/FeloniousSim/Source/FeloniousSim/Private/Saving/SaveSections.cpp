@@ -8,6 +8,7 @@
 
 #include "FieldList.h"
 #include "SaveLimits.h"
+#include "Saving/AwaySaveSections.h"
 #include "Saving/BankSaveSections.h"
 #include "Saving/BrickSaveSections.h"
 #include "Saving/CaseSaveSections.h"
@@ -790,6 +791,8 @@ namespace SaveSim
 			return FrontsVersion;
 		case Section::Investigator:
 			return InvestigatorVersion;
+		case Section::Away:
+			return AwayVersion;
 		case Section::Deputy:
 			return DeputyVersion;
 		default:

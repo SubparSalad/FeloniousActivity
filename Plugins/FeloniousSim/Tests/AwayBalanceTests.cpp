@@ -249,7 +249,9 @@ namespace
 			}
 
 			EconomySim::FEvents Events;
-			EconomySim::AdvanceTo(Economy, bAway ? AwaySetup() : Setup(), Economy.Minute + 60, Events);
+			// Nobody is evicted in an away hour, unless rent from before they left is still unpaid.
+			const bool bSheltered = bAway && !OwedOnLeaving(Economy, Away.LeftDay);
+			EconomySim::AdvanceTo(Economy, bSheltered ? AwaySetup() : Setup(), Economy.Minute + 60, Events);
 			CountBills(Events);
 			for (const EconomySim::FEvent& Event : Events)
 			{
@@ -346,6 +348,7 @@ namespace
 		int Police = 0;
 		int LeftDay = 0;
 		int ReturnDay = 0;
+		int Skipped = 0;                          // whole days the crew's world stood still, skipped on the way back
 		std::vector<EconomySim::FBillState> Shut; // the bills as the away hours left them
 		bool bArrestWaiting = false; // police come for them once the login grace is over
 		FCameBack Back;
@@ -381,16 +384,22 @@ namespace
 		World.Now = LeftAt + Length;
 		Result.Shut = World.Economy.Bills;
 
-		// The server's day moved on. The bills are moved first, as the header asks; then the crew's
-		// world, which had shut, has its clocks jump to the server's.
+		// The server's clock moved on. The crew's own clocks catch up the way the header asks: whole
+		// days skipped, the rest run. The staff's clock is still the server's to bring back.
 		const std::int64_t ServerMinute = StartMinute + (World.Now - Start) / 60;
-		Result.ReturnDay = EconomySim::DayOf(std::max(World.Economy.Minute, ServerMinute));
-		Result.Back = Joined(World.Away, Rules(), World.Now, Result.ReturnDay, !World.Dealers().empty());
+		Result.Skipped = static_cast<int>(std::max<std::int64_t>(ServerMinute - World.Economy.Minute, 0) / EconomySim::MinutesPerDay);
+		Result.Back = Joined(World.Away, Rules(), World.Now, EconomySim::DayOf(World.Economy.Minute), !World.Dealers().empty());
 		Result.Report = World.Away.Report;
-		PushBills(World.Economy, Result.Back, Result.ReturnDay);
-		World.Economy.Minute = std::max(World.Economy.Minute, ServerMinute);
+		EconomySim::FEvents Events;
+		BringEconomyBack(World.Economy, Setup(), Result.Back, ServerMinute, Events);
+		World.CountBills(Events);
+		Result.ReturnDay = EconomySim::DayOf(World.Economy.Minute);
 		World.Crew.Minute = std::max(World.Crew.Minute, ServerMinute);
-		World.File.Minute = std::max(World.File.Minute, ServerMinute / 60 * 60);
+		for (int Run = BringCaseBack(World.Away, "p1", World.File, ServerMinute); Run > 0; --Run)
+		{
+			CaseSim::AdvanceGameHour(World.File, CaseRules());
+			Step(World.Away, Rules(), "p1", true, World.File, World.Now);
+		}
 		Step(World.Away, Rules(), "p1", true, World.File, World.Now);
 		const FSec Graced = World.Now + static_cast<FSec>(Rules().LoginGraceMinutes) * 60;
 		Result.bArrestWaiting = Step(World.Away, Rules(), "p1", true, World.File, Graced) == EServe::Live
@@ -544,20 +553,20 @@ SIM_TEST("away balance: absences of a day to six months keep their promises")
 					Rent.Check(World.Tally.RentDue <= 1, Run);
 					for (const EconomySim::FBillState& Bill : World.Economy.Bills)
 					{
-						Late.Check(Bill.DaysLate == 0 && Bill.NextDueDay >= Result.ReturnDay, Run);
+						Late.Check(Bill.DaysLate == 0, Run);
 					}
 					Raids.Check(World.Tally.Raids <= 1 && (bHot || World.Tally.Raids == 0), Run);
 					const int Business = std::min((Days - Vacation) * 24, static_cast<int>(Rules().RunWindowDays) * 24);
 					const int Police = std::min(Days * 24, static_cast<int>(Rules().RunWindowDays) * 24);
 					Hours.Check(Result.Business == Business && Result.Police == Police && Result.Report.BusinessHours == Business
 						&& Result.Report.PoliceHours == Police && Result.Report.AwayHours == Days * 24, Run);
-					// Rent stands still while you're away, except for the days the businesses ran: the
-					// next one is as many days off as when you left, less those, and never before today.
+					// Rent stands still while the crew's world does: every due day moves by the whole
+					// days skipped on the way back, and the crew's clock is the server's again.
 					for (size_t Index = 0; Index < World.Economy.Bills.size(); ++Index)
 					{
-						const int DaysLeft = std::max(Result.Shut[Index].NextDueDay - Result.LeftDay - Business / 24, 0);
-						Counted.Check(World.Economy.Bills[Index].NextDueDay == Result.ReturnDay + DaysLeft, Run);
+						Counted.Check(World.Economy.Bills[Index].NextDueDay == Result.Shut[Index].NextDueDay + Result.Skipped, Run);
 					}
+					Counted.Check(Result.Skipped == Days - Business / 24 && Result.ReturnDay == Result.LeftDay + Days, Run);
 					Items.Check(World.File.ItemCount <= 64 && World.Away.Held.size() <= 1, Run);
 				}
 			}
@@ -568,8 +577,8 @@ SIM_TEST("away balance: absences of a day to six months keep their promises")
 	EXPECT_TRUE(Hidden.Count == 0, Hidden.Say("$500 and two bags stay hidden"));
 	EXPECT_TRUE(Evicted.Count == 0, Evicted.Say("nobody is evicted while away"));
 	EXPECT_TRUE(Rent.Count == 0, Rent.Say("rent comes due at most once"));
-	EXPECT_TRUE(Late.Count == 0, Late.Say("no bill is late on the day you're back (PushBills)"));
-	EXPECT_TRUE(Counted.Count == 0, Counted.Say("rent counts only the days the businesses ran (PushBills)"));
+	EXPECT_TRUE(Late.Count == 0, Late.Say("no bill is late on the day you're back (BringEconomyBack)"));
+	EXPECT_TRUE(Counted.Count == 0, Counted.Say("rent moves by exactly the days that were skipped (BringEconomyBack)"));
 	EXPECT_TRUE(Raids.Count == 0, Raids.Say("one raid at most, and only with a case"));
 	EXPECT_TRUE(Hours.Count == 0, Hours.Say("the hours add up"));
 	EXPECT_TRUE(Items.Count == 0, Items.Say("the case file stays small"));
@@ -604,18 +613,18 @@ SIM_TEST("away balance: nobody is evicted while away with money in the bank and 
 	}
 }
 
-SIM_TEST("away balance: a bill left unpaid while away is due the day you're back, not late")
+SIM_TEST("away balance: a bill left unpaid while away is due the night you're back, not late")
 {
 	FCameBack Back; // left on day 10, and the businesses ran four days
 	Back.bWasAway = true;
 	Back.LeftDay = 10;
-	Back.BusinessHours = 4 * 24;
-	EconomySim::FEconomy Economy;
-	Economy.Minute = EconomySim::StartOfDay(14) + 9 * 60;
-	Economy.Bills = { { 12, 2 } }; // came due on day 12, two days after leaving, and went two nights unpaid
-	PushBills(Economy, Back, 15);
-	EXPECT_TRUE(Economy.Bills[0].NextDueDay == 15, "due the day you're back");
-	EXPECT_TRUE(Economy.Bills[0].DaysLate == 0, "PushBills keeps DaysLate " + std::to_string(Economy.Bills[0].DaysLate));
+	EconomySim::FEvents Events;
+	EconomySim::FEconomy Economy = EconomySim::NewEconomy(Setup(), EconomySim::StartOfDay(14) + 9 * 60, 7, Events);
+	Economy.Bills.assign(Economy.Bills.size(), { 12, 2 }); // came due on day 12, two days after leaving, and went two nights unpaid
+	BringEconomyBack(Economy, Setup(), Back, EconomySim::StartOfDay(15) + 9 * 60, Events); // the server is a day on
+	EXPECT_TRUE(Economy.Minute == EconomySim::StartOfDay(15) + 9 * 60 && Economy.Bills[0].NextDueDay == 13, "the day skipped moved it a day");
+	EXPECT_TRUE(Economy.Bills[0].DaysLate == 0, "BringEconomyBack keeps DaysLate " + std::to_string(Economy.Bills[0].DaysLate));
+	EXPECT_TRUE(!OwedOnLeaving(Economy, 10) && OwedOnLeaving(Economy, 15), "and leaving again without paying it is leaving it owed");
 }
 
 SIM_TEST("away balance: a week away against a week of playing")

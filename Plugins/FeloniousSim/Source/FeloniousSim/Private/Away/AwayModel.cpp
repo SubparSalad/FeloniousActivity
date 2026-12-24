@@ -37,7 +37,9 @@ namespace AwaySim
 			FSec Police = 0;   // the police worked: up to the window, vacation or not
 		};
 
-		FAbsence AbsenceAt(const FAway& Away, const FRules& Rules, FSec Now)
+		// bStillGone: asked while they're still away, for the hours to run now. Asked as they come
+		// back, the answer is final.
+		FAbsence AbsenceAt(const FAway& Away, const FRules& Rules, FSec Now, bool bStillGone = false)
 		{
 			FAbsence Absence;
 			if (!Rules.bEnabled || Away.Online > 0 || Away.LeftAt <= 0)
@@ -45,9 +47,17 @@ namespace AwaySim
 				return Absence;
 			}
 			Absence.Away = Since(Away.LeftAt, Now);
-			if (Away.VacationFrom > 0)
+			// A vacation starts once the crew counts as away. Until then the time is ordinary time,
+			// so a crew that keeps stepping out for a few minutes freezes nothing with one declared.
+			if (Away.VacationFrom > 0 && Absence.Away >= Seconds(Rules.OfflineAfterMinutes, 60))
 			{
 				Absence.Vacation = std::min(Absence.Away, Away.VacationDays * SecondsPerDay);
+			}
+			else if (Away.VacationFrom > 0 && bStillGone)
+			{
+				// Not known yet whether this is the vacation. No business hour runs until it is, or
+				// an hour could run that the vacation then covers.
+				Absence.Vacation = Absence.Away;
 			}
 			const FSec Window = Seconds(Rules.RunWindowDays, SecondsPerDay);
 			Absence.Business = std::min(Absence.Away - Absence.Vacation, Window);
@@ -57,12 +67,24 @@ namespace AwaySim
 
 		// Whole hours of what ran in this absence and of the part hour brought into it, less
 		// the hours already handed out.
+		// What an absence leaves unrun for the next one: the part of an hour that didn't fill, and
+		// any whole hours the server hadn't run yet. Never more than the window holds.
+		FSec Unrun(FSec Carry, FSec Ran, int Done, FSec Window)
+		{
+			return std::clamp<FSec>(std::clamp<FSec>(Carry, 0, MaxDays * SecondsPerDay) + Ran - static_cast<FSec>(std::max(Done, 0)) * SecondsPerHour, 0,
+				std::max<FSec>(Window, 0));
+		}
 		int Take(FSec Ran, FSec Carry, int& Done)
 		{
-			const int Hours = static_cast<int>((std::clamp<FSec>(Carry, 0, SecondsPerHour - 1) + Ran) / SecondsPerHour);
+			const int Hours = static_cast<int>((std::clamp<FSec>(Carry, 0, MaxDays * SecondsPerDay) + Ran) / SecondsPerHour);
 			const int New = std::max(Hours - Done, 0);
 			Done += New;
 			return New;
+		}
+
+		int DayKept(int Day)
+		{
+			return std::clamp(Day, 0, MaxDay);
 		}
 
 		// A time moved on by a length of time, and never past the end of the clock.
@@ -71,18 +93,47 @@ namespace AwaySim
 			return Clock(Clock(Then) + std::clamp<FSec>(By, 0, MaxSecond));
 		}
 
+		// Every time in a case file, moved on by the same minutes. Each struct is taken apart whole, so
+		// if a line with brackets stops compiling, a value was added to that struct in CaseModel.h:
+		// name it here, and move it too if it is a time.
+		void MoveClock(CaseSim::FCase& Case, std::int64_t By)
+		{
+			auto& [Minute, RandomState, State, CaseNumber, OpenedAtMinute, ColdReviews, Items, ItemCount, NextItemId, FadedAway, Suspect, Tied,
+				TiedCount, Warrant, NextWarrantAtMinute, bHasApproved, LastApproved, bSearchedSinceOpen, Arrests, HeatSeen, Searches, SearchCount,
+				bWorkedByPlayer] = Case;
+			Minute += By;
+			OpenedAtMinute += OpenedAtMinute > 0 ? By : 0; // 0: no open case
+			NextWarrantAtMinute += NextWarrantAtMinute > 0 ? By : 0;
+			for (int Index = 0; Index < std::clamp(ItemCount, 0, CaseSim::MaxItems); ++Index)
+			{
+				auto& [Id, ItemCase, Kind, From, FeedIndex, Strength, Grams, Cents, AddedAtMinute, LastAtMinute, Reports, Links, LinkCount, Basis, Custody,
+					Excluded, LedBy, bConfirmed, bWithCourt] = Items[Index];
+				AddedAtMinute += By;
+				LastAtMinute += By;
+			}
+			auto& [bActive, Type, Place, ApprovedAtMinute, ServeAtMinute, ExpiresAtMinute, bServed] = Warrant;
+			if (bActive)
+			{
+				ApprovedAtMinute += By;
+				ServeAtMinute += By;
+				ExpiresAtMinute += By;
+			}
+			// A ruling (LastApproved, Searches) holds no time, and neither does the rest.
+		}
+
 		// The server is up now.
 		void Seen(FAway& Away, FSec Now)
 		{
 			Away.SeenAt = std::max(Away.SeenAt, Now);
 		}
 
-		// Of every 100 regulars, how many have gone to rivals after going unserved this long.
-		double Drift(const FRules& Rules, FSec Unserved)
+		// Of every 100 regulars, how many are still yours after going unserved this long. Never
+		// none, so that one share can be divided by another.
+		double Remaining(const FRules& Rules, FSec Unserved)
 		{
 			const double Days = static_cast<double>(Unserved) / SecondsPerDay;
-			return std::clamp((Days - Rules.RegularsWaitDays) * Rules.RegularsDriftPercentPerDay, 0.0,
-				std::clamp(static_cast<double>(Rules.RegularsDriftMostPercent), 0.0, 100.0));
+			return 100.0 - std::clamp((Days - Rules.RegularsWaitDays) * Rules.RegularsDriftPercentPerDay, 0.0,
+				std::clamp(static_cast<double>(Rules.RegularsDriftMostPercent), 0.0, 99.0));
 		}
 
 		// The target of a waiting warrant is gone: its time on up to now counts, and no more.
@@ -127,8 +178,11 @@ namespace AwaySim
 
 		bool SearchWaits(const FRules& Rules, const FAway& Away, const FHeld& Held, FSec Now)
 		{
+			// Nobody is on. Whether the crew still counts as on for a few minutes doesn't matter to a
+			// warrant that has already waited for them: stepping in for a second every quarter of
+			// an hour would otherwise hold it off for good.
 			return Held.Type == CaseSim::EWarrant::Search && Held.bWaiting && Rules.PaperRaids > 0.f && !Away.bRaidedThisAbsence
-				&& !CountsOnline(Away, Rules, Now) && Away.Online == 0 && Since(Held.SignedAt, Now) >= Seconds(Rules.WarrantWaitHours, SecondsPerHour);
+				&& Away.Online == 0 && Away.LeftAt > 0 && Since(Held.SignedAt, Now) >= Seconds(Rules.WarrantWaitHours, SecondsPerHour);
 		}
 
 		EServe OnEmptyHome(const FRules& Rules, const FHeld& Held)
@@ -150,7 +204,17 @@ namespace AwaySim
 	{
 		Now = Clock(Now);
 		Away.SeenAt = Now;
-		Away.SeenDay = Day;
+		Away.SeenDay = DayKept(Day);
+		// Nothing kept here happened after now. If the server's clock was set back, or once said
+		// something far ahead, a crew would otherwise count as only just gone until it caught up.
+		Away.LeftAt = std::min(Away.LeftAt, Now);
+		Away.VacationFrom = std::min(Away.VacationFrom, Now);
+		for (FHeld& Held : Away.Held)
+		{
+			Held.SignedAt = std::min(Held.SignedAt, Now);
+			Held.SeenAt = std::min(Held.SeenAt, Now);
+			Held.GoneAt = std::min(Held.GoneAt, Now);
+		}
 	}
 
 	void Left(FAway& Away, const FRules& Rules, FSec Now, int Day)
@@ -165,8 +229,8 @@ namespace AwaySim
 		{
 			return;
 		}
-		Away.LeftAt = Now;
-		Away.LeftDay = Day;
+		Away.LeftAt = std::max<FSec>(Now, 1); // 0 would mean somebody is on
+		Away.LeftDay = DayKept(Day);
 		Away.BusinessHoursRun = 0;
 		Away.PoliceHoursRun = 0;
 		Away.VacationFrom = Away.VacationDays > 0 ? Now : 0;
@@ -191,28 +255,36 @@ namespace AwaySim
 			// However short it was, the time nobody was on counts: what didn't fill an hour is
 			// kept for the next absence, so coming back every hour stops neither police nor shops.
 			const FAbsence Absence = AbsenceAt(Away, Rules, Now);
-			Away.BusinessCarry = (std::clamp<FSec>(Away.BusinessCarry, 0, SecondsPerHour - 1) + Absence.Business) % SecondsPerHour;
-			Away.PoliceCarry = (std::clamp<FSec>(Away.PoliceCarry, 0, SecondsPerHour - 1) + Absence.Police) % SecondsPerHour;
+			const FSec Window = Seconds(Rules.RunWindowDays, SecondsPerDay);
+			Away.BusinessCarry = Unrun(Away.BusinessCarry, Absence.Business, Away.BusinessHoursRun, Window);
+			Away.PoliceCarry = Unrun(Away.PoliceCarry, Absence.Police, Away.PoliceHoursRun, Window);
 			FReport& Report = Away.Report;
 			Report.BusinessHours = std::min(Report.BusinessHours + std::max(Away.BusinessHoursRun, 0), MaxDays * 24);
 			Report.PoliceHours = std::min(Report.PoliceHours + std::max(Away.PoliceHoursRun, 0), MaxDays * 24);
+			// The regulars. They wait through a vacation and through any time nobody serves them, on
+			// from the last absence: only a sale ends the wait (ServedRegulars), or dealers who were
+			// left to serve them while the businesses ran. The vacation comes first, then the
+			// businesses run, then they shut.
+			const bool bServed = bDealers && Absence.Business > 0;
+			const FSec Most = MaxDays * SecondsPerDay;
+			const FSec Waited = std::clamp<FSec>(Away.Unserved, 0, Most);
+			const FSec WaitedOn = std::min(Waited + (bServed ? Absence.Vacation : Absence.Away), Most);
+			double Kept = Remaining(Rules, WaitedOn) / Remaining(Rules, Waited); // of those still here
+			Away.Unserved = WaitedOn;
+			if (bServed)
+			{
+				Away.Unserved = std::clamp<FSec>(Absence.Away - Absence.Vacation - Absence.Business, 0, Most); // since the businesses shut
+				Kept *= Remaining(Rules, Away.Unserved) / 100.0;
+			}
+			Back.RegularsDriftPercent = static_cast<float>(std::clamp((1.0 - Kept) * 100.0, 0.0, 100.0));
+			Report.RegularsDriftPercent = 100.f - (100.f - std::clamp(Report.RegularsDriftPercent, 0.f, 100.f)) * (1.f - Back.RegularsDriftPercent / 100.f);
 			if (bWasAway)
 			{
 				const double AwayDays = static_cast<double>(Absence.Away) / SecondsPerDay;
-				// Dealers serve the regulars while the businesses run, and their wait starts over.
-				// Otherwise it goes on from the last absence: only a sale ends it (ServedRegulars).
-				const bool bServed = bDealers && Absence.Business > 0;
-				const double Before = bServed ? 0.0 : Drift(Rules, Away.Unserved);
-				Away.Unserved = std::min((bServed ? 0 : std::max<FSec>(Away.Unserved, 0)) + Absence.Away - (bServed ? Absence.Business : 0),
-					MaxDays * SecondsPerDay);
-				const double After = Drift(Rules, Away.Unserved);
 
 				Back.bWasAway = true;
 				Back.bVacation = Away.VacationFrom > 0;
 				Back.LeftDay = Away.LeftDay;
-				Back.BusinessHours = std::max(Away.BusinessHoursRun, 0);
-				// Of the regulars still here. Those who left over earlier absences are gone already.
-				Back.RegularsDriftPercent = Before < 100.0 ? static_cast<float>(std::max(After - Before, 0.0) / (100.0 - Before) * 100.0) : 0.f;
 				Back.WinBackTimes = Back.bVacation ? Rules.WinBackTimes : 1.f;
 				// A vacation lets your blocks go. Otherwise your share halves as it goes unworked.
 				Back.TurfLeftPercent = Back.bVacation ? 0.f : static_cast<float>(100.0 * std::pow(0.5, AwayDays / Rules.TurfHalfLifeDays));
@@ -223,7 +295,6 @@ namespace AwaySim
 				const FSec Run = Absence.Away - Absence.Vacation;
 				Report.bClosed = Report.bClosed || Run > Seconds(Rules.RunWindowDays, SecondsPerDay);
 				Report.bDormant = Report.bDormant || Run >= Seconds(Rules.DormantAfterDays, SecondsPerDay);
-				Report.RegularsDriftPercent = 100.f - (100.f - std::clamp(Report.RegularsDriftPercent, 0.f, 100.f)) * (1.f - Back.RegularsDriftPercent / 100.f);
 				Report.TurfLeftPercent *= Back.TurfLeftPercent / 100.f;
 
 				for (FHeld& Held : Away.Held)
@@ -269,10 +340,14 @@ namespace AwaySim
 			return;
 		}
 		const FSec Down = Away.SeenAt > 0 ? Since(Away.SeenAt, Now) : 0;
-		if (Away.Online > 0)
+		const bool bCutOff = Away.Online > 0;
+		if (bCutOff)
 		{
 			Away.Online = 1;
 			Left(Away, Rules, Away.SeenAt, Away.SeenDay);
+			// They didn't leave: the server did. A vacation they had declared hasn't started, and
+			// is still declared for when they do leave.
+			Away.VacationFrom = 0;
 		}
 		if (Down > 0)
 		{
@@ -282,7 +357,14 @@ namespace AwaySim
 			for (FHeld& Held : Away.Held)
 			{
 				Held.SignedAt = Later(Held.SignedAt, Down);
+				Held.GoneAt = Held.GoneAt > 0 ? Later(Held.GoneAt, Down) : 0;
 			}
+		}
+		if (bCutOff)
+		{
+			// And nobody is home to answer for it, so they count as away at once: no robbing the
+			// stash and no live raid in the quarter of an hour somebody who logs out is still "there".
+			Away.LeftAt = std::max<FSec>(Now - Seconds(Rules.OfflineAfterMinutes, 60), 1);
 		}
 		Seen(Away, Now);
 	}
@@ -344,7 +426,8 @@ namespace AwaySim
 
 	bool OnVacation(const FAway& Away, const FRules& Rules, FSec Now)
 	{
-		return Rules.bEnabled && Away.Online == 0 && Away.VacationFrom > 0
+		return Rules.bEnabled && Away.Online == 0 && Away.VacationFrom > 0 && Away.LeftAt > 0
+			&& Since(Away.LeftAt, Now) >= Seconds(Rules.OfflineAfterMinutes, 60) // it starts once they count as away
 			&& Since(Away.VacationFrom, Now) < Away.VacationDays * SecondsPerDay;
 	}
 
@@ -356,7 +439,11 @@ namespace AwaySim
 			return 0;
 		}
 		Seen(Away, Now);
-		return Take(AbsenceAt(Away, Rules, Now).Business, Away.BusinessCarry, Away.BusinessHoursRun);
+		if (Away.Online > 0 || Away.LeftAt <= 0)
+		{
+			return 0; // somebody is on: what earlier absences left unrun waits for the next one
+		}
+		return Take(AbsenceAt(Away, Rules, Now, true).Business, Away.BusinessCarry, Away.BusinessHoursRun);
 	}
 
 	int TakePoliceHours(FAway& Away, const FRules& Rules, FSec Now)
@@ -367,7 +454,11 @@ namespace AwaySim
 			return 0;
 		}
 		Seen(Away, Now);
-		return Take(AbsenceAt(Away, Rules, Now).Police, Away.PoliceCarry, Away.PoliceHoursRun);
+		if (Away.Online > 0 || Away.LeftAt <= 0)
+		{
+			return 0;
+		}
+		return Take(AbsenceAt(Away, Rules, Now, true).Police, Away.PoliceCarry, Away.PoliceHoursRun);
 	}
 
 	EconomySim::FSetup SetupForAwayHours(const EconomySim::FSetup& Setup)
@@ -386,6 +477,10 @@ namespace AwaySim
 			return Warrant.bActive && Warrant.bServed ? EServe::Live : EServe::Wait; // the case file's own timing
 		}
 		Seen(Away, Now);
+		if (Suspect.empty()) // every case file is somebody's: nothing is kept, or saved, for nobody
+		{
+			return EServe::Wait;
+		}
 		auto Found = FindHeld(Away, Suspect);
 		if (!Warrant.bActive || Case.bWorkedByPlayer) // a player cop serves their own
 		{
@@ -402,7 +497,10 @@ namespace AwaySim
 			{
 				if (static_cast<int>(Away.Held.size()) >= MaxHeld)
 				{
-					Away.Held.erase(Away.Held.begin());
+					// No room, which takes more suspects than can be on at once. Police wait. Pushing
+					// another suspect's warrant out would start its times over, and with enough
+					// suspects taking turns nobody's would ever be served.
+					return EServe::Wait;
 				}
 				Away.Held.emplace_back();
 				Found = Away.Held.end() - 1;
@@ -413,7 +511,18 @@ namespace AwaySim
 		const bool bArrest = Held.Type == CaseSim::EWarrant::Arrest;
 		// An arrest's target is its suspect. A search's is anybody of the crew.
 		const bool bTargetOn = Away.Online > 0 && (!bArrest || bSuspectOnline);
-		if (!bCounted || (bArrest && !bSuspectOnline)) // nobody is arrested while they're away
+		// When police begin waiting for the target, who then gets the grace on coming back. A search:
+		// once the crew counts as away. An arrest: once its suspect has been gone as long as that
+		// takes, so a dropped connection neither buys ten minutes nor brings police early.
+		if (bArrest && bSuspectOnline)
+		{
+			Held.GoneAt = 0;
+		}
+		else if (bArrest && Held.GoneAt <= 0)
+		{
+			Held.GoneAt = Away.Online <= 0 && Away.LeftAt > 0 ? Away.LeftAt : std::max<FSec>(Now, 1);
+		}
+		if (bArrest ? !bSuspectOnline && Since(Held.GoneAt, Now) >= Seconds(Rules.OfflineAfterMinutes, 60) : !bCounted)
 		{
 			BeginWaiting(Held);
 		}
@@ -434,9 +543,13 @@ namespace AwaySim
 				Held.SeenAt = Now;
 			}
 		}
-		if (Held.bWaiting || Warrant.bServed)
+		if (Held.bWaiting || Warrant.bServed || (bArrest && !bSuspectOnline))
 		{
 			Keep(Case);
+		}
+		if (bArrest && !bSuspectOnline)
+		{
+			return EServe::Wait; // nobody is arrested while they're away, however briefly
 		}
 		if (!Held.bWaiting)
 		{
@@ -445,10 +558,6 @@ namespace AwaySim
 		if (bTargetOn)
 		{
 			return Held.TimeOn >= Seconds(Rules.LoginGraceMinutes, 60) ? EServe::Live : EServe::Wait;
-		}
-		if (bArrest)
-		{
-			return EServe::Wait;
 		}
 		return SearchWaits(Rules, Away, Held, Now) ? OnEmptyHome(Rules, Held) : EServe::Wait;
 	}
@@ -576,30 +685,66 @@ namespace AwaySim
 		return Look;
 	}
 
-	void PushBills(EconomySim::FEconomy& Economy, const FCameBack& Back, int ServerDay)
+	bool OwedOnLeaving(const EconomySim::FEconomy& Economy, int LeftDay)
 	{
-		if (!Back.bWasAway || Back.LeftDay <= 0 || ServerDay < Back.LeftDay)
+		return LeftDay > 0 && std::any_of(Economy.Bills.begin(), Economy.Bills.end(),
+			[LeftDay](const EconomySim::FBillState& Bill) { return Bill.NextDueDay < LeftDay; });
+	}
+
+	void BringEconomyBack(EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup, const FCameBack& Back, std::int64_t ServerMinute,
+		EconomySim::FEvents& OutEvents)
+	{
+		// Which bills waited for the crew: those not yet overdue on the day they left.
+		std::vector<bool> bWaited(Economy.Bills.size(), false);
+		for (size_t Index = 0; Back.bWasAway && Index < Economy.Bills.size(); ++Index)
 		{
-			return;
+			bWaited[Index] = Back.LeftDay <= 0 || Economy.Bills[Index].NextDueDay >= Back.LeftDay;
 		}
-		// The nights the crew's own clock ran while nobody was on. Hours that many can't have
-		// crossed fewer midnights than their whole days, or more than one more.
-		const int Least = std::max(Back.BusinessHours, 0) / 24;
-		const int Nights = std::clamp(EconomySim::DayOf(Economy.Minute) - Back.LeftDay, Least, Least + 1);
-		const int RanTo = Back.LeftDay + Nights;
-		for (EconomySim::FBillState& Bill : Economy.Bills)
+		const bool bSheltered = Back.bWasAway && !OwedOnLeaving(Economy, Back.LeftDay);
+		const std::int64_t Behind = ServerMinute - Economy.Minute;
+		if (Behind > 0)
 		{
-			if (Bill.NextDueDay >= Back.LeftDay)
+			// Whole days are skipped only for a crew that was away. A short drop is all run.
+			const int Days = Back.bWasAway ? static_cast<int>(std::min<std::int64_t>(Behind / EconomySim::MinutesPerDay, MaxDay)) : 0;
+			Economy.Minute += Days * EconomySim::MinutesPerDay;
+			for (EconomySim::FBillState& Bill : Economy.Bills)
 			{
-				// Not late on leaving. Came due while away: due the day you're back. Days left: still left.
-				Bill.NextDueDay = std::max(Bill.NextDueDay, ServerDay + std::max(Bill.NextDueDay - RanTo, 0));
-				Bill.DaysLate = 0;
+				Bill.NextDueDay = static_cast<int>(std::min<std::int64_t>(static_cast<std::int64_t>(Bill.NextDueDay) + Days, MaxDay));
 			}
-			else
+			if (Economy.Minute < ServerMinute)
 			{
-				// Late on leaving and not paid since: the nights that ran while away don't count.
-				Bill.DaysLate = std::max(Bill.DaysLate - Nights, 0);
+				EconomySim::AdvanceTo(Economy, bSheltered ? SetupForAwayHours(Setup) : Setup, ServerMinute, OutEvents);
 			}
 		}
+		for (size_t Index = 0; Index < Economy.Bills.size(); ++Index)
+		{
+			if (bWaited[Index])
+			{
+				Economy.Bills[Index].DaysLate = 0; // due the day you're back, and not late
+			}
+		}
+	}
+
+	int BringCaseBack(FAway& Away, const std::string& Suspect, CaseSim::FCase& Case, std::int64_t ServerMinute)
+	{
+		const std::int64_t Behind = ServerMinute - Case.Minute;
+		if (Behind <= 0)
+		{
+			return 0;
+		}
+		const std::int64_t By = std::min<std::int64_t>(Behind / CaseSim::MinutesPerDay, MaxDay) * CaseSim::MinutesPerDay;
+		if (By > 0)
+		{
+			// The warrant held here is known by the minute it was approved, which moves with the file.
+			const auto Found = FindHeld(Away, Suspect);
+			const bool bSame = Found != Away.Held.end() && Case.Warrant.bActive && Found->Type == Case.Warrant.Type
+				&& Found->ApprovedMinute == Case.Warrant.ApprovedAtMinute;
+			MoveClock(Case, By);
+			if (bSame)
+			{
+				Found->ApprovedMinute = Case.Warrant.ApprovedAtMinute;
+			}
+		}
+		return static_cast<int>((ServerMinute - Case.Minute) / CaseSim::MinutesPerHour);
 	}
 }

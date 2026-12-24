@@ -75,7 +75,7 @@ namespace
 		bool bBelow = Away.BusinessCarry < 0 || Away.PoliceCarry < 0 || Away.Unserved < 0;
 		for (const FHeld& Held : Away.Held)
 		{
-			bBelow = bBelow || Held.SignedAt < 0 || Held.TimeOn < 0;
+			bBelow = bBelow || Held.SignedAt < 0 || Held.TimeOn < 0 || Held.GoneAt < 0;
 		}
 		return bBelow;
 	}
@@ -212,6 +212,7 @@ namespace
 		CaseSim::EWarrant Type = CaseSim::EWarrant::Search;
 		bool bWaiting = false;
 		FSec OnSince = 0;
+		FSec GoneAt = 0; // an arrest: since when its suspect has been seen gone; 0 while they're on
 	};
 
 	struct FReached
@@ -223,6 +224,8 @@ namespace
 		int Restarts = 0;
 		int DownHours = 0;
 		int AwayHours = 0;
+		int DaysSkipped = 0; // whole days a crew's world stood still, skipped on the way back
+		int Evictions = 0;   // with rent owed from before they left
 	};
 
 	// One crew on one server, and the test's own account of it.
@@ -255,6 +258,7 @@ namespace
 		FKnown Known[Members];
 		FSec LiveTime = 0; // toward the next case hour while somebody is on
 		std::vector<EconomySim::FBillState> BillsAtLeaving;
+		int LeftDay = 0; // the crew's own day as the absence started
 
 		FReached Reached;
 		std::uint64_t Digest = 1469598103934665603ull;
@@ -298,10 +302,14 @@ namespace
 		int Today() const { return EconomySim::DayOf(Economy.Minute); }
 		std::int64_t ServerMinute() const { return StartMinute + (Now - Start) / 60; }
 		static FSec Window() { return static_cast<FSec>(Rules().RunWindowDays) * Day; }
-		FSec BusinessSoFar() const
+		// The business time of this absence. A vacation starts once the crew counts as away; until
+		// then no business hour runs with one declared, and a crew back sooner had ordinary time.
+		FSec BusinessSoFar(bool bBack = false) const
 		{
 			const FSec Gone = LeftAt > 0 ? Now - LeftAt : 0;
-			return std::min(Gone - std::min(Gone, LeftWith * Day), Window());
+			const bool bStarted = Gone >= static_cast<FSec>(Rules().OfflineAfterMinutes) * Minute;
+			const FSec Vacation = LeftWith <= 0 ? 0 : bStarted ? std::min(Gone, LeftWith * Day) : bBack ? 0 : Gone;
+			return std::min(Gone - Vacation, Window());
 		}
 		FSec PoliceSoFar() const { return LeftAt > 0 ? std::min(Now - LeftAt, Window()) : 0; }
 
@@ -366,9 +374,20 @@ namespace
 			{
 				if (!Seen.bKnown || Seen.ApprovedMinute != Warrant.ApprovedAtMinute || Seen.Type != Warrant.Type)
 				{
-					Seen = FKnown{ true, Warrant.ApprovedAtMinute, Warrant.Type, false, 0 };
+					Seen = FKnown{ true, Warrant.ApprovedAtMinute, Warrant.Type, false, 0, 0 };
 				}
-				Seen.bWaiting = Seen.bWaiting || CountedAway() || (bArrest && !bOn[Who]);
+				// Police begin waiting for a crew once it counts as away, and for an arrest's suspect
+				// once they have been gone as long as that takes: a dropped connection isn't leaving.
+				if (bArrest && bOn[Who])
+				{
+					Seen.GoneAt = 0;
+				}
+				else if (bArrest && Seen.GoneAt == 0)
+				{
+					Seen.GoneAt = !AnyOn() && LeftAt > 0 ? LeftAt : Now;
+				}
+				Seen.bWaiting = Seen.bWaiting || CountedAway()
+					|| (bArrest && !bOn[Who] && Now - Seen.GoneAt >= static_cast<FSec>(Rules().OfflineAfterMinutes) * Minute);
 			}
 
 			const EServe How = AwaySim::Step(Away, Rules(), Ids[Who], bOn[Who], File, Wall());
@@ -405,7 +424,7 @@ namespace
 			Finds.bGrowInSight = Roll < 0.5f;
 			Finds.bPackagingInSight = Roll < 0.3f;
 			Finds.bCaseNamesStash = CraftSim::NextUnit(Random) < 0.6f;
-			const bool bEmpty = CountedAway();
+			const bool bEmpty = !AnyOn() && LeftAt > 0;
 			const bool bArrest = File.Warrant.bActive && File.Warrant.Type == CaseSim::EWarrant::Arrest;
 			const FCents HiddenBefore = Stash.Cash;
 			const size_t BagsBefore = Stash.Bags.size();
@@ -421,7 +440,7 @@ namespace
 			Reached.FullSearches += How == EServe::FullSearch ? 1 : 0;
 			if (!bEmpty)
 			{
-				Break(EmptyHome, "a home was raided as empty while its crew counted as on");
+				Break(EmptyHome, "a home was raided as empty while somebody was on");
 			}
 			if (bArrest)
 			{
@@ -468,7 +487,7 @@ namespace
 			PoliceRun += Police;
 			Reached.AwayHours += Business + Police;
 			// Never an hour that hasn't passed, in this absence or in all of them.
-			if (BusinessRun * Hour > BusinessTime + BusinessSoFar() || AbsenceBusiness * Hour - BusinessSoFar() >= Hour)
+			if (BusinessRun * Hour > BusinessTime + BusinessSoFar())
 			{
 				Break(HoursOnce, "more business hours than real time: " + std::to_string(AbsenceBusiness) + " for " + std::to_string(BusinessSoFar()) + " s");
 			}
@@ -479,12 +498,14 @@ namespace
 			for (int Index = 0; Index < Business; ++Index)
 			{
 				EconomySim::FEvents Events;
-				EconomySim::AdvanceTo(Economy, AwayTrade(), Economy.Minute + 60, Events);
-				if (Economy.bEvicted)
+				// The header: nobody is evicted in an away hour, unless rent from before they left is still unpaid.
+				const bool bOwed = OwedOnLeaving(Economy, Away.LeftDay);
+				if (bOwed != OwedAtLeaving())
 				{
-					Break(NoEviction, "evicted in an away hour, on day " + std::to_string(Today()));
-					Economy.bEvicted = false;
+					Break(LateAsLate, bOwed ? "rent counts as owed on leaving that wasn't" : "rent owed on leaving stopped counting, unpaid");
 				}
+				EconomySim::AdvanceTo(Economy, bOwed ? Trade() : AwayTrade(), Economy.Minute + 60, Events);
+				Evicted(bOwed, "in an away hour");
 			}
 			for (int Index = 0; Index < Police; ++Index)
 			{
@@ -574,6 +595,39 @@ namespace
 			}
 		}
 
+		// Is rent from before they left still unpaid? Worked out here from the bills as they were
+		// on leaving: such a bill is still owed until its due day has moved.
+		bool OwedAtLeaving() const
+		{
+			bool bOwed = false;
+			for (size_t Index = 0; Index < std::min(Economy.Bills.size(), BillsAtLeaving.size()); ++Index)
+			{
+				bOwed = bOwed || (BillsAtLeaving[Index].NextDueDay < LeftDay && Economy.Bills[Index].NextDueDay < LeftDay);
+			}
+			return bOwed;
+		}
+
+		// Losing the room with rent owed from before is the ordinary game, not this test's business:
+		// they start over. Losing it in an absence that owed nothing breaks a promise.
+		void Evicted(bool bOwed, const char* When)
+		{
+			if (!Economy.bEvicted)
+			{
+				return;
+			}
+			if (!bOwed)
+			{
+				Break(NoEviction, std::string("evicted ") + When + " with nothing owed on leaving, on day " + std::to_string(Today()));
+			}
+			Reached.Evictions += bOwed ? 1 : 0;
+			Economy.bEvicted = false;
+			for (EconomySim::FBillState& Bill : Economy.Bills)
+			{
+				Bill = { Today() + 7, 0 };
+			}
+			BillsAtLeaving = Economy.Bills;
+		}
+
 		void CountOn(FSec Gap)
 		{
 			for (int Who = 0; Who < Members; ++Who)
@@ -593,6 +647,7 @@ namespace
 			AbsenceBusiness = 0;
 			AbsencePolice = 0;
 			BillsAtLeaving = Economy.Bills;
+			LeftDay = Today();
 		}
 
 		void Join(int Who, bool bDealers)
@@ -607,24 +662,25 @@ namespace
 			{
 				CatchUp(); // the header: catch up before calling Joined
 				// All of it ran, to within the hour that hasn't finished.
-				if (AbsenceBusiness * Hour - BusinessSoFar() <= -Hour || AbsencePolice * Hour - PoliceSoFar() <= -Hour)
+				// With a vacation declared, a crew back before it started had its business hours held:
+				// they run in the next absence. Otherwise every hour of every absence has run by now.
+				const bool bHeld = LeftWith > 0 && !bAbsent;
+				if ((!bHeld && BusinessTime + BusinessSoFar(true) - BusinessRun * Hour >= Hour) || AbsencePolice * Hour - PoliceSoFar() <= -Hour)
 				{
-					Break(HoursOnce, "hours lost: " + std::to_string(AbsenceBusiness) + " for " + std::to_string(BusinessSoFar()) + " s of business, "
+					Break(HoursOnce, "hours lost: " + std::to_string(AbsenceBusiness) + " for " + std::to_string(BusinessSoFar(true)) + " s of business, "
 						+ std::to_string(AbsencePolice) + " for " + std::to_string(PoliceSoFar()) + " s of police");
 				}
-				BusinessTime += BusinessSoFar();
+				BusinessTime += BusinessSoFar(true);
 				PoliceTime += PoliceSoFar();
 				AbsenceBusiness = 0;
 				AbsencePolice = 0;
-				if (!bAbsent)
-				{
-					LiveHour();
-				}
 			}
-			// The server's day: where the crew's clock is about to be.
-			const int ServerDay = EconomySim::DayOf(std::max<std::int64_t>(Economy.Minute, ServerMinute()));
-			const FCameBack Back = Joined(Away, Rules(), Wall(), bWasEmpty && bAbsent ? ServerDay : Today(), bDealers);
+			const FCameBack Back = Joined(Away, Rules(), Wall(), Today(), bDealers);
 			Mix(Back.bWasAway);
+			if (Back.bWasAway != (bWasEmpty && bAbsent))
+			{
+				Break(HoursOnce, Back.bWasAway ? "came back as away from a crew that wasn't" : "came back as never away from a crew that was");
+			}
 			if (Back.RegularsDriftPercent < 0.f || Back.TurfLeftPercent < 0.f)
 			{
 				Break(NeverNegative, "came back to a negative amount");
@@ -643,26 +699,64 @@ namespace
 						Seen.bWaiting = Seen.bKnown;
 					}
 				}
-			}
-			if (Back.bWasAway)
-			{
-				PushBills(Economy, Back, ServerDay); // the header: before the crew's clock jumps
-				for (size_t Index = 0; Index < std::min(Economy.Bills.size(), BillsAtLeaving.size()); ++Index)
-				{
-					const int Before = BillsAtLeaving[Index].DaysLate;
-					const int After = Economy.Bills[Index].DaysLate;
-					if (After != Before && After != 0)
-					{
-						Break(LateAsLate, "a bill " + std::to_string(Before) + " nights late on leaving is " + std::to_string(After) + " late on the way back");
-					}
-				}
-			}
-			if (bWasEmpty && bAbsent)
-			{
-				// The crew's clock stood still past the window: it jumps to the server's.
-				Economy.Minute = std::max<std::int64_t>(Economy.Minute, ServerMinute());
+				ComeBack(Back);
 			}
 			Ask(Who); // the header: on every tick
+		}
+
+		// The header's step 4: the crew's own clocks catch up with the server's. Whole days are
+		// skipped with every date moved, and what is left of a day is run.
+		void ComeBack(const FCameBack& Back)
+		{
+			const bool bOwed = OwedAtLeaving();
+			const std::int64_t Behind = std::max<std::int64_t>(ServerMinute() - Economy.Minute, 0);
+			const int Skipped = Back.bWasAway ? static_cast<int>(Behind / EconomySim::MinutesPerDay) : 0;
+			const std::vector<EconomySim::FBillState> Shut = Economy.Bills;
+			EconomySim::FEvents Events;
+			BringEconomyBack(Economy, Trade(), Back, ServerMinute(), Events);
+			Mix(Skipped);
+			Reached.DaysSkipped += Skipped;
+			if (Economy.Minute < ServerMinute())
+			{
+				Break(HoursOnce, "the crew's clock is still behind the server's after coming back");
+			}
+			Evicted(bOwed || !Back.bWasAway, "on the way back");
+			for (size_t Index = 0; Index < std::min(std::min(Economy.Bills.size(), BillsAtLeaving.size()), Shut.size()); ++Index)
+			{
+				const EconomySim::FBillState& Bill = Economy.Bills[Index];
+				const bool bWaited = BillsAtLeaving[Index].NextDueDay >= LeftDay;
+				const bool bUnpaid = Bill.NextDueDay == BillsAtLeaving[Index].NextDueDay + Skipped;
+				if (Back.bWasAway && bWaited && Bill.DaysLate != 0)
+				{
+					Break(LateAsLate, "a bill that wasn't overdue on leaving is " + std::to_string(Bill.DaysLate) + " nights late on the way back");
+				}
+				if (!bWaited && bUnpaid && Bill.DaysLate < BillsAtLeaving[Index].DaysLate)
+				{
+					Break(LateAsLate, "a bill " + std::to_string(BillsAtLeaving[Index].DaysLate) + " nights late on leaving is " + std::to_string(Bill.DaysLate)
+						+ " late on the way back, unpaid");
+				}
+				if (Bill.NextDueDay < Shut[Index].NextDueDay + Skipped)
+				{
+					Break(LateAsLate, "a bill's due day moved by fewer days than the " + std::to_string(Skipped) + " that were skipped");
+				}
+			}
+			// Each case file the same way. The warrant police hold is known by the minute a judge
+			// signed it, which moves with the file.
+			for (int Member = 0; Member < Members; ++Member)
+			{
+				const std::int64_t Was = Files[Member].Warrant.ApprovedAtMinute;
+				int Hours = BringCaseBack(Away, Ids[Member], Files[Member], ServerMinute());
+				Known[Member].ApprovedMinute += Known[Member].bKnown && Files[Member].Warrant.bActive ? Files[Member].Warrant.ApprovedAtMinute - Was : 0;
+				if (Hours < 0 || Hours >= 24 + 1)
+				{
+					Break(HoursOnce, "the way back handed a case file " + std::to_string(Hours) + " hours to run");
+				}
+				for (; Hours > 0; --Hours)
+				{
+					CaseSim::AdvanceGameHour(Files[Member], CaseRules());
+					Ask(Member);
+				}
+			}
 		}
 
 		void Leave(int Who)
@@ -696,6 +790,10 @@ namespace
 					bMember = false;
 				}
 				StartAbsence(Now);
+				// Nobody left: the server did. They count as away at once, and a vacation they had
+				// declared hasn't started.
+				LeftAt = std::max<FSec>(Now - static_cast<FSec>(Rules().OfflineAfterMinutes) * Minute, 1);
+				LeftWith = 0;
 			}
 			Down += DownFor;
 			Reached.DownHours += static_cast<int>(DownFor / Hour);
@@ -944,6 +1042,8 @@ namespace
 				Out.Reached.Vacations += Play.Reached.Vacations;
 				Out.Reached.Restarts += Play.Reached.Restarts;
 				Out.Reached.DownHours += Play.Reached.DownHours;
+				Out.Reached.DaysSkipped += Play.Reached.DaysSkipped;
+				Out.Reached.Evictions += Play.Reached.Evictions;
 				Out.Reached.AwayHours += Play.Reached.AwayHours;
 				for (int Promise = 0; Promise < PromiseCount; ++Promise)
 				{
@@ -1023,7 +1123,9 @@ SIM_TEST("away fuzz: the same seed plays the same twice")
 SIM_TEST("away fuzz: the sequences reach raids, waiting warrants, vacations and restarts")
 {
 	const FReached& Reached = Campaign().Reached;
-	EXPECT_TRUE(Reached.Raids > 50 && Reached.FullSearches > 5 && Reached.WaitedLive > 50 && Reached.Vacations > 50 && Reached.Restarts > 50 && Reached.DownHours > 1'000 && Reached.AwayHours > 10'000,
+	EXPECT_TRUE(Reached.Raids > 50 && Reached.FullSearches > 5 && Reached.WaitedLive > 50 && Reached.Vacations > 50 && Reached.Restarts > 50 && Reached.DownHours > 1'000 && Reached.AwayHours > 10'000
+		&& Reached.DaysSkipped > 0 && Reached.Evictions > 0,
 		"raids " + std::to_string(Reached.Raids) + ", full searches " + std::to_string(Reached.FullSearches) + ", waited " + std::to_string(Reached.WaitedLive)
-			+ ", vacations " + std::to_string(Reached.Vacations) + ", restarts " + std::to_string(Reached.Restarts) + ", away hours " + std::to_string(Reached.AwayHours));
+			+ ", vacations " + std::to_string(Reached.Vacations) + ", restarts " + std::to_string(Reached.Restarts) + ", away hours " + std::to_string(Reached.AwayHours)
+			+ ", days skipped " + std::to_string(Reached.DaysSkipped) + ", evictions with rent owed " + std::to_string(Reached.Evictions));
 }

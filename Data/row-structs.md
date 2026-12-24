@@ -2680,6 +2680,10 @@ struct FELONIOUSACTIVITY_API FInsideTradeRow : public FTableRowBase
 
 `DT_MoneyRules`, `DT_MoneyLaws` and `DT_FrontTypes` belong to the stage 3 slice, so they have no Unreal row structs yet and version one doesn't import them. Until then the column reference is the model that reads them: `FRules`, `FLaws` and `FFrontType` in [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Laundering/LaunderingModel.h), with a one-line comment on every field, and the column lists in `Tools/check-data.py`. The row structs join the plugin, next to that model, when the slice's front business is built. The one column version one does see is `MoneyRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.
 
+## Away rows: not yet
+
+`DT_AwayRules` belongs to Update 4's community servers, so it has no Unreal row struct yet and nothing before then imports it. Until then the column reference is the model that reads it: `FRules` in [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Away/AwayModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Away/AwayModel.h), with a comment on the fields whose names don't say it all, the column list in `Public/Away/AwayModelColumns.h` next to it, and `Tools/check-data.py`. [While you're away](../docs/mechanics/13-while-youre-away.md) says what each number does.
+
 ## Crew rows: not yet
 
 `DT_CrewRules`, `DT_CrewRoles`, `DT_CrewHires`, `DT_CrewLoyalty` and `DT_CrewMistakes` belong to Update 2, so they have no Unreal row structs yet and nothing before then imports them. Until then the column reference is the model that reads them: `FRules`, `FRoleRow`, `FHireRow`, `FLoyaltyRow` and `FMistakeRow` in [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Crew/CrewModel.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Crew/CrewModel.h), with a comment on the fields whose names don't say it all, and the column lists in `Tools/check-data.py`. The one column version one does see is `CrewRules` in `DT_GameRules` (`None` in both demo presets), which is already in `FGameRulesRow`.

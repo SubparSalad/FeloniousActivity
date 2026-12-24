@@ -17,6 +17,7 @@
 #include "Progression/Carryover.h"
 
 #include <cstdlib>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -201,7 +202,7 @@ SIM_TEST("away: an hour away runs one hour for a week at most")
 	EXPECT_TRUE(TakePoliceHours(Away, Rules(), Start + 100 * Day) == 7 * 24, "police too");
 
 	const FCameBack Back = Joined(Away, Rules(), Start + 100 * Day, 10, false);
-	EXPECT_TRUE(Back.bWasAway && !Back.bVacation && Back.BusinessHours == 168, "a week of business hours, for the rent");
+	EXPECT_TRUE(Back.bWasAway && !Back.bVacation && Back.LeftDay == 10, "away, since day 10");
 	EXPECT_TRUE(Away.Report.bUnread && Away.Report.AwayHours == 2400 && Away.Report.BusinessHours == 168, "the report says so");
 	EXPECT_TRUE(Away.Report.bClosed && Away.Report.bDormant, "shut, and dormant past 14 days");
 	EXPECT_TRUE(TakeBusinessHours(Away, Rules(), Start + 101 * Day) == 0, "nothing left while somebody is on");
@@ -291,44 +292,6 @@ SIM_TEST("away: your share of a block halves every week away")
 	FAway Away = AllGone(Start);
 	const FCameBack Back = Joined(Away, Rules(), Start + 14 * Day, 10, false);
 	EXPECT_NEAR(Back.TurfLeftPercent, 25.f, 0.01f, "a quarter after two weeks");
-}
-
-SIM_TEST("away: rent stands still except for the days that ran")
-{
-	// Left on day 10. The businesses ran their week, seven nights, and the crew's clock stopped on day 17.
-	FCameBack Back;
-	Back.bWasAway = true;
-	Back.LeftDay = 10;
-	Back.BusinessHours = 7 * 24;
-	EconomySim::FEconomy Economy;
-	Economy.Minute = EconomySim::StartOfDay(17) + 9 * 60;
-	// Came due on the second night away and went unpaid for five; due in twenty days; two nights late on leaving.
-	Economy.Bills = { { 12, 5 }, { 30, 0 }, { 8, 2 + 7 } };
-	PushBills(Economy, Back, 220);
-	EXPECT_TRUE(Economy.Bills[0].NextDueDay == 220 && Economy.Bills[0].DaysLate == 0, "came due while away: due today, not late");
-	EXPECT_TRUE(Economy.Bills[1].NextDueDay == 233, "thirteen days still to go");
-	EXPECT_TRUE(Economy.Bills[2].NextDueDay == 8 && Economy.Bills[2].DaysLate == 2, "a late bill is as late as it was");
-
-	EconomySim::FEconomy Untouched;
-	Untouched.Bills = { { 12, 5 } };
-	PushBills(Untouched, FCameBack{}, 220);
-	EXPECT_TRUE(Untouched.Bills[0].NextDueDay == 12 && Untouched.Bills[0].DaysLate == 5, "nothing moves for somebody who wasn't away");
-}
-
-SIM_TEST("away: rent moved after the clock already jumped is a night out at most")
-{
-	// The server is asked to move the bills first and the crew's clock after. One that does it the
-	// other way round would have every night of a long absence taken off a late bill.
-	FCameBack Back;
-	Back.bWasAway = true;
-	Back.LeftDay = 10;
-	Back.BusinessHours = 7 * 24;
-	EconomySim::FEconomy Economy;
-	Economy.Minute = EconomySim::StartOfDay(220) + 9 * 60; // already the server's day
-	Economy.Bills = { { 30, 0 }, { 8, 20 } };
-	PushBills(Economy, Back, 220);
-	EXPECT_TRUE(Economy.Bills[0].NextDueDay == 232, "twelve days to go where thirteen were right");
-	EXPECT_TRUE(Economy.Bills[1].DaysLate == 12, "eight nights taken off where seven ran, not all 210");
 }
 
 SIM_TEST("away: a warrant signed while away becomes a paper raid after a day")
@@ -528,7 +491,24 @@ SIM_TEST("away: after a crash they left when last seen")
 	FAway Away = OneOn();
 	Beat(Away, Start + 3 * Hour, 12);
 	AfterLoad(Away, Rules(), Start + 3 * Hour);
-	EXPECT_TRUE(Away.Online == 0 && Away.LeftAt == Start + 3 * Hour && Away.LeftDay == 12, "left at the last heartbeat");
+	EXPECT_TRUE(Away.Online == 0 && Away.LeftAt > 0 && Away.LeftDay == 12, "gone since the last heartbeat, on day 12");
+	EXPECT_TRUE(!CountsOnline(Away, Rules(), Start + 3 * Hour), "and away at once: nobody is home to count as on");
+	EXPECT_TRUE(TakePoliceHours(Away, Rules(), Start + 3 * Hour + 44 * Minute) == 0 && TakePoliceHours(Away, Rules(), Start + 3 * Hour + 45 * Minute) == 1,
+		"an hour of absence, a quarter of it given when the server came back");
+}
+
+SIM_TEST("away: a crash doesn't start the vacation somebody had declared")
+{
+	FAway Away = OneOn();
+	EXPECT_TRUE(DeclareVacation(Away, Rules(), 5, Start) == EResult::Done, "declared, for when they leave");
+	Beat(Away, Start + Hour, 10);
+	const FSec Up = Start + 7 * Hour; // down for six hours
+	AfterLoad(Away, Rules(), Up);
+	EXPECT_TRUE(!OnVacation(Away, Rules(), Up) && Away.VacationDays == 5, "not on vacation, and it is still declared");
+	EXPECT_TRUE(!PlayersMayRob(Away, Rules(), EPlace::Stash, Up) && !RivalsMayMove(Away, Rules(), Up), "nobody robs a crew the server cut off");
+	const FCameBack Back = Joined(Away, Rules(), Up + 16 * Minute, 10, false);
+	EXPECT_TRUE(Back.bWasAway && !Back.bVacation && Back.TurfLeftPercent > 99.f, "back to their blocks, with the vacation unspent");
+	EXPECT_TRUE(DeclareVacation(Away, Rules(), 5, Up + 16 * Minute) == EResult::AlreadyOne, "no two-week wait started either");
 }
 
 SIM_TEST("away: time the server was down is nobody's time away")
@@ -551,8 +531,201 @@ SIM_TEST("away: time the server was down is nobody's time away")
 	FAway On = OneOn();
 	Beat(On, Start + Hour, 10);
 	AfterLoad(On, Rules(), Start + Hour + 2 * Day);
-	EXPECT_TRUE(On.Online == 0 && CountsOnline(On, Rules(), Start + Hour + 2 * Day + 14 * Minute), "still counted as on");
-	EXPECT_TRUE(!CountsOnline(On, Rules(), Start + Hour + 2 * Day + 15 * Minute), "and away after it");
+	EXPECT_TRUE(On.Online == 0 && !CountsOnline(On, Rules(), Start + Hour + 2 * Day), "away from the moment it is back");
+	EXPECT_TRUE(TakePoliceHours(On, Rules(), Start + Hour + 2 * Day + 46 * Minute) == 1, "and no two days of hours with it");
+}
+
+SIM_TEST("away: a server clock set back doesn't leave a crew counted as on")
+{
+	FAway Away = AllGone(Start + 3 * Day);
+	Beat(Away, Start, 10); // the clock was corrected by three days
+	EXPECT_TRUE(CountsOnline(Away, Rules(), Start + 14 * Minute) && !CountsOnline(Away, Rules(), Start + 15 * Minute), "away a quarter of an hour on");
+	EXPECT_TRUE(TakePoliceHours(Away, Rules(), Start + 2 * Hour) == 2, "and the hours run again");
+
+	// One reading far ahead while somebody is on, then a crash before the next heartbeat.
+	FAway Wild = OneOn();
+	TakeBusinessHours(Wild, Rules(), std::numeric_limits<FSec>::max());
+	AfterLoad(Wild, Rules(), Start + Hour);
+	Beat(Wild, Start + Hour, 10);
+	EXPECT_TRUE(!CountsOnline(Wild, Rules(), Start + 2 * Hour) && TakePoliceHours(Wild, Rules(), Start + 3 * Hour) >= 2, "it doesn't count as on for ever");
+}
+
+SIM_TEST("away: a dropped connection neither buys an arrest ten minutes nor brings police early")
+{
+	// Signed and due while its suspect is on.
+	FAway Away = OneOn();
+	CaseSim::FCase File = Case();
+	Sign(File, CaseSim::EWarrant::Arrest);
+	File.Warrant.bServed = true;
+	EXPECT_TRUE(Step(Away, Rules(), "p1", true, File, Start + Hour) == EServe::Live, "police come");
+	Left(Away, Rules(), Start + Hour, 10);
+	EXPECT_TRUE(Step(Away, Rules(), "p1", false, File, Start + Hour) == EServe::Wait, "not while they're gone, for a second or a week");
+	Joined(Away, Rules(), Start + Hour + 1, 10, false);
+	EXPECT_TRUE(Step(Away, Rules(), "p1", true, File, Start + Hour + 1) == EServe::Live, "back a second later: police still come");
+
+	// Signed and not due for hours. A two-second drop leaves it to the case file's own timing.
+	FAway Calm = OneOn();
+	CaseSim::FCase Later = Case();
+	Sign(Later, CaseSim::EWarrant::Arrest);
+	Step(Calm, Rules(), "p1", true, Later, Start + Hour);
+	Left(Calm, Rules(), Start + Hour, 10);
+	Step(Calm, Rules(), "p1", false, Later, Start + Hour + 1);
+	Joined(Calm, Rules(), Start + Hour + 2, 10, false);
+	EXPECT_TRUE(Step(Calm, Rules(), "p1", true, Later, Start + Hour + 2 + 11 * Minute) == EServe::Wait, "eleven minutes on, and not due: police wait");
+
+	// A crewmate stays on while the suspect is gone for twenty minutes: that is an absence, and they get the grace.
+	FAway Crew = OneOn();
+	Joined(Crew, Rules(), Start, 10, false);
+	CaseSim::FCase Third = Case();
+	Sign(Third, CaseSim::EWarrant::Arrest);
+	Third.Warrant.bServed = true;
+	Step(Crew, Rules(), "p1", false, Third, Start + Hour);
+	Step(Crew, Rules(), "p1", false, Third, Start + Hour + 20 * Minute);
+	EXPECT_TRUE(Step(Crew, Rules(), "p1", true, Third, Start + Hour + 21 * Minute) == EServe::Wait, "back after twenty minutes: ten minutes' grace");
+	EXPECT_TRUE(Step(Crew, Rules(), "p1", true, Third, Start + Hour + 31 * Minute) == EServe::Live, "then police come");
+}
+
+SIM_TEST("away: a case file comes back with every time in it moved by the days skipped")
+{
+	FAway Away = AllGone(Start);
+	CaseSim::FCase File = Case();
+	File.OpenedAtMinute = File.Minute - 600;
+	File.NextWarrantAtMinute = File.Minute + 300;
+	File.ItemCount = 2;
+	File.Items[0].AddedAtMinute = File.Minute - 5000;
+	File.Items[0].LastAtMinute = File.Minute - 90;
+	File.Items[1].AddedAtMinute = File.Items[1].LastAtMinute = File.Minute - 30;
+	Sign(File);
+	Step(Away, Rules(), "p1", false, File, Start + Hour);
+	const CaseSim::FCase Before = File;
+
+	// The server's clock is 25 days and 7 hours on. 25 days are skipped, and 7 hours are left to run.
+	const std::int64_t By = 25 * CaseSim::MinutesPerDay;
+	EXPECT_TRUE(BringCaseBack(Away, "p1", File, Before.Minute + By + 7 * 60 + 59) == 7, "seven whole hours to run");
+	EXPECT_TRUE(File.Minute == Before.Minute + By && File.OpenedAtMinute == Before.OpenedAtMinute + By
+		&& File.NextWarrantAtMinute == Before.NextWarrantAtMinute + By, "the file's own times");
+	EXPECT_TRUE(File.Items[0].AddedAtMinute == Before.Items[0].AddedAtMinute + By && File.Items[0].LastAtMinute == Before.Items[0].LastAtMinute + By
+		&& File.Items[1].LastAtMinute == Before.Items[1].LastAtMinute + By, "evidence is no staler than it was");
+	EXPECT_TRUE(File.Warrant.ApprovedAtMinute == Before.Warrant.ApprovedAtMinute + By && File.Warrant.ServeAtMinute == Before.Warrant.ServeAtMinute + By
+		&& File.Warrant.ExpiresAtMinute == Before.Warrant.ExpiresAtMinute + By, "the warrant is no nearer running out");
+	EXPECT_TRUE(Away.Held.size() == 1 && Away.Held[0].ApprovedMinute == File.Warrant.ApprovedAtMinute, "and it is still the warrant held here, not a new one");
+	const FSec Signed = Away.Held[0].SignedAt;
+	Step(Away, Rules(), "p1", false, File, Start + 2 * Hour);
+	EXPECT_TRUE(Away.Held[0].SignedAt == Signed, "so its day of waiting doesn't start over");
+
+	CaseSim::FCase Ahead = Case();
+	EXPECT_TRUE(BringCaseBack(Away, "p2", Ahead, Ahead.Minute - 500) == 0 && Ahead.Minute == Case().Minute, "a file that isn't behind is left alone");
+}
+
+SIM_TEST("away: the regulars' wait counts a vacation before the dealers, and short drops too")
+{
+	// Unserved for eight days already, so half are gone. Then ten days' vacation with dealers left
+	// behind, and back an hour after it ends: nobody else has had time to leave.
+	FAway Away = AllGone(Start);
+	Joined(Away, Rules(), Start + 8 * Day, 10, false);
+	EXPECT_TRUE(DeclareVacation(Away, Rules(), 10, Start + 8 * Day) == EResult::Done, "declared");
+	Left(Away, Rules(), Start + 8 * Day, 10);
+	const FCameBack Back = Joined(Away, Rules(), Start + 18 * Day + Hour, 10, true);
+	EXPECT_NEAR(Back.RegularsDriftPercent, 0.f, 0.01f, "no more left than the half who had gone");
+	EXPECT_TRUE(Away.Unserved == 0, "the dealers served them in that hour");
+
+	// Stepping out for under a quarter of an hour, over and over, serves nobody either.
+	FAway Hops = AllGone(Start);
+	double Left100 = 100.0;
+	for (FSec Clock = Start + 899; Clock < Start + 30 * Day; Clock += 899)
+	{
+		Left100 *= 1.0 - Joined(Hops, Rules(), Clock, 10, false).RegularsDriftPercent / 100.0;
+		Left(Hops, Rules(), Clock, 10);
+	}
+	EXPECT_NEAR(Left100, 50.0, 0.01, "half are gone after a month of it");
+}
+
+SIM_TEST("away: a vacation freezes nothing for a crew that only steps out")
+{
+	FAway Away = OneOn();
+	EXPECT_TRUE(DeclareVacation(Away, Rules(), 30, Start) == EResult::Done, "declared");
+	Left(Away, Rules(), Start, 10);
+	int Business = 0;
+	int Police = 0;
+	FSec Clock = Start;
+	for (int Hop = 0; Hop < 480; ++Hop) // five days of 899-second absences
+	{
+		Clock += 899;
+		Business += TakeBusinessHours(Away, Rules(), Clock);
+		Police += TakePoliceHours(Away, Rules(), Clock);
+		Joined(Away, Rules(), Clock, 10, false);
+		Left(Away, Rules(), Clock, 10);
+	}
+	// While it isn't known whether an absence is the vacation, its own time is held. It runs with
+	// the next absence, once it turned out to be ordinary time, so nothing is frozen and nothing lost.
+	EXPECT_TRUE(Police == 480 * 899 / 3600 && Business == 479 * 899 / 3600,
+		"police worked all " + std::to_string(Police) + " hours, and the businesses " + std::to_string(Business) + ", one absence behind");
+	EXPECT_TRUE(Away.VacationDays == 30 && !OnVacation(Away, Rules(), Clock + 14 * Minute), "the vacation is still declared, unspent");
+	Business += TakeBusinessHours(Away, Rules(), Clock + 14 * Minute);
+	Joined(Away, Rules(), Clock + 14 * Minute, 10, false);
+	Left(Away, Rules(), Clock + 14 * Minute, 10);
+	Business += TakeBusinessHours(Away, Rules(), Clock + 28 * Minute);
+	EXPECT_TRUE(Business == (480 * 899 + 14 * 60) / 3600, "every hour of it ran: " + std::to_string(Business));
+	EXPECT_TRUE(TakeBusinessHours(Away, Rules(), Clock + 3 * Day) == 0 && OnVacation(Away, Rules(), Clock + 3 * Day), "and once they stay away the vacation holds");
+}
+
+SIM_TEST("away: hours the server hadn't run when somebody came back aren't lost")
+{
+	FAway Away = AllGone(Start);
+	Joined(Away, Rules(), Start + 5 * Hour + 10 * Minute, 10, false); // no catching up first, against the header
+	Left(Away, Rules(), Start + 6 * Hour, 10);
+	EXPECT_TRUE(TakeBusinessHours(Away, Rules(), Start + 6 * Hour + 50 * Minute) == 6 && TakePoliceHours(Away, Rules(), Start + 6 * Hour + 50 * Minute) == 6,
+		"five hours and ten minutes unrun, and fifty minutes more: six hours");
+	EXPECT_TRUE(TakeBusinessHours(Away, Rules(), Start + 6 * Hour + 50 * Minute) == 0, "once");
+	FAway Long = AllGone(Start);
+	Joined(Long, Rules(), Start + 400 * Day, 10, false);
+	Left(Long, Rules(), Start + 400 * Day, 10);
+	EXPECT_TRUE(TakePoliceHours(Long, Rules(), Start + 400 * Day + Minute) == 7 * 24, "and never more than the week the window holds");
+}
+
+SIM_TEST("away: a search that has waited its day is served even to a crew that steps in every quarter of an hour")
+{
+	FAway Away = AllGone(Start);
+	CaseSim::FCase File = Case();
+	Sign(File);
+	Step(Away, Rules(), "p1", false, File, Start + Hour);
+	bool bCame = false;
+	FSec Clock = Start + Hour;
+	for (; Clock < Start + 26 * Hour && !bCame; Clock += 14 * Minute)
+	{
+		Joined(Away, Rules(), Clock, 10, false); // on for no time at all
+		Left(Away, Rules(), Clock, 10);
+		bCame = Step(Away, Rules(), "p1", false, File, Clock + Minute) != EServe::Wait;
+	}
+	EXPECT_TRUE(bCame && Clock > Start + 25 * Hour, "on paper, once its 24 hours are up and not before");
+}
+
+SIM_TEST("away: more suspects than there is room for wait, and nobody's warrant starts over")
+{
+	FAway Away = AllGone(Start);
+	std::vector<CaseSim::FCase> Files(static_cast<size_t>(MaxHeld) + 3, Case());
+	for (int Round = 0; Round < 3; ++Round)
+	{
+		for (size_t Who = 0; Who < Files.size(); ++Who)
+		{
+			Sign(Files[Who]);
+			Files[Who].Warrant.ApprovedAtMinute = 100; // the same warrant each round
+			Step(Away, Rules(), "p" + std::to_string(Who), false, Files[Who], Start + Hour + Round);
+		}
+	}
+	EXPECT_TRUE(static_cast<int>(Away.Held.size()) == MaxHeld && Away.Held.front().Suspect == "p0" && Away.Held.front().SignedAt == Start + Hour,
+		"the first " + std::to_string(MaxHeld) + " are held, as first signed");
+	EXPECT_TRUE(Step(Away, Rules(), "", false, Files[0], Start + Hour) == EServe::Wait && static_cast<int>(Away.Held.size()) == MaxHeld,
+		"and a file with no name is nobody's");
+}
+
+SIM_TEST("away: a day no save could hold is never kept")
+{
+	FAway Away = OneOn();
+	Beat(Away, Start, -5);
+	EXPECT_TRUE(Away.SeenDay == 0, "not before day 0");
+	Left(Away, Rules(), Start, 2'000'000'000);
+	EXPECT_TRUE(Away.LeftDay == MaxDay && Away.SeenDay == MaxDay, "and not past the last day a save holds");
 }
 
 SIM_TEST("away: before you go shows only what you know")

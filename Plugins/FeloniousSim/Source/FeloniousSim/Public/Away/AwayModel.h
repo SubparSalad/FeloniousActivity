@@ -13,18 +13,28 @@
 //      or not anybody is on, and AfterLoad once it has read its save.
 //   2. While nobody is on, the server doesn't run the crew's world itself. On its tick it
 //      calls TakeBusinessHours and TakePoliceHours and runs what they return: staff, shops
-//      and bills for the first (with SetupForAwayHours, so nobody is evicted), the case
-//      files for the second. One real hour with nobody on is one in-game hour, up to the
-//      window, so a second call never runs an hour twice. Part of an hour is kept for the
-//      next time. Catch up like this before calling Joined.
-//   3. On every tick, for every member's case file, it calls Step, which says when police
-//      come: now, later, or on paper. Every tick, not only after a case hour: police stop
-//      working after the window, and a warrant signed late in it is still served.
-//   4. When Joined says the crew was away, it calls PushBills, and only then moves the
-//      crew's own clocks to the server's.
+//      and bills for the first (with SetupForAwayHours, so nobody is evicted, unless
+//      OwedOnLeaving says so at that hour), the case files for the second. One real hour with nobody on is one
+//      in-game hour, up to the window, so a second call never runs an hour twice. Part of
+//      an hour is kept for the next time. Catch up like this before calling Joined.
+//   3. On every tick, for every member's case file, and after every case hour it runs, it
+//      calls Step, which says when police come: now, later, or on paper. Every tick, not
+//      only after a case hour: police stop working after the window, and a warrant signed
+//      late in it is still served.
+//   4. When somebody joins a crew that had nobody on, the crew's own clocks are behind the
+//      server's. The server never sets them forward itself. Right after Joined it calls
+//      BringEconomyBack, and BringCaseBack for every case file, and runs the case hours
+//      that one hands back. Whole days the crew's world stood still are skipped, with every
+//      date in it moved by the same days. What is left of a day is run, not skipped: rent
+//      is taken at midnight and the detective reads the file at nine, and a clock that
+//      jumps over those would let a well-timed absence skip them for good.
 //
 // Time the server itself was down is not time: AfterLoad moves every clock here past it, so
 // nobody loses a day they couldn't have logged in on.
+//
+// Still the server's to do when these rules are switched on: the crew's other clocks (staff,
+// fronts, property) come back the same way, whole days skipped and the rest run; and Joined
+// and Left are called once for each member, since Online is a bare count.
 //
 // Where it takes from the player it goes through CustodySim::SearchHome, the same search a
 // live raid uses, so there's one set of rules about what a raid takes.
@@ -43,9 +53,10 @@ namespace AwaySim
 	using FSec = std::int64_t;   // real seconds, the server's clock
 	using FCents = std::int64_t; // whole cents
 
-	inline constexpr int MaxHeld = 16;   // warrants waiting at once, one for each suspect
+	inline constexpr int MaxHeld = 64;   // warrants waiting at once, one for each suspect: as many as can be on
 	inline constexpr int MaxOnline = 64; // members on at once, generously
 	inline constexpr int MaxDays = 3650; // the longest absence counted, so no sum can overflow
+	inline constexpr int MaxDay = 2'000'000; // the latest in-game day kept here: what a save holds
 	// The latest the server's clock may say, in real seconds: over 30,000 years. A clock that says
 	// more (one in milliseconds, or a broken one) is read as this, so nothing kept here can go past
 	// what a save holds, and no wait or grace added to it overflows.
@@ -92,6 +103,7 @@ namespace AwaySim
 		// in total over their visits, so logging out and in again doesn't start it over.
 		FSec SeenAt = 0;                   // when the server last saw the target on; 0 while they're gone
 		FSec TimeOn = 0;                   // how long they've been on since it began waiting, added up
+		FSec GoneAt = 0;                   // an arrest: when the server first saw its suspect gone; 0 while they're on
 	};
 
 	// What you find when you come back. It stays until it's read.
@@ -125,8 +137,8 @@ namespace AwaySim
 		int SeenDay = 0;
 		int BusinessHoursRun = 0;      // of this absence, already handed out
 		int PoliceHoursRun = 0;
-		FSec BusinessCarry = 0;        // the part of an hour earlier absences left over, under an hour,
-		FSec PoliceCarry = 0;          // so that many short absences add up to their real time
+		FSec BusinessCarry = 0;        // what earlier absences left unrun: the part of an hour that didn't fill, and any
+		FSec PoliceCarry = 0;          // hours not run yet, so that many short absences add up to their real time
 		FSec Unserved = 0;             // how long the regulars have gone unserved, over every absence since ServedRegulars
 		int VacationDays = 0;          // declared; 0: none
 		FSec VacationFrom = 0;         // when the crew left on it; 0: not yet
@@ -161,9 +173,8 @@ namespace AwaySim
 	{
 		bool bWasAway = false;
 		bool bVacation = false;
-		int LeftDay = 0;                // the in-game day the crew left on: PushBills
-		int BusinessHours = 0;          // hours the businesses ran in this absence: PushBills
-		float RegularsDriftPercent = 0.f; // of the regulars you still have, gone to rivals now
+		int LeftDay = 0;                // the in-game day the crew left on: BringEconomyBack
+		float RegularsDriftPercent = 0.f; // of the regulars you still have, gone to rivals now; it can be more than 0 after a short drop too
 		float WinBackTimes = 1.f;
 		float TurfLeftPercent = 100.f;
 	};
@@ -242,7 +253,8 @@ namespace AwaySim
 
 	// ---- Vacation ----
 
-	// Declared by somebody on the server; it starts when the crew has left.
+	// Declared by somebody on the server. It starts once the crew has left and counts as away: a
+	// crew back sooner than that has spent nothing, and its time out was ordinary time.
 	EResult DeclareVacation(FAway& Away, const FRules& Rules, int Days, FSec Now);
 	EResult CancelVacation(FAway& Away, const FRules& Rules); // before leaving, at no cost
 	bool OnVacation(const FAway& Away, const FRules& Rules, FSec Now);
@@ -257,6 +269,15 @@ namespace AwaySim
 	// What the server runs those business hours with: the same setup, except that nobody is
 	// evicted while they're away.
 	EconomySim::FSetup SetupForAwayHours(const EconomySim::FSetup& Setup);
+
+	// A bill that was already overdue on the day the crew left (Away.LeftDay) is still unpaid.
+	// They were on while it was, and left it unpaid, so the absence doesn't shelter them from it:
+	// its nights count, and the away hours run with the ordinary setup, eviction and all. Ask
+	// before every batch of hours: once the jar has paid it, the rest of the absence is sheltered
+	// again. Otherwise rent that comes due while a crew is away waits for them. Without this,
+	// somebody who is never on at midnight, with an empty jar, would never pay rent and never
+	// lose the room.
+	bool OwedOnLeaving(const EconomySim::FEconomy& Economy, int LeftDay);
 
 	// ---- Police ----
 
@@ -288,13 +309,19 @@ namespace AwaySim
 
 	FBeforeYouGo BeforeYouGo(const CustodySim::FHoldings& Has, bool bGrowInRoom);
 
-	// Rent stands still while you're away, except for the days your businesses ran. A bill that
-	// came due in them is due the day you're back, not late. One with days left keeps them. One
-	// that was late before you left is exactly as late as it was.
-	//
-	// Call it once for each FCameBack that says bWasAway, with the server's in-game day, BEFORE
-	// the crew's own clock (Economy.Minute) jumps to the server's: how far that clock got says
-	// which nights ran. Called after the jump it would count nights that never ran, so it never
-	// counts more than Back.BusinessHours can hold.
-	void PushBills(EconomySim::FEconomy& Economy, const FCameBack& Back, int ServerDay);
+	// The crew's selling side catches up with the server's clock, right after Joined on a crew
+	// that had nobody on. Whole days it stood still are skipped, and every bill's due day moves
+	// by the same days, so a bill has exactly as much of the crew's own time left as before. The
+	// rest of a day is run here, bills and all: with nobody evicted if Back says the crew was away
+	// and owed nothing on leaving, as ordinary play otherwise. Then a bill that wasn't overdue on
+	// leaving isn't late: it is due the night you're back, with no nights counted against it. One
+	// that was is as late as it has become.
+	void BringEconomyBack(EconomySim::FEconomy& Economy, const EconomySim::FSetup& Setup, const FCameBack& Back, std::int64_t ServerMinute,
+		EconomySim::FEvents& OutEvents);
+
+	// The same for one member's case file. Whole days are skipped with every time in the file, and
+	// in the warrant held here for it, moved by the same days: evidence is no staler and a warrant
+	// no nearer running out than before. It returns the whole hours still to go, under a day: the
+	// server runs each with CaseSim::AdvanceGameHour and calls Step after it.
+	int BringCaseBack(FAway& Away, const std::string& Suspect, CaseSim::FCase& Case, std::int64_t ServerMinute);
 }

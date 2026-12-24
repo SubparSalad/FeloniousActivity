@@ -44,6 +44,10 @@ On 22 December 2026 five more ideas were put to the director as one line each, M
 - **M15** lands in version 2, and so in stage 2, which has no weeks to spare. See the sums below.
 - **M11 and M13** both land in stage 3, the fullest stage. Take one there at most.
 
+## While you're away
+
+[Page 13, While you're away](13-while-youre-away.md), is not one of the numbered ideas. It's the rules for Update 4's community servers: what happens to a crew's things while nobody in it is on. They're built ahead and switched off. It's page 13 of this folder, not M13: M13 above is Made to order, a different idea.
+
 ## Why these ten
 
 Each one passes three tests:
