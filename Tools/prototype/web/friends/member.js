@@ -67,6 +67,7 @@ export function createMember(real, page, {
   let term = 0;
   let hosting = false;
   let gone = false;          // another window took this seat: this one does no more
+  let left = false;          // everything was deleted: see leave()
   let inRoom = false;        // the room answers to this window
   let seated = false;        // and what this device keeps of the run is this window's to write
   let hostSeat = 0;
@@ -304,6 +305,7 @@ export function createMember(real, page, {
   // or a hidden window on the host's side stops nothing for anybody else. A host that
   // can't hear the room waits.
   function beat() {
+    if (left) return;
     const now = clock.now();
     const ms = Math.min(now - last, CATCH_UP_MS);
     last = now;
@@ -479,6 +481,7 @@ export function createMember(real, page, {
   }
 
   function onMessage(msg) {
+    if (left) return;
     if (msg.t === 'welcome') {
       inRoom = true;
       seated = true;
@@ -587,8 +590,11 @@ export function createMember(real, page, {
     return shown({ ...reply, view: real.view() });
   }
 
-  // Lets go of the run this window holds: nothing more of it is written on this device.
-  function letGo() {
+  // Out of the room for good, after "Delete everything". The room gives its run to whoever is in
+  // it and may name this window its host, so from here nothing it says is heard, and nothing of
+  // the run is written on this device.
+  function leave() {
+    left = true;
     seated = false;
     entries = [];
   }
@@ -639,7 +645,7 @@ export function createMember(real, page, {
     logs: own('logs', []),
     // Deletes what this device keeps, the list too. Nothing more is written to it.
     forget: () => {
-      letGo();
+      leave();
       keep?.erase?.();
       real.forget();
     },
@@ -663,7 +669,7 @@ export function createMember(real, page, {
     copy: savedCopy,
     pick: (which) => wire.send({ t: 'pick', seat: which }),
     keep: store,
-    letGo,
+    leave,
     status: () => ({ ...status }),
     say,
     takeover: () => wire.send({ t: 'takeover' }),

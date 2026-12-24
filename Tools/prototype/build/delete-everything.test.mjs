@@ -148,6 +148,25 @@ const steps = {
     same([it.window.reloads, it.onHere], [0, 1], 'no reload');
   },
 
+  async 'a friends window that deleted is out of the room: it is not made host, and writes nothing'() {
+    const { createMember } = await load('friends/member.js');
+    const asked = [];
+    const note = (what) => () => { asked.push(what); };
+    const real = {
+      view: () => ({ phase: 'awake' }), forget: note('forget'), hasSave: () => true, rules: { tuning: {} },
+      follow: { record: note('record'), takeOver: note('takeOver'), keepSave: note('keepSave'), line: () => ({ cues: [] }), savedText: () => '' },
+    };
+    const written = [];
+    const keep = { read: () => null, write: () => written.push('copy'), erase: note('erase'), saved: () => null, save: () => written.push('save') };
+    const member = createMember(real, () => null, { keep, clock: { now: () => 0, every() {} } });
+    member.connect({ send() {} });
+    member.core.forget();
+    member.onMessage({ t: 'welcome', seat: 2, host: 2, term: 1 }); // the room names this window
+    member.beat();
+    member.keep();
+    same([asked, written, member.hosting()], [['erase', 'forget'], [], false], 'what it did after deleting');
+  },
+
   async 'the visitor counter counts the next day, on a page left open'() {
     const { createCounter } = await load('count.js');
     const { ONLINE } = await load('online.js');
