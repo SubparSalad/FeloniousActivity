@@ -45,6 +45,7 @@ const REASONS = {
   NoSuchPot: 'There is no pot there',
   NoSuchLamp: 'There is no second lamp',
   NotSandbox: 'Only the Sandbox hands out gear',
+  PotInUse: 'That pot has something in it',
   NotHaggling: 'The haggling is over',
   NotTrimming: "You're not trimming now",
   // The drying line and the jars.

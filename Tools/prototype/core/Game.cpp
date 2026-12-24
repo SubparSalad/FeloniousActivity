@@ -648,7 +648,11 @@ namespace Proto
 				// A capful meant for the last plant doesn't wait for a seedling, unless another plant is standing.
 				R.bCapfulInCan = R.bCapfulInCan && std::any_of(R.Pots.begin(), R.Pots.end(), [&InPot](const FRunPot& Any) { return &Any != &InPot && Any.bPlanted; });
 				R.Seeds[Row] -= 1;
-				DaySim::SeedPlanted(R.Today);
+				// What has already been said about the plants still standing isn't news because of this one.
+				if (std::none_of(R.Pots.begin(), R.Pots.end(), [&InPot](const FRunPot& Any) { return &Any != &InPot && Any.bPlanted; }))
+				{
+					DaySim::SeedPlanted(R.Today);
+				}
 				R.Stickers.Planted();
 				Log(SessionSim::SeedPlanted(InPot.Key, InPot.Strain, W.PlantRulesRow));
 				if (Chosen > 0)

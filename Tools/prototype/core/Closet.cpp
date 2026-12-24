@@ -107,6 +107,17 @@ namespace Proto
 			Refuse("BadNumber");
 			return;
 		}
+		if (Row == ExtraPotRow)
+		{
+			for (std::size_t Index = static_cast<std::size_t>(Words[2][0] - '0') + 1; Index < R.Pots.size(); ++Index)
+			{
+				if (R.Pots[Index].bPlanted || R.Pots[Index].bSoil)
+				{
+					Refuse("PotInUse"); // a pot with something in it isn't taken away
+					return;
+				}
+			}
+		}
 		StopPouring();
 		LetGoOfLamp();
 		R.Gear[Row] = Words[2][0] - '0';

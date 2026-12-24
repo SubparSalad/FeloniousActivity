@@ -772,8 +772,8 @@ SIM_TEST("day: of several pots, the morning's line is about the one that needs t
 	EXPECT_TRUE(About == 1, "and it is the dry pot");
 	EXPECT_LINE(Take({ Fine, Empty, Ripe }), EPlantLine::PlantReady, "a plant before an empty pot");
 	EXPECT_TRUE(About == 2, "and it is the ripe pot");
-	EXPECT_LINE(Take({ Fine, Empty, Fine }), EPlantLine::NothingPlanted, "an empty pot when the plants are fine");
-	EXPECT_TRUE(About == 1, "and it is the empty one");
+	EXPECT_LINE(Take({ Fine, Empty, Fine }), EPlantLine::None, "an empty pot beside growing plants is nothing to say");
+	EXPECT_LINE(Take({ Empty, Empty }), EPlantLine::NothingPlanted, "every pot empty");
 	EXPECT_LINE(Take({ Dry, Dry }), EPlantLine::Thirsty, "two alike");
 	EXPECT_TRUE(About == 0, "the earlier pot");
 

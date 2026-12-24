@@ -500,7 +500,7 @@ namespace Proto
 			Extras.WriteObject(EExtra::Closet, Closet);
 		}
 		const bool bOtherSeeds = std::any_of(R.Seeds.begin(), R.Seeds.end(), [this](const auto& Kind) { return Kind.first != W.Starter().Row; });
-		Out[{ ExtrasType, "" }] = SaveSim::FinishSection(R.Closet.LampOnHour != R.Closet.LampOffHour || R.ThePot().Genes.bSeeded ? ExtrasVersion
+		Out[{ ExtrasType, "" }] = SaveSim::FinishSection(R.Closet.LampOnHour != R.Closet.LampOffHour || std::any_of(R.Pots.begin(), R.Pots.end(), [](const FRunPot& Any) { return Any.Genes.bSeeded; }) ? ExtrasVersion
 			: std::uint16_t(bOtherSeeds ? 3 : W.Preset == Presets[0] ? 1 : 2), Extras);
 		Out[{ StickersType, "" }] = R.Stickers.Write();
 		return Out;
@@ -750,9 +750,14 @@ namespace Proto
 			if (const SaveSim::FSection* Section = Find(SaveSim::Section::Plant, InPot.Key))
 			{
 				SaveSim::FPlantSave Saved;
-				if (!SaveSim::ReadPlant(*Section, Saved, Problem) || !PutIn(InPot, Saved))
+				if (!SaveSim::ReadPlant(*Section, Saved, Problem))
 				{
 					OutWhy = "BadSave";
+					return Loaded;
+				}
+				if (!PutIn(InPot, Saved))
+				{
+					OutWhy = "NewerSave";
 					return Loaded;
 				}
 			}
@@ -777,8 +782,21 @@ namespace Proto
 				OutWhy = "BadSave";
 				return Loaded;
 			}
-			Loaded.LampCm = Lamps.Lamps[0].HeightCm;
-			Loaded.Lamp2Cm = Lamps.Lamps.size() > 1 ? Lamps.Lamps[1].HeightCm : 0.f;
+			// Only what this page writes: the two lamps it knows, each on its own hook. Anything else is a
+			// later game's closet, and opening half of it would write the rest away.
+			const bool bTwo = Lamps.Lamps.size() == 2 && LampCountOf(Loaded) == 2;
+			bool bHung[2] = {};
+			for (const SaveSim::FLampSave& Lamp : Lamps.Lamps)
+			{
+				const int Hook = Lamp.SpotRow == LampHooks[0] ? 0 : Lamp.SpotRow == LampHooks[1] ? 1 : -1;
+				if (!bTwo || Hook < 0 || bHung[Hook] || Lamp.GearRow != LampRow || !Lamp.bOn)
+				{
+					OutWhy = "NewerSave";
+					return Loaded;
+				}
+				bHung[Hook] = true;
+				(Hook == 0 ? Loaded.LampCm : Loaded.Lamp2Cm) = Lamp.HeightCm;
+			}
 		}
 		FitCloset(Loaded);
 		Extras.ReadInt64(EExtra::StoryRandom, Story);

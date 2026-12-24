@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const load = (file) => import(pathToFileURL(join(folder, file)));
-import { read } from './save-sections.mjs';
+import { read, write, find } from './save-sections.mjs';
 
 const folder = resolve(process.argv[2] || 'Saved/Prototype/web');
 const check = (true_, what) => { if (!true_) throw new Error(what); };
@@ -145,6 +145,51 @@ same([again.view.pots, again.view.lamps], [mid.view.pots, mid.view.lamps], 'the 
 for (const g of [mid, again]) { tend(g, rules); g.must('sleep'); g.must('wake'); }
 same(again.view.pots, mid.view.pots, 'and goes on the same');
 
+
+// ---- Nothing with something in it is taken away, and a later game's closet isn't half opened
+mid.refused('own Pot_11L 0', 'PotInUse');
+mid.refused('own Pot_11L 1', 'PotInUse');
+const edited = (kind, key, from, to) => {
+  const file = read(saved);
+  const section = find(file, kind, key);
+  const at = section.bytes.indexOf(from);
+  check(at >= 0 && from.length === to.length, `'${from}' is in the section, to be swapped`);
+  Buffer.from(to).copy(section.bytes, at);
+  return write(file);
+};
+const older = await game();
+older.refused(`resume ${edited(LAMPS, '', 'Lamp_GC75', 'Lamp_XX99')}`, 'NewerSave');
+older.refused(`resume ${edited(LAMPS, '', 'ClosetHook_PairLeft', 'TentHook_OfTheFuture'.slice(0, 19))}`, 'NewerSave');
+older.refused(`resume ${edited(PLANT, 'Pot2', mid.view.pots[1].pot.strain, 'x'.repeat(mid.view.pots[1].pot.strain.length))}`, 'NewerSave');
+
+// ---- What one pot does isn't said of another
+const soak = await sown(2, 1);
+for (let i = 0; i < 12; i += 1) soak.must('pour 2000 Pot2');
+soak.must('pour end');
+soak.must('sleep'); // roots take the water in over the hours
+soak.must('wake');
+same(potsOf(soak).map(({ pot }) => pot.rootsSoaked), [false, true], 'only the soaked pot has soaked roots');
+const nightLine = (g) => { g.must('sleep'); const line = g.view.summary.plantLine; g.must('wake'); return line; };
+const half = async () => {
+  const g = await game();
+  for (const line of ['new 5 P1', 'closet', 'sandbox', 'own Pot_11L 1', 'soil Pot1', 'soil Pot2', 'seed Pot1', 'lamp 140', 'lamp end']) g.must(line);
+  return g;
+};
+const water = (g, index) => {
+  for (let i = 0; i < 40 && potsOf(g)[index].pot.soilWater < 0.65; i += 1) g.must(`pour 2000 Pot${index + 1}`);
+  g.must('pour end');
+};
+const alone = await half();
+const joined = await half();
+const nights = [];
+for (let day = 0; day < 5; day += 1) {
+  if (day === 3) joined.must('seed Pot2');
+  water(alone, 0);
+  water(joined, 0);
+  if (day >= 3) water(joined, 1); // or its own thirst would be news, rightly
+  nights.push([nightLine(alone), nightLine(joined)]);
+}
+same(nights.map((pair) => pair[1]), nights.map((pair) => pair[0]), 'a second seed, or a pot still empty, changes nothing that is said of the first');
 
 // ---- A run saved with three pots and two lamps, kept from the day they were built, always opens
 const KEPT = new URL('./old-saves/2026-12-24-three-pots.save', import.meta.url);

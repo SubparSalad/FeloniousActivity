@@ -126,7 +126,7 @@ namespace Proto
 			Json.Fixed("tipBurn", Look.TipBurn, LookPlaces).Fixed("legginess", Look.Legginess, LookPlaces);
 			Json.Fixed("soilWater", InPot.bSoil ? Shown : 0.f, LookPlaces);
 			Json.Str("soilLook", !InPot.bSoil ? "" : Shown < W.PlantRules->WaterComfortMin ? "pale" : Shown > W.PlantRules->WaterComfortMax ? "soaked" : "dark");
-			Json.Bool("rootsSoaked", RootsSoaked());
+			Json.Bool("rootsSoaked", DaySim::RootsSoaked(Pot(Index), *W.PlantRules));
 			Json.Bool("dripping", Held(SeatSim::EThing::Can) && static_cast<int>(Index) == R.PourPot && Water > 1.f);
 			// Only where the rules let a plant go hungry is there a bottle. How much food the soil holds is not told: the leaves say it.
 			Json.Bool("feeding", W.PlantRules->FeedUseMultiplier > 0.f).Bool("capful", R.bCapfulInCan);
@@ -389,7 +389,17 @@ namespace Proto
 					.Str("pour", Can("pour", WhyNotPour(Index))).Str("cut", Can("cut", WhyNotCut(Index))).Str("clear", Can("clear", WhyNotClear(Index)))
 					.Str("pick", Can("pick", InPot.HasFlowersToPick() ? "" : "NoMaleFlowers")).Close().Text();
 				Pots.Object().Str("key", InPot.Key).Fixed("sideCm", PotSide(Index), 1).Fixed("intensity", LightOn(Index, LampIsOn()).Intensity, LookPlaces);
-				Pots.Raw("pot", PotText(Index)).Raw("can", Can1).Close();
+				Pots.Raw("pot", PotText(Index)).Raw("can", Can1);
+				// Which of the owned packets would go into this pot. `can.seed` above is the starter's alone.
+				Pots.Array("kinds");
+				for (const FSeedKind& Kind : W.SeedKinds)
+				{
+					if (R.Seeds.count(Kind.Row) != 0)
+					{
+						Pots.Object().Str("seed", Kind.Row).Str("can", Can("seed", WhyNotSeed(Kind.Row, Index))).Close();
+					}
+				}
+				Pots.Close().Close();
 			}
 			Part("pots", Pots.Close().Text());
 			FJson Lamps;
