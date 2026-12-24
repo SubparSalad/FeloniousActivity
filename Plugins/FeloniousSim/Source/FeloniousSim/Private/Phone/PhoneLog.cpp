@@ -315,6 +315,8 @@ namespace PhoneSim
 		case EEventType::StoppedTexting: // an order they already texted goes on
 		case EEventType::PreRollsSold:   // so does the visit
 		case EEventType::OfferedLess:    // and they're still thinking about it
+		case EEventType::ExtraTurnedDown: // the bag is still yours, and they're still at the door
+		case EEventType::PushSettled:    // they're still coming
 			return;
 		}
 

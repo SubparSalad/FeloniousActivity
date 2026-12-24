@@ -435,9 +435,10 @@ namespace Proto
 		void Trim(const std::vector<std::string>& Words);
 		void Seal();
 		void Name(const std::string& Text);
-		void Offer(std::int64_t Number);
+		void Offer(std::int64_t Number, bool bWeighed = false); // bWeighed: ask for what the bag weighs
 		void Answer(EconomySim::EHaggleAnswer How);
 		void SettleBag(EconomySim::EOfferResult Result); // sold bags leave the table
+		void AnswerText(int OrderId, EconomySim::EHaggleAnswer How); // your answer to a push by text
 		void OpenDoor();
 		void CloseDoor();
 

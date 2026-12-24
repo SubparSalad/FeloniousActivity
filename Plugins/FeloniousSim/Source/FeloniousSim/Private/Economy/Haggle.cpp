@@ -183,6 +183,12 @@ namespace HaggleSim
 	FPush PushNow(const FData& Data, const FPerson& Person, const FMoment& Now, const FDice& Dice)
 	{
 		FPush Push;
+		if (Now.Forced >= 0 && static_cast<std::size_t>(Now.Forced) < Data.Reasons.size())
+		{
+			// Asked for in the debug room: no dice, only the place it can be said.
+			const FReason& Forced = Data.Reasons[static_cast<std::size_t>(Now.Forced)];
+			return FitsPlace(Forced, Now.bByText) ? PushWith(Data, Now.Forced, IsTrue(Forced, Now), Now.Ask) : Push;
+		}
 		if (!(Dice.Push < PushChance(Data, Person, Now)))
 		{
 			return Push;

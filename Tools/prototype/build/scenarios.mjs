@@ -357,9 +357,11 @@ const scenarios = {
     same([view.door.caller.customer, view.bags.length], [order.customer, 1], 'the customer waits and the bag is still yours');
   },
 
-  'Lenny grumbles about a light bag at the door, and the night remembers it'() {
-    sellOddBag(0.93);
-    check(said('LightBag'), 'a grumble at the door');
+  'Lenny texts about a light bag once he has weighed it at home, and the night remembers it'() {
+    const contact = sellOddBag(0.93); // too little short to see in the hand
+    check(!said('LightBag') && !texted(contact, 'LightBagHome'), 'not a word yet');
+    wait((core.rules.tuning.BagTextDelayGameMinutes + 1) * core.rules.msPerGameMinute);
+    check(texted(contact, 'LightBagHome'), 'a text about the light bag');
     send('sleep');
     check(view.summary.moneyLine.row.includes('Shorted'), 'the money line is about shorting somebody');
   },

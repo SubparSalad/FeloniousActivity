@@ -243,19 +243,19 @@ function sell({ haggle = () => 'middle', visits = 1, days = 6, only = '' } = {})
 }
 
 // A bag that is short by more than they let pass: all the buds there are, or most of a gram under.
-function lightBag(size, from = harvest().key) {
+function lightBag(size, from = harvest().key, by = 0.5) {
   send(`size ${size}`);
   send(`tray ${from}`);
   for (let i = 0; i < 400; i += 1) {
     const short = view.scale.targetGrams - view.scale.reading;
-    if (Math.abs(short - 0.5) < 0.1 || !take(core.send(`${short > 0.5 ? 'add' : 'take'} ${Math.abs(short - 0.5) > 2 ? 'handful' : Math.abs(short - 0.5) > 0.45 ? 'pinch' : 'crumb'}`)).ok) break;
+    if (Math.abs(short - by) < 0.1 || !take(core.send(`${short > by ? 'add' : 'take'} ${Math.abs(short - by) > 2 ? 'handful' : Math.abs(short - by) > 0.45 ? 'pinch' : 'crumb'}`)).ok) break;
   }
   return take(core.send('seal')).ok;
 }
 
 // Waits for this one customer, lets nobody else come, and sells them a bag from the harvest or another tray.
 // fill makes the bag. If it answers with one that is on the table already, they get that.
-function sellTo(who, { from = harvest().key, fill = bag } = {}) {
+function sellTo(who, { from = harvest().key, fill = bag, answer = 'middle' } = {}) {
   until(() => {
     for (const order of view.orders) if (order.status === 'Texted' && order.customer === who) send(`accept ${order.id}`);
     if (hour() >= 21 && !view.door.knocking) { send('sleep'); check(view.phase === 'summary', `waiting for ${who}, the run ended on day ${view.clock.day}`); send('wake'); }
@@ -266,7 +266,7 @@ function sellTo(who, { from = harvest().key, fill = bag } = {}) {
   const given = fill(view.door.caller.package, from);
   forget();
   send(`offer ${given?.number ?? view.bags.at(-1).number}`);
-  if (view.door.caller?.status === 'Haggling') send('middle');
+  if (view.door.caller?.status === 'Haggling') send(answer);
   same(cues('Cash').length, 1, `${who} buys it`);
   if (view.door.open) send('door close');
 }
@@ -474,7 +474,7 @@ const tests = {
     lightBag(caller.package);
     send(`offer ${view.bags.at(-1).number}`);
     check(cues('Cash').length === 1, 'a light bag still sells');
-    until(() => [...spoken, ...view.phone.threads.flatMap((thread) => thread.entries.map((entry) => entry.line?.row))].some((row) => /_LightBag_/.test(row)), 'the complaint', 600);
+    until(() => [...spoken, ...view.phone.threads.flatMap((thread) => thread.entries.map((entry) => entry.line?.row))].some((row) => /_LightBag(Home)?_/.test(row)), 'the complaint', 600);
     wait(120);
     check(!remarks().some((row) => /BudGreat/.test(row)), `what they said: ${remarks()}`);
     check(view.bags.some((made) => made.number === full), 'the full bag is still there');
@@ -618,12 +618,16 @@ const tests = {
     later();
     same(usual(), ['Kai_BudUsual'], 'the second bag, after the page was closed');
 
+    // So short that it shows in the hand. They say so and pay for what it weighs, and aren't put off
+    // ordering, as they would be after finding it out on their own scales.
+    const shows = (size, from) => lightBag(size, from, 0.9); // a quarter short
+    const complaints = () => [...spoken, ...texts().map((text) => text.row)].filter((row) => /_(Light|Thin)Bag/.test(row));
     start();
     send('closet');
     send('stash');
-    sellTo('Kai', { from: jar(), fill: lightBag });
+    sellTo('Kai', { from: jar(), fill: shows, answer: 'theirs' });
     later();
-    same([usual().length, spoken.filter((row) => /_LightBag/.test(row)).length], [0, 1], 'a light bag gets the complaint alone');
+    same([usual().length, complaints().length], [0, 1], 'a light bag gets the complaint alone');
     sellTo('Kai', { from: jar() });
     reopen(); // with the text still on its way
     same(usual(), [], 'still on its way');

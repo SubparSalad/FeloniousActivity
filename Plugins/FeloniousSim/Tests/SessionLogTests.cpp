@@ -335,6 +335,7 @@ namespace
 			case EType::WaitingAtDoor: case EType::Tipped: case EType::CreditRepaid: case EType::Referred:
 			case EType::Remembered: case EType::StoppedTexting: case EType::GotSick:
 			case EType::PreRollsSold: case EType::OfferedLess: case EType::OfferAnswered:
+			case EType::ExtraTurnedDown: case EType::PushSettled:
 				Last = static_cast<EType>(Type);
 				break;
 			}

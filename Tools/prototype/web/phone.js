@@ -71,6 +71,17 @@ export function createPhone(game) {
     return `<div class="less"><p class="dim small">Offer them:</p>${bags.map((bag) => button(bag, capital(what(bag)))).join('')}</div>`;
   }
 
+  // They want it for less, by text: the same three answers as at the door. A dollar apart there is
+  // no middle, as at the door.
+  function pushButtons(order) {
+    const { push } = order;
+    if (!push) return '';
+    const button = (how, words, cents) => `<button class="btn wide" data-act="reply" data-id="${order.id}" data-how="${how}">${words} · ${ui.core.moneyText(cents)}</button>`;
+    return `<div class="less"><p class="small">They want it for less. Say nothing and you hold your price.</p>${
+      button('hold', 'Hold your price', push.askCents)}${push.middleCents < push.askCents ? button('middle', 'Meet in the middle', push.middleCents) : ''}${
+      button('theirs', 'Let them have it', push.offerCents)}</div>`;
+  }
+
   function orderCard(order) {
     const size = ui.rules.packages.find((p) => p.row === order.package);
     const texted = order.status === 'Texted';
@@ -82,7 +93,7 @@ export function createPhone(game) {
     const answer = texted
       ? `${short ? '<p class="small bad">Not enough bud for this one yet</p>' : ''}<div class="pair"><button class="btn primary" data-act="accept" data-id="${order.id}" ${cannot ? 'aria-disabled="true"' : ''}>Accept${cannot && !offerable ? `<small>${escapeHtml(cannot)}</small>` : ''}</button>
          <button class="btn" data-act="decline" data-id="${order.id}">Decline</button></div>${lessButtons(order)}`
-      : `<p class="status ${order.status === 'Sold' ? 'good' : ''}">${escapeHtml(ORDER_STATUS[order.status] || order.status)}${order.status === 'Offered' ? '<span class="thinking-dots"><i>.</i><i>.</i><i>.</i></span>' : ''}</p>`;
+      : `<p class="status ${order.status === 'Sold' ? 'good' : ''}">${escapeHtml(ORDER_STATUS[order.status] || order.status)}${order.status === 'Offered' ? '<span class="thinking-dots"><i>.</i><i>.</i><i>.</i></span>' : ''}</p>${pushButtons(order)}`;
     return `<div class="order ${texted ? 'open' : ''}">
       <p class="order-size"><strong>${escapeHtml(capital(size.displayName))}</strong> · ${sizeText(size.grams)}</p>
       <p class="dim small">Knocks around ${ui.core.clockText(order.visitMinute)}</p>
@@ -233,7 +244,7 @@ export function createPhone(game) {
     const step = ui.rules.tuning.PriceStepCents;
     const { minCents, maxCents } = ui.rules.price;
     if (act === 'slide') return;
-    const answers = ['accept', 'decline', 'offer-less', 'offer-bag', 'val'].includes(act);
+    const answers = ['accept', 'decline', 'offer-less', 'offer-bag', 'reply', 'val'].includes(act);
     if (answers && performance.now() - openedAt < DOUBLE_TAP_MS) return;
     if (act !== 'down') game.sound('Tap');
     if (act === 'down') { game.close(); return; }
@@ -247,7 +258,9 @@ export function createPhone(game) {
     if (act === 'accept') {
       if (button.getAttribute('aria-disabled') === 'true') { game.sound('Refuse'); return; }
       game.send(`accept ${button.dataset.id}`);
+      openedAt = performance.now(); // a push can come back where Accept was: a double tap mustn't answer it
     }
+    if (act === 'reply') game.send(`reply ${button.dataset.id} ${button.dataset.how}`);
     if (act === 'decline') game.send(`decline ${button.dataset.id}`);
     if (act === 'val') game.valAnswer(button.dataset.answer);
     // The sizes come up where the finger is, so the second tap of a double tap must not pick one.
@@ -284,6 +297,10 @@ export function createPhone(game) {
     },
     update(next) {
       const before = ui && threadOf(contact) ? threadOf(contact).entries.length : 0;
+      // A push that has just arrived brings its buttons up under a finger. In a friend's room that
+      // is after the host answers, so the guard starts here as well.
+      const pushes = (seen) => (seen?.view.phone.threads || []).reduce((count, t) => count + t.entries.filter((entry) => entry.order?.push).length, 0);
+      if (ui && pushes(next) > pushes(ui)) openedAt = performance.now();
       ui = next;
       const thread = page === 'thread' && threadOf(contact);
       if (thread && thread.unread) game.send(`read ${contact}`);

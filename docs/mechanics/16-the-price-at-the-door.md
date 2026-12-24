@@ -1,6 +1,6 @@
 # M16. The price at the door
 
-**The director's idea, 23 December 2026,** worked out in full. This page is the design. Steps 1 to 6 of [Build it small](#build-it-small) are built. Step 1, the price fixed at the yes, is for every version, and the selling model and the browser game do it now. Steps 3 to 6, the pushes at the door with their lines, their save and three answers on screen, sit behind `bDiscountTries` in `DT_GameRules`. It is on for `Phone` and `GrowersCut`, the two presets the browser game plays. Unreal leaves them out until step 11, and version one (the `VersionOne` row) keeps its plain haggle. The director's words and the picks behind this page are in [Answers from the cards](../to-review/open-choices.md#prices-discounts-and-fat-bags) and [To review: price haggling](../to-review/price-haggling.md).
+**The director's idea, 23 December 2026,** worked out in full. This page is the design. All the steps of [Build it small](#build-it-small) are built. Step 1, the price fixed at the yes, is for every version, and the selling model and the browser game do it now. Steps 3 to 6, the pushes at the door with their lines, their save and three answers on screen, sit behind `bDiscountTries` in `DT_GameRules`. It is on for `Phone` and `GrowersCut`, the two presets the browser game plays. Unreal has them once the haggling tables are set on the economy, and version one (the `VersionOne` row) keeps its plain haggle. Steps 7 to 9 add the price of a bag that's off, what regulars remember and pushes by text. The director's words and the picks behind this page are in [Answers from the cards](../to-review/open-choices.md#prices-discounts-and-fat-bags) and [To review: price haggling](../to-review/price-haggling.md).
 
 **In one line:** you name a price and they say yes, and now and then somebody tries to change it anyway; and because you filled the bag, you know better than they do whether they have a point.
 
@@ -320,6 +320,13 @@ What that says:
 - **Reading the person is a small moment, not a way to get rich.** Every bluff read right is worth a few dollars, and there are one or two pushes in two weeks, so it adds up to about a dollar. No walk chance changes that: even with every push paid in full the fortnight is only 2% better. What makes it worth doing is that being right always works now.
 - **Measured with step 6 in the browser game** (a careful test player, 30 runs of two weeks, 24 December): $469 earned with pushes against $474 without, 9 bags sold either way, and nobody lost the flat. Of 180 haggles before, 147 are left, because a price a little over their usual is now often just paid. A push with a reason comes up in 23 of those 270 sales.
 
+**Measured with the built rules (step 10, 24 December 2026).** The week test's players, over 100 runs of the grower's cut's two weeks: [the table](../balance/grower-cut.md#haggling-at-the-door).
+
+- **Holding and meeting in the middle come out close:** $681 against $662.
+- **A new price before every yes** earns 9 to 10% more and means a haggle at every sale.
+- **An 11% short bag** earns less with plenty to sell ($509 against $662) and about the same when short of bud ($248 against $249). The hope that it would pay when short isn't met.
+- **The first rent is paid in every run.** The careless player's second is paid 53 times in 100, from 57.
+
 ## Failure states
 
 | What goes wrong | What the game does |
@@ -380,11 +387,11 @@ Smallest first. "Waits for" is the only order that matters, so steps that don't 
 | 4. The lines *Built* | Nothing yet: what each regular says for each reason | `DT_Barks.csv`, `Data/Story/README.md` | Nothing | Medium |
 | 5. Pushes at the door, in the rules *Built* | Nothing visible, because the switch is still off everywhere: the dice on the order, the third answer, the scale's reading, and every save change on this page | `EconomyModel`, `HaggleSave`, `HagglePushTests.cpp`, `HaggleSaveTests.cpp`, a few lines in `EconomySaveSections.cpp`, the save lists and samples, `PhoneLog.cpp`, `SessionLog`, `SessionReplay.h`, `CaughtKeeps.cpp` and `EconomyDataRows` (the new order state), `DT_GameRules.csv`, `GameRulesRow.h`, `Tools/check-data.py` | 1, 3 | Hard |
 | 6. Pushes at the door, on screen *Built* | A caller pushes with a reason, and there are three buttons, or two when the bag shows it's thin. **The switch is on** for `Phone` and `GrowersCut` together | `DT_GameRules.csv`; browser: `Game.cpp`, `GameView.cpp`, `parts/haggle.js`, `goals.js`, `haggle.test.mjs` | 2, 4, 5 | Medium |
-| 7. You pick the price | Two prices for a bag that's off, and a caller who can turn down the extra | `EconomyModel`, `HaggleTests.cpp`, `SessionLog`, `SessionReplay.h`; browser: `Game.cpp`, `GameView.cpp`, `main.js`, `door.js` | 6 | Medium |
-| 8. They remember | Thin bags cost you later, and fat ones pay you back | `EconomyModel.cpp`, `HaggleTests.cpp` | 7 | Easy |
-| 9. Pushes by text | They try it on the phone, right after your yes | `EconomyModel.cpp`, `PhoneLog.cpp`; browser: `Game.cpp`, `phone.js` | 6 | Medium |
-| 10. Measure it | Week one still pays its rent, with the numbers to show it | `WeekSweep.cpp`, `players.csv` (one who holds, one who cheats, one who sets a new price before every yes), `levers.csv`, `docs/balance/week-one.md`, then the tables | 8, 9 | Medium |
-| 11. The same in Unreal | The door and phone screens in the editor, with the two debug commands | `EconomyComponent`, `DebugRoom.cpp`, the build guide for weeks 14 to 18 | 9 | Medium |
+| 7. You pick the price *Built* | Two prices for a bag that's off, and a caller who can turn down the extra | `EconomyModel`, `HaggleTests.cpp`, `SessionLog`, `SessionReplay.h`; browser: `Game.cpp`, `GameView.cpp`, `main.js`, `door.js` | 6 | Medium |
+| 8. They remember *Built* | Thin bags cost you later, and fat ones pay you back | `EconomyModel.cpp`, `HaggleTests.cpp` | 7 | Easy |
+| 9. Pushes by text *Built* | They try it on the phone, right after your yes | `EconomyModel.cpp`, `PhoneLog.cpp`; browser: `Game.cpp`, `phone.js` | 6 | Medium |
+| 10. Measure it *Built* | Week one still pays its rent, with the numbers to show it | `WeekSweep.cpp`, `players.csv` (one who holds, one who cheats, one who sets a new price before every yes), `levers.csv`, `docs/balance/week-one.md`, then the tables | 8, 9 | Medium |
+| 11. The same in Unreal *Built* | The door and phone screens in the editor, with the two debug commands | `EconomyComponent`, `DebugRoom.cpp`, the build guide for weeks 14 to 18 | 9 | Medium |
 
 Steps 1 to 4 can all start at once. A step that adds a column or a save value also updates the lists the checks read (`row-structs.md`, `SaveCoverageLists.h`, `SaveRanges.txt`).
 
