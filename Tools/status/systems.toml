@@ -695,7 +695,7 @@ version = 4
 design = ["docs/mechanics/16-the-price-at-the-door.md"]
 numbers = ["Data/Economy/DT_HaggleReasons.csv", "Data/Economy/DT_HaggleRules.csv"]
 code = ["Economy"]
-tests = ["HaggleTests.cpp"]
+tests = ["HaggleTests.cpp", "HaggleSaveTests.cpp"]
 next = "The steps that put the rules in the game, starting with the bag saying its weight and pushes in the selling model"
 short = "The rules and the lines are built. Nothing in the game uses them yet"
 
