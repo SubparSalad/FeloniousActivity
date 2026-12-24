@@ -1371,7 +1371,9 @@ export function createLine(game) {
       view = ui.view;
       open = true;
       showBack();
-      setMode(mode);
+      // It opens on the job last done here, except that only hanging shows the basket: whatever
+      // waits in it comes first.
+      setMode(view.line.branches.some((b) => b.place === 'basket') ? 'hang' : mode);
       watch.observe(stage);
       last = performance.now();
       if (!raf) raf = requestAnimationFrame(loop);
