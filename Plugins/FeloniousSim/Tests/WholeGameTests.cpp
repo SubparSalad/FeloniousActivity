@@ -32,6 +32,7 @@
 #include "Progression/SkillHooks.h"
 #include "Rivals/RivalStreet.h"
 #include "Saving/BrickSaveSections.h"
+#include "Saving/CrossBookSave.h"
 #include "Saving/EconomySaveSections.h"
 #include "Saving/GearSaveSections.h"
 #include "Saving/GrowRoomSaveSections.h"
@@ -190,6 +191,9 @@ namespace
 		float Share() { return static_cast<float>(Below(10000)) / 10000.f; }
 	};
 
+	constexpr PlantSim::FShelfRules SeedShelf{ 10, 3 };
+	constexpr std::uint64_t SeedRun = 1224; // the run's own number, for the seeds out of an envelope
+
 	struct FPot
 	{
 		bool bPlanted = false;
@@ -197,20 +201,23 @@ namespace
 		PlantSim::FPlant Plant;
 		PlantSim::FPlantTroubles Troubles;
 		PlantSim::FPlantGenes Genes;
+		PlantSim::FPlantLine Line; // what they bred it from, and whose pollen reached it
 		PlantSim::FStrain Strain; // its own numbers, from its genes
 		float LampHeightCm = 60.f;
 		float LastBudFill = 0.f;
 	};
 
-	// A cutting or a home-made seed, not planted yet.
+	// A cutting, not planted yet.
 	struct FCutting
 	{
 		std::string StrainRow;
+		PlantSim::FBred Bred;
 		PlantSim::FPlantGenes Genes;
 	};
 
 	struct FTray
 	{
+		std::string ProductKey; // the cross it is of, or nothing
 		PlantSim::FBatch Batch;
 		CraftSim::FPan Pan;
 	};
@@ -614,6 +621,7 @@ namespace
 				if (Other.bPlanted && PlantSim::Pollinate(Pot.Genes, Pot.Plant, Other.Genes, Other.Plant, Tables.GeneRules))
 				{
 					Pot.Strain = PlantSim::Express(Pot.Genes, Tables.GeneRules);
+					PlantSim::PollenLanded(Seeds, Pot.Line, PlantSim::BredOf(Other.Line, Other.StrainRow));
 					++Did["seeded a plant"];
 				}
 			}
@@ -772,8 +780,19 @@ namespace
 			{
 				Pot.StrainRow = Cuttings.back().StrainRow;
 				Pot.Genes = Cuttings.back().Genes;
+				Pot.Line.Own = Cuttings.back().Bred;
 				Cuttings.pop_back();
-				++Did["planted a cutting or their own seed"];
+				++Did["planted a cutting"];
+			}
+			else if (!Seeds.Envelopes.empty() && Dice.OneIn(2))
+			{
+				const PlantSim::FEnvelope Envelope = Seeds.Envelopes[static_cast<size_t>(Dice.Below(static_cast<int>(Seeds.Envelopes.size())))];
+				PlantSim::FSownSeed Seed;
+				Expect(PlantSim::TakeSeed(Seeds, Envelope.Lot, Tables.Genetics.Line(Envelope.StrainRow), Tables.GeneRules, SeedShelf, SeedRun, Seed), "every envelope on the shelf has a seed in it");
+				Pot.StrainRow = Seed.StrainRow;
+				Pot.Line = Seed.Line;
+				Pot.Genes = Seed.Genes;
+				++Did["planted their own seed"];
 			}
 			Pot.Strain = PlantSim::Express(Pot.Genes, Tables.GeneRules);
 			Pot.Plant = PlantSim::NewPlant(Tables.PlantRules);
@@ -800,7 +819,7 @@ namespace
 				Pot.LampHeightCm = PlantSim::HeightCm(Pot.Plant, Pot.Strain, Tables.PlantRules) + 40.f;
 				if (PlantSim::CanTakeClone(Pot.Genes, Pot.Plant, Tables.GeneRules) && Dice.OneIn(10))
 				{
-					Cuttings.push_back({ Pot.StrainRow, PlantSim::TakeClone(Pot.Genes, Tables.GeneRules) });
+					Cuttings.push_back({ Pot.StrainRow, PlantSim::BredOf(Pot.Line, Pot.StrainRow), PlantSim::TakeClone(Pot.Genes, Tables.GeneRules) });
 				}
 			}
 			auto Remedy = Tables.Rooms.Remedies.begin();
@@ -838,9 +857,12 @@ namespace
 						Tray.Batch.PotencyPercent *= 0.2f;
 					}
 					DryGramsGrown += static_cast<double>(Tray.Batch.DryGrams);
-					if (PlantSim::SeedCount(Pot.Genes, Pot.Plant, Tables.GeneRules) > 0)
+					Tray.ProductKey = PlantSim::ProductOf(Seeds, Pot.Line);
+					Did["harvested a cross"] += Tray.ProductKey.empty() ? 0 : 1;
+					Did["kept seeds"] += PlantSim::KeepSeeds(Seeds, Pot.Line, Pot.StrainRow, Pot.Genes, Pot.Plant, Tables.GeneRules, SeedShelf) > 0 ? 1 : 0;
+					while (PlantSim::EnvelopesOver(Seeds, SeedShelf) > 0)
 					{
-						Cuttings.push_back({ Pot.StrainRow, PlantSim::SeedFromSeededPlant(Pot.Genes, Tables.GeneRules, Dice.Next()) });
+						PlantSim::TipOut(Seeds, Seeds.Envelopes[static_cast<size_t>(Dice.Below(static_cast<int>(Seeds.Envelopes.size())))].Lot);
 					}
 					Trays.push_back(Tray);
 					++Did["harvested"];
@@ -1208,6 +1230,10 @@ namespace
 			Put(Section::Phone, "", WritePhone(Phone));
 			Put(Section::Bricks, "", WriteBricks(JarBricks));
 			Put(Section::PreRolls, "Drawer", WritePreRolls(PreRolls));
+			if (!PlantSim::IsEmpty(Seeds))
+			{
+				Put(Section::CrossBook, "", WriteCrossBook(Seeds));
+			}
 			Put(Section::Heat, "Home", WriteHeat({ "Demo", Heat }, Tables.HeatLevels));
 			Put(Section::Rivals, "", WriteRivals(Rivals, Tables.RivalNames));
 			Put(Section::Stash, FloorStashSaveKey, WriteStash({ Stash, {} }));
@@ -1230,11 +1256,12 @@ namespace
 				One.Plant = Pot.Plant;
 				One.Troubles = Pot.Troubles;
 				One.Genes = Pot.Genes;
+				One.Line = Pot.Line;
 				Put(Section::Plant, "Pot" + std::to_string(Index), WritePlant(One));
 			}
 			for (std::size_t Index = 0; Index < Trays.size(); ++Index)
 			{
-				Put(Section::Batch, "Tray" + std::to_string(Index), WriteBatch({ true, "Demo", Trays[Index].Batch }));
+				Put(Section::Batch, "Tray" + std::to_string(Index), WriteBatch({ true, "Demo", Trays[Index].Batch, Trays[Index].ProductKey }));
 				Put(Section::Scale, "Pan" + std::to_string(Index), WriteScale({ Trays[Index].Pan, HandDice, Gear.at("Scale_Pocket") }));
 			}
 			FBagsSave Drawer;
@@ -1314,6 +1341,10 @@ namespace
 			});
 			Read(Section::Bricks, "", [&](const FSection& In) { return ReadBricks(In, JarBricks, Problem); });
 			Read(Section::PreRolls, "Drawer", [&](const FSection& In) { return ReadPreRolls(In, PreRolls, Problem); });
+			if (!PlantSim::IsEmpty(Seeds))
+			{
+				Read(Section::CrossBook, "", [&](const FSection& In) { return ReadCrossBook(In, Seeds, Problem); });
+			}
 			Read(Section::Heat, "Home", [&](const FSection& In)
 			{
 				FHeatSave Home;
@@ -1374,6 +1405,7 @@ namespace
 					Pot.Plant = One.Plant;
 					Pot.Troubles = One.Troubles;
 					Pot.Genes = One.Genes;
+					Pot.Line = One.Line;
 					PlantSim::RestoreLine(Pot.Genes, Tables.Genetics.Line(One.StrainRow));
 					Pot.Strain = PlantSim::Express(Pot.Genes, Tables.GeneRules);
 					return bRead && One.bHasPlant == Pot.bPlanted;
@@ -1386,6 +1418,7 @@ namespace
 					FBatchSave Tray;
 					const bool bRead = ReadBatch(In, Tray, Problem);
 					Trays[Index].Batch = Tray.Batch;
+					Trays[Index].ProductKey = Tray.ProductKey;
 					return bRead && Tray.bHasBatch;
 				});
 				Read(Section::Scale, "Pan" + std::to_string(Index), [&](const FSection& In)
@@ -1436,6 +1469,7 @@ namespace
 		bool bDoorOpen = false;
 		std::array<FPot, PotCount> Pots;
 		std::vector<FCutting> Cuttings;
+		PlantSim::FCrossBook Seeds;
 		std::vector<FTray> Trays;
 		std::vector<FSealed> Bags;
 		std::map<int, double> HiddenDryGrams; // by the number the stash gave the bag
@@ -1507,7 +1541,9 @@ SIM_TEST("every system of demo versions 2 to 5 at once, played badly and at rand
 		Happened(3, "banded a brick");
 		Happened(3, "moved a brick");
 		Happened(4, "seeded a plant");
-		Happened(4, "planted a cutting or their own seed");
+		Happened(4, "planted a cutting");
+		Happened(4, "kept seeds");
+		Happened(4, "planted their own seed");
 		Happened(4, "bagged on a scale that had drifted");
 		Happened(4, "repaired something");
 		Happened(4, "repeated a recipe from the notes");
@@ -1521,7 +1557,8 @@ SIM_TEST("the first rival crew on top of every system of demo version 5: no regu
 {
 	std::map<std::string, int> Did = PlayVersion(5, true);
 	for (const char* const What : { "closed the game", "sold a bag", "signed a deal", "sat down with them", "made a move on them", "the crew called the inspector",
-		"Rival.Regular.Warned", "Rival.Regular.Left", "Rival.Regular.Back", "Rival.Move.Made", "Rival.Deal.Broken" })
+		"Rival.Regular.Warned", "Rival.Regular.Left", "Rival.Regular.Back", "Rival.Move.Made", "Rival.Deal.Broken",
+		"harvested a cross" }) // rare in the test above, which plays fewer games
 	{
 		EXPECT_GT(Did[What], 0, What);
 	}

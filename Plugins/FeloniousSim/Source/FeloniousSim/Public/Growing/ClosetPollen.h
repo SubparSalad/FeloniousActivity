@@ -27,13 +27,21 @@ namespace PlantSim
 		FPlantGenes* Genes = nullptr;  // null: the pot is empty
 	};
 
+	// A pot whose plant became seeded, and the pot the pollen came from.
+	struct FPollinated
+	{
+		int Pot = 0;
+		int FatherPot = 0;
+	};
+
 	// Spreads this hour's pollen. In each air, one of the plants that shed
 	// (ShedsPollen) is the father: a male before a female with a few male flowers on
 	// her, then the one that has been in flower longest, then the lowest pot number.
 	// His pollen reaches every flowering female in the same air that has no seeds yet.
 	// The order of the list makes no difference.
 	//
-	// Returns the numbers of the pots that became seeded this hour, lowest first, so
-	// the game can tell the player. Empty when nothing happened.
-	std::vector<int> SpreadPollen(const std::vector<FPotInAir>& Pots, const FGeneticsRules& Rules);
+	// Returns the pots that became seeded this hour, lowest number first, each with its
+	// father's, so the game can tell the player and note whose seeds they are
+	// (PollenLanded in CrossBook.h). Empty when nothing happened.
+	std::vector<FPollinated> SpreadPollen(const std::vector<FPotInAir>& Pots, const FGeneticsRules& Rules);
 }
