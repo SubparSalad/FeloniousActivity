@@ -262,6 +262,11 @@ namespace
 		{
 			return std::to_string(Sitting.Replay.Facts.HeldPrice) + ", " + std::to_string(Sitting.Replay.Facts.MetInMiddle);
 		});
+		// Only where somebody did: no preset offers it yet.
+		if (std::any_of(Sittings.begin(), Sittings.end(), [](const FSitting& Sitting) { return Sitting.Replay.Facts.LetThemHaveIt > 0; }))
+		{
+			PrintRow("Haggles: let them have it", Sittings, [](const FSitting& Sitting) { return std::to_string(Sitting.Replay.Facts.LetThemHaveIt); });
+		}
 		PrintRow("Lost: price, no answer, sent away, too light", Sittings, [](const FSitting& Sitting)
 		{
 			const FFacts& Facts = Sitting.Replay.Facts;

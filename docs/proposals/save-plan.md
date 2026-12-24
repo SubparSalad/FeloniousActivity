@@ -35,7 +35,7 @@ The browser game compiles the plugin's own saving code (`Tools/prototype/core/Ga
 
 - **A save is a list of sections.** Each has a kind (a number), a key (a name, such as `Pot1`), a version and its bytes. The file starts with `FASV`, a layout version and a count, and ends with a checksum. The layout is described at the top of `Private/Saving/SaveStore.cpp`.
 - **A section is a list of numbered values.** Each value has a number, a type and a size, so a reader can step over one it doesn't know (`Private/Saving/SaveFields.cpp`). A value can be an object with numbered values of its own, such as one order in the list of orders.
-- **Three kinds of version exist.** The file's layout is 2 (`FileFormatVersion`). Every section kind has a version, and all 31 are 1 today. The browser game's own section, the extras, is written as 2 for a run on the newer presets and still as 1 for a version-one run. There is no version for a single value.
+- **Three kinds of version exist.** The file's layout is 2 (`FileFormatVersion`). Every section kind has a version, and all 31 are 1 today. The browser game's own section, the extras, is written as 2 for a run on the newer presets and still as 1 for a version-one run (and since 24 December as 3 once the second seed packet is taken in). There is no version for a single value.
 - **31 section kinds are in use** (`Public/Saving/SaveSections.h`): 1 to 4, 10 to 12, 20 to 26, 30 to 35, 40, 50, 60 to 67 and 70. The browser game adds two of its own, 60000 (extras) and 60001 (the sticker book).
 
 ### What differs
@@ -90,7 +90,7 @@ Three notes in the code are out of date or will be, and are for whoever is next 
 6. **What an older game must not open goes in a "must know" section.** If dropping or ignoring the data would leave the save wrong, and not only one moment poorer, it goes in a section whose kind is from 1000 to 1999: the feature's own kind plus 1000, or from 1900 for one only the browser page needs. A game that meets such a kind and doesn't know it refuses the save, untouched, with the "newer version" message. Every other kind is carried along.
 7. **Prove it with a real old save.** Every save change freezes one save from just before it, and [adds the tests below](#tests-every-save-change-adds).
 
-**No feature on this page raises a version.** A section's version is raised only when the meaning of bytes already in saves has to change, which parts 1 to 4 make unnecessary. If it ever is, the section's read function upgrades the older version in the same pull request, with an old save to test it. The file layout changes once, [for the open bug](#the-open-bug-another-copys-half-finished-file).
+**No feature on this page raises a version.** A section's version is raised only when the meaning of bytes already in saves has to change, which parts 1 to 4 make unnecessary. If it ever is, the section's read function upgrades the older version in the same pull request, with an old save to test it. *One exception, 24 December 2026:* the browser game's extras are version 3 in a run that has taken the second packet in. An older page would play its plant as the starter's and save that, and a "must know" kind can't say so before Web3 teaches the page to read its own. Every other run keeps its version. The file layout changes once, [for the open bug](#the-open-bug-another-copys-half-finished-file).
 
 ### A feature's values on somebody else's thing travel as one object
 
@@ -195,7 +195,7 @@ Two sets of files can each take one job at a time: **the plugin's section files*
 | **PC1** | **Groundwork for the PC game:** the "must know" check, the checks on numbers, and an old save for the eight kinds that have none. [In full below](#the-two-groundwork-steps-in-full) | Plugin. The check reaches the browser game through the shared code | The queue |
 | **Web1** | **Groundwork for the browser game:** it carries what it doesn't read, and old saves of today's page are frozen. [In full below](#the-two-groundwork-steps-in-full) | Browser | Nothing |
 | **PC2** | **A save names the save it follows.** File layout 3, which closes [the open bug](#the-open-bug-another-copys-half-finished-file). It keeps to the store's files, which no feature step touches once PC1 is in, so it can run beside PC3 to PC6 | Both: the browser game's saves become layout 3 by the same code | PC1, and Web1 for the browser save in layout 2 |
-| **Web2** | **Every kind of seed is saved,** not only the starter's. No new number | Browser | Web1 |
+| **Web2** | **Every kind of seed is saved,** not only the starter's. No new number. *Built (24 December 2026):* the plant, a tray and a bag of the second strain are saved under its row too | Browser | Web1 |
 | **PC3** | **Haggling,** step 5 of mechanic 16: one object at 200 on the order and one on the customer, order state 5 | Plugin, and the browser game's saves change with it | PC1, and that mechanic's steps 1 and 3 |
 | **PC4** | **Offering less,** step 1a: one object at 220 on the order, order state 6, the offers' random stream at 220 in the orders section | Plugin, and the browser game's saves | PC3 |
 | **PC5** | **Val,** step 4a: kind 36. *Done in the plugin on 24 December, ahead of PC4: her section shares nothing with the orders* | Plugin, and the browser game reads it | PC4, whose save tests it reuses |

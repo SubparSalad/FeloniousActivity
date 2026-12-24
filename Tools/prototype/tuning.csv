@@ -42,5 +42,6 @@ SteadierForSeconds,60,real seconds,"In a shared room, how long somebody has to b
 MoveAgainMinutes,15,real minutes,"In a shared room, how long the hosting stays put after a move, so two connections as bad as each other don't take turns."
 KnocksAllowed,3,count,"In a shared room, how often a newcomer may be told no before they can't ask again."
 SeatKeptMinutes,10,real minutes,"In a shared room, how long the seat waits for somebody who dropped out."
+CopiesApartMinutes,60,game minutes,"In a shared room, a copy of the run that holds this much more than another counts as different, and the players choose."
 ClearlyFewerGaps,2,count,"In a shared room, this many gaps fewer than the host's, and at most half as many, is clearly steadier."
 ClearlySlowerMs,150,real milliseconds,"In a shared room, the host's slow answers being this much slower, and twice as slow, is clearly worse."

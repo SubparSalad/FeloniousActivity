@@ -1,6 +1,7 @@
 // Pushes for a discount, and bags that are thin or fat, in plain C++. The design is
 // docs/mechanics/16-the-price-at-the-door.md, and this is its step 3: the rules by
-// themselves. Nothing in the game calls them yet. The selling model does from step 5.
+// themselves. The selling model (EconomyModel) asks them at the door from step 5 on, when a
+// preset's bDiscountTries is on.
 //
 // In short: you agree on a price, and now and then a customer tries for less anyway, with a
 // reason that is true or a bluff. And a bag that isn't what they asked for is worth more or
@@ -18,7 +19,7 @@
 
 #pragma once
 
-#include "Economy/EconomyModel.h"
+#include "Economy/RegularsModel.h" // FCents
 
 #include <cstdint>
 #include <string>
@@ -102,6 +103,46 @@ namespace HaggleSim
 		FRules Rules;
 		std::vector<FReason> Reasons;
 		std::vector<FPerson> People; // same order as EconomySim::FSetup::Customers
+	};
+
+	// ---- What an order and a customer keep. Saved by Saving/HaggleSave.h.
+
+	// Which offer is waiting for your answer at the door.
+	enum class EOpenOffer : std::uint8_t
+	{
+		None,      // no offer, or one by the rules from before haggling
+		OverUsual, // your price is more than they usually pay
+		Final,     // it's more than they'd ever pay for this bud: they named theirs, and it's that or nothing
+		Discount,  // a reason from the table
+		ThinBag    // the bag shows it's thin: pay for what it weighs
+	};
+
+	// The push by text, right after your yes. Nothing makes one before step 9.
+	enum class ETextPush : std::uint8_t
+	{
+		None,
+		Waiting, // it wants an answer
+		Settled  // it had one, so they won't push again at the door
+	};
+
+	// What haggling keeps on an order. All at their defaults: an order from before haggling, or with it switched off.
+	struct FOrderHaggle
+	{
+		std::uint64_t Dice = 0;         // the order's one random number (DiceFor). 0: it keeps the old rules
+		int Reason = -1;                // index into FData::Reasons, or -1: none from the table. Saved by the row's name
+		EOpenOffer Open = EOpenOffer::None;
+		ETextPush Text = ETextPush::None;
+		bool bReasonTrue = false;       // FPush::bTrue
+		bool bByWeight = false;         // you're charging for what the bag weighs (step 7)
+		bool bTurnedDownExtra = false;  // you asked money for the extra and they said no (step 7)
+	};
+
+	// What haggling keeps on a customer.
+	struct FCustomerHaggle
+	{
+		bool bRemembersThinBag = false; // until something makes up for it (step 8)
+		int LastGrade = -1;             // of the last bud they bought from you. Below 0: not known
+		float LastScore = -1.f;         // the same, 0 to 100
 	};
 
 	// The rolls of one order, each from 0 up to (not including) 1. A new one goes at the end,
