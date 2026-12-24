@@ -68,6 +68,7 @@ Saving/GrowRoomSaveSections,Save Load,
 Saving/HaggleSave,Save Load,
 Saving/HeatSaveSections,Save Load,
 Saving/InvestigatorSaveSections,,"The investigator's save: switched off until stage 3 and written only with the player's save"
+Saving/LampSaveSections,,"Two lamps' few numbers, written only once a second lamp hangs, which only the browser game does so far"
 Saving/PhoneSaveSections,Save Load,
 Saving/PlayerSaveSections,Save Load,
 Saving/PreRollSaveSections,Save Load,
