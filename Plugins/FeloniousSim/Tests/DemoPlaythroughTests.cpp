@@ -112,6 +112,14 @@ namespace
 		return Setup;
 	}
 
+	// How many rents fall due by the last day: day 7's and day 14's.
+	int RentsDue()
+	{
+		const int FirstDay = static_cast<int>(Cell("Economy/DT_Bills.csv", "Rent", "FirstDueDay"));
+		const int EveryDays = static_cast<int>(Cell("Economy/DT_Bills.csv", "Rent", "IntervalDays"));
+		return 1 + (Rule("DemoLengthDays") - FirstDay) / EveryDays;
+	}
+
 	double DayAndHour(FMinute Minute)
 	{
 		return 1.0 + static_cast<double>(Minute) / static_cast<double>(EconomySim::MinutesPerDay);
@@ -165,7 +173,8 @@ namespace
 	struct FResult
 	{
 		FGrow Grows[2]; // the starter seed, then the strain they chose
-		FCents Cash = 0;
+		FCents Cash = 0;   // in the jar once the last day is over, its rent taken
+		int RentsPaid = 0; // by then
 		bool bEvicted = false;
 		bool bPaidPlumber = false;
 		std::vector<FMinute> Sales; // when each bag was handed over
@@ -185,8 +194,7 @@ namespace
 			AddFrontedOunce();
 			for (Now = WakeUpHour * MinutesPerHour; EconomySim::DayOf(Now) <= Days && !Economy.bEvicted; Now += StepMinutes)
 			{
-				Events.clear();
-				EconomySim::AdvanceTo(Economy, Selling(), Now, Events);
+				LetTimePass();
 				Hour = EconomySim::HourOf(Now);
 				bAwake = Hour >= WakeUpHour && Hour < Selling().Rules.NightStartHour + 1;
 				if (Now % MinutesPerHour == 0)
@@ -206,6 +214,13 @@ namespace
 				{
 					Economy.Cash += Jar.bReady ? Dollars(static_cast<float>(Rule("ContactBuysPerGramUSD")) * PlantSim::WeightGrams(Jar.Buds)) : 0;
 				}
+			}
+			// The midnight that ends the last day takes its rent, and the moving-up ending counts
+			// what is left after it (Data/Story/README.md, "Which ending").
+			if (!Economy.bEvicted)
+			{
+				Now = EconomySim::StartOfDay(Days + 1);
+				LetTimePass();
 			}
 			Result.Cash = Economy.Cash;
 			Result.bEvicted = Economy.bEvicted;
@@ -397,6 +412,17 @@ namespace
 			}
 		}
 
+		// The customers and the rent, up to Now.
+		void LetTimePass()
+		{
+			Events.clear();
+			EconomySim::AdvanceTo(Economy, Selling(), Now, Events);
+			for (const EconomySim::FEvent& Event : Events)
+			{
+				Result.RentsPaid += Event.Type == EconomySim::EEventType::BillPaid ? 1 : 0; // rent is the only bill in Selling()
+			}
+		}
+
 		// Plumber's debt and the electric bill, in the evening. Rent is the selling model's.
 		void PayWhatIsDue()
 		{
@@ -470,6 +496,10 @@ namespace
 			const int Jar = bMitch ? -1 : BestJar(Grams);
 			if (Jar >= 0)
 			{
+				// They ask the starting price times what the grade is worth. The yes fixes it.
+				const PlantSim::EGrade Grade = PlantSim::GradeBatch(Jars[static_cast<size_t>(Jar)].Buds, Rules).Grade;
+				EconomySim::SetPricePerGram(Economy, Selling(), static_cast<FCents>(std::llround(
+					static_cast<double>(Selling().Rules.StartingPricePerGram) * static_cast<double>(Selling().GradeMultiplier[static_cast<int>(Grade)]))));
 				EconomySim::AnswerOrder(Economy, Selling(), Order.Id, true, Events);
 				Jars[static_cast<size_t>(Jar)].Promised += Grams;
 				Promises.push_back({ Order.Id, Jar, Grams });
@@ -490,9 +520,6 @@ namespace
 			const size_t Index = static_cast<size_t>(Found - Promises.begin());
 			FJar& Jar = Jars[static_cast<size_t>(Found->Jar)];
 			const PlantSim::EGrade Grade = PlantSim::GradeBatch(Jar.Buds, Rules).Grade;
-			// They ask the starting price times what the grade is worth.
-			EconomySim::SetPricePerGram(Economy, Selling(), static_cast<FCents>(std::llround(
-				static_cast<double>(Selling().Rules.StartingPricePerGram) * static_cast<double>(Selling().GradeMultiplier[static_cast<int>(Grade)]))));
 			const FCents Before = Economy.Cash;
 			EconomySim::EOfferResult Offer = EconomySim::OfferBag(Economy, Selling(), Order.Id, { Found->Grams, Grade }, Events);
 			if (Offer == EconomySim::EOfferResult::Haggling)
@@ -603,34 +630,47 @@ SIM_TEST("full demo: a careful second grow sells for clearly more than a careles
 SIM_TEST("full demo: the good ending takes effort: a plain second grow falls short of it, a better lamp and a stronger strain get there")
 {
 	const FCents Savings = Dollars(static_cast<float>(Rule("MovingUpSavingsUSD")));
+	constexpr int Runs = 5 * RunsPerCase;
+	struct FShare
+	{
+		int Reached = 0;   // every rent paid, Plumber paid back, and the savings in the jar
+		int PaidRents = 0; // both rents paid when the last day was over
+	};
 	const auto Play = [Savings](const FPlan& Base, const char* Name)
 	{
-		int Reached = 0;
+		FShare Share;
 		double Cash = 0.0;
-		for (std::uint64_t Seed = 1; Seed <= 5 * RunsPerCase; ++Seed)
+		for (std::uint64_t Seed = 1; Seed <= static_cast<std::uint64_t>(Runs); ++Seed)
 		{
 			FPlan Plan = Base;
 			Plan.Seed = Seed;
 			const FResult Result = FDemo(Plan).Play();
-			EXPECT_TRUE(!Result.bEvicted && Result.bPaidPlumber, std::string(Name) + ": both rents and Plumber's debt are paid, run " + std::to_string(Seed));
-			Reached += Result.Cash >= Savings ? 1 : 0;
+			EXPECT_TRUE(!Result.bEvicted && Result.bPaidPlumber, std::string(Name) + ": the first rent and Plumber's debt are paid, run " + std::to_string(Seed));
+			const bool bPaidRents = Result.RentsPaid == RentsDue();
+			Share.PaidRents += bPaidRents ? 1 : 0;
+			Share.Reached += bPaidRents && Result.bPaidPlumber && Result.Cash >= Savings ? 1 : 0;
 			Cash += static_cast<double>(Result.Cash) / 100.0;
 		}
-		std::printf("    %s: $%.0f left on the last night, %d%% reach the good ending's savings\n", Name, Cash / (5 * RunsPerCase), Reached * 100 / (5 * RunsPerCase));
-		return Reached;
+		std::printf("    %s: $%.0f left once the last day is over, %d%% paid both rents, %d%% reach the good ending\n",
+			Name, Cash / Runs, Share.PaidRents * 100 / Runs, Share.Reached * 100 / Runs);
+		return Share;
 	};
 	FPlan Plain;
 	Plain.SecondStrain = "ShortNotice";
-	const int PlainReached = Play(Plain, "normal play, Short Notice twice, no upgrades");
+	const FShare PlainShare = Play(Plain, "normal play, Short Notice twice, no upgrades");
 	FPlan Effort;
 	Effort.SecondStrain = "RentParty";
 	Effort.First = &Careful;
 	Effort.Second = &Careful;
 	Effort.bBuysBetterLamp = true;
 	Effort.bSellsLeftovers = true;
-	const int EffortReached = Play(Effort, "careful play, the SP-100, Rent Party, leftovers to Plumber");
-	EXPECT_TRUE(PlainReached <= 5 * RunsPerCase / 10, "at most one plain run in ten reaches the good ending");
-	EXPECT_TRUE(EffortReached >= 5 * RunsPerCase * 9 / 10, "at least nine careful runs in ten with the upgrades do");
+	const FShare EffortShare = Play(Effort, "careful play, the SP-100, Rent Party, leftovers to Plumber");
+	EXPECT_TRUE(PlainShare.Reached <= Runs / 10, "at most one plain run in ten reaches the good ending");
+	EXPECT_TRUE(EffortShare.Reached >= Runs * 9 / 10, "at least nine careful runs in ten with the upgrades do");
+	EXPECT_TRUE(EffortShare.PaidRents == Runs, "a careful player with the upgrades always pays both rents");
+	// A plain player should too, and doesn't yet: docs/bug-hunt/bugs/plain-player-short-on-day-14.md.
+	// Until that's balanced, this only stops it getting worse.
+	EXPECT_TRUE(PlainShare.PaidRents >= Runs * 6 / 10, "at least six plain runs in ten pay both rents");
 }
 
 SIM_TEST("full demo: a player who weighs well knows bagging by heart about halfway, and still has bags to do from their notes")

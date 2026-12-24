@@ -351,7 +351,17 @@ namespace
 			else if (Key == "cut" && Value == "hairs") { Out.CutBy = ECutBy::BrownHairs; }
 			else if (Key == "cut" && Value == "morning") { Out.CutBy = ECutBy::NextMorning; }
 			else if (Key == "tonight") { Out.FirstCutByDay = Value.empty() ? 4 : std::atoi(Value.c_str()); }
-			else if (Key == "capful") { Out.bFeeds = true; Out.bFeedsByCapful = true; }
+			else if (Key == "capful")
+			{
+				// Alone: one when the leaves pale. =2: two then. =can: one in every can as well. =start: two on the seedling as well.
+				Out.bFeeds = true;
+				Out.bFeedsByCapful = true;
+				Out.CapfulsAtOnce = Value == "2" ? 2.f : Out.CapfulsAtOnce;
+				Out.bCapfulWithEveryCan = Out.bCapfulWithEveryCan || Value == "can";
+				Out.CapfulsOnSeedling = Value == "start" ? 2.f : Out.CapfulsOnSeedling;
+			}
+			else if (Key == "count") { Out.CutBy = ECutBy::BrownHairs; Out.CountHoursAfterBrown = std::atoi(Value.c_str()); }
+			else if (Key == "count2") { Out.CountHoursAfterBrownSecond = std::atoi(Value.c_str()); }
 			else if (Key == "nofood") { Out.bFeeds = false; }
 			else if (Key == "best") { Out.bSellsBestFirst = true; }
 			else if (Key == "opensatnight") { Out.bKeepsNights = false; }

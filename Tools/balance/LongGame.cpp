@@ -14,6 +14,7 @@
 
 #include "LongGameWorld.h"
 
+#include <algorithm>
 #include <cstdio>
 
 namespace LongGame
@@ -1542,6 +1543,47 @@ namespace LongGame
 			return Bigger < DoorRoom() + RunRoom() + CrewRoom();
 		}
 
+		// Bud they said yes to and named a price for, until that order is handed over or gone.
+		struct FPromisedBud
+		{
+			int OrderId = 0;
+			int Grade = 0;
+			double Grams = 0.0;
+		};
+		std::vector<FPromisedBud> PromisedBud;
+
+		// The best grade with this much bud ready to sell, or -1. For a new yes, what other
+		// orders were promised is set aside, or two buyers would be told the price of the same bud.
+		int BestGradeWith(double Wanted, bool bForANewYes = false) const
+		{
+			double SetAside[EconomySim::GradeCount] = {};
+			for (const FPromisedBud& Promise : PromisedBud)
+			{
+				SetAside[Promise.Grade] += bForANewYes ? Promise.Grams : 0.0;
+			}
+			int Grade = EconomySim::GradeCount - 1;
+			while (Grade >= 0 && Fresh[Grade] - SetAside[Grade] < Wanted)
+			{
+				--Grade;
+			}
+			return Grade;
+		}
+
+		// Takes the order off the list and returns the grade it was promised, or -1.
+		int TakePromisedGrade(int OrderId)
+		{
+			for (size_t Index = 0; Index < PromisedBud.size(); ++Index)
+			{
+				if (PromisedBud[Index].OrderId == OrderId)
+				{
+					const int Grade = PromisedBud[Index].Grade;
+					PromisedBud.erase(PromisedBud.begin() + static_cast<std::ptrdiff_t>(Index));
+					return Grade;
+				}
+			}
+			return -1;
+		}
+
 		void HandleEvent(const EconomySim::FEvent& Event, EconomySim::FEvents& Next)
 		{
 			using EconomySim::EEventType;
@@ -1573,6 +1615,16 @@ namespace LongGame
 				{
 					(bHands ? NoStock : NoHands) += 1.0;
 					(bHands ? Result.DeclinedStock : Result.DeclinedHands) += 1.0;
+				}
+				PromisedBud.erase(std::remove_if(PromisedBud.begin(), PromisedBud.end(), [this](const FPromisedBud& Promise)
+					{ return EconomySim::FindOrder(Economy, Promise.OrderId) == nullptr; }), PromisedBud.end()); // they gave up
+				const double InTheBag = Grams - Style.Get("GramsShort");
+				const int Grade = BestGradeWith(InTheBag, true);
+				if (bTake && Grade >= 0) // the yes fixes the price, so it is set for the bud they have now
+				{
+					PromisedBud.push_back({ Event.OrderId, Grade, InTheBag });
+					EconomySim::SetPricePerGram(Economy, Setup, Usd(static_cast<double>(Setup.Rules.StartingPricePerGram) / 100.0
+						* Style.Get("PriceTimes") * static_cast<double>(Setup.GradeMultiplier[Grade])));
 				}
 				EconomySim::AnswerOrder(Economy, Setup, Event.OrderId, bTake, Next);
 				if (bTake)
@@ -1686,6 +1738,7 @@ namespace LongGame
 
 		void HandOver(const EconomySim::FEvent& Event, EconomySim::FEvents& Next)
 		{
+			const int PromisedGrade = TakePromisedGrade(Event.OrderId);
 			const bool bCar = Drops(RunOrders, Event.OrderId);
 			const bool bDoor = !bCar && Drops(DoorOrders, Event.OrderId);
 			bool bRunner = false;
@@ -1699,17 +1752,11 @@ namespace LongGame
 				return; // nobody comes: they give up and remember it
 			}
 			const double Wanted = static_cast<double>(Setup.PackageSizes[static_cast<size_t>(Event.Package)].Grams) - Style.Get("GramsShort");
-			int Grade = EconomySim::GradeCount - 1;
-			while (Grade >= 0 && Fresh[Grade] < Wanted)
-			{
-				--Grade;
-			}
+			const int Grade = PromisedGrade >= 0 && Fresh[PromisedGrade] >= Wanted ? PromisedGrade : BestGradeWith(Wanted);
 			if (Grade < 0)
 			{
 				return;
 			}
-			const FCents Asks = Usd(static_cast<double>(Setup.Rules.StartingPricePerGram) / 100.0 * Style.Get("PriceTimes") * static_cast<double>(Setup.GradeMultiplier[Grade]));
-			EconomySim::SetPricePerGram(Economy, Setup, Asks);
 			if (bDoor)
 			{
 				Minutes -= World.Get("DoorMinutes");

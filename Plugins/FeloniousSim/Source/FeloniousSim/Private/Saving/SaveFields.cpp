@@ -12,6 +12,8 @@
 
 #include "SaveBytes.h"
 
+#include <cstring>
+
 namespace SaveSim
 {
 	namespace
@@ -26,13 +28,22 @@ namespace SaveSim
 
 	// ---- Writing ----
 
-	void FFieldWriter::BeginField(std::uint16_t Tag, EFieldType Type, std::size_t Size)
+	// Header and value are added in one go and filled in where they are: adding them one after
+	// the other asks twice for every field whether there is still room, and a full save has some 200,000.
+	std::uint8_t* FFieldWriter::BeginField(std::uint16_t Tag, EFieldType Type, std::size_t Size)
 	{
-		std::uint8_t Header[FieldHeaderSize];
-		Bytes::SetNumber(Header, Tag);
-		Header[2] = static_cast<std::uint8_t>(Type);
-		Bytes::SetNumber(Header + 3, static_cast<std::uint32_t>(Size));
-		Data.insert(Data.end(), Header, Header + FieldHeaderSize);
+		// Most writers take a few hundred bytes. Starting with room for that saves growing seven times over.
+		if (Data.capacity() == 0)
+		{
+			Data.reserve(1024);
+		}
+		const std::size_t At = Data.size();
+		Data.resize(At + FieldHeaderSize + Size);
+		std::uint8_t* const Field = Data.data() + At;
+		Bytes::SetNumber(Field, Tag);
+		Field[2] = static_cast<std::uint8_t>(Type);
+		Bytes::SetNumber(Field + 3, static_cast<std::uint32_t>(Size));
+		return Field + FieldHeaderSize;
 	}
 
 	std::size_t FFieldWriter::BeginObject(std::uint16_t Tag)
@@ -48,59 +59,60 @@ namespace SaveSim
 
 	void FFieldWriter::WriteBool(std::uint16_t Tag, bool Value)
 	{
-		BeginField(Tag, EFieldType::Bool, 1);
-		Bytes::PutU8(Data, Value ? 1 : 0);
+		*BeginField(Tag, EFieldType::Bool, 1) = Value ? 1 : 0;
 	}
 
 	void FFieldWriter::WriteInt32(std::uint16_t Tag, std::int32_t Value)
 	{
-		BeginField(Tag, EFieldType::Int32, 4);
-		Bytes::PutU32(Data, static_cast<std::uint32_t>(Value));
+		Bytes::SetNumber(BeginField(Tag, EFieldType::Int32, 4), static_cast<std::uint32_t>(Value));
 	}
 
 	void FFieldWriter::WriteInt64(std::uint16_t Tag, std::int64_t Value)
 	{
-		BeginField(Tag, EFieldType::Int64, 8);
-		Bytes::PutU64(Data, static_cast<std::uint64_t>(Value));
+		Bytes::SetNumber(BeginField(Tag, EFieldType::Int64, 8), static_cast<std::uint64_t>(Value));
 	}
 
 	void FFieldWriter::WriteUInt64(std::uint16_t Tag, std::uint64_t Value)
 	{
-		BeginField(Tag, EFieldType::UInt64, 8);
-		Bytes::PutU64(Data, Value);
+		Bytes::SetNumber(BeginField(Tag, EFieldType::UInt64, 8), Value);
 	}
 
 	void FFieldWriter::WriteFloat(std::uint16_t Tag, float Value)
 	{
-		BeginField(Tag, EFieldType::Float, 4);
-		Bytes::PutU32(Data, Bytes::FloatBits(Value));
+		Bytes::SetNumber(BeginField(Tag, EFieldType::Float, 4), Bytes::FloatBits(Value));
 	}
 
 	void FFieldWriter::WriteDouble(std::uint16_t Tag, double Value)
 	{
-		BeginField(Tag, EFieldType::Double, 8);
-		Bytes::PutU64(Data, Bytes::DoubleBits(Value));
+		Bytes::SetNumber(BeginField(Tag, EFieldType::Double, 8), Bytes::DoubleBits(Value));
 	}
 
 	void FFieldWriter::WriteString(std::uint16_t Tag, const std::string& Value)
 	{
-		BeginField(Tag, EFieldType::String, Value.size());
-		Bytes::PutBytes(Data, reinterpret_cast<const std::uint8_t*>(Value.data()), Value.size());
+		std::uint8_t* const To = BeginField(Tag, EFieldType::String, Value.size());
+		if (!Value.empty())
+		{
+			std::memcpy(To, Value.data(), Value.size());
+		}
 	}
 
 	void FFieldWriter::WriteFloats(std::uint16_t Tag, const float* Values, std::size_t Count)
 	{
-		BeginField(Tag, EFieldType::FloatList, Count * 4);
+		std::uint8_t* const To = BeginField(Tag, EFieldType::FloatList, Count * 4);
 		for (std::size_t Index = 0; Index < Count; ++Index)
 		{
-			Bytes::PutU32(Data, Bytes::FloatBits(Values[Index]));
+			Bytes::SetNumber(To + Index * 4, Bytes::FloatBits(Values[Index]));
 		}
 	}
 
 	void FFieldWriter::WriteObject(std::uint16_t Tag, const FFieldWriter& Object)
 	{
-		BeginField(Tag, EFieldType::Object, Object.Data.size());
-		Bytes::PutBytes(Data, Object.Data.data(), Object.Data.size());
+		const std::size_t Size = Object.Data.size();
+		std::uint8_t* const To = BeginField(Tag, EFieldType::Object, Size);
+		if (Size > 0)
+		{
+			std::memcpy(To, Object.Data.data(), Size);
+		}
 	}
 
 	// ---- Reading ----
