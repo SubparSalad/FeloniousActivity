@@ -389,7 +389,7 @@ export class Robot {
       } else if (caller.status === 'Haggling') {
         const gives = this.roll() < this.style.middle;
         // Somebody who gives way lets them have it now and then, where that is an answer.
-        this.send(!gives ? 'hold' : caller.push && this.roll() < 0.3 ? 'theirs' : 'middle');
+        this.send(!gives ? 'hold' : caller.push && this.roll() < (this.style.gives ?? 0.3) ? 'theirs' : 'middle');
       } else {
         const bag = this.view.bags.find((entry) => entry.size === caller.package);
         if (!bag && !this.bag(caller.package)) this.send('door close');

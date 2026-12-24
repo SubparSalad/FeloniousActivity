@@ -506,10 +506,13 @@ const tests = {
   'Closing the page in between changes nothing about the story'() {
     rough();
     send(`price ${DEAR}`);
-    until(() => { for (const order of view.orders.filter((entry) => entry.status === 'Texted')) send(`accept ${order.id}`); if (hour() >= 21) { send('sleep'); send('wake'); } return view.door.knocking; }, 'a knock', 6000);
-    send('door open');
-    send(`offer ${bag(view.door.caller.package).number}`);
-    same(view.door.caller.status, 'Haggling', 'the haggle');
+    for (let knocks = 0; knocks < 6 && view.door.caller?.status !== 'Haggling'; knocks += 1) { // some just pay
+      if (view.door.open) send('door close');
+      until(() => { for (const order of view.orders.filter((entry) => entry.status === 'Texted')) send(`accept ${order.id}`); if (hour() >= 21) { send('sleep'); send('wake'); } return view.door.knocking; }, 'a knock', 6000);
+      send('door open');
+      send(`offer ${bag(view.door.caller.package).number}`);
+    }
+    same(view.door.caller?.status, 'Haggling', 'the haggle');
     const before = JSON.stringify([view.trays, view.bags, view.door]);
     const save = core.exportSave();
     start(9);
