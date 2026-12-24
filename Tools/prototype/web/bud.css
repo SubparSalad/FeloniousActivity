@@ -50,6 +50,11 @@
   transform: rotate(-0.8deg);
 }
 
+/* The hand has one weight. A browser would fake a bolder one for the name on the label, and smear it. */
+.jar-label b {
+  font-weight: 400;
+}
+
 .jar-label.mine {
   color: #1d3a63; /* the player writes in blue, whoever had the jar before in black */
 }

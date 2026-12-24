@@ -32,7 +32,7 @@ Leaving in a notice too many does no harm. Leaving one out can.
 
 ## The browser version
 
-The page made from [`Tools/prototype`](../../Tools/prototype/README.md) uses no Unreal, so of the credits above it needs only the three fonts'. It brings them cut down to the letters the game uses, and each font's license is beside it in [`Tools/prototype/web/fonts/`](../../Tools/prototype/web/fonts/), which is all the license asks for. Its Inter is cut from the one file with every weight that the font's own site offers ([rsms.me/inter](https://rsms.me/inter/), the same release 4.1 as the files above). And the program that turns the game's C++ into something a browser can run, Emscripten 7.0.5, puts pieces of itself into the page:
+The page made from [`Tools/prototype`](../../Tools/prototype/README.md) uses no Unreal, so of the credits above it needs only the three fonts'. It brings them cut down to the letters the game uses, and each font's license is beside it in [`Tools/prototype/web/fonts/`](../../Tools/prototype/web/fonts/), as the license asks. The license's other rules are kept by not doing a thing: the fonts aren't sold by themselves, they stay under their license, and their authors' names aren't used to advertise the game. Its Inter is cut from the one file with every weight that the font's own site offers ([rsms.me/inter](https://rsms.me/inter/), the same release 4.1 as the files above). And the program that turns the game's C++ into something a browser can run, Emscripten 7.0.5, puts pieces of itself into the page:
 
 | Piece | License | What it asks for |
 | --- | --- | --- |

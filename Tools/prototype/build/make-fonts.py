@@ -83,6 +83,7 @@ FONTS = {
     "inter.woff2": Font(ALL_WEIGHTS, INTER, "first", "Inter", "400 900", "normal", "swap", True),
     "inter-more.woff2": Font(ALL_WEIGHTS, INTER, "more", "Inter", "400 900", "normal", "swap", False),
     "inter-italic.woff2": Font("Inter-Italic.ttf", SLANTED, "first", "Inter", "400", "italic", "swap", True),
+    "inter-italic-more.woff2": Font("Inter-Italic.ttf", SLANTED, "more", "Inter", "400", "italic", "swap", False),
     "jetbrains-mono-regular.woff2": Font("JetBrainsMono-Regular.ttf", MONO, "all", "JetBrains Mono", "400", "normal", "swap", False),
     "jetbrains-mono-bold.woff2": Font("JetBrainsMono-Bold.ttf", MONO, "all", "JetBrains Mono", "700", "normal", "swap", False),
     # A label is empty for a moment rather than typed first and handwritten after.
@@ -198,6 +199,23 @@ def with_rules(css, block):
     return block + "\n" + css
 
 
+def recipe():
+    """A fingerprint of every setting above that decides what the fonts hold.
+
+    fonts.json keeps the one its fonts were made with. So --check can tell that a letter, a feature or a weight
+    was changed here and nobody has run the script since, even where the fonts themselves can't be opened.
+    """
+    said = {
+        "fonts": {name: font._asdict() for name, font in FONTS.items()},
+        "letters": {which: sorted(letters(which)) for which in ("first", "more", "all")},
+        "kept": KEPT,
+        "names": NAMES,
+        "licences": LICENCES,
+        "own": OWN_FINGERPRINTS,
+    }
+    return hashlib.sha256(json.dumps(said, sort_keys=True).encode()).hexdigest()
+
+
 def make(out=OUT, sources=SOURCES):
     """Writes the fonts, their licences and fonts.json into `out`, and the rules into the kit.css beside that folder.
 
@@ -225,7 +243,7 @@ def make(out=OUT, sources=SOURCES):
         files[name] = (sources / source).read_bytes()
         size, fingerprint = measure(files[name])
         licences[name] = {"source": source, "bytes": size, "sha256": fingerprint}
-    record = {"fonttools": fontTools.version, "fonts": described, "licences": licences}
+    record = {"fonttools": fontTools.version, "recipe": recipe(), "fonts": described, "licences": licences}
     files["fonts.json"] = (json.dumps(record, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode()
     out.mkdir(parents=True, exist_ok=True)
     for name, contents in files.items():
@@ -235,8 +253,16 @@ def make(out=OUT, sources=SOURCES):
     return described
 
 
-def check(folder=OUT):
-    """What is wrong with the files in `folder` and the rules beside it, one sentence each. An empty list when nothing is."""
+RUN_IT = "Run: python3 Tools/prototype/build/make-fonts.py"
+# What the script and the list both say about a font. The list is only ever written by the script.
+SAID_TWICE = ("source", "family", "weight", "style", "display", "with_the_title")
+
+
+def check(folder=OUT, sources=SOURCES):
+    """What is wrong with the files in `folder` and the rules beside it, one sentence each. An empty list when nothing is.
+
+    It opens no font, so it also works where a font is only its place in Git LFS, and without the sources.
+    """
     try:
         record = json.loads((folder / "fonts.json").read_text(encoding="utf-8"))
         described = record["fonts"]
@@ -251,9 +277,30 @@ def check(folder=OUT):
     for name in sorted(there & set(wanted)):
         if not (folder / name).is_file() or measure((folder / name).read_bytes()) != wanted[name]:
             wrong.append(f"{name} is not the file that was made: its contents changed.")
+
+    # The list against this script: was the list changed by hand, or the script changed and not run?
+    if record.get("recipe") != recipe():
+        wrong.append(f"The script's settings (its letters, features, weights or sources) aren't the ones these fonts were made with. {RUN_IT}")
+    try:
+        listed = json.loads((sources / "letters.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        listed = {}     # a folder that holds only the page has no sources to compare with
+    for name in sorted(set(FONTS) & set(described)):
+        font, entry = FONTS[name], described[name]
+        for key in SAID_TWICE:
+            if entry.get(key) != getattr(font, key):
+                wrong.append(f"fonts.json says the {key} of {name} is {entry.get(key)!r}, and the script says {getattr(font, key)!r}. "
+                             f"Don't change the list by hand. {RUN_IT}")
+        fingerprint = OWN_FINGERPRINTS.get(font.source) or listed.get(font.source, {}).get("sha256")
+        if fingerprint and entry.get("source_sha256") != fingerprint:
+            wrong.append(f"{name} was cut from another {font.source} than the one SourceArt/UI/Fonts describes now. {RUN_IT}")
+
+    # The rules: the block as the script writes it, and no other rule for a font anywhere in kit.css.
     css = folder.parent / "kit.css"
-    if not css.is_file() or block not in css.read_text(encoding="utf-8"):
-        wrong.append("kit.css doesn't hold the rules for these fonts, between its two marks, as this script writes them.")
+    text = css.read_text(encoding="utf-8") if css.is_file() else ""
+    active = [line.strip() for line in re.sub(r"/\*.*?\*/", "", text, flags=re.S).splitlines() if "@font-face" in line]
+    if block not in text or active != [line for line in block.splitlines() if line.startswith("@font-face")]:
+        wrong.append("kit.css doesn't hold the rules for these fonts, and no others, between its two marks, as this script writes them.")
     return wrong
 
 

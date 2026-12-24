@@ -30,7 +30,8 @@ function measure(name) {
 
 // kit.css's @font-face rules, each as what it says.
 function rules() {
-  const css = read('kit.css');
+  // A rule inside a comment is no rule.
+  const css = read('kit.css').replace(/\/\*[^]*?\*\//g, '');
   return [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((rule) => Object.fromEntries([...rule[1].matchAll(/([a-z-]+)\s*:\s*([^;]+);/g)].map((part) => [part[1], part[2].trim()])));
 }
 
@@ -128,6 +129,20 @@ const tests = {
     check(rule, 'bud.css has no .jar-label rule.');
     check(/font-family:\s*var\(--hand\);/.test(rule[1]), '.jar-label has to ask for var(--hand).');
     check(/font-weight:\s*400;/.test(rule[1]), '.jar-label has to ask for weight 400: the handwriting has no other.');
+  },
+
+  'nothing on the jar\'s label asks the handwriting for a bold or a slant it doesn\'t have': () => {
+    // A browser draws these tags bolder or slanted by itself, and fakes it where the font has one weight: smeared.
+    const BOLDER = ['b', 'strong'];
+    const SLANTED = ['em', 'i', 'cite'];
+    const written = read('bud.js').match(/export function labelTape\([^]*?\n\}/);
+    check(written, 'bud.js has no labelTape() any more: where is the label off a jar written?');
+    const used = [...new Set([...written[0].matchAll(/<([a-z][a-z0-9]*)\b/g)].map((tag) => tag[1]))];
+    check(used.includes('b'), `labelTape() writes ${used.join(', ')}: this test expects the name in <b>, so look at it again.`);
+    const css = read('bud.css').replace(/\/\*[^]*?\*\//g, '');
+    const said = (tag) => css.match(new RegExp(`\\.jar-label ${tag}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+    for (const tag of used.filter((one) => BOLDER.includes(one))) check(/font-weight:\s*400;/.test(said(tag)), `labelTape() writes <${tag}> on the label, and bud.css has no ".jar-label ${tag}" rule that sets font-weight back to 400. The name would be drawn in a faked bold.`);
+    for (const tag of used.filter((one) => SLANTED.includes(one))) check(/font-style:\s*normal;/.test(said(tag)), `labelTape() writes <${tag}> on the label, and bud.css has no ".jar-label ${tag}" rule that sets font-style back to normal.`);
   },
 
   'each licence sits beside its font, and About names the three': () => {

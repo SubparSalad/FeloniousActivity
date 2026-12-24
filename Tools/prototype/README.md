@@ -63,7 +63,7 @@ The page brings the [style guide's three fonts](../../docs/visual-style.md#fonts
 | --- | --- | --- |
 | `inter.woff2` | Inter in every weight from 400 to 900: the letters and signs of an English keyboard, and the game's own marks | With the start |
 | `inter-italic.woff2` | The slanted Inter, the same letters | With the start, for the title's tagline |
-| `inter-more.woff2` | Inter's letters with accents and its rarer signs | When such a letter first shows, in a strain's name for one |
+| `inter-more.woff2`, `inter-italic-more.woff2` | Inter's letters with accents and its rarer signs, upright and slanted | When such a letter first shows, in a strain's name for one |
 | `jetbrains-mono-regular.woff2`, `jetbrains-mono-bold.woff2` | JetBrains Mono, all its Latin letters | When a text from the landlord or a readout first shows |
 | `caveat-brush.woff2`, `caveat-brush-more.woff2` | The handwriting, split the way Inter is | When a bag or a jar's label first shows |
 

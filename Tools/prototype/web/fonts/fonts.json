@@ -32,6 +32,24 @@
       "weight": "400",
       "with_the_title": false
     },
+    "inter-italic-more.woff2": {
+      "bytes": 13256,
+      "display": "swap",
+      "family": "Inter",
+      "features": [
+        "ccmp",
+        "kern",
+        "mark",
+        "mkmk"
+      ],
+      "letters": "U+A1-A8, U+AA-AC, U+AE-AF, U+B1-B6, U+B8-D6, U+D8-F6, U+F8-148, U+14A-17F, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+2000-200B, U+2010-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027, U+202F-2038, U+203B-2055, U+2057, U+205F, U+20AC, U+2122, U+FEFF",
+      "sha256": "7a333c957f9c42af81dfa070914186d281d9113abb0ed688dc414361ab6c2c8e",
+      "source": "Inter-Italic.ttf",
+      "source_sha256": "bbc051dd204b5019a1aa0bc0ae2aa8a05ab13e7a3f979fa357631dc7feb6833a",
+      "style": "italic",
+      "weight": "400",
+      "with_the_title": false
+    },
     "inter-italic.woff2": {
       "bytes": 8720,
       "display": "swap",
@@ -136,5 +154,6 @@
       "sha256": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad",
       "source": "JetBrainsMono-License.txt"
     }
-  }
+  },
+  "recipe": "44f2ce70d219e0f92524c61616d71e9c064fef30068a4ab0b060b0f7a14ea0a0"
 }

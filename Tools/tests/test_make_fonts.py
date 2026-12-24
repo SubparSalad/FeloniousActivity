@@ -23,13 +23,16 @@ import fontkit  # noqa: E402
 
 SCRIPT = ROOT / "Tools/prototype/build/make-fonts.py"
 SOURCES = ROOT / "SourceArt/UI/Fonts"
+PAGE = ROOT / "Tools/prototype/web"
 ALL_WEIGHTS = "Inter-Variable.woff2"
 CUT = {  # the file made: the font it is cut from
-    "inter.woff2": ALL_WEIGHTS, "inter-more.woff2": ALL_WEIGHTS, "inter-italic.woff2": "Inter-Italic.ttf",
+    "inter.woff2": ALL_WEIGHTS, "inter-more.woff2": ALL_WEIGHTS,
+    "inter-italic.woff2": "Inter-Italic.ttf", "inter-italic-more.woff2": "Inter-Italic.ttf",
     "jetbrains-mono-regular.woff2": "JetBrainsMono-Regular.ttf", "jetbrains-mono-bold.woff2": "JetBrainsMono-Bold.ttf",
     "caveat-brush.woff2": "CaveatBrush-Regular.ttf", "caveat-brush-more.woff2": "CaveatBrush-Regular.ttf"}
 FIRST = ("inter.woff2", "inter-italic.woff2", "caveat-brush.woff2")     # an English keyboard and the game's own marks
-MORE = {"inter-more.woff2": "inter.woff2", "caveat-brush-more.woff2": "caveat-brush.woff2"}  # the rest, and its first file
+MORE = {"inter-more.woff2": "inter.woff2", "inter-italic-more.woff2": "inter-italic.woff2",   # the rest, and its first file
+        "caveat-brush-more.woff2": "caveat-brush.woff2"}
 WHOLE = ("jetbrains-mono-regular.woff2", "jetbrains-mono-bold.woff2")   # both in one file
 LICENCES = {"inter-license.txt": "Inter-License.txt", "jetbrains-mono-license.txt": "JetBrainsMono-License.txt",
             "caveat-brush-license.txt": "CaveatBrush-License.txt"}
@@ -74,17 +77,37 @@ def faces(css):
 
 
 class ASourceThatIsNotTheFont(unittest.TestCase):
-    """Needs no fontTools: the script refuses before it opens the font."""
+    """Needs no fontTools and no downloaded fonts: the script refuses before it opens a font.
 
-    def refusal(self, name, contents):
+    On GitHub every font in SourceArt is only its place in Git LFS. So each test makes one source of its own and
+    asks about that one alone.
+    """
+
+    def refusal(self, name, contents=None):
+        make_fonts, sources = load(), temporary_folder(self)
+        if contents is not None:
+            (sources / name).write_bytes(contents)
+        listed = json.loads((SOURCES / "letters.json").read_text(encoding="utf-8"))
+        with self.assertRaises(make_fonts.Refused) as refused:
+            make_fonts.checked_source(sources, name, listed)
+        return str(refused.exception)
+
+    def test_nothing_is_written_when_a_source_is_refused(self):
         make_fonts, sources, page = load(), temporary_folder(self), temporary_folder(self)
         for source in SOURCES.iterdir():
             shutil.copy(source, sources / source.name)
-        (sources / name).write_bytes(contents)
+        # The script looks at its sources in the order of their names and stops at the first that isn't the font.
+        first = min(font.source for font in make_fonts.FONTS.values())
+        (sources / first).write_bytes(b"another font" * 200)
         with self.assertRaises(make_fonts.Refused) as refused:
             make_fonts.make(page / "fonts", sources)
+        self.assertIn(first, str(refused.exception))
         self.assertEqual(list(page.iterdir()), [], "nothing may be written when a source is refused")
-        return str(refused.exception)
+
+    def test_a_source_that_is_not_there_is_refused(self):
+        words = self.refusal("Inter-Italic.ttf")
+        self.assertIn("Inter-Italic.ttf", words)
+        self.assertIn("git restore", words)
 
     def test_a_git_lfs_pointer_is_refused(self):
         listed = json.loads((SOURCES / "letters.json").read_text())["Inter-Italic.ttf"]["sha256"]
@@ -123,6 +146,114 @@ class TheFontsInThePage(unittest.TestCase):
         listed = json.loads((ROOT / "Tools/prototype/web/fonts/fonts.json").read_text())
         self.assertEqual(sorted(listed["fonts"]), sorted(CUT))
         self.assertEqual(sorted(listed["licences"]), sorted(LICENCES))
+
+
+class TheCheckOfThePagesFonts(unittest.TestCase):
+    """Runs on GitHub too: it needs no fontTools, and a font may be only its place in Git LFS.
+
+    Each test spoils a copy of the page's own fonts in one way and wants the check to say so.
+    """
+
+    def copy(self):
+        page = temporary_folder(self)
+        shutil.copytree(PAGE / "fonts", page / "fonts")
+        shutil.copy(PAGE / "kit.css", page / "kit.css")
+        return page / "fonts"
+
+    def check(self, folder):
+        return run("--check", "--out", folder)
+
+    def refused(self, folder, *named):
+        checked = self.check(folder)
+        self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
+        for name in named:
+            self.assertIn(name, checked.stdout)
+
+    def relisted(self, folder, change):
+        """Changes the list by hand and writes kit.css's rules to match, as somebody who skips the script might."""
+        script = load()
+        record = json.loads((folder / "fonts.json").read_text(encoding="utf-8"))
+        change(record)
+        (folder / "fonts.json").write_text(json.dumps(record, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+        css = folder.parent / "kit.css"
+        css.write_text(script.with_rules(css.read_text(encoding="utf-8"), script.rules(record["fonts"], folder.name)), encoding="utf-8")
+
+    def test_a_copy_of_the_page_passes(self):
+        checked = self.check(self.copy())
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+        self.assertIn("fonts.json", checked.stdout)
+
+    def test_one_changed_byte_is_noticed(self):
+        for name in ("inter.woff2", "inter-license.txt"):
+            folder = self.copy()
+            contents = bytearray((folder / name).read_bytes())
+            contents[-1] ^= 1
+            (folder / name).write_bytes(contents)
+            self.refused(folder, name)
+
+    def test_a_rule_in_kit_css_changed_by_hand_is_noticed(self):
+        folder = self.copy()
+        css = folder.parent / "kit.css"
+        for changed in (css.read_text().replace("font-display: block", "font-display: swap", 1), "body { margin: 0; }\n"):
+            css.write_text(changed)
+            self.refused(folder, "kit.css")
+        css.unlink()
+        self.refused(folder, "kit.css")
+
+    def test_a_rule_of_its_own_for_a_font_outside_the_marks_is_noticed(self):
+        folder = self.copy()
+        css = folder.parent / "kit.css"
+        css.write_text(css.read_text() + '\n@font-face { font-family: "Inter"; src: url("fonts/other.woff2") format("woff2"); }\n')
+        self.refused(folder, "kit.css")
+
+    def test_a_correct_git_lfs_pointer_counts_as_the_file(self):
+        folder, name = self.copy(), "inter.woff2"
+        made = json.loads((folder / "fonts.json").read_text())["fonts"][name]
+        (folder / name).write_text(POINTER.format(made["sha256"], made["bytes"]))
+        checked = self.check(folder)
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+        for wrong in (POINTER.format("0" * 64, made["bytes"]), POINTER.format(made["sha256"], made["bytes"] + 1)):
+            (folder / name).write_text(wrong)
+            self.refused(folder, name)
+
+    def test_a_missing_or_extra_file_is_noticed(self):
+        missing, extra = self.copy(), self.copy()
+        (missing / "inter-italic.woff2").unlink()
+        (extra / "old.woff2").write_bytes(b"left over")
+        self.refused(missing, "inter-italic.woff2")
+        self.refused(extra, "old.woff2")
+
+    def test_a_list_changed_by_hand_is_noticed_even_with_rules_to_match(self):
+        for key, value in (("weight", "100 200"), ("with_the_title", False), ("display", "block"), ("family", "Arial"),
+                           ("style", "italic"), ("source", "Inter-Bold.ttf")):
+            folder = self.copy()
+            self.relisted(folder, lambda record: record["fonts"]["inter.woff2"].__setitem__(key, value))
+            self.refused(folder, "inter.woff2", key)
+
+    def test_new_settings_in_the_script_are_noticed_until_it_has_run_again(self):
+        folder = self.copy()
+        self.assertEqual(load().check(folder), [])
+        for name, change in (("a new mark", lambda script: setattr(script, "GAME_MARKS", script.GAME_MARKS + "§")),
+                             ("a lighter weight", lambda script: script.KEPT.__setitem__("wght", (300, 900))),
+                             ("another feature", lambda script: script.SLANTED.append("calt")),
+                             ("another letter set", lambda script: setattr(script, "REST", script.REST + " 400-45F"))):
+            script = load()
+            change(script)
+            self.assertIn("make-fonts.py", " ".join(script.check(folder)), name)
+
+    def test_a_source_that_changed_since_the_fonts_were_made_is_noticed(self):
+        folder, sources = self.copy(), temporary_folder(self)
+        listed = json.loads((SOURCES / "letters.json").read_text(encoding="utf-8"))
+        (sources / "letters.json").write_text(json.dumps(listed), encoding="utf-8")
+        self.assertEqual(load().check(folder, sources), [])
+        listed["Inter-Italic.ttf"]["sha256"] = "0" * 64
+        (sources / "letters.json").write_text(json.dumps(listed), encoding="utf-8")
+        said = " ".join(load().check(folder, sources))
+        self.assertIn("inter-italic.woff2", said)
+        self.assertIn("Inter-Italic.ttf", said)
+
+    def test_it_needs_no_source_fonts(self):
+        self.assertEqual(load().check(self.copy(), temporary_folder(self)), [])
 
 
 @NEEDS_FONTS
@@ -164,7 +295,7 @@ class TheCutFonts(unittest.TestCase):
 
     # ---- What is made
 
-    def test_the_folder_holds_seven_fonts_three_licences_and_the_list(self):
+    def test_the_folder_holds_eight_fonts_three_licences_and_the_list(self):
         self.assertEqual(sorted(path.name for path in self.out.iterdir()), sorted([*CUT, *LICENCES, "fonts.json"]))
         for name, source in LICENCES.items():
             self.assertEqual((self.out / name).read_bytes(), (SOURCES / source).read_bytes(), name)
@@ -213,9 +344,10 @@ class TheCutFonts(unittest.TestCase):
         # It draws a tagline, a smell or a caption, never a clock or a counter. The forms calt swaps in
         # (a raised colon between digits, an arrow for ->) and the even-width digits would cost every
         # player 3.6 KB before the title, where the slanted font is needed for one line.
-        kept = self.features("inter-italic.woff2")
-        self.assertIn("kern", kept)
-        self.assertLessEqual(kept, {"kern", "mark", "mkmk", "ccmp"})
+        for name in ("inter-italic.woff2", "inter-italic-more.woff2"):
+            kept = self.features(name)
+            self.assertIn("kern", kept, name)
+            self.assertLessEqual(kept, {"kern", "mark", "mkmk", "ccmp"}, name)
 
     def test_inter_keeps_its_six_features(self):
         for name in ("inter.woff2", "inter-more.woff2"):
@@ -290,6 +422,7 @@ class TheCutFonts(unittest.TestCase):
             "inter.woff2": ("Inter", "400 900", "normal", "swap", True),
             "inter-more.woff2": ("Inter", "400 900", "normal", "swap", False),
             "inter-italic.woff2": ("Inter", "400", "italic", "swap", True),
+            "inter-italic-more.woff2": ("Inter", "400", "italic", "swap", False),
             "jetbrains-mono-regular.woff2": ("JetBrains Mono", "400", "normal", "swap", False),
             "jetbrains-mono-bold.woff2": ("JetBrains Mono", "700", "normal", "swap", False),
             "caveat-brush.woff2": ("Caveat Brush", "400", "normal", "block", False),
@@ -337,62 +470,6 @@ class TheCutFonts(unittest.TestCase):
         checked = self.check(self.out)
         self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
         self.assertIn("fonts.json", checked.stdout)
-
-    def test_check_fails_after_one_byte_changed(self):
-        for name in ("inter.woff2", "inter-license.txt"):
-            folder = self.copy()
-            contents = bytearray((folder / name).read_bytes())
-            contents[-1] ^= 1
-            (folder / name).write_bytes(contents)
-            checked = self.check(folder)
-            self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
-            self.assertIn(name, checked.stdout)
-
-    def test_check_fails_when_a_rule_in_kit_css_was_changed_by_hand(self):
-        folder = self.copy()
-        css = folder.parent / "kit.css"
-        for changed in (css.read_text().replace("font-display: block", "font-display: swap", 1), "body { margin: 0; }\n"):
-            css.write_text(changed)
-            checked = self.check(folder)
-            self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
-            self.assertIn("kit.css", checked.stdout)
-        css.unlink()
-        checked = self.check(folder)
-        self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
-        self.assertIn("kit.css", checked.stdout)
-
-    def test_check_counts_a_correct_git_lfs_pointer_as_the_file(self):
-        folder, name = self.copy(), "inter.woff2"
-        contents = (folder / name).read_bytes()
-        digest = hashlib.sha256(contents).hexdigest()
-        (folder / name).write_text(POINTER.format(digest, len(contents)))
-        checked = self.check(folder)
-        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
-        for wrong in (POINTER.format("0" * 64, len(contents)), POINTER.format(digest, len(contents) + 1)):
-            (folder / name).write_text(wrong)
-            checked = self.check(folder)
-            self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
-            self.assertIn(name, checked.stdout)
-
-    def test_check_fails_for_a_missing_or_extra_file(self):
-        missing, extra = self.copy(), self.copy()
-        (missing / "inter-italic.woff2").unlink()
-        (extra / "old.woff2").write_bytes(b"left over")
-        for folder, name in ((missing, "inter-italic.woff2"), (extra, "old.woff2")):
-            checked = self.check(folder)
-            self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
-            self.assertIn(name, checked.stdout)
-
-    def test_check_needs_no_source_fonts(self):
-        nowhere = temporary_folder(self)
-        checked = subprocess.run([sys.executable, "-c",
-                                  "import importlib.util, sys\n"
-                                  f"spec = importlib.util.spec_from_file_location('make_fonts', {str(SCRIPT)!r})\n"
-                                  "module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)\n"
-                                  f"module.SOURCES = __import__('pathlib').Path({str(nowhere)!r})\n"
-                                  f"sys.exit(1 if module.check(__import__('pathlib').Path({str(self.out)!r})) else 0)"],
-                                 capture_output=True, text=True)
-        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
 
 
 if __name__ == "__main__":
