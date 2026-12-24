@@ -225,7 +225,6 @@ namespace PlantSim
 			return Sum;
 		}
 
-		// The day's light against what counts as a full day for this stage, 0 to 1.
 		// How many of the hours on record count towards a day's light. After a whole day, all of them.
 		// On the first day a new plant is allowed one night: a seed planted at dusk has had no day yet,
 		// and its dark hours say nothing about its lamp. Dark hours up to the dark part of a flowering
@@ -246,6 +245,7 @@ namespace PlantSim
 			return static_cast<float>(Plant.LightHoursRecorded) - Smaller(static_cast<float>(Dark), OneNight);
 		}
 
+		// The day's light against what counts as a full day for this stage, 0 to 1.
 		float DailyLight(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
 		{
 			const float Counted = FirstDayHours(Plant, Rules);

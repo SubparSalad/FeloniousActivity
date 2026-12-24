@@ -110,7 +110,9 @@ SIM_TEST("the plant and its harvest play exactly as they did before a room could
 {
 	// The plant model at commit a49702f, before any of this existed, gave 0x60F581787DF8FC16. One thing
 	// was changed on purpose since: a new plant is allowed one night on its first day, so the day's light
-	// it has on record in that night reads higher. The same 203 harvests, 37 deaths and 92 burns come out.
+	// it has on record in that night reads higher. These grows run their lamp on a timer, so every plant
+	// had such a night, and what follows from it moved with it: how far the plant stretches, and so the
+	// numbers after. The same 203 harvests, 37 deaths and 92 burns come out.
 	// Jars stay shut in these runs, because opening one was changed on purpose later: see the second number.
 	const std::uint64_t Before = 0xFC1FAB472A78C99Cull;
 	SimTest::FPlantRunCounts Counts;
