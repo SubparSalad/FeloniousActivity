@@ -7,8 +7,8 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | | |
 | --- | --- |
 | **Fits** | The [browser prototype](../Tools/prototype/README.md) as a phone game. How it *plays* is on [its own page](mobile-game.md). This page is about how finished it is |
-| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **31 pass**. The plan. Nothing in the game changed with this page |
-| **What doesn't** | 43 lines fail, and 5 were never measured |
+| **What exists** | The checklist: 79 lines in 11 areas. Today's score: **32 pass**. The plan. Nothing in the game changed with this page |
+| **What doesn't** | 42 lines fail, and 5 were never measured |
 | **Not here** | The Unreal demo, and the rules of the game |
 
 ## The short version
@@ -31,7 +31,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
   ```
 
   It prints what passed, what failed, what wasn't measured and which lines changed since this page was last updated. `--write` puts the results into this page. `--only T2,L4` measures just those lines. [What else it can do](../Tools/prototype/build/quality.mjs) is at the top of the file.
-- **Last measured by the command:** 55 lines at 02:44 UTC on 24 December 2026, on main at `7493d5d5` with the fix `64e1b285` on it. 24 passed and 31 failed.
+- **Last measured by the command:** 55 lines at 02:44 UTC on 24 December 2026, on main at `7493d5d5` with the fix `64e1b285` on it. 24 passed and 31 failed. Since then: F4, F6 at 03:12 UTC on 24 December 2026, on commit `c7f8c74a`.
 - **What it never guesses:** 16 lines need a person's eyes or a real phone (A1 to A6, A8, M7, M8, U6, F2, P4, L5, V2, X2 and R8). In some others a machine can find a fault but can't say that all is well, such as whether a menu's empty list really helps. Those lines keep what the last person wrote, which was on 23 December, for `main` at 19:18 UTC (commit `5cb92b7`), unless the line says otherwise.
 - **The phone:** a 390 × 844 screen, and again at 320 × 568 and with the largest text, in Chromium with imitated fingers on a server, with its processor slowed four times. **It is not a real phone.** Nothing here says how the game feels in a hand, sounds from a phone's speaker, or behaves in Safari.
 - **A line passes only if it was measured or watched to pass.** Where the page gives no number, the command uses the first score's. "Not measured" counts as not passed. "Read in the code" is said where nobody watched it happen.
@@ -47,13 +47,13 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | [Touch](#touch) | 5 | 3 | 2 | | Fast, and everything gives way under your finger. Some buttons are too small |
 | [Sound and music](#sound-and-music) | 7 | 7 | 0 | | Real sounds, loud enough, each place has its own, and there is music. Nobody has judged it by ear on a phone yet |
 | [Interface and type](#interface-and-type) | 8 | 1 | 6 | 1 | Its own three fonts now. Still a web form's look, and too many sizes |
-| [The first minute](#the-first-minute) | 6 | 5 | 1 | | Starts at once, and the first sale comes in about three minutes. Quiet stretches have short thoughts now |
+| [The first minute](#the-first-minute) | 6 | 6 | 0 | | Starts at once, and the first sale comes in about three minutes. Quiet stretches have short thoughts now |
 | [Pacing and rewards](#pacing-and-rewards) | 7 | 3 | 4 | | Fair and clear. The big moments are small |
 | [Loading and speed](#loading-and-speed) | 8 | 4 | 3 | 1 | A quick start. Some moments still hold the page up |
 | [Saves and offline](#saves-and-offline) | 7 | 3 | 4 | | Safe on Android. An iPhone forgets |
 | [Access](#access) | 7 | 2 | 3 | 2 | Good settings. The largest text cuts things off, and two sounds have no words |
 | [No rough edges](#no-rough-edges) | 8 | 0 | 7 | 1 | Testers' words show, hints cover buttons, and the Back button isn't handled |
-| **All** | **79** | **31** | **43** | **5** | |
+| **All** | **79** | **32** | **42** | **5** | |
 
 ## The checklist
 
@@ -125,7 +125,7 @@ The browser game is to be finished to the standard of a top phone game. This pag
 | F1 | **Playing in one tap.** Nothing to read or choose first | **Pass.** 1 tap on "New run" starts the game with no card in the way, and the next tap (Open Closet door) works. |
 | F2 | **Taught by doing, one line at a time** | **Pass.** The strip leads from the closet to a planted seed in 6 presses, and has said its part by press 8 |
 | F3 | **The first sale inside 4 minutes,** [the build order's own bar](mobile-game.md#the-build-order) | **Pass.** First sale after 2.9 to 3.2 minutes of clock time in 3 runs, against 4. The robot's taps take no time. |
-| F4 | **No dead air.** Never 30 seconds in the first ten minutes with nothing to do and nothing to watch (*ours*) | **Fail.** Longest stretch with no tap asked and nothing new to see: 88 s (day 1, "Customers text. Listen for the phone"), against 30. |
+| F4 | **No dead air.** Never 30 seconds in the first ten minutes with nothing to do and nothing to watch (*ours*) | **Pass.** Longest stretch with no tap asked and nothing new to see: 21 s (day 1, "Customers text. Listen for the phone"), against 30. |
 | F5 | **Help is never gone.** The goal and the controls can be read again at any time | **Pass.** From all 4 places the controls are 1 tap away on the pause card, and the goal can be read on the strip. |
 | F6 | **Following the strip is enough for week one.** A player who does only what it says keeps the plant alive | **Pass.** Doing only what the strip says, the plant is alive after 7 days in all 3 runs. |
 
