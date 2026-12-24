@@ -750,13 +750,20 @@ namespace
 SIM_TEST("seeds in the bud: a male sown the same morning gives seeds that are ripe when she is, 28 plant days after his pollen")
 {
 	ExpectTablesLoaded();
-	EXPECT_TRUE(CutGenes().SeedRipeDays == 28.f && Genetics().RulesRow("VersionOne").SeedRipeDays == 0.f, "four weeks on the cut, and no such rule on version one");
+	for (const char* Row : { "GrowersCut", "Demo", "Standard" })
+	{
+		EXPECT_TRUE(Genetics().RulesRow(Row).SeedRipeDays == 28.f, std::string(Row) + ": four weeks");
+	}
+	EXPECT_TRUE(Genetics().RulesRow("VersionOne").SeedRipeDays == 0.f, "and no such rule on version one");
 	const FGrown Mother = BesideAMale(30);
 	EXPECT_TRUE(Mother.SeededAt == Mother.FlowersAt + 30, "his pollen reaches her the hour he opens");
 	EXPECT_TRUE(Mother.RipeSeedsAt == Mother.SeededAt + 34, "28 days at 20 a game day are a day and ten hours, not " + std::to_string(Mother.RipeSeedsAt - Mother.SeededAt) + " hours");
 	EXPECT_LT(Mother.RipeSeedsAt, Mother.PeakAt, "so they are ripe before she is");
 	EXPECT_TRUE(RipeSeedCount(Mother.Genes, Mother.Plant, CutGenes()) == SeedCount(Mother.Genes, Mother.Plant, CutGenes()), "every seed in her can be planted");
 	EXPECT_GE(RipeSeedCount(Mother.Genes, Mother.Plant, CutGenes()), 20, "enough to fill two envelopes");
+	FPlant Dead = Mother.Plant;
+	Dead.Stage = EStage::Dead;
+	EXPECT_TRUE(RipeSeedCount(Mother.Genes, Dead, CutGenes()) == 0, "a dead plant can't be cut, so she gives none");
 }
 
 SIM_TEST("seeds in the bud: a male a day late gives none at her peak, and all of them half a day after it, while she is still ripe")
