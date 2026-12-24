@@ -287,6 +287,8 @@ async function firstDays(lab, out) {
     await card('phone thread', null, () => click(p, '.phone [data-act="back"]'), ['.phone']);
     await click(p, '.phone .notice[data-act="thread"]');
     await p.wait(500);
+    // An order keeps the price it had when you said yes, and the first customer only argues about a raised one.
+    await p.run(() => { fa.game.send(`price ${fa.view.phone.priceCents + fa.core.rules.tuning.PriceStepCents}`); });
     await act('Accept / Decline', () => click(p, '.phone [data-act="accept"]'), { at: ['.phone'] });
     await click(p, '.phone [data-act="back"]');
     await click(p, '.phone [data-act="back"]'); // home
