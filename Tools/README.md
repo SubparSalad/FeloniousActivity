@@ -96,6 +96,7 @@ Several of these play systems that are written and tested, then switched off unt
 | Command | What it does |
 | --- | --- |
 | `blender --background --python Tools/draw-banner.py` | Builds, lights and photographs the front page's banner, in a few minutes. Add `-- --quick` for a rough look. |
+| `python3 Tools/make-favicon.py` | Draws [the website's tab icon](../docs/marketing/logo-and-capsules.md#the-websites-tab-icon). `--set` makes every file the website needs. |
 | `python3 Tools/make-github-pictures.py --share` | Makes the link preview picture, which you upload in the repository's settings on GitHub. |
 | `python3 Tools/make-store-art.py` | Draws [the blinds logo](../docs/marketing/logo-and-capsules.md) and its Steam store pictures, and the three ideas not picked. `--png` adds PNG copies. |
 | `python3 Tools/make-storyboard.py` | Checks the [trailer's](../docs/marketing/trailer.md) shot list and draws it as a storyboard. |
