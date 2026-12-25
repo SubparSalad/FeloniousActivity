@@ -1,0 +1,1 @@
+The developer picked two things again: an order's price can move until the bag changes hands, and each pot gets its own lamp and timer. Both are written down in [the list of choices](../to-review/open-choices.md#picked-again-on-24-december). The game doesn't do either yet.

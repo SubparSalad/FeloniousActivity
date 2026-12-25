@@ -652,9 +652,22 @@ From [package-scripts](package-scripts.md).
 
 What the developer picked on the cards of 23 December 2026, and the ideas they typed instead. Nothing here is built yet.
 
+### Picked again on 24 December
+
+Cards answered "My own idea" on 23 December were put to the developer again. These replace what the older notes below say.
+
+| Question | Picked | What it means | Follow-up for the PC game |
+| --- | --- | --- | --- |
+| Lock an order's price once you say yes to it? | **No, price can move** | Picked at 22:37 UTC. The price follows your current asking price until the bag changes hands. It replaces "that is the deal" in [prices and discounts](#prices-discounts-and-fat-bags), and row 168 for a smaller bag offered by text | The simulation still locks the price at your yes (`AgreePrice` in `Economy/EconomyModel.cpp`). The third play test found raising the price at the door was the best way to make money, so measure that again when it changes |
+| Give the second pot its own lamp and timer? | **Own lamp and own timer** | Picked at 22:37 UTC. Each pot gets its own lamp on its own schedule. It replaces the shared timer in [lighting more than one plant](#lighting-more-than-one-plant). **My pick, easy to change:** light still weakens to the side of a lamp | The lamps of one space still share one timer (`Growing/GrowLights.h`) |
+| Which two strains does the demo start with? | **Northern Lights and Maui Wowie** | Picked at 22:44 UTC. The same as [before](#the-two-strains-the-demo-starts-with): Northern Lights is the quick autoflower, Maui Wowie the big one | None: both are in the plant table |
+| When do you name your product? | **Only for crosses you breed** | Picked at 22:44 UTC. The same as [before](#naming-your-product): a known strain sells under its real name, and you name what you breed | None: the day's rules already ask for a name only for your own cross |
+
 ### Prices, discounts and fat bags
 
 **The developer's own idea,** in their words: "You should set a price, but every now and again customers will try to get a discount out of you due to various reasons in game. When they get to the door, in text or call or in person they'll agree to the price and later possibly switch it up. We need a Random Number Generator system if we don't have one already to deal with that sort of thing. You should be able to over charge or undercharge depending on how fat the bags are."
+
+**Since 24 December:** the price is not locked at your yes ([picked again](#picked-again-on-24-december)).
 
 **The rule, as read from that:**
 
@@ -743,6 +756,8 @@ What the developer picked on the cards of 23 December 2026, and the ideas they t
 - The edge starts at 60% of the middle's light. It becomes a number in the equipment table, one for each lamp. (The design found a better way to say it: half the light as far to the side as the lamp hangs high.)
 - Plants under one lamp share its timer. An autoflower [still flowers on 12 hours of light but gives less](https://ilovegrowingmarijuana.com/growing/best-light-schedule-for-autoflowers), so growing both kinds well is a reason to buy the tent, which has its own timer. (Two lamps in the closet share one: a lamp left on breaks the night for the plant beside it.)
 - The tent, the pot and the lamp are sold one by one, so each is its own step up.
+
+**Since 24 December:** each pot has its own lamp and timer ([picked again](#picked-again-on-24-december)).
 
 **The design is written:** [lamps, pots and buying gear](../proposals/lamps-and-gear.md), with twelve small steps to build it and [its own list of picks](lamps-and-gear.md). Being built; nothing you can play has it yet. Today's game has one pot, and works out light from the lamp's height alone. The note on the 200-watt lamp's row in `DT_Equipment.csv`, "Lights both plants in the tent. LightOutput is per plant", has to change with it.
 
