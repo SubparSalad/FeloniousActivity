@@ -1,5 +1,5 @@
 // The sticker book (docs/browser/mobile-game.md, step 4): the version-one achievements as jobs, and the
-// names you made up, each with its best batch.
+// names you made up, each with its best batch and, for a cross, what it was bred from.
 //
 // The list of jobs is DT_Achievements and DT_TrackedStats; this file only counts the numbers they
 // name. A sticker is stuck in at the end of a day, as docs/design/achievements.md says, so a tick never
@@ -26,7 +26,7 @@
 namespace Proto
 {
 	inline constexpr std::uint16_t StickersType = 60001; // like the extras, far above the game's own sections
-	inline constexpr std::uint16_t StickersVersion = 1;
+	inline constexpr std::uint16_t StickersVersion = 2; // written only once a name has parents; 1 until then
 	inline constexpr std::size_t MaxNamesKept = 100;
 
 	// One sticker: a row of DT_Achievements, with what DT_TrackedStats says about its number.
@@ -55,6 +55,8 @@ namespace Proto
 	{
 		std::string Name;
 		float BestGrams = 0.f; // the heaviest harvest sold under it; 0 where nobody saw one
+		std::string Parents;   // a cross's two parents, mother first. Empty: it wasn't bred
+		int Generation = 0;    // the newest generation of the cross there has been
 	};
 
 	using FStats = std::map<std::string, double>; // by DT_TrackedStats row
@@ -86,6 +88,8 @@ namespace Proto
 		void Harvested(float Trim, float Grams, const std::string& Product);
 		// Grams: the best harvest of it so far, for a name that comes after the cut.
 		void Named(const std::string& Product, float Grams);
+		// What a name already in the book was bred from. The book keeps it, as the cross stays with its run.
+		void Bred(const std::string& Product, const std::string& Parents, int Generation);
 		void Heard(const EconomySim::FEvent& Event, bool bExactBag, bool bRent, EconomySim::FCents Cash, int WeekMinBags);
 		void EndOfDay(const std::vector<FJob>& Jobs); // sticks in whatever has been done
 
@@ -96,7 +100,8 @@ namespace Proto
 		// ---- What the page is told
 		bool Find(const FJob& Job, double& Out) const; // the job's number; false where nothing is counted
 		double Have(const FJob& Job) const;            // the same, or 0
-		std::string BookJson(const std::vector<FJob>& Jobs) const;
+		// Bred: the named crosses of a run that doesn't count, shown beside the book and never put in it.
+		std::string BookJson(const std::vector<FJob>& Jobs, const std::vector<FNamedProduct>& Bred) const;
 
 		// ---- The save
 		SaveSim::FSection Write() const;
@@ -107,7 +112,7 @@ namespace Proto
 		void Highest(const char* Stat, double Value);
 		void Lowest(const char* Stat, double Value);
 		void Streak(const char* Stat, bool bKept);
-		void AddName(const std::string& Name, float Grams); // as the newest, which goes last
+		void AddName(FNamedProduct Product); // as the newest, which goes last
 	};
 
 	void JobsJson(FJson& Json, const std::vector<FJob>& Jobs); // the "jobs" list of the rules

@@ -195,6 +195,10 @@ namespace Proto
 				{
 					Json.Str("of", ParentsOf(Envelope.Line.Strain)); // a named cross still says what it was bred from
 				}
+				if (Envelope.Line.Generation >= 2) // F2 and later, as breeders write it
+				{
+					Json.Int("generation", Envelope.Line.Generation);
+				}
 				Json.Close();
 			}
 			Part("envelopes", Json.Close().Close().Text());
@@ -550,7 +554,7 @@ namespace Proto
 			Part("lamps", "null");
 		}
 
-		Part("book", R.Stickers.BookJson(W.Jobs));
+		Part("book", R.Stickers.BookJson(W.Jobs, BredHere()));
 
 		if (R.Phase == EPhase::Summary || R.Phase == EPhase::Evicted)
 		{

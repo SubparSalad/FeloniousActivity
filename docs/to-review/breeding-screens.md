@@ -1,6 +1,6 @@
 # Breeding screens: choices to review
 
-Steps P1 to P5 of [your own cross](../proposals/your-own-cross.md). Each is one number or one line to change.
+Steps P1 to P6 of [your own cross](../proposals/your-own-cross.md). Each is one number or one line to change.
 
 | Choice | My pick | Why | Other option |
 | --- | --- | --- | --- |
@@ -32,4 +32,14 @@ Steps P1 to P5 of [your own cross](../proposals/your-own-cross.md). Each is one 
 | Seeds from two plants of one strain | Never ask for a name: they are that strain | Rule 10 | Ask anyway |
 | A later harvest of a named cross | No box. A line says "These bags get the same name" | So nobody wonders why it didn't ask | Say nothing |
 | The sticker book's page of names | A cross goes in only in a run that counts. Breeding is Sandbox only, so nothing goes in today | The Sandbox rule for everything | Let cross names in from the Sandbox |
+| The family in a Sandbox run's book | This run's named crosses are listed under *Your products*, marked *Not kept in the book* | Otherwise nobody could see the page before breeding reaches real runs | Show nothing until then |
+| Which envelopes say a generation | F2 and later: *F4 · 10 seeds*. A first cross says none. Bag seed bred with itself counts the same way, from its second time | The plan says F2 and later | Say F1 too |
+| The generation in the book | The furthest the line has reached, counting seeds still in an envelope | It is how far you have taken it | The newest one harvested |
+| Whose parents are shown | The two strains the cross is of, mother first, at every generation. Not the two plants of the last one | They are what makes it that cross, and the two plants are both called by its name | A whole family tree |
 | A cross's best harvest and market worth | Go by its mother's strain | The page has one price list, by strain | A row of its own for each cross |
+
+## The sticker book with a family in it (24 December 2026)
+
+- **Picked:** the book is version 2 once a name in it has parents, so an older copy of the game says it is newer and leaves it alone.
+- **Why:** an older copy would write the book back without the families, and nobody would know.
+- **Other option:** keep version 1 and accept that an older copy forgets them.

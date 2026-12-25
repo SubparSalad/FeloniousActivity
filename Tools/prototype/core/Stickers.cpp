@@ -184,16 +184,22 @@ namespace Proto
 		Highest(Stat, Reached);
 	}
 
-	void FStickers::AddName(const std::string& Name, float Grams)
+	void FStickers::AddName(FNamedProduct Product)
 	{
-		if (Name.empty())
+		if (Product.Name.empty())
 		{
 			return;
 		}
-		auto Old = std::find_if(Names.begin(), Names.end(), [&Name](const FNamedProduct& Product) { return Lower(Product.Name) == Lower(Name); });
+		auto Old = std::find_if(Names.begin(), Names.end(), [&Product](const FNamedProduct& Kept) { return Lower(Kept.Name) == Lower(Product.Name); });
 		if (Old != Names.end())
 		{
-			Grams = std::max(Old->BestGrams, Grams);
+			Product.BestGrams = std::max(Old->BestGrams, Product.BestGrams);
+			// An entry with no family loses none that is known, and one family keeps its furthest generation.
+			if (Product.Parents.empty() || Product.Parents == Old->Parents)
+			{
+				Product.Parents = Old->Parents;
+				Product.Generation = std::max(Old->Generation, Product.Generation);
+			}
 		}
 		else if (Names.size() >= MaxNamesKept)
 		{
@@ -203,7 +209,7 @@ namespace Proto
 		{
 			Names.erase(Old);
 		}
-		Names.push_back({ Name, Grams });
+		Names.push_back(Product);
 	}
 
 	// ---- What happens in the game
@@ -230,7 +236,7 @@ namespace Proto
 			Count("PlantsNeverThirsty", 1.0);
 		}
 		Highest("BestTrim", static_cast<double>(Trim));
-		AddName(Product, Grams); // empty for what has no typed name, or none yet
+		AddName({ Product, Grams, "", 0 }); // empty for what has no typed name, or none yet
 	}
 
 	void FStickers::Named(const std::string& Product, float Grams)
@@ -239,10 +245,26 @@ namespace Proto
 		{
 			return;
 		}
-		AddName(Product, Grams);
+		AddName({ Product, Grams, "", 0 });
 		if (Lower(Product) == "kevin")
 		{
 			Count("NamedKevin", 1.0);
+		}
+	}
+
+	void FStickers::Bred(const std::string& Product, const std::string& Parents, int Generation)
+	{
+		if (!bCounts)
+		{
+			return;
+		}
+		for (FNamedProduct& Kept : Names)
+		{
+			if (Lower(Kept.Name) == Lower(Product))
+			{
+				Kept.Parents = Parents;
+				Kept.Generation = Generation;
+			}
 		}
 	}
 
@@ -400,7 +422,7 @@ namespace Proto
 		Own.swap(Names);
 		for (const FNamedProduct& Product : Own)
 		{
-			AddName(Product.Name, Product.BestGrams);
+			AddName(Product);
 		}
 	}
 
@@ -417,7 +439,7 @@ namespace Proto
 		Json.Close();
 	}
 
-	std::string FStickers::BookJson(const std::vector<FJob>& Jobs) const
+	std::string FStickers::BookJson(const std::vector<FJob>& Jobs, const std::vector<FNamedProduct>& Bred) const
 	{
 		FJson Json;
 		Json.Object().Bool("counts", bCounts).Array("earned");
@@ -438,12 +460,33 @@ namespace Proto
 				Json.Int(Job.Row.c_str(), static_cast<long long>(std::floor(std::min(Have(Job), Job.Threshold) + Slack)));
 			}
 		}
+		const auto Family = [&Json](const FNamedProduct& Product)
+		{
+			if (!Product.Parents.empty())
+			{
+				Json.Str("of", Product.Parents).Int("generation", Product.Generation);
+			}
+		};
 		Json.Close().Array("names");
 		for (const FNamedProduct& Product : Names)
 		{
-			Json.Object().Str("name", Product.Name).Fixed("grams", Product.BestGrams, 1).Close();
+			Json.Object().Str("name", Product.Name).Fixed("grams", Product.BestGrams, 1);
+			Family(Product);
+			Json.Close();
 		}
-		return Json.Close().Close().Text();
+		Json.Close();
+		if (!Bred.empty())
+		{
+			Json.Array("bred");
+			for (const FNamedProduct& Product : Bred)
+			{
+				Json.Object().Str("name", Product.Name);
+				Family(Product);
+				Json.Close();
+			}
+			Json.Close();
+		}
+		return Json.Close().Text();
 	}
 
 	// ---- The save
@@ -473,6 +516,11 @@ namespace Proto
 			SaveSim::FFieldWriter Object;
 			Object.WriteString(1, Product.Name);
 			Object.WriteFloat(2, Product.BestGrams);
+			if (!Product.Parents.empty()) // left out for what wasn't bred: those save as before
+			{
+				Object.WriteString(3, Product.Parents);
+				Object.WriteInt32(4, Product.Generation);
+			}
 			Out.WriteObject(EField::Product, Object);
 		}
 		Out.WriteBool(EField::Counts, bCounts);
@@ -481,7 +529,10 @@ namespace Proto
 		Out.WriteInt32(EField::WeekLost, WeekLost);
 		Out.WriteBool(EField::RentMissed, bRentMissed);
 		Out.WriteFloat(EField::BestGrams, BestGrams);
-		return SaveSim::FinishSection(StickersVersion, Out);
+		// An older page would read a family's book and write it back without the family, so only a book
+		// that holds one says it is newer. Every other book is byte for byte what it was.
+		const bool bFamily = std::any_of(Names.begin(), Names.end(), [](const FNamedProduct& Product) { return !Product.Parents.empty(); });
+		return SaveSim::FinishSection(bFamily ? StickersVersion : std::uint16_t(1), Out);
 	}
 
 	bool FStickers::Read(const SaveSim::FSection& Section, FStickers& Out, std::string& OutProblem)
@@ -506,8 +557,10 @@ namespace Proto
 			FNamedProduct Product;
 			bSound = bSound && Object.ReadString(1, Product.Name) && !Product.Name.empty();
 			Object.ReadFloat(2, Product.BestGrams);
-			bSound = bSound && std::isfinite(Product.BestGrams) && Product.BestGrams >= 0.f;
-			Loaded.AddName(Product.Name, Product.BestGrams); // a later page may keep more of them
+			Object.ReadString(3, Product.Parents);
+			Object.ReadInt32(4, Product.Generation);
+			bSound = bSound && std::isfinite(Product.BestGrams) && Product.BestGrams >= 0.f && Product.Generation >= 0;
+			Loaded.AddName(Product); // a later page may keep more of them
 		}
 		In.ReadBool(EField::Counts, Loaded.bCounts);
 		In.ReadBool(EField::Thirsty, Loaded.bThirsty);

@@ -690,6 +690,8 @@ namespace Proto
 		// What a strain is called: its own name, a cross's typed one, or a cross's parents, mother first.
 		std::string StrainTitle(const std::string& Strain) const;
 		std::string ParentsOf(const std::string& Strain) const; // a cross's parents, also once it has a name
+		void BookFamily(const std::string& Product);             // writes them beside its name in the sticker book
+		std::vector<FNamedProduct> BredHere() const;             // a Sandbox run's named crosses, which no book keeps
 		void SowEnvelope(const std::string& Lot, std::size_t Pot); // Breeding.cpp
 
 		std::string WhyNotSoil(std::size_t Pot = 0) const;

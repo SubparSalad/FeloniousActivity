@@ -1,0 +1,3 @@
+In a Sandbox run with loose seeds, a cross's envelope now says which generation its seeds are, from F2 on, as breeders write it. The sticker book's page of names shows what each named cross was bred from, mother first, and the furthest generation it has reached, and the cross keeps its one name all the way. A Sandbox run still puts nothing in the book: its own crosses are listed there as this run's only. In a run that counts, the book keeps the family for later runs, but no such run can breed yet.
+
+Players: In the Sandbox, the envelopes and the sticker book now show what your crosses were bred from and how many generations you've taken them.
