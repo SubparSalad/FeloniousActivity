@@ -53,6 +53,12 @@ The rules that shape them, from [Steam's asset rules](https://partner.steamgames
 3. **Say how they were made.** A script that Claude wrote drew these. If any of them goes on Steam, the [AI disclosure](steam-store-page.md#ai-disclosure) has to say so.
 4. **Check the logo, not only the name.** The trademark search planned before the page goes up should look at pictures too. Other games on Steam use a peephole, and nobody has compared the blinds with other games' logos yet.
 
+## The website's tab icon
+
+![The icon large, in a light and a dark browser tab, pixel by pixel at 16 and 32 pixels, and on a phone](favicon.png)
+
+The small picture in the browser's tab (the favicon) is the blinds made simpler. The two fingers and most of the slats are gone, because at 16 pixels they turn to mush. What's left is the eye, a lit slat above and below it, and red and blue light from the sides. `python3 Tools/make-favicon.py --set` draws it and makes every file the website needs in `Saved/Favicon/`. The picks are in [the website icon's list](../to-review/favicon.md).
+
 ## Change something
 
 Tell Claude what to change, such as *"make the eye bigger"* or *"less red"*. The drawings are made by [`Tools/make-store-art.py`](../../Tools/make-store-art.py), so every size changes together:
