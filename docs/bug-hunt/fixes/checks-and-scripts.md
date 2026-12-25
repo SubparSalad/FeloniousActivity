@@ -58,7 +58,7 @@ The scripts that test, check and package the project.
 
 Four links on the bug hunt pages went nowhere. A bug's own file can link to a plan or to another bug, and the script copied that link to a page in a different folder without changing it. Now the script works out where the link leads and writes the way there from the new page.
 
-*Fixed 25 December 2026.*
+*Fixed 25 December 2026.* [Pull request 488](https://github.com/SubparSalad/FeloniousActivity/pull/488), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/a4e14e335e50).
 
 **What was broken**
 

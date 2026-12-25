@@ -3,6 +3,8 @@ Four links on the bug hunt pages went nowhere. A bug's own file can link to a pl
 Found: 2026-12-25
 Fixed: 2026-12-25
 Where: tools
+Link: https://github.com/SubparSalad/FeloniousActivity/pull/488
+Commit: a4e14e335e50
 Title: Links on the bug hunt pages went nowhere
 Page: checks-and-scripts
 
