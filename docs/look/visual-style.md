@@ -92,7 +92,7 @@ The scale's display is pale green-gray, `0.56, 1.0, 0.51` at Brightness 4.6, wit
 
 ## Target look for the PC demo
 
-What `L_Studio` should end up looking like once it gets real art. The director saw an AI-made still of the closet with the lamp on and said this is how they hope the game turns out (24 December 2026). Eight stills of the whole room were then made in that style, on the measured [floor plan](../level/studio-layout.md). They're reference pictures, kept with the project's private files rather than in this public repository.
+What `L_Studio` should end up looking like once it gets real art. The director saw an AI-made still of the closet with the lamp on and said this is how they hope the game turns out (24 December 2026). Eight stills of the whole room were then made in that style, on the measured [floor plan](../level/studio-layout.md). They're reference pictures, kept with the project's private files rather than in this public repository. One of them, the flowering closet, is also [on the front page](../pictures/closet-concept.webp), labeled as concept art.
 
 **Nothing here changes what to build now.** Gray boxes stay until the fun check. This is what to aim materials, lights and props at afterwards.
 

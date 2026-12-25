@@ -6,8 +6,8 @@
 
 **Done:** roadmap, demo pages, multiplayer, docs index, `CLAUDE.md`, the browser pages and 34 resume notes that were about the browser game. The last open pull request (484) is merged, so "merge when the checks pass" in an older note is done.
 
-**Not touched:** the front page, as the developer asked.
+**The front page:** the developer picked all four suggestions on 25 December: [its own note](github-page.md).
 
-**Next 3 actions:** 1. build whichever front page ideas the developer picks. 2. the weekly check on Tuesday 29 December refreshes the numbers. 3. nothing else.
+**Next actions:** 1. the weekly check on Tuesday 29 December refreshes the numbers. 2. nothing else.
 
 **Risks:** the 398 choices in the open list still include browser game rows; they need no answer now.

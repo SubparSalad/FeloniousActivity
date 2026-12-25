@@ -11,7 +11,7 @@
 
 A crime empire sim that starts with one room, one plant and rent due on Sunday.
 
-**[Patch notes](docs/patch-notes/README.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Changelog](CHANGELOG.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Progress](docs/status.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Roadmap](docs/roadmap.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Bug hunt](docs/bug-hunt/README.md) &nbsp;&nbsp;·&nbsp;&nbsp; [All docs](docs/README.md) &nbsp;&nbsp;·&nbsp;&nbsp; [Contributing](CONTRIBUTING.md)**
+**[Website](https://feloniousactivity.com) &nbsp;·&nbsp; [Patch&nbsp;notes](docs/patch-notes/README.md) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Progress](docs/status.md) &nbsp;·&nbsp; [Roadmap](docs/roadmap.md) &nbsp;·&nbsp; [Bug&nbsp;hunt](docs/bug-hunt/README.md) &nbsp;·&nbsp; [All&nbsp;docs](docs/README.md) &nbsp;·&nbsp; [Contributing](CONTRIBUTING.md)**
 
 </div>
 
@@ -20,7 +20,9 @@ A crime empire sim that starts with one room, one plant and rent due on Sunday.
 Grow the plant, weigh the bags and haggle through the door chain until the rent is paid. Lift the pot to feel whether it needs water, read the back of the seed packet, and hang the harvest to dry before you bag it. In the full game, everything you do will also leave something behind, and the police will keep a file on it.
 
 <p align="center">
-  <img src="docs/pictures/closet.webp" width="100%" alt="A flowering plant under a lamp in the closet of the browser version, with a bag of soil and a packet of seeds on the shelf beside it">
+  <img src="docs/pictures/closet-concept.webp" width="100%" alt="A dark, run-down room at night with its closet open. Inside, a tall flowering plant stands in a black pot under a warm lamp, and the clock on the wall says 4:20">
+  <br>
+  <em>AI-made concept art of the look the PC game is aiming for. It isn't gameplay.</em>
 </p>
 
 <h2 align="center">Who's at the door</h2>
@@ -35,15 +37,13 @@ Lenny, Kai and Nadia text their orders, and you can hear them on the stairs befo
 
 <h2 align="center">Where it stands</h2>
 
-There's nothing public to play yet. The first week runs in a private browser version, and the 3D game for PC comes after it.
+There's nothing public to play yet. The work is on the 3D game for PC: its rules, numbers and words are being made first, and then the first room gets built in 3D.
 
 <!-- The numbers from here to the next marker are made by python3 Tools/status.py. Don't change them by hand. -->
 
-**The browser version is 100% of the way** through its plan as a phone game: 6 of 6 steps are built.
-
 | Stage | Groundwork | In 3D |
 | --- | ---: | ---: |
-| **One room:** grow, bag, sell and make rent, with friends able to join | 95% | 0% |
+| **One room:** grow, bag, sell and make rent, with friends able to join | 100% | 0% |
 | **Heat:** neighbors, a patrol car, a warrant, a raid and bail | 84% | 0% |
 | **The deputy test:** one hour on the other side of the door | 75% | 0% |
 | **A neighborhood:** a front business, a car and a rival crew | 80% | 0% |
@@ -51,6 +51,8 @@ There's nothing public to play yet. The first week runs in a private browser ver
 | **After launch:** invented products, a crew, prison, servers and player cops | 65% | 0% |
 
 Groundwork is what a stage needs before it can be built in 3D: designs, numbers, tested rules, words and art. A script counts what is in this repository, about once a week.
+
+A private browser version tested the first week of the game. It's closed now, with 6 of 6 planned steps built.
 
 <!-- End of the numbers made by python3 Tools/status.py. -->
 

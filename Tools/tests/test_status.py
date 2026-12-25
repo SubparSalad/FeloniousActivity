@@ -155,10 +155,10 @@ class StatusTest(unittest.TestCase):
         top, rest = self.front().split(START)
         inside, bottom = rest.split(END)
         self.assertEqual((top, bottom), ("# Game\n\n", "\n\nMore words.\n"))
-        self.assertTrue(inside.startswith("\n\n**The browser version is 50% of the way** through its plan as a phone game: "
-                                          "1 of 2 steps is built.\n\n| Stage | Groundwork | In 3D |\n"))
+        self.assertTrue(inside.startswith("\n\n| Stage | Groundwork | In 3D |\n"))  # The PC game comes first.
         self.assertIn("| **One room:** a plant | 100% | 0% |\n| **Heat:** a knock | 50% | 0% |\n", inside)
-        self.assertTrue(inside.endswith("about once a week.\n\n"))
+        self.assertTrue(inside.endswith("about once a week.\n\nA private browser version tested the first week of the game. "
+                                        "It's closed now, with 1 of 2 planned steps built.\n\n"))
         self.assertIn("| Version one, now | 100% | 0% |\n| Stage 2 | 50% | 0% |", self.summary())
         self.assertNotIn("README.md changed", self.run_script())
         self.write("README.md", FRONT)
@@ -211,7 +211,7 @@ class StatusTest(unittest.TestCase):
         numbers = self.front()
         self.write("README.md", "# Game\n")
         self.becomes_main()
-        self.write("README.md", numbers.replace("50% of the way", "90% of the way"))
+        self.write("README.md", numbers.replace("1 of 2 planned", "2 of 2 planned"))
         self.assertIn("were changed on this branch", self.run_script("--check", code=1))
 
     def test_missing_markers_say_what_to_put_back(self):

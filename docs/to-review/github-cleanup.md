@@ -65,8 +65,7 @@ On 23 December you said friends belong in the demo, and that was being built in 
 
 ## 10. The front page
 
-**Picked:** not touched, as you asked. Its table still says 95% for the first stage and the status page now says 100%. The weekly check changes that one number on Tuesday 29 December.
-**Other option:** change the number now.
+**Picked:** not touched at first, as you asked. You then picked all four suggestions, so it changed the same day: [what was picked along the way](github-front-page.md).
 
 ## 11. AI-made sounds, pictures and models
 
