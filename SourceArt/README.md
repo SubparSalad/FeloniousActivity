@@ -271,6 +271,22 @@ To check: double-click it. The graph should have the same shape as in [the pictu
 
 **Scale a look file by the same number as the healthy file of its stage,** not by its own height, or a drooping plant gets stretched back up. `SM_Plant_Dead` goes with Flowering and `SM_Plant_Overripe` with Ripe.
 
+## Made, and waiting outside this repository
+
+These were made with paid AI tools on 24 December 2026 for the PC game. They stay out of this public repository, in the project's private files. Nothing here has been tried in Unreal yet.
+
+| What | How much | Where it goes |
+| --- | --- | --- |
+| Voice lines at the door | 178 WAVs: Lenny 35, Kai 36, Nadia 30, Dusty 67, Val 10 | `LocalAudio/Voice/<Speaker>/` in the project folder ([how they play](../docs/guides/debug-room.md)). 15 of Dusty's lines say a price, so they stay text |
+| Room sounds | 128 WAVs, named like the files in `Audio/` | Over the placeholder of the same name |
+| Music | 8 takes: 3 full songs and 5 loops | Not picked yet |
+| Surfaces | 14 that tile, each with color, normal and roughness | One material each. **sRGB** off on the `_R` files, and `_N` set to Normalmap |
+| Props | 7: fridge, hot plate, mattress, radio, soil bag, scissors, watering can | Over the gray box of the same name |
+| Contact pictures | Lenny, Kai, Nadia, Val, Pruitt and Dusty | The phone |
+| Reference stills | 8 of the room | Nowhere: they show [the target look](../docs/look/visual-style.md#target-look-for-the-pc-demo) |
+
+When one goes into the game, it gets a row in the asset log below.
+
 ## The asset log and Steam
 
 [`asset-log.csv`](asset-log.csv) has one row per file: what made it, the prompt or recipe, the date, the plan it was made on and an ID. The scripts keep their own rows up to date, and any file from ElevenLabs or Meshy gets a row by hand. It proves each generated file came from a paid month, and it's where the Steam content survey's AI disclosure gets written from at stage 4.

@@ -18,7 +18,7 @@ The demo's room, `L_Studio`, is also the [debug room](../guides/debug-room.md): 
 
 ## Version one: First harvest, first sale
 
-Week 1 starts when the learning months end: the Unreal project is committed, a character walks a gray-box space and a second player can connect. None of that is next yet: [decided on 23 December 2026](../proposals/perfect-weed-simulator.md#where-the-game-stands-today), the browser game goes much further before the engine is touched.
+Week 1 starts when the learning months end: the Unreal project is committed, a character walks a gray-box space and a second player can connect. The browser game is closed and the work is on this demo now ([decided on 24 December 2026](../proposals/perfect-weed-simulator.md#where-the-game-stands-today)): its code, data and content first, then the Unreal project when the developer says go.
 
 | Weeks | Feature | Ideas |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ About 12 build weeks. The rules for all of them are written and tested in `Plugi
 | 7 | A light switch, the outlet timer and nights that must stay dark | 3 | A plant flowers because the player turned the timer, and a player who breaks its nights sees what that did |
 | 8 | A fact pass over every plant line on screen | 0 (Claude) | No line disagrees with the [book check](../research/cannabis-books.md) |
 
-**Played in the browser first.** Decided on 23 December 2026: nothing is built in Unreal until the work outside it is much further on. So the cut is built and played in the [browser prototype](../../Tools/prototype/README.md) first, in [eight slices](../proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first), and these build weeks come after, for the part a browser can't judge: the hands.
+**Tried in the browser, up to 24 December 2026.** Much of the cut was built and played in the [browser prototype](../../Tools/prototype/README.md), in [eight slices](../proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first). That game is closed now, so these build weeks are where the cut goes on, with the part a browser can't judge: the hands.
 
 **The week has been measured again,** with the eight switched on as the numbers stand: [careful growing pays nothing](../proposals/perfect-weed-simulator.md#measured-first-on-todays-numbers-care-doesnt-pay). The careful grower ends the first week with $104 in place of $171, sells a day later, and is paid the same for cured bud as for bud dried by the lamp. So in the browser must-have 4 is built first, and the same order is recommended for these weeks when they come: 4, 1, 2, 3, 5, then 6 and 7. [How a rules preset lets the eight in without the hallway and police](../proposals/perfect-weed-simulator.md#the-preset-how-the-eight-come-in-alone) is designed and not built.
 

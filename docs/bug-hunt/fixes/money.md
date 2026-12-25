@@ -6,8 +6,16 @@ The rules for cash, the bank, the people you pay and the crew across town. Most 
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**16 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**24 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
+- [A crash just after joining could put rent off for weeks](#a-crash-just-after-joining-could-put-rent-off-for-weeks)
+- [A moved bill could still count as late](#a-moved-bill-could-still-count-as-late)
+- [A price one dollar too high lost every sale to the biggest buyer](#a-price-one-dollar-too-high-lost-every-sale-to-the-biggest-buyer)
+- [Looking in without selling kept every regular](#looking-in-without-selling-kept-every-regular)
+- [The good ending asked for more money than anybody could have](#the-good-ending-asked-for-more-money-than-anybody-could-have)
+- [The phone's card forgot the price you agreed on](#the-phones-card-forgot-the-price-you-agreed-on)
+- [Visiting once a day stopped the rent](#visiting-once-a-day-stopped-the-rent)
+- [You could be evicted while you were away](#you-could-be-evicted-while-you-were-away)
 - [A giant deposit could wrap the bank balance below zero](#a-giant-deposit-could-wrap-the-bank-balance-below-zero)
 - [A manager who never worked still did the whole job](#a-manager-who-never-worked-still-did-the-whole-job)
 - [A raise given and taken back beat giving no raise at all](#a-raise-given-and-taken-back-beat-giving-no-raise-at-all)
@@ -24,6 +32,299 @@ The rules for cash, the bank, the people you pay and the crew across town. Most 
 - [You could pay to answer a case that had already gone cold](#you-could-pay-to-answer-a-case-that-had-already-gone-cold)
 - [A late court bill could take the rent money out of the jar](#a-late-court-bill-could-take-the-rent-money-out-of-the-jar)
 - [The crew had one excuse each, and a one-seat van gave lifts](#the-crew-had-one-excuse-each-and-a-one-seat-van-gave-lifts)
+
+## A crash just after joining could put rent off for weeks
+
+If the server crashed just after you joined, before it had noted the day again, your rent could be put off for weeks. Now the day is noted the moment you join.
+
+*Found 23 December 2026, fixed 24 December 2026.* every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/93aa05ce0911), [2](https://github.com/SubparSalad/FeloniousActivity/commit/b8c18cdaf803).
+
+**What was broken**
+
+```diff
+@@ AwayModel.cpp @@
+- FCameBack Joined(… FSec Now, bool bDealers)
+  …
+- Away.SeenAt = Now;
+```
+
+`Joined` runs when a member logs in. It noted the time, in `SeenAt`, but not the in-game day, in `SeenDay`, because nobody gave it the day. After a crash, whoever was on counts as having left, and `SeenDay` is taken as the day they left. So the server had a new time with an old day, and thought you left weeks before you did. The rent, which was moved according to that day, was then pushed along by all those weeks.
+
+**What fixed it**
+
+```diff
+@@ AwayModel.cpp @@
++ FCameBack Joined(… FSec Now, int Day, bool bDealers)
+  …
++ Beat(Away, Now, Day);
+```
+
+`Joined` now takes the day, `int Day` (an `int` is a whole number). It hands it to `Beat`, the function that notes "the server is up, and this is the time and the day". The two are always written together, so one can't be older than the other.
+
+The way rent is moved has been rewritten since. How far it moves is now measured on the crew's own game clock. The day you left still has to be right, because it decides which rent was already late then:
+
+```diff
+@@ AwayModel.cpp @@
++ bWaited[Index] = Back.LeftDay <= 0 || Economy.Bills[Index].NextDueDay >= Back.LeftDay;
+```
+
+`LeftDay` is the day you left. `>=` means "is at least" and `||` means "or". A bill due on that day or later wasn't late yet, so it waits for you. With a day weeks too old, rent you really had left unpaid would look as if it wasn't late.
+
+## A moved bill could still count as late
+
+A bill that was moved because you were away could still be counted as late. Now a bill that wasn't late when you left isn't late when you get back.
+
+*Found 23 December 2026, fixed 24 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/b8c18cdaf803).
+
+**What was broken**
+
+```diff
+@@ AwayModel.cpp @@
+- if (Bill.NextDueDay >= LeftDay)
+- Bill.NextDueDay = ReturnDay + …
+```
+
+A bill keeps two numbers: the day it is next due, and `DaysLate`, how many nights it has gone unpaid. While you were away the game clock ran and `DaysLate` went up. This code moved the due day and never touched `DaysLate`. So a bill could be due in the future and still be marked late.
+
+**What fixed it**
+
+```diff
+@@ AwayModel.cpp @@
++ std::vector<bool> bWaited(Economy.Bills.size(), false);
+  …
++ bWaited[Index] = … || Economy.Bills[Index].NextDueDay >= Back.LeftDay;
+  …
++ if (bWaited[Index])
+  …
++ Economy.Bills[Index].DaysLate = 0; // due the day you're back, and not late
+```
+
+The function that moves bills is now `BringEconomyBack`. Before anything moves, it writes down which bills weren't late when you left. `std::vector<bool>` is a list of yes-or-no answers, one for each bill. `>=` means "is at least", so a bill due on the day you left or later gets a yes. Once the crew's clock has caught up, every bill with a yes has its late count set back to 0.
+
+A bill that was already late when you left gets a no, and the nights that ran while you were away count against it. The first fix took those nights off again. A later review changed that rule, so that leaving can't be a way to never pay.
+
+## A price one dollar too high lost every sale to the biggest buyer
+
+Asking $12 a gram, one dollar over the best price, could lose the second rent. Lenny, who buys the most, pays at most $11, and he walked away from the door every single time. Now a regular who's asked too much says so and names a price of their own, to take or leave.
+
+*Fixed 24 December 2026.* [Pull request 447](https://github.com/SubparSalad/FeloniousActivity/pull/447), every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/2a588f38872d), [2](https://github.com/SubparSalad/FeloniousActivity/commit/0f4076d3a2fd).
+
+**What was broken**
+
+```diff
+@@ EconomyModel.cpp @@
+- if (!Setup.Rules.bPriceFollowsScore || Usual <= 0 || Order->AskPrice > UsualBudLimit)
+- {
+-     Walk(Economy, Setup, *Order, ELine::TooExpensive, OutEvents);
+-     return EOfferResult::WalkedAway;
+- }
+```
+
+`AskPrice` is what you asked for the bag, and `UsualBudLimit` is the most this person ever pays for ordinary
+bud. `||` means "or". So being one cent over their most was enough for `Walk`, which sends them off with
+nothing sold. Ask $12 a gram and Lenny, whose most is $11, left at every knock. Nothing on screen made it
+clear that one dollar less would have worked every time.
+
+**What fixed it**
+
+```diff
+@@ EconomyModel.cpp @@
++ const double MostAsk = static_cast<double>(std::max(Limit, UsualBudLimit))
++     * (1.0 + static_cast<double>(Setup.Haggle.Rules.NamesPriceUpToShare));
++ if (!(Setup.Haggle.Rules.NamesPriceUpToShare > 0.f) || static_cast<double>(Order->AskPrice) > MostAsk)
++ {
++     Walk(Economy, Setup, *Order, ELine::TooExpensive, OutEvents);
++     return EOfferResult::WalkedAway;
++ }
++ bAskedTooMuch = true;
+```
+
+`MostAsk` is how far you can go before they give up on you. `NamesPriceUpToShare` comes from
+`DT_HaggleRules`, and at 1 it means double their most. Under that line the code carries on to the part that
+makes a final offer. The offer is nine tenths of their usual price (`NamedPriceShare`), so asking high is
+never the clever thing to do. The review also found that a bag weighed short kept its full price in that final
+offer, so it now comes off by weight.
+
+## Looking in without selling kept every regular
+
+Looking in for a moment every few days, without selling anything, kept every regular customer, because the three days they wait started over each time. Now looking in doesn't start them over.
+
+*Found 23 December 2026, fixed 24 December 2026.* every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/93aa05ce0911), [2](https://github.com/SubparSalad/FeloniousActivity/commit/b8c18cdaf803).
+
+**What was broken**
+
+```diff
+@@ AwayModel.cpp @@
+- const FSec Unserved = Absence.Away - (bDealers ? Absence.Business : 0);
+```
+
+Regular customers wait three days without being served, then start going to rivals. This line worked out how long they had gone unserved from the absence that just ended, and nothing earlier. Six absences of two days each were six short waits, none long enough to lose anybody.
+
+**What fixed it**
+
+```diff
+@@ AwayModel.h @@
++ FSec Unserved = 0; …
+@@ AwayModel.cpp @@
++ const FSec Waited = std::clamp<FSec>(Away.Unserved, 0, Most);
++ const FSec WaitedOn = … (bServed ? Absence.Vacation : Absence.Away), Most);
++ double Kept = Remaining(Rules, WaitedOn) / Remaining(Rules, Waited); …
++ Away.Unserved = WaitedOn;
+  …
++ void ServedRegulars(FAway& Away)
++ Away.Unserved = 0;
+```
+
+`Unserved` is now kept with the crew and saved, so it grows from one absence to the next, even a very short one. `Waited` is what it was, and `WaitedOn` adds this absence. `Remaining` says how many of every 100 regulars are still yours after a wait that long, so dividing one by the other gives the share who stay this time.
+
+If dealers you left behind served the regulars (`bServed`), only vacation time is added, and the count starts again from when your businesses shut. It also goes back to 0 when you sell to a regular, which is what `ServedRegulars` is for. Logging in alone doesn't touch it.
+
+## The good ending asked for more money than anybody could have
+
+In the full demo, which can't be played yet, moving out for good asked for $300 left in the jar after the last rent. Nobody could have managed it. A careful player with every upgrade is left with about $186, and $289 was the most in 500 tries. The test that was meant to catch this stopped just before day 14's rent was taken, so it counted $160 the player no longer had. The test now pays that rent, and moving out takes $140.
+
+*Fixed 24 December 2026.* [Pull request 357](https://github.com/SubparSalad/FeloniousActivity/pull/357), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/9ae7e7daaa37).
+
+**What was broken**
+
+```diff
+@@ DemoPlaythroughTests.cpp @@
+! 			for (Now = WakeUpHour * MinutesPerHour; EconomySim::DayOf(Now) <= Days && !Economy.bEvicted; Now += StepMinutes)
+```
+
+This loop plays the two weeks, ten game minutes at a time, and goes on while the day is 14 or less. The game takes
+the rent at midnight, as a day ends. The midnight that ends day 14 is already the first minute of day 15, so the
+loop stopped one step before it. Every simulated player kept the last rent, and nothing in the test counted how
+many rents were paid, so it said "both rents are paid" when only one was. The good ending's $300 was chosen from
+those numbers.
+
+**What fixed it**
+
+```diff
+@@ DemoPlaythroughTests.cpp @@
++ 			if (!Economy.bEvicted)
++ 			{
++ 				Now = EconomySim::StartOfDay(Days + 1);
++ 				LetTimePass();
++ 			}
+```
+
+After the loop, the test now moves the clock to that midnight and lets the game take the rent. `!` means "not", so
+this is skipped for a player who has already lost the room.
+
+```diff
+@@ DemoPlaythroughTests.cpp @@
++ 				Result.RentsPaid += Event.Type == EconomySim::EEventType::BillPaid ? 1 : 0; // rent is the only bill in Selling()
+```
+
+The game reports each paid bill as an event, and this line counts them. `A ? 1 : 0` reads "1 if A is true,
+otherwise 0". The test can now ask whether both rents were really paid, and not only whether nobody was thrown out.
+The new sum is $300 less the $160 that was never taken: as hard to reach as it was meant to be. In the test's 50
+runs, every careful player with the upgrades gets there and no plain player does.
+
+## The phone's card forgot the price you agreed on
+
+In Unreal's phone log, an order you said yes to that ended with no sale, because you sent them away or they gave up knocking, showed today's price on its card instead of the price you agreed. Change your price in between and the old card showed the new number. Each event about an order now says what you agreed (`FEvent::Asked`), and the phone writes that on the card. An order you never said yes to still shows what the bag costs when it ends.
+
+*Fixed 24 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/b7d115377a32).
+
+**What was broken**
+
+```diff
+@@ PhoneLog.cpp @@
+! End(Card, How, bTheirPrice ? Event.Amount : AskingPrice(Card, Setup, PricePerGram));
+```
+
+This line writes the ending on an order's card. `a ? b : c` means "if `a`, then `b`, otherwise `c`". With a sale or a walk-out the card took the event's amount. With any other ending it took `AskingPrice`, which works the price out from your price per gram right now. The price you had said yes to was never looked at, so changing your price also changed what old cards said.
+
+**What fixed it**
+
+```diff
+@@ PhoneLog.cpp @@
++ const FCents Asked = Event.Asked > 0 ? Event.Asked : AskingPrice(Card, Setup, PricePerGram);
++ End(Card, How, bTheirPrice ? Event.Amount : Asked);
+@@ RegularsModel.cpp @@
++ Event.Asked = Order->AskPrice;
+```
+
+`Event.Asked` is the price the selling model kept when you said yes, sent along with the event. It is 0 when you never did, and only then does the phone work today's price out. The event for somebody who got too sick to come is built by hand in another file, so it needed the price put in too. The test's own player expected today's price as well, which is why no test had noticed.
+
+## Visiting once a day stopped the rent
+
+Dropping in once a day stopped your rent from ever coming due, because less than a full day away counted as no days of rent. Now rent keeps coming while you make short visits.
+
+*Found 23 December 2026, fixed 24 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/b8c18cdaf803).
+
+**What was broken**
+
+```diff
+@@ AwayModel.cpp @@
+- Back.BillDays = static_cast<int>(Absence.Business / SecondsPerDay);
+  …
+- Bill.NextDueDay = ReturnDay + std::max(… - LeftDay - BillDays, 0);
+```
+
+`BillDays` was how many days of rent ran while you were gone, and a function called `PushBills` moved your rent later for the rest. Dividing whole numbers throws away the remainder, so 23 hours divided by a day is 0. Each daily visit then moved the rent along as if no time had passed, so its due day never arrived.
+
+**What fixed it**
+
+```diff
+@@ AwayModel.cpp @@
++ const std::int64_t Behind = ServerMinute - Economy.Minute;
+  …
++ const int Days = … Behind / EconomySim::MinutesPerDay, MaxDay)) : 0;
++ Economy.Minute += Days * EconomySim::MinutesPerDay;
+  …
++ Bill.NextDueDay = … Bill.NextDueDay) + Days, MaxDay));
+  …
++ if (Economy.Minute < ServerMinute)
+  …
++ EconomySim::AdvanceTo(Economy, …, ServerMinute, OutEvents);
+```
+
+`PushBills` is gone. When you join, `BringEconomyBack` compares the crew's game clock with the server's, and `Behind` is the minutes between them. The whole days in it are skipped, and every bill's due day moves by the same number, so those days cost nothing. This division throws away the remainder too, but now the rest of the day isn't lost: `AdvanceTo` plays the crew's world through it, midnight and all. The hours your crew's world ran while you were gone are never taken back, so the due day gets nearer even if you drop in every day.
+
+## You could be evicted while you were away
+
+If rent came due while you were away and your money jar was empty, you could be thrown out without being there to do anything about it. Now the only rent that can get you thrown out while you're away is rent that was already overdue when you left.
+
+*Found 23 December 2026, fixed 24 December 2026.* every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/93aa05ce0911), [2](https://github.com/SubparSalad/FeloniousActivity/commit/b8c18cdaf803).
+
+**What was broken**
+
+```diff
+@@ AwayModel.h @@
+! int TakeBusinessHours(FAway& Away, const FRules& Rules, FSec Now);
+```
+
+This says how many hours of your businesses and bills the server should run while you're gone. The server ran them with the same rules as when you're there, eviction included. Rent comes out of the jar, and money in the bank or hidden away doesn't pay it by itself. With nobody there to fill the jar, the rent stayed unpaid until you lost the home.
+
+**What fixed it**
+
+```diff
+@@ AwayModel.cpp @@
++ EconomySim::FSetup SetupForAwayHours(const EconomySim::FSetup& Setup)
++ EconomySim::FSetup Out = Setup;
++ Out.Rules.EvictionDaysLate = std::numeric_limits<int>::max(); …
++ return Out;
+```
+
+This function makes a copy of the game's setup, the bundle of rules and numbers the money code reads. In the copy only, the number of days late that gets you evicted is the biggest number an `int` (a whole number) can hold, so it is never reached. `const … &` means the original can be read but not changed.
+
+A later review found that this went too far. Somebody with an empty jar who only looked in now and then might never pay, and never lose the home. So rent that was already overdue when you left gets no shelter:
+
+```diff
+@@ AwayModel.cpp @@
++ bool OwedOnLeaving(const EconomySim::FEconomy& Economy, int LeftDay)
+  …
++ [LeftDay](…) { return Bill.NextDueDay < LeftDay; });
+  …
++ const bool bSheltered = Back.bWasAway && !OwedOnLeaving(Economy, Back.LeftDay);
+  …
++ EconomySim::AdvanceTo(Economy, bSheltered ? SetupForAwayHours(Setup) : Setup, …
+```
+
+`OwedOnLeaving` answers yes or no: was any bill due before the day the crew left? The server is to ask it before each batch of away hours, and use the ordinary rules, eviction and all, while the answer is yes. The last two lines are what happens when you join. `!` means "not", and `a ? b : c` means "if a, use b, otherwise c". So the gentle copy is only for a crew that was away and owed nothing.
 
 ## A giant deposit could wrap the bank balance below zero
 

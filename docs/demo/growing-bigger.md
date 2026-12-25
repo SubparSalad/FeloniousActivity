@@ -1,6 +1,6 @@
 # Growing bigger: the ladder
 
-**Status: design version 1, 23 December 2026. Nothing on this page is built.** It is the one page that puts the separate designs in order: what the player buys and unlocks from day 1, what each step costs, earns and risks, where the designs disagree, and one build list across all of them. It is for the one-room demo, in the [browser game](../browser/mobile-game.md) first.
+**Status: design version 1, 23 December 2026.** Many of its steps were built in the browser game on 24 December, such as the drying line, the jars, the loupe, three pots and a second lamp. That game is closed now, so a step that only changes its screens won't be built there. The rules, the numbers and the order carry over to the PC game. It is the one page that puts the separate designs in order: what the player buys and unlocks from day 1, what each step costs, earns and risks, where the designs disagree, and one build list across all of them. It is for the one-room demo, and was written for the [browser game](../browser/mobile-game.md) first.
 
 - **Who owns what.** This page owns the order and the day each thing arrives. Each rule stays on its own page, linked from its row, and every number stays in its table. If a day or a price here differs from a linked page, the order here wins and the rule there wins.
 - **Every number is measured, computed or an assumption,** and says which. Measured means robot players on the game's own rules. Computed means arithmetic on measured numbers. Nobody has played any of it.

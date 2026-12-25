@@ -117,6 +117,19 @@ class ExplainingAFix(unittest.TestCase):
         self.assertIn("\n## The scale thought a full tray was empty\n", made)
         self.assertIn("[Pull request 153](", made)
 
+    def test_links_lead_to_the_same_place_from_both_pages(self):
+        words = "See [the plan](../../proposals/save-plan.md#a-part) and [its twin](twin.md), not [this](https://example.com/a.md)."
+        still_open = bugs.Bug("open.md", OPEN.replace("A plant flowers too soon.", words))
+        first = bugs.page([still_open])
+        self.assertIn("(../proposals/save-plan.md#a-part)", first)
+        self.assertIn("(bugs/twin.md)", first)
+        self.assertIn("(https://example.com/a.md)", first)
+        explained = EXPLAINED.replace("The scale said the tray was empty.", words).replace("return Tray.Empty();", "Say(](twin.md));")
+        made = bugs.fixes_page([bugs.Bug("scale.md", explained)], "browser-controls")
+        self.assertIn("(../../proposals/save-plan.md#a-part)", made)
+        self.assertIn("(../bugs/twin.md)", made)
+        self.assertIn("- Say(](twin.md));", made)
+
     def test_a_fix_nobody_explained_is_listed(self):
         made = bugs.fixes_list([bugs.Bug("scale.md", FIXED)])
         self.assertIn("not explained yet (1)", made)

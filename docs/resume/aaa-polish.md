@@ -1,5 +1,7 @@
 # Resume: polish the browser game to a top phone game's standard
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 **Status (24 December 2026, afternoon):** the bar and the plan are [docs/browser/mobile-quality.md](../browser/mobile-quality.md). This thread keeps that page and builds the jobs the coordinator hands it. Job 5's second part: five text sizes and four corners in `kit.css`, every screen closes from the bottom (U7), the lamp moves with a tap (X5).
 **The fonts:** `Tools/prototype/web/fonts/` holds Inter, JetBrains Mono and Caveat Brush, cut by `Tools/prototype/build/make-fonts.py` (run it, never change the fonts or their rules in `kit.css` by hand; `--check` is in the tests). Two files come with the start, 28.6 KB; the others load when a screen shows their letters. A screen asks for `var(--ui)`, `var(--mono)` or `var(--hand)`. [How](../../Tools/prototype/README.md#the-fonts).
 **Decisions:** a line passes only if measured or watched; "not measured" counts as not passed. The first sitting's screens are finished before the rest. The start's limits stay (450 KB, 4 s), and pictures, sounds, fonts and music have none (the owner's pick, 23 December 21:15 UTC). What waits for the first touch is never asked for before the title, and neither is a font the title doesn't need: the size check holds both. The choices made on the way are in [the review list](../to-review/aaa-polish.md).

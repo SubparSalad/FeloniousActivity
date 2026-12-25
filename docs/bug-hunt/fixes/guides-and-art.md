@@ -6,12 +6,13 @@ Written guides with wrong instructions, and pictures and models that looked wron
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**11 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**12 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
 - [A friend would not have seen the curtains open](#a-friend-would-not-have-seen-the-curtains-open)
 - [A friend's end-of-day card would have shown the day before](#a-friends-end-of-day-card-would-have-shown-the-day-before)
 - [A friend's lamp could have slid up as the game started](#a-friends-lamp-could-have-slid-up-as-the-game-started)
 - [Doreen's podcast played while Doreen was out](#doreens-podcast-played-while-doreen-was-out)
+- [The clock touched the closet door's frame](#the-clock-touched-the-closet-doors-frame)
 - [The guide expected a new plant model to reset its own materials](#the-guide-expected-a-new-plant-model-to-reset-its-own-materials)
 - [The guide's plant leaves would have vanished from one side](#the-guides-plant-leaves-would-have-vanished-from-one-side)
 - [The list of data tables had fallen behind the tables](#the-list-of-data-tables-had-fallen-behind-the-tables)
@@ -128,6 +129,50 @@ podcast was set to play through both.
 
 14.25 means a quarter past two, after both outings have ended. The sound has one start hour for every day, so it
 now stays quiet on some mornings when she is home.
+
+## The clock touched the closet door's frame
+
+The wall clock by the closet no longer touches the door's frame. In the rendered closet it filled the strip of wall beside the door, and its rim and shadow lay on the frame. It is smaller now and hangs with a clear piece of wall between it and the frame.
+
+*Fixed 23 December 2026.* [Pull request 313](https://github.com/SubparSalad/FeloniousActivity/pull/313), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/cf9a490274aa).
+
+**What was broken**
+
+```diff
+@@ closet.py @@
+-     spot = on_wall(46, 96)
+-     rig.model("Environment/Studio/SM_WallClock.glb", (spot.x, 0, spot.z), {…}, scale=.98)
+```
+
+```diff
+@@ closet.js @@
+-       <g transform="translate(46 96)" data-part="clock"></g>
+```
+
+This is the script that builds the closet as a 3D model and renders the pictures the browser game shows. `on_wall(46, 96)` is a place on the wall: 46 units from the left edge of a phone's screen and 96 units down. `rig.model` hangs the clock's model there at 98% of its own size. At that size the clock is 75 units across, so it reached from 8 to 83, and the door's frame starts at 83. The two numbers came from the old flat drawing, where the door's frame was thinner and started at 88.
+
+The second line is the game's side. The rendered clock has no hands, so the game draws them over the picture, and `translate(46 96)` puts them at the same place on the wall.
+
+**What fixed it**
+
+```diff
+@@ closet.py @@
++ CLOCK = (40, 96, 0.72)       # where the wall clock hangs, in scene units, and its size beside the model's own (closet.js turns its hands there)
+  …
++     spot = on_wall(*CLOCK[:2])
++     rig.model("Environment/Studio/SM_WallClock.glb", (spot.x, 0, spot.z), {…}, scale=.98 * CLOCK[2])
+```
+
+```diff
+@@ closet.js @@
++ const CLOCK = [40, 96, 0.72];
+  …
++       <g transform="translate(${CLOCK[0]} ${CLOCK[1]}) scale(${CLOCK[2]})" data-part="clock"></g>
+```
+
+The clock's place and size now have a name, `CLOCK`: 40 units from the left, 96 down, and 0.72 of the size it had. That makes it 54 units across, from 13 to 67, which leaves 16 units of wall before the frame. `CLOCK[:2]` is the first two of the three numbers and `CLOCK[2]` is the third (counting starts at 0).
+
+The game has to know the same three numbers to draw the hands, and `closet.js` keeps them under the same name. `translate` moves the hands to the clock's place and `scale` shrinks them with it. A new test reads both files and fails when the numbers differ, so the hands can't end up turning beside the clock.
 
 ## The guide expected a new plant model to reset its own materials
 

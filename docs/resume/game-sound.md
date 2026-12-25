@@ -1,5 +1,7 @@
 # Resume: the browser game's sound
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 - **Status (23 December 2026):** all three parts are finished: hands and events (pull request 301), places (317) and music.
 - **Decisions:** the director accepted the sounds, and no total limit on the download, as long as the start stays fast (picked 23 December, 21:15 UTC). The size check no longer holds 3 MB or 4 MB: it prints what loads later, and it fails when anything in `music/` is asked for before the title. Small choices are in docs/to-review/game-sound.md.
 - **Where:** `web/sound.js` is all the title screen carries. It brings in `web/soundmix.js`, the engine, 2.5 seconds later or at the first touch. Numbers are in `web/sound-picks.js`, what a change in the game sounds like in `web/soundscene.js`, the sounds in `listen/make-sounds.py`.

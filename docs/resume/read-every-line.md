@@ -1,5 +1,7 @@
 # Resume: read every line for mistakes (quality R8)
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 - **Status:** done, 24 December 2026. All lines read in one sitting by a session that didn't write them. No fixes made.
 - **Result:** 11 mistakes, each a bug page found 2026-12-24. So R8 is met as a reading; the fixes are still open.
 - **Decisions:** word list in `docs/browser/word-list.md`; picks in `docs/to-review/read-every-line.md`.

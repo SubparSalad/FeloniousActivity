@@ -66,12 +66,14 @@ Python standard library is used.
 import argparse
 import datetime
 import pathlib
+import posixpath
 import re
 import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUGS = "docs/bug-hunt/bugs"
+HUNT = "docs/bug-hunt"
 PAGE = "docs/bug-hunt/README.md"
 FIXES = "docs/bug-hunt/fixes"
 HOW_TO = "docs/bug-hunt/how-to.md"
@@ -267,13 +269,13 @@ class Bug:
     def bullet(self):
         """This bug in full, for the list of open ones."""
         link = f" ([more]({self.link}))" if self.link else ""
-        return f"- **{named(self.where)}.** {self.words}{link}"
+        return f"- **{named(self.where)}.** {moved(self.words, HUNT)}{link}"
 
     def line(self):
         """This bug in one line, once it's fixed. One that isn't explained yet still says everything here."""
         if self.explained:
             return f"- [{self.title}](fixes/{self.page}.md#{self.anchor})"
-        return f"- {self.words}" + (f" ([how]({self.link}))" if self.link else "")
+        return f"- {moved(self.words, HUNT)}" + (f" ([how]({self.link}))" if self.link else "")
 
     def entry(self):
         """This bug as its page of fixes shows it."""
@@ -290,8 +292,20 @@ class Bug:
             parts = [f"[{number}]({COMMITS}/{commit})" for number, commit in enumerate(self.commits, 1)]
             links.append(f"every line of the change in {len(parts)} parts: {', '.join(parts)}")
         links = f" {', '.join(links)}." if links else ""
-        return (f"## {self.title}\n\n{self.words}\n\n*{day}*{links}\n\n"
-                f"**What was broken**\n\n{self.broken}\n\n**What fixed it**\n\n{self.mended}\n")
+        return (f"## {self.title}\n\n{moved(self.words, FIXES)}\n\n*{day}*{links}\n\n"
+                f"**What was broken**\n\n{moved(self.broken, FIXES)}\n\n**What fixed it**\n\n{moved(self.mended, FIXES)}\n")
+
+
+def moved(text, folder):
+    """A bug file's words with their links leading to the same place from a page in another folder. Quoted code stays as it is."""
+    def move(match):
+        path, hash_, heading = match[1].partition("#")
+        if not path or "://" in path or path.startswith(("/", "mailto:")):
+            return match[0]
+        place = posixpath.normpath(posixpath.join(BUGS, path))
+        return f"]({posixpath.relpath(place, folder)}{hash_}{heading})"
+    parts = re.split(r"(^```.*?^```)", text, flags=re.MULTILINE | re.DOTALL)
+    return "".join(part if part.startswith("```") else re.sub(r"\]\(([^)\s]+)\)", move, part) for part in parts)
 
 
 def quoted_lines(part):

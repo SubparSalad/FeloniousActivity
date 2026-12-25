@@ -1,6 +1,6 @@
 # The browser game's own web page
 
-*Drafted on 23 December 2026, for the day the game goes public on an address of its own. Nothing has been put online and no account was made.*
+*Drafted on 23 December 2026, for the day the game goes public on an address of its own. Nothing has been put online and no account was made. On hold: the browser game was closed on 24 December 2026.*
 
 **The short version.** Here are the words, the pictures and the lines of code for that page, and the same words cut to size for itch.io. It is step 7 of [the groundwork](../research/ads-and-visitor-counts.md#groundwork-that-can-be-built-now). Read it, change what doesn't sound like you, and say so.
 

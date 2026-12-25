@@ -29,7 +29,8 @@ Perfect does not mean every idea. It means that one grow, in one room, is true f
 
 ## Where the game stands today
 
-- **Nothing runs in Unreal yet, and it waits.** Decided on 23 December 2026: this side of the work goes much further before the engine is touched, so the cut is [played in the browser game first](#built-and-played-in-the-browser-first). The Unreal project is made in session 5 of your first month. See "What the demo still lacks" ([pull request 206](https://github.com/SubparSalad/feloniousactivity/pull/206)).
+- **The work is on the PC game now.** Decided on 24 December 2026: the browser game is closed, and nothing more is built or polished in it. What it proved carries over, because it runs on the same rules and tables. This replaces the decision of the day before, that the browser game goes first.
+- **Nothing runs in Unreal yet.** For now the PC game's code, data and content are made in this repository. The Unreal project comes after that, when you say go, in session 5 of your first month. See "What the demo still lacks" ([pull request 206](https://github.com/SubparSalad/feloniousactivity/pull/206)).
 - **The rules are far ahead of the room.** Drying, curing, feeding, the loupe, light-flowering strains, male plants, pollen, clones, air, mold and pests are all written in plain C++ in `Plugins/FeloniousSim` and covered by its tests. Version one switches them off.
 - **Most gray-box models and sounds for them exist too:** the drying line and clips, curing jars, loupe, outlet timer, plant food, clip fan, carbon filter, a male plant, a second pot, and the leaf signs (tip curl, lower leaf drop, fuzzy bud).
 
@@ -415,6 +416,8 @@ Two other ways were weighed. Giving the cut its own version number between 1 and
 - **Links:** selling (the score changes what a regular pays), [the first ten minutes](../demo/first-ten-minutes.md) (day 1 is untouched), [broken nights](broken-nights.md), [what goes wrong with a grow](grow-problems.md) (its air, pests and pH stay off), [the browser game's plan](../browser/mobile-game.md) (the goal strip names a new step once and never says when).
 
 ### Built and played in the browser first
+
+**Closed on 24 December 2026:** no more slices are built in the browser, and what was built stays as it is. The rest of the cut is played in Unreal. This part is kept for its order, its rules and what was measured.
 
 Decided on 23 December 2026: nothing is built in Unreal until this side is much further on. So the cut is built in the [browser game](../../Tools/prototype/README.md), on the real rules, one slice at a time. Each slice is one pull request, leaves the game playable, and ends with something for you to try on your phone. Claude builds them; your part is to play each and say what felt wrong. They start once the pull request that moves the game's logic out of the prototype (234) has merged.
 

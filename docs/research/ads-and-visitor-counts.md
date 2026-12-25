@@ -1,6 +1,6 @@
 # Ads and visitor counts for the phone game
 
-*Researched on 23 December 2026. This is research, not legal advice. Companies change these rules without notice, so read a rule again before signing up. Nobody was contacted, no account was made and nothing was put online.*
+*Researched on 23 December 2026. This is research, not legal advice. Companies change these rules without notice, so read a rule again before signing up. Nobody was contacted, no account was made and nothing was put online. The phone game was closed on 24 December 2026, so its money plan is on hold.*
 
 **The short version.** You picked a free game, a link to the PC game, and real ads, partly to see whether anybody plays it.
 

@@ -4,6 +4,7 @@
 
 | | |
 | --- | --- |
+| **Status** | [Closed on 24 December 2026](../proposals/perfect-weed-simulator.md#where-the-game-stands-today). What is built stays as it is, and nothing more on this page will be built |
 | **Fits** | The [browser prototype](../../Tools/prototype/README.md), from now on. It started as a test of the PC game's first week. It is now also a phone game of its own, and has to play like one |
 | **What exists** | This page, and all six steps of [the build order](#the-build-order): the goal strip, the rewards, tomorrow at bedtime, the jobs with the sticker book, texts while you were out, and [the phone's pace](#the-phones-pace). The prototype already had the shape of a phone game: upright, one thumb, four big tabs, saves, sounds, a summary that ends each day |
 | **What doesn't** | [After the fortnight](#after-the-fortnight) |

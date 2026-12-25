@@ -6,19 +6,32 @@ The rules for who knocks, who texts and when, and lines that said the wrong thin
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**24 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**37 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
+- [A greyed out resolution could be changed](#a-greyed-out-resolution-could-be-changed)
+- [A third press called off a confirmed seal](#a-third-press-called-off-a-confirmed-seal)
+- [Captions would have shrunk when their own size setting arrived](#captions-would-have-shrunk-when-their-own-size-setting-arrived)
+- [Defaults wiped settings the screen did not show](#defaults-wiped-settings-the-screen-did-not-show)
+- [The settings screen couldn't learn the real window after a restart](#the-settings-screen-couldnt-learn-the-real-window-after-a-restart)
+- [The window arrows skipped "Keep these settings?"](#the-window-arrows-skipped-keep-these-settings)
+- ["Nothing went wrong" above a lost customer](#nothing-went-wrong-above-a-lost-customer)
 - [A door path with no real length gave a nonsense walk time](#a-door-path-with-no-real-length-gave-a-nonsense-walk-time)
+- [A knock on the wall that came with no heat](#a-knock-on-the-wall-that-came-with-no-heat)
+- [A missed delivery could wait forever](#a-missed-delivery-could-wait-forever)
 - [A regular took every moldy free sample you handed over](#a-regular-took-every-moldy-free-sample-you-handed-over)
 - [A regular who almost never orders texted every day](#a-regular-who-almost-never-orders-texted-every-day)
 - [A visitor on the way gave up at the first knock](#a-visitor-on-the-way-gave-up-at-the-first-knock)
+- [Lenny asked for a loyalty discount on the first visit](#lenny-asked-for-a-loyalty-discount-on-the-first-visit)
+- [Lenny said "as always" the first time he bought](#lenny-said-as-always-the-first-time-he-bought)
 - [Lenny's years on the buses didn't add up](#lennys-years-on-the-buses-didnt-add-up)
 - [Nadia blamed all weak bud on the day it was cut](#nadia-blamed-all-weak-bud-on-the-day-it-was-cut)
+- [Opening the door twice could have sent the game round in circles](#opening-the-door-twice-could-have-sent-the-game-round-in-circles)
 - [Regulars could still change their minds after you were evicted](#regulars-could-still-change-their-minds-after-you-were-evicted)
 - [The bus stop's description got the checkpoint backwards](#the-bus-stops-description-got-the-checkpoint-backwards)
 - [The day-length choices left out the full demo's own day](#the-day-length-choices-left-out-the-full-demos-own-day)
 - [The midweek deal would have shown the wrong day](#the-midweek-deal-would-have-shown-the-wrong-day)
 - [The neighbor's follow-up visits came hours late](#the-neighbors-follow-up-visits-came-hours-late)
+- [The visit check forgot midnight and the note under the door](#the-visit-check-forgot-midnight-and-the-note-under-the-door)
 - [Three lab texts disagreed with their own numbers](#three-lab-texts-disagreed-with-their-own-numbers)
 - [Two of Plumber's lines shared one name](#two-of-plumbers-lines-shared-one-name)
 - [Wren was said to knock later than the game ever lets her](#wren-was-said-to-knock-later-than-the-game-ever-lets-her)
@@ -32,6 +45,179 @@ The rules for who knocks, who texts and when, and lines that said the wrong thin
 - [A regular who got no answer at the door left without a word](#a-regular-who-got-no-answer-at-the-door-left-without-a-word)
 - [Plumber's debt reminder could say "1 days"](#plumbers-debt-reminder-could-say-1-days)
 - [When a regular texted depended on how often the clock ticked](#when-a-regular-texted-depended-on-how-often-the-clock-ticked)
+
+## A greyed out resolution could be changed
+
+In the PC game's settings rules, the greyed out resolution could still be changed and then asked whether to keep it. Now it can't be changed.
+
+*Fixed 24 December 2026.* [Pull request 456](https://github.com/SubparSalad/FeloniousActivity/pull/456), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/50ab104159a1).
+
+**What was broken**
+
+```diff
+@@ SettingsModel.cpp @@
+- if (!Set(Setup, Values, Name, Value))
+```
+
+Nothing asked whether the row was greyed out before writing to it.
+
+**What fixed it**
+
+```diff
+@@ SettingsModel.cpp @@
++ if (!IsEnabled(Setup, Values, Name) || !Set(Setup, Values, Name, Value))
+```
+
+`!` means "not" and `||` means "or": give up if the row is greyed out, or if the value doesn't fit.
+
+## A third press called off a confirmed seal
+
+With "Press on and off", a third press would have called off a seal, sleep or count that was already confirmed. Now it carries on.
+
+*Fixed 24 December 2026.* [Pull request 456](https://github.com/SubparSalad/FeloniousActivity/pull/456), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/50ab104159a1).
+
+**What was broken**
+
+```diff
+@@ SettingsModel.cpp @@
+- return bToggle ? LetGo(Hold) : EHoldResult::Nothing;
+```
+
+`bToggle` means press on and off is chosen. Any press while something was in use stopped it, which is right for pouring and wrong for a seal the player had already said yes to.
+
+**What fixed it**
+
+```diff
+@@ SettingsModel.cpp @@
++ return bToggle && Hold.Kind == EHoldKind::Long ? LetGo(Hold) : EHoldResult::Nothing;
+```
+
+`&&` means "and". A press now stops only a long hold such as pouring. The hold remembers which kind it is in `Hold.Kind`.
+
+## Captions would have shrunk when their own size setting arrived
+
+In the PC game's settings rules, a player with the largest text would have found captions small again once they got a size setting of their own. Now captions keep their size until it's picked.
+
+*Fixed 24 December 2026.* [Pull request 456](https://github.com/SubparSalad/FeloniousActivity/pull/456), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/50ab104159a1).
+
+**What was broken**
+
+```diff
+@@ SettingsModel.cpp @@
+- return Setting->Default;
+```
+
+A new setting that nobody has touched reads as its default, which here is Normal, whatever Text size said.
+
+**What fixed it**
+
+```diff
+@@ SettingsModel.cpp @@
++ if (Name == "CaptionSize" && Accept(Setup, *Setting, Get(Setup, Values, "TextSize"), Fits))
++     return Fits;
+```
+
+While nobody has picked a caption size, it reads as the Text size.
+
+## Defaults wiped settings the screen did not show
+
+In the PC game's settings rules, "Defaults" also wiped settings this version doesn't show, such as one saved by a newer build. Now it leaves them.
+
+*Fixed 24 December 2026.* [Pull request 456](https://github.com/SubparSalad/FeloniousActivity/pull/456), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/50ab104159a1).
+
+**What was broken**
+
+```diff
+@@ SettingsModel.cpp @@
+- if (Setting.Tab == Tab)
+```
+
+Every row on the tab was forgotten, the hidden ones included.
+
+**What fixed it**
+
+```diff
+@@ SettingsModel.cpp @@
++ if (Setting.Tab == Tab && Setting.Version <= Setup.DemoVersion)
+```
+
+Only rows that this demo version shows are forgotten now.
+
+## The settings screen couldn't learn the real window after a restart
+
+In the PC game's settings rules, the window, resolution and frame limit had no way back in after a restart, so the screen would have shown defaults the PC wasn't running. Now they are read from the PC.
+
+*Fixed 24 December 2026.* [Pull request 456](https://github.com/SubparSalad/FeloniousActivity/pull/456), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/50ab104159a1).
+
+**What was broken**
+
+```diff
+@@ SettingsModel.cpp @@
+- // nothing: values came only from our own settings save
+```
+
+Unreal saves the window settings in its own file, so our save rightly leaves them out. Nothing put them back into the list the screen reads.
+
+**What fixed it**
+
+```diff
+@@ SettingsModel.cpp @@
++ FValues Load(const FSetup& Setup, const FValues& Saved, const FValues& FromPc)
+```
+
+`Load` builds the starting list from two places: our save for our settings, and what Unreal reports for its own.
+
+## The window arrows skipped "Keep these settings?"
+
+In the PC game's settings rules, changing the window with the ‹ › arrows didn't ask "Keep these settings?", so a window that showed nothing would have stayed. Now the arrows ask too.
+
+*Fixed 24 December 2026.* [Pull request 456](https://github.com/SubparSalad/FeloniousActivity/pull/456), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/50ab104159a1).
+
+**What was broken**
+
+```diff
+@@ SettingsModel.cpp @@
+- return Set(Setup, Values, Name, Offered[...]);
+```
+
+`Set` only writes the value down. The ten second countdown that puts a window back lives in another function, `Change`, and the arrows never called it.
+
+**What fixed it**
+
+```diff
+@@ SettingsModel.cpp @@
++ return Change(Setup, Values, Trial, Name, Offered[...], NowSeconds);
+```
+
+The arrows now go through `Change`, the same door the rest of the screen uses, which writes the value and starts the countdown.
+
+## "Nothing went wrong" above a lost customer
+
+The end-of-day card could say "Money in. Nothing went wrong." right above "Customers lost: 1", because any sale after the first day made it a good day. Now a day with both sales and a lost customer has its own line, which says that somebody left without any.
+
+*Fixed 23 December 2026.* [Pull request 291](https://github.com/SubparSalad/FeloniousActivity/pull/291), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/fce2af0a5b5b).
+
+**What was broken**
+
+```diff
+@@ DayModel.cpp @@
+  if (Day.BagsSold > 0 && (Day.Day > 1 || bNoPlant))
+  {
+-     return EMoneyLine::GoodDay;
+```
+
+This picks the line about money. `Day.BagsSold > 0` asks whether anything sold, and that was all it took to call
+the day good. The same record of the day also counts `CustomersLost`, and nothing here looked at it.
+
+**What fixed it**
+
+```diff
+@@ DayModel.cpp @@
++ return Day.CustomersLost > 0 ? EMoneyLine::MixedDay : EMoneyLine::GoodDay;
+```
+
+`a ? b : c` reads as "if `a`, then `b`, otherwise `c`". A day with sales and a lost customer is now a `MixedDay`,
+which has words of its own in the dialogue table, and only a day that lost nobody is a `GoodDay`.
 
 ## A door path with no real length gave a nonsense walk time
 
@@ -68,6 +254,61 @@ This turns a walk to the door, measured in centimetres, into minutes of game tim
 ```
 
 `!` means "not". `!(Centimetres > 0.0)` is true for anything that isn't clearly more than zero, so "not a number" is now turned away. The minutes are also checked before they become a whole number, and anything past `MaxWalkMinutes`, far longer than any game lasts, counts as no walk at all. An automated test tries several impossible distances.
+
+## A knock on the wall that came with no heat
+
+Only noise louder than the night limit makes the neighbor knock on the wall, and the same noise adds heat. At exactly the limit she used to knock although no heat was added; now that gets neither. No machine is rated at the limit today (the nearest are 35 and 44 decibels), so nobody would have seen it.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/a292514f526c).
+
+**What was broken**
+
+```diff
+@@ HallwayModel.cpp @@
+! && Value(Reaction.Trigger, Scene) >= Reaction.AtLeast
+```
+
+A sign is something a person does to show they noticed. This line asks whether there is enough to notice: `>=` means "this much or more". For noise, `AtLeast` is the night limit, 40 decibels. The heat rules ask a different question of the same number: they use `>`, which means "more than". So at exactly 40 the neighbor knocked on the wall, and the police heard nothing. The player was warned about heat they never got.
+
+**What fixed it**
+
+```diff
+@@ HallwayModel.cpp @@
++ bool IsEnough(ETrigger Trigger, float Noticed, float AtLeast)
++ {
++   return Trigger == ETrigger::Noise ? Noticed > AtLeast : Noticed >= AtLeast;
++ }
+  …
++ && IsEnough(Reaction.Trigger, Value(Reaction.Trigger, Scene), Reaction.AtLeast)
+```
+
+`IsEnough` is a small new function, a named piece of code that answers one question. `a ? b : c` reads "if `a`, then `b`, otherwise `c`". Noise now has to be more than its number, as in the heat rules. Every other sign still shows at its number, because some sit exactly on a line that counts: the inspector writes at the very smell that fails you. Changing `>=` to `>` for all of them would have broken those.
+
+## A missed delivery could wait forever
+
+A delivery that was never made could stay on the road for good. Its customer gives up an hour after they stopped expecting you, but the rules only noticed when the clock stood on that exact minute. A game loaded with the clock already past it never gave the delivery up, so that customer couldn't be brought anything again. No player could meet this: driving belongs to a later update and isn't in the game yet.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/9e481335c1ab).
+
+**What was broken**
+
+```diff
+@@ RoadModel.cpp @@
+- const bool bGaveUp = Next == Delivery.Until + Data.Rules.LateMinutes + 1;
+```
+
+This runs through the deliveries whenever the road's clock moves. `Next` is the minute the clock has reached, and the right side is the minute the customer gives up. `==` means "is exactly the same as". If the clock ever went past that minute without stopping on it, the answer was no, and it stayed no for good.
+
+The cause was an assumption: that the clock always stops on every minute that matters. It does while you play. It doesn't have to after loading.
+
+**What fixed it**
+
+```diff
+@@ RoadModel.cpp @@
++ const bool bGaveUp = Next >= Delivery.Until + Data.Rules.LateMinutes + 1;
+```
+
+`>=` means "is the same as or later than". A minute that was passed now counts too, so the delivery is given up at the next look. Asking "is it time yet, or past it?" is safer than "is it exactly time?" wherever a clock can jump.
 
 ## A regular took every moldy free sample you handed over
 
@@ -173,6 +414,69 @@ This writes the list of what a visitor does at your door: walk in, knock, knock 
 
 `Never` is the name for that -1. Now the code looks for it first. If it's there, the plan is only "walk in and knock", and `return` hands that back. Once they are at the door and their wait has started, the game is meant to ask for the plan again, and that one has the later knocks and the giving up in it.
 
+## Lenny asked for a loyalty discount on the first visit
+
+Lenny could ask for a discount "for a loyal customer" on the very first visit, before buying anything. It happened on 22 of 60 first visits. Now that line waits until Lenny's second knock, and a first visit only gets a haggle line that makes sense from a stranger.
+
+*Fixed 23 December 2026.* [Pull request 291](https://github.com/SubparSalad/FeloniousActivity/pull/291), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/fce2af0a5b5b).
+
+**What was broken**
+
+```diff
+@@ DT_Barks.csv @@
+- Lenny_Haggle_02,Lenny,Haggle,Door,{OfferPrice}? For a loyal customer? …
+@@ Game.cpp @@
+- if (Row.Speaker == Speaker && Row.Situation == Situation)
+```
+
+The first line is a row of the dialogue table. Its third column, `Haggle`, says when it can be said. The second
+line is how the game picks: it takes every row with the right speaker and the right moment, and then one of
+them at random. Nothing there asked how often the speaker had been, so both of Lenny's haggling lines were fair
+game on day one.
+
+**What fixed it**
+
+```diff
+@@ DT_Barks.csv @@
++ Lenny_Haggle_02,Lenny,Haggle_Again,Door,{OfferPrice}? For a loyal customer? …
+@@ Game.cpp @@
++ bBeenBefore = bBeenBefore || (Setup().Customers[Index].Name == Speaker && R.Economy.Customers[Index].Visits > 1);
+  …
++ if (Row.Speaker == Speaker && (Row.Situation == Situation || (bBeenBefore && Row.Situation == Situation + "_Again")))
+```
+
+The row now says `Haggle_Again`. `Visits` counts a customer's knocks, the one going on included, so `> 1` means
+they have been here before. `||` means "or" and `&&` means "and": a row joins the pick when it is the plain
+moment, or when the customer has been before and it is that moment with `_Again` on the end. It isn't written
+for Lenny, so any line that only fits a returning customer can be marked the same way.
+
+## Lenny said "as always" the first time he bought
+
+Lenny could thank you with "Pleasure as always. Same knock next time." for the very first bag you sold him. Now that line waits until his second knock, and the first sale gets the thank-you that fits somebody new.
+
+*Fixed 23 December 2026.* [Pull request 296](https://github.com/SubparSalad/FeloniousActivity/pull/296), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/3ce1b050e21a).
+
+**What was broken**
+
+```diff
+@@ DT_Barks.csv @@
+- Lenny_Thanks_02,Lenny,Thanks,Door,Pleasure as always. Same knock next time.,1,,
+```
+
+This is a row of the dialogue table. The third column, `Thanks`, says when the line can be said: after any sale.
+Nothing in it says that the line only fits somebody who has been here before, so the game could pick it on day one.
+
+**What fixed it**
+
+```diff
+@@ DT_Barks.csv @@
++ Lenny_Thanks_02,Lenny,Thanks_Again,Door,Pleasure as always. Same knock next time.,1,,
+```
+
+`Thanks_Again` is the same moment, but only from a customer's second visit on. The game already knew that ending:
+it was added for ["For a loyal customer?"](../bugs/loyal-customer-on-the-first-visit.md), which went wrong in the same way.
+So this fix is one word in a table, and no code changed.
+
 ## Lenny's years on the buses didn't add up
 
 Lenny's hiring description said forty years of bus engines, while the lines Lenny says earlier in the story say thirty. Now both say thirty.
@@ -225,6 +529,34 @@ two lower grades of bud. A grade doesn't say why the bud came out that way, so n
 
 The new words are true whatever the cause was. A line can only blame something the game knows when it picks the
 line.
+
+## Opening the door twice could have sent the game round in circles
+
+Opening the door to a customer who had already seen it open told the whole game that something had changed, although nothing had. A hallway that answers its open door every time something changes would have gone round in circles until the game crashed. Now only the first time counts as a change. Nobody ran into it: a test did, before that hallway is built.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/3e65c12ad4e7).
+
+**What was broken**
+
+```diff
+@@ EconomyComponent.cpp @@
+      const bool bAnswered = EconomySim::AnswerDoor(Model, Setup, OrderId, Events);
+-     Publish(Events);
+```
+
+`AnswerDoor` opens the door to a customer and answers yes or no, which is what a `bool` holds. It is no when they had already seen the door open, because then nothing changes. `Publish` tells the whole game that something on the money side changed, and here it ran every time, also after a no. Now think of a hallway that opens to whoever is there each time it hears of a change: it opens, hears of a change, opens again, and never gets to the end.
+
+**What fixed it**
+
+```diff
+@@ EconomyComponent.cpp @@
++     if (bAnswered)
++     {
++         Publish(Events); // only then: a room that answers its open door on every On View Changed would never be done
++     }
+```
+
+`if` runs what is between its curly brackets only when the answer was yes. The first opening is a change and everybody hears of it. The second one isn't, so it is quiet, and the circle stops there.
 
 ## Regulars could still change their minds after you were evicted
 
@@ -366,6 +698,38 @@ This picks the minute for a visit. `Soonest` is the minute of the cause plus the
 ```
 
 If the row names a delay, and the visit's hours have opened by then, `return Soonest` hands back exactly that minute and no dice are thrown. `&&` means both things have to be true. Visits with no delay still get their minute from the dice, and so does a visit whose delay runs out before its hours open. An automated test checks that the rows with a delay keep to it, whatever the dice say.
+
+## The visit check forgot midnight and the note under the door
+
+The check that refuses tables sending someone to your door while they're asleep or out had gaps. It didn't follow a wait past midnight, and it treated the minute a note is slid under the door as free. Both the game's check and the data check now count them, so a later change to the tables can't slip through there. Not tried in Unreal.
+
+*Fixed 23 December 2026.* [Pull request 279](https://github.com/SubparSalad/FeloniousActivity/pull/279), every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/1311a338ea57), [2](https://github.com/SubparSalad/FeloniousActivity/commit/a048f8d54513).
+
+**What was broken**
+
+```diff
+@@ Hallway/HallwayModel.cpp @@
+- Check(!bTheirs || !IsAway(Row.Place) || Row.FromMinute - Row.VaryMinutes >= Visit.ToMinute + Visit.WaitMinutes
+-     || Row.ToMinute + Row.VaryMinutes <= Visit.FromMinute, Where,
+```
+
+The game counts time in minutes after midnight, so each day starts again at 0. This line compared a visit with one
+day's sleep or errand only. A wait that ran to minute 1,460 never met a bedtime at minute 0. A note has a wait of 0,
+so sliding it took no time at all.
+
+**What fixed it**
+
+```diff
+@@ Hallway/HallwayModel.cpp @@
++ const int AtTheEnd = Visit.IfNoAnswer == ENoAnswer::Note || Visit.IfNoAnswer == ENoAnswer::OwnKey ? 1 : 0;
++ const int Until = Visit.ToMinute + std::max(Visit.WaitMinutes + AtTheEnd, 1);
+  …
++ const bool bNextDay = Earliest + DayMinutes < Until;
+```
+
+`a ? 1 : 0` means "1 if `a` is true, otherwise 0", here for a visitor who leaves a note or uses their key when nobody
+answers. `std::max` picks the larger number, so even a bare note takes one minute. Adding `DayMinutes` to a bedtime
+asks about tomorrow's: a `bool` is a plain yes or no.
 
 ## Three lab texts disagreed with their own numbers
 

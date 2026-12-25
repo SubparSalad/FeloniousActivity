@@ -1,5 +1,7 @@
 # Resume: the Back button in the browser game (quality line R7)
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 - Status: built and in review.
 - Done: web/parts/back.js, build/back.test.mjs, change note, bug file, docs/to-review/back-button.md.
 - Decisions: Back presses the screen's own way out; a room pauses; cards that wait for an answer stay.

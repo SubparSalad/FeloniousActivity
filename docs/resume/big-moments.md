@@ -1,5 +1,7 @@
 # Big moments (job 6): where it stands
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 Status: built, tested, reviewed. Merge, then update the private play page.
 Done: web/bigmoments.js and .css (late-loaded), 11 pictures from Tools/browser-art/sill.py and hall.py, moments.js hooks, the sticker and first-bud flights.
 Decisions: docs/to-review/big-moments.md.

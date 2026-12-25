@@ -1,5 +1,7 @@
 # Resume: the bud tells its story (grow cycle slice 1b, the browser half)
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 **Status (23 December 2026):** slice 1's browser half merged in PR 285. This change adds the strip's two lessons (`look`, `price`), the jar labels and the plain first remarks.
 **Decisions:** new runs play `GrowersCut`, a save keeps its own preset (`Presets`, `NewRunPreset` in `World.h`). `Day/BudStory.h` holds a harvest against the best one the same lamp could give; steps always add up. A mistake is named from `BudRemarkPoints` (1.5) on. No feeding in the browser yet, so a washed-out pot is told as too much water. The drawing loads after the title.
 **Done (24 December, second change):** `BudUnderpriced` (`RemarkUnderpriced`, [choices](../to-review/underpriced-remark.md)) and the cut day on the sealed bag.

@@ -2,6 +2,8 @@
 
 Version one of the one-room demo, playable in a phone browser before any of it exists in Unreal. It's a design tool: play a week, and find out whether growing, bagging, haggling and making rent is fun while changing it is still cheap. It isn't the game, and nothing here ends up in the game.
 
+**It is finished:** since 24 December 2026 no new work goes into it, and the [PC game](../../docs/roadmap.md#now-groundwork-for-the-pc-game) comes next. It still builds and its tests still run, because they check that the rules it shares with the PC game stay right.
+
 **The rules are the real ones.** The page runs the same C++ simulation the game will run (`Plugins/FeloniousSim`), compiled for the browser, and reads the same data tables in `Data/`. The plant, the scale, the regulars, their texts, the haggling, the knocks and the rent behave here as they will in Unreal. Only the hands and the pictures are different, and one thing you can switch off: the browser game's own pace, a shorter day and an earlier first customer ([below](#phone-pace)).
 
 <p align="center">

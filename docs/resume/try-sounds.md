@@ -1,5 +1,7 @@
 # Resume: real sounds in the browser game
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 **Status (23 December 2026):** pull request 251 carries d's choices; merge it when its checks pass. Listening page: https://claude.ai/artifact/LUT1qk6dGECA8jvtAN28mZ
 **Done:** 26 CC0 clips (`web/sounds/`, credits there and in the asset log), wired through `web/sound-picks.js` and `web/samples.js`, listening page `Tools/prototype/listen/`. Built game tested: `test-prototype.sh` matches.
 **Decisions:** d chose every pick except the scissors, which stay on the old tone. Scale beep and money counting up stay on tones. d: "These will be adjusted later, but they'll do for now."

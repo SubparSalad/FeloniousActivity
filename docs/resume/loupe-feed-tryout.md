@@ -1,5 +1,7 @@
 # Resume: loupe and feeding try-out (slices 4 and 5)
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 Status: both screens built, polished, fit-checked; publishing the private page and opening the PR.
 Decisions: screens live in `Tools/prototype/tryout-loupe-feed/` (not `web/`, which ships); not wired in.
 Picks: loupe A (drag the glass), feeding B (tilt to pour). Contract and drop-in steps: that folder's README.

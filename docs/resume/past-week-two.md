@@ -1,5 +1,5 @@
 # Resume: design what keeps players past week two
-**Status (23 December 2026):** design written as part "After the fortnight" of `docs/browser/mobile-game.md` (page version 2), in one docs pull request. Nothing built.
+**The browser game was closed on 24 December 2026:** its next steps below won't be done. **Status (23 December 2026):** design written as part "After the fortnight" of `docs/browser/mobile-game.md` (page version 2), in one docs pull request. Nothing built.
 
 **Decisions:** no new main doc. Browser only; Unreal's versions keep their order. Buyers before gear: measured, a careful player is short of buyers and a careless one of bud. No deeds and no dice: regulars come by counted fair bags, catalog lines open by numbers on the phone, rules by mornings after a step up. Moving up is a check on the fortnight card. Order of specials S8, S9, S1 with S2, S3, S7, S6, S4, S5, as an assumption.
 

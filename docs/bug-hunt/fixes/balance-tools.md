@@ -6,8 +6,10 @@ The scripts that play the game thousands of times to see whether its numbers are
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**14 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**16 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
+- [The long game kept its own parking and door talk times](#the-long-game-kept-its-own-parking-and-door-talk-times)
+- [Closing the terminal could leave a build folder behind](#closing-the-terminal-could-leave-a-build-folder-behind)
 - [Ctrl-C didn't stop the balance sweep or the long game](#ctrl-c-didnt-stop-the-balance-sweep-or-the-long-game)
 - [Ctrl-C left the compilers running](#ctrl-c-left-the-compilers-running)
 - [The example report named a log that was deleted as the script ended](#the-example-report-named-a-log-that-was-deleted-as-the-script-ended)
@@ -22,6 +24,63 @@ The scripts that play the game thousands of times to see whether its numbers are
 - [Saving the closet's air stopped two scripts from building](#saving-the-closets-air-stopped-two-scripts-from-building)
 - [The balance page compared 40 games with 16](#the-balance-page-compared-40-games-with-16)
 - [The long game stopped building when two branches were joined](#the-long-game-stopped-building-when-two-branches-were-joined)
+
+## The long game kept its own parking and door talk times
+
+The balance tool that plays months of the game kept its own figures for how long it takes to park and to talk at a customer's door. It now reads both from the game's tables, so changing a table changes what the tool measures. The game has no figure for stopping on foot, so the tool keeps its old 12 seconds for that in its own list.
+
+*Found 23 December 2026, fixed 24 December 2026.* [Pull request 419](https://github.com/SubparSalad/FeloniousActivity/pull/419), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/4d43c5e5a164).
+
+**What was broken**
+
+```diff
+@@ LongGame.cpp @@
+- const double Seconds = Leg / static_cast<double>(Speed) + 12.0;
+```
+
+This works out how long one leg of a delivery run takes: the distance divided by the speed, plus time lost stopping. The `12.0` is typed straight into the code. The game's vehicle table, `DT_Vehicles.csv`, has its own `ParkSeconds` column, and nothing connected the two. The talk at the door was the same story: the tool read a `TalkSeconds` from its own list, not the one in `DT_RoadRules.csv`.
+
+**What fixed it**
+
+```diff
+@@ LongGame.cpp @@
++ const double Stop = Driven != nullptr ? static_cast<double>(Data.Vehicles[Driven->Row].ParkSeconds) : World.Get("FootStopSeconds");
++ const double Seconds = Leg / static_cast<double>(Speed) + Stop;
+```
+
+`Driven` is the vehicle being used, and `nullptr` means there isn't one. The `?` and `:` read as "if there is a vehicle, take its `ParkSeconds` from the table, otherwise take the walking figure". The talk time is now read as `Data.Rules.TalkSeconds`, the same value the game uses. The car's 12 and the talk's 20 are what the tool had before, so its report came out identical.
+
+## Closing the terminal could leave a build folder behind
+
+Closing the terminal while the balance sweep or the long game was playing could leave its build folder behind in `/tmp`: the script removed the folder at once, while the part still playing was tidying up inside it. The scripts now wait for that part to finish before removing the folder. It also made GitHub's repo check fail now and then.
+
+*Fixed 23 December 2026.* [Pull request 258](https://github.com/SubparSalad/FeloniousActivity/pull/258), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/b2d10453cda2).
+
+**What was broken**
+
+```diff
+@@ long-game.sh @@
+  trap 'rm -rf "$BUILD_DIR"' EXIT
+  …
+! TMPDIR="$BUILD_DIR" python3 "$REPO_ROOT/Tools/long-game.py" --binary "$BUILD_DIR/long-game" "$@"
+```
+
+`trap … EXIT` means "run this when the script ends": here, delete the build folder. Closing a terminal sends
+every program in it a signal called `HUP`. The script then ran that cleanup at once, while the Python
+program on the last line was still copying files into the same folder. A folder can't be deleted while
+something is adding to it, so it stayed behind. `balance-sweep.sh` did the same.
+
+**What fixed it**
+
+```diff
+@@ long-game.sh @@
++ trap ':' HUP
+  TMPDIR="$BUILD_DIR" python3 "$REPO_ROOT/Tools/long-game.py" --binary "$BUILD_DIR/long-game" "$@"
+```
+
+`:` is a command that does nothing. Giving the script something to do on `HUP`, even nothing, makes it
+wait for Python to finish before it goes on to the cleanup. Python still gets the signal and stops itself, so
+nothing keeps playing. `balance-sweep.sh` has the same new line.
 
 ## Ctrl-C didn't stop the balance sweep or the long game
 

@@ -8,7 +8,7 @@
 [today]
 text = """
 The browser version is one room, one plant, three regulars and a week \
-with rent on Sunday, played in a phone browser. It is private: the developer tests it, and there is no public link.
+with rent on Sunday, played in a phone browser. It is finished and private: there is no public link, and the work has moved to the PC game.
 
 It runs on the same C++ simulation and data tables the 3D game will use \
 ([how it works](Tools/prototype/README.md) and [its plan as a phone game](docs/browser/mobile-game.md)).
@@ -32,8 +32,9 @@ marketing = { title = "Steam page and marketing plan", link = "https://claude.ai
 [ignore]
 pages = [
   "docs/README.md", "docs/roadmap.md", "docs/demo/one-room-demo.md", "docs/content-rules.md",
-  "docs/proposals/roadmap-order.md", "docs/mechanics/README.md", "docs/guides/", "docs/patch-notes/", "docs/changes/", "docs/resume/", "docs/research/similar-games.md",
-  "docs/browser/mobile-game.md", "docs/browser/mobile-quality.md", "docs/demo/demo-readiness.md", "docs/research/cannabis-books.md", "docs/research/free-assets.md", "docs/research/ads-and-visitor-counts.md",
+  "docs/proposals/roadmap-order.md", "docs/mechanics/README.md", "docs/guides/", "docs/to-review/", "docs/patch-notes/", "docs/changes/", "docs/resume/", "docs/research/similar-games.md",
+  "docs/browser/mobile-game.md", "docs/browser/mobile-quality.md", "docs/browser/word-list.md", "docs/demo/demo-readiness.md", "docs/research/cannabis-books.md", "docs/research/free-assets.md", "docs/research/ads-and-visitor-counts.md",
+  "docs/research/exploit-hunt.md", "docs/research/same-game-audit.md", "docs/research/strain-name-trademarks.md",
   "docs/bug-hunt/",
 ]
 # Headings that sound like a list of choices and aren't one.

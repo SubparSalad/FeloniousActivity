@@ -8,8 +8,9 @@ What is being made now, what comes next and what comes later, as Felonious Activ
 
 | Step | When | What it is |
 | --- | --- | --- |
-| [Browser version](#now-the-browser-version) | Now | The one-room demo as a phone game, on the same rules the 3D game will use. |
-| [Stage 1 in Unreal](#before-launch) | Later | The same room in 3D, built once the browser game has gone much further. |
+| [Browser version](#done-the-browser-version) | Done | The one-room demo as a phone game, on the same rules the 3D game will use. Closed on 24 December 2026. |
+| [Groundwork for the PC game](#now-groundwork-for-the-pc-game) | Now | The one-room demo's code, data and content, made in this repository. |
+| [Stage 1 in Unreal](#before-launch) | Next | The same room in 3D, from the day the Unreal project is made. |
 | [Stage 2](#stage-2-heat-and-ai-cops) | Later | Heat and AI cops: somebody notices what you do, up to a raid, arrest and bail. |
 | [The deputy test](#the-deputy-test-one-hour-as-a-cop) | Later | One hour played as a sheriff's deputy, to decide about a cop career. |
 | [Stage 3](#stage-3-playable-slice) | Later | One small neighborhood with residents, a front business, a car and co-op. |
@@ -18,15 +19,24 @@ What is being made now, what comes next and what comes later, as Felonious Activ
 
 Month ranges are estimates, assuming about 20 to 30 hours a week. The fun check at the end of stage 1 is the first real measure of pace.
 
-## Now: the browser version
+## Now: groundwork for the PC game
 
-The browser version of the one-room demo is what's being worked on now: one room, one plant, three regulars and rent on Sunday.
+The one-room demo's code, data and content are made here first, so that much of it is ready when the Unreal project starts. This was [decided on 24 December 2026](proposals/perfect-weed-simulator.md#where-the-game-stands-today).
 
-It comes first: [decided on 23 December 2026](proposals/perfect-weed-simulator.md#where-the-game-stands-today), the browser game goes much further before Unreal Engine is touched.
+- **What is ready:** [project status](status.md) counts it, part by part.
+- **What still stands between it and a playable room:** [what the demo still lacks](demo/demo-readiness.md).
+- **Picked, not built yet:** an order's price can move until the bag changes hands, and each pot gets its own lamp and timer ([the list](to-review/open-choices.md#picked-again-on-24-december)).
 
-It runs in a phone browser on the same C++ simulation and data tables the 3D game will use. It is private: the developer tests it, and there is no public link.
+## Done: the browser version
 
-It is also a phone game of its own and has to play like one, so it follows this [build order](browser/mobile-game.md#the-build-order):
+The browser version is the one-room demo as a phone game: one room, three regulars and rent on Sunday. It was closed on 24 December 2026, and nothing more is built in it.
+
+It runs in a phone browser on the same C++ simulation and data tables the 3D game will use, so what it proved about pace and prices carries over. It is private, and there is no public link.
+
+<details>
+<summary>What was built, step by step</summary>
+
+It followed a [plan of its own](browser/mobile-game.md#the-build-order):
 
 | Step | State | What you get |
 | --- | --- | --- |
@@ -37,9 +47,9 @@ It is also a phone game of its own and has to play like one, so it follows this 
 | 5. Texts while you were out | Done | After a real day away, one regular has written, with a streak that never punishes a missed day. |
 | 6. Shorter day | Done | A day takes 12 minutes instead of 15, and the first sale comes about three minutes in. |
 
-What comes next, from the drying line to a second pot and beyond, is in order on [one build list](demo/growing-bigger.md#one-build-list).
+What came after that, from the drying line to a second pot, followed [one build list](demo/growing-bigger.md#one-build-list).
 
-The [grower's cut](#the-growers-cut-before-any-proper-demo), further down, is also planned to be played here first.
+</details>
 
 ## Before launch
 
@@ -47,13 +57,13 @@ The [grower's cut](#the-growers-cut-before-any-proper-demo), further down, is al
 
 *Months 0 to 9, starting with learning the tools.*
 
-You grow one plant, weigh and bag it by hand, take an order by text, sell it and see the day's result. It is played solo or with up to three friends in the same room: [decided on 23 December 2026](multiplayer.md#friends-in-the-demo-the-browser-game), friends join the demo to test it and play it through together, in the browser game first.
+You grow one plant, weigh and bag it by hand, take an order by text, sell it and see the day's result. It is played solo. Friends [were being built](multiplayer.md#friends-in-the-demo-the-browser-game) for the browser game, up to a room program for two PCs at home, and in Unreal co-op is planned for stage 3.
 
 The one-room demo ideas belong here, from the run-down studio and the closet grow to the knock at the door and the weekly rent.
 
 **Done when:** selling the first harvest is fun. This is the fun check.
 
-The Unreal build waits its turn, behind the [browser version](#now-the-browser-version).
+The Unreal project comes after the [groundwork](#now-groundwork-for-the-pc-game), when the developer says go.
 
 The [one-room demo plan](demo/one-room-demo.md) orders the demo ideas into six versions. This stage builds version one: 17 features in 22 build weeks after the learning months.
 
@@ -85,7 +95,7 @@ Grow one plant (#2, kept simple), weigh and bag it by hand (#68, #195), take an 
 
 No proper demo is released until the one-room demo is the perfect weed simulator (decided on 23 December 2026). [The grower's cut](demo/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator) gets it there with eight must-haves.
 
-In Unreal they are about 12 build weeks, after version one's fun check. The plan is to play them in the browser game first, in [eight slices](proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first).
+In Unreal they are about 12 build weeks, after version one's fun check. Much of it was tried in the browser game first, in [eight slices](proposals/perfect-weed-simulator.md#built-and-played-in-the-browser-first).
 
 If nothing else moves, stage 2's hallway and police slip by about three months. The dates on this page will be counted again when the cut is planned.
 
@@ -221,7 +231,7 @@ Every kept idea not listed here joins the stage of the idea it builds on. The st
 
 ## Why this order
 
-- **Server in charge from day one, friends early.** Every version is built like a server-run game: switching co-op on later is far easier than adding it to a finished game. Friends join in stage 1 already, in the browser game, because testing and a first playthrough are better together; the Unreal build gets co-op in stage 3.
+- **Server in charge from day one, friends early.** Every version is built like a server-run game: switching co-op on later is far easier than adding it to a finished game. Friends could join in the browser game, because testing and a first playthrough are better together. The Unreal build gets co-op in stage 3.
 - **AI cops before player cops.** Player cops need many players, so they arrive after community servers, and AI cops cover the law until then. A solo cop career needs no other players, so it gets a small test after stage 2.
 - **Community servers, not an MMO.** They start at 32 to 64 players and reach 100 only after a load test with bots passes (#12).
 

@@ -2,17 +2,17 @@
 
 How Felonious Activity is networked: which state lives on the server, how each simulation part reaches the players, what happens when someone joins or leaves, who owns a save, how hosting works on Linux and Steam, and the replication mistakes that catch beginners. It follows the multiplayer section of the [Unreal Engine tech plan](https://claude.ai/artifact/MSg7vmfadiGEK1gwuGu35n). When the two disagree, the tech plan wins and this file is updated.
 
-**Friends join the demo first, in the browser game:** [that design](#friends-in-the-demo-the-browser-game) is the part being built now. The rest of this page is the Unreal plan.
+**The Unreal plan is the one that counts now.** Friends could join the browser game first, and [that design](#friends-in-the-demo-the-browser-game) is kept below, but the browser game was [closed on 24 December 2026](proposals/perfect-weed-simulator.md#where-the-game-stands-today). The rest of this page is the Unreal plan.
 
 Unreal details were checked against Epic's 5.9 documentation and forums in December 2026. Sources are at the end.
 
 ## What gets built when
 
-The browser game gets friends first: the developer decided on 23 December 2026 that co-op for up to four belongs in the demo. The Unreal rows below are unchanged: in Unreal, version one only has to keep the one rule below and pass the two-player test in the editor.
+The developer decided on 23 December 2026 that co-op for up to four belongs in the demo, and it was started in the browser game. That game is closed now. The Unreal rows below are unchanged for the moment: version one only has to keep the one rule below and pass the two-player test in the editor. Whether friends should join the Unreal demo sooner is [a choice to review](to-review/github-cleanup.md#6-friends-in-the-demo-now-that-the-browser-game-is-closed).
 
 | Stage | Multiplayer work | Done when |
 | --- | --- | --- |
-| **1, the browser game (now)** | [Friends in the demo](#friends-in-the-demo-the-browser-game): up to 4 in one room by a link, a host that can change, a run nobody loses, bug reports from inside the game. | Its [eight steps](#build-order), each with its own test. |
+| 1, the browser game (closed) | [Friends in the demo](#friends-in-the-demo-the-browser-game): up to 4 in one room by a link, a host that can change, a run nobody loses, bug reports from inside the game. | Its [eight steps](#build-order), each with its own test. |
 | **1, version one (now)** | The groundwork week below. Every feature keeps money, product and plants on the server, and every feature passes the two-player test. No joining, no Steam, no crew saves. | Each feature's **Done when** passes from both windows of the two-player test. |
 | 2, heat and AI cops | Heat, the knock and the search stay on the server. Optional: a LAN test between two packaged Linux builds. | A client never receives the heat total or its marks, and the knock plays the same in both windows. |
 | **3, playable slice** | Real co-op for up to 4 (#95, #223): Steam invites, joining through the front door, leaving and rejoining, the crew save. | Two people on two PCs play a full in-game day through Steam, one leaves and rejoins, and the save holds. |
@@ -29,7 +29,7 @@ Solo is a server with one player, so solo and co-op run the same code. That is w
 
 *Version 1, 23 December 2026. The developer decided that day that friends join the demo, to test it and to play it through together, so co-op for up to four no longer waits for stage 3. It is built in the [browser game](../Tools/prototype/README.md) first, because that already runs the same on Linux and Windows. The Unreal plan in the rest of this page is unchanged and comes later.*
 
-The first three of its [eight steps](#build-order) are built: two windows on one computer share a room, up to four seats take turns in the rules, and somebody else takes over when the host drops. The room program for two PCs on one home network is built too, and not yet tried on two real PCs. Numbers marked *measured* come from the real rules, played by a robot on 23 December (scripts in the project files under `friends-in-the-demo/handover/`). Everything marked *assumption* is a call made without the developer and is easy to change.
+**Closed on 24 December 2026,** so the steps that were left won't be built. The first three of its [eight steps](#build-order) are built: two windows on one computer share a room, up to four seats take turns in the rules, and somebody else takes over when the host drops. The room program for two PCs on one home network is built too, and not yet tried on two real PCs. Numbers marked *measured* come from the real rules, played by a robot on 23 December (scripts in the project files under `friends-in-the-demo/handover/`). Everything marked *assumption* is a call made without the developer and is easy to change.
 
 ### What the players do, feel and risk
 

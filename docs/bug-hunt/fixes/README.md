@@ -13,28 +13,35 @@ For every fixed bug: the code that was broken, the code that replaced it, and wh
 
 | Page | What's on it | Fixes |
 | --- | --- | --- |
-| [Browser prototype: touch, keys and screen](browser-controls.md) | Taps, keys, buttons and sound in the browser version the developer tests with. | 16 |
-| [Browser prototype: warnings, words and your run](browser-runs.md) | What the browser version tells you, and how it keeps the run you are playing. | 16 |
-| [Growing, drying and bagging](growing.md) | The rules for the plant, the lamp, the jar, the scale and the bags. | 21 |
-| [People, texts and the game's words](people-and-words.md) | The rules for who knocks, who texts and when, and lines that said the wrong thing. | 24 |
-| [Heat, police and arrests](police.md) | The rules for how much the police notice, and for what happens when they come. Most of this is for later versions. | 13 |
-| [Money, crew and rivals](money.md) | The rules for cash, the bank, the people you pay and the crew across town. Most of this is for later versions. | 16 |
-| [Saves that lost something](saves-lost.md) | Ordinary play, quitting and loading, where something was missing or changed afterwards. | 18 |
-| [Damaged saves and impossible numbers](saves-damaged.md) | What the game does with a save file that was damaged or edited by hand, and with numbers too wild for any save to hold. | 17 |
-| [Balance tools, the long game and playtest logs](balance-tools.md) | The scripts that play the game thousands of times to see whether its numbers are fair, and the ones that play a tester's sitting again. | 14 |
-| [Checks and scripts](checks-and-scripts.md) | The scripts that test, check and package the project. | 21 |
-| [Guides, art and sound](guides-and-art.md) | Written guides with wrong instructions, and pictures and models that looked wrong. | 11 |
+| [Browser prototype: touch, keys and screen](browser-controls.md) | Taps, keys, buttons and sound in the browser version the developer tests with. | 68 |
+| [Browser prototype: warnings, words and your run](browser-runs.md) | What the browser version tells you, and how it keeps the run you are playing. | 43 |
+| [Growing, drying and bagging](growing.md) | The rules for the plant, the lamp, the jar, the scale and the bags. | 34 |
+| [People, texts and the game's words](people-and-words.md) | The rules for who knocks, who texts and when, and lines that said the wrong thing. | 37 |
+| [Heat, police and arrests](police.md) | The rules for how much the police notice, and for what happens when they come. Most of this is for later versions. | 31 |
+| [Money, crew and rivals](money.md) | The rules for cash, the bank, the people you pay and the crew across town. Most of this is for later versions. | 24 |
+| [Saves that lost something](saves-lost.md) | Ordinary play, quitting and loading, where something was missing or changed afterwards. | 25 |
+| [Damaged saves and impossible numbers](saves-damaged.md) | What the game does with a save file that was damaged or edited by hand, and with numbers too wild for any save to hold. | 22 |
+| [Balance tools, the long game and playtest logs](balance-tools.md) | The scripts that play the game thousands of times to see whether its numbers are fair, and the ones that play a tester's sitting again. | 16 |
+| [Checks and scripts](checks-and-scripts.md) | The scripts that test, check and package the project. | 45 |
+| [Guides, art and sound](guides-and-art.md) | Written guides with wrong instructions, and pictures and models that looked wrong. | 12 |
 
-**Fixed, but not explained yet (11):**
+**Fixed, but not explained yet (18):**
 
+- [Pressing the phone's Back button in the browser game left the game, even with only the phone or a menu open](../bugs/back-button-leaves-the-game.md)
+- [With the game open and the phone's clock set back, the browser game stopped saving as you played: it saved at most once a second by that clock, so nothing more was kept until the clock caught up, a night passed or the page was put away](../bugs/browser-stops-saving-when-clock-set-back.md)
 - [The closet looked wide open before it had been opened: the door covered only the right side](../bugs/closet-drawn-open-before-it-is.md)
 - [A tray with nothing left on it stayed as a tab at the scale](../bugs/empty-trays-stay-on-the-scale.md)
 - [Where a browser couldn't keep the run, the end of the day still showed "Save and quit" and said nothing](../bugs/end-of-day-silent-when-run-is-not-kept.md)
 - [With a keyboard, Enter pressed straight after Tab had moved to a thing in another place was lost while the room turned](../bugs/enter-after-tab-is-lost.md)
+- [The front businesses and the rival crew each use one row of dice for what the world does and for what you do, so a free action of yours moves the world's next roll](../bugs/free-action-after-loading-rerolls-the-dice.md)
+- [The pulsing ring round the chip that says what to do next made a slow phone paint the whole room again for every frame, so just waiting kept its processor busy almost half of every second](../bugs/goal-ring-kept-old-phones-busy.md)
 - [While a customer haggled over a bag bigger than they asked for, with a right-sized one still on the table, a text for that bigger size showed no "not enough bud" warning, though the sale would leave nothing to fill it](../bugs/haggled-bag-counts-as-spare.md)
 - [With a bag or the can in your hand, the bar for it lay over the bottom of the room, and on a small phone the phone, the bags and the mattress couldn't be touched until you put it down](../bugs/hand-bar-covers-the-room-on-small-phones.md)
 - [A lamp hung high could sit under the goal strip on a small phone, where it could no longer be dragged down](../bugs/high-lamp-hides-under-the-goal-strip.md)
 - [On a phone held upright, the count on the right-most pile of bags was half off the edge](../bugs/last-bag-count-off-the-screen.md)
+- [Nobody was thrown out of a place while they were locked up: a notice waited until you've been home two weeks (eight for a place on a loan)](../bugs/lock-up-every-two-weeks-keeps-a-place-for-free.md)
+- [Someone on your crew counts as paid on paper, with a real job, by how their last payment was made](../bugs/one-cent-through-payroll-is-a-job-on-paper.md)
+- [Putting street money into the bank was noticed, but not by how much: one deposit of $13,200, one of $270,000 and one of $5,000,000 each left the same small bank report, so once police had a case open, a single giant deposit weighed far less than the same money paid in bit by bit](../bugs/one-deposit-of-any-size-is-the-same-evidence.md)
 - [In a browser that keeps nothing, an update of the page while you were on the title screen lost the run](../bugs/page-update-on-the-title-loses-an-unkept-run.md)
 - [With one run open in two tabs, each kept its own copy and the last one closed won, without a word](../bugs/two-tabs-overwrite-each-other.md)
 - [Closing the page while naming your product lost what you had typed, and closing it while trimming lost the cuts you had made](../bugs/typed-name-and-cuts-lost-on-closing.md)

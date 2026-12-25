@@ -6,14 +6,32 @@ The rules for how much the police notice, and for what happens when they come. M
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**13 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**31 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
+- [A long server crash could turn a waiting search into a full one](#a-long-server-crash-could-turn-a-waiting-search-into-a-full-one)
+- [A piece of music, once started, played over everything](#a-piece-of-music-once-started-played-over-everything)
+- [A search signed late in the police week never came](#a-search-signed-late-in-the-police-week-never-came)
+- [After a power cut, the room would have stayed silent](#after-a-power-cut-the-room-would-have-stayed-silent)
+- [Coming back every hour stopped police and businesses](#coming-back-every-hour-stopped-police-and-businesses)
+- [Logging out restarted the police-free minutes](#logging-out-restarted-the-police-free-minutes)
+- [The score faded out slowly while you had to hide](#the-score-faded-out-slowly-while-you-had-to-hide)
+- [Time away used up the police-free minutes before an arrest](#time-away-used-up-the-police-free-minutes-before-an-arrest)
 - [A deputy sent even those meant to stay back to the stairs](#a-deputy-sent-even-those-meant-to-stay-back-to-the-stairs)
+- [A missing homecoming was taken to be the first event](#a-missing-homecoming-was-taken-to-be-the-first-event)
 - [A sentence with no end could cost you your place](#a-sentence-with-no-end-could-cost-you-your-place)
+- [An arrest with nothing to charge wiped your case file](#an-arrest-with-nothing-to-charge-wiped-your-case-file)
+- [An inspection could be ordered with heat switched off](#an-inspection-could-be-ordered-with-heat-switched-off)
 - [Changing the wake-up hour gave a save two mornings, or none](#changing-the-wake-up-hour-gave-a-save-two-mornings-or-none)
 - [Heat picked up after midnight was on no day's summary](#heat-picked-up-after-midnight-was-on-no-days-summary)
+- [Heat sagged after months of the same smell](#heat-sagged-after-months-of-the-same-smell)
+- [Moving product during a traffic stop hid it](#moving-product-during-a-traffic-stop-hid-it)
+- [One empty traffic stop made a car safe for twelve hours](#one-empty-traffic-stop-made-a-car-safe-for-twelve-hours)
 - [One player's arrest sent away the other player's customer](#one-players-arrest-sent-away-the-other-players-customer)
+- [Police could search an empty home before the search was due](#police-could-search-an-empty-home-before-the-search-was-due)
+- [The highest heat level could be one the game never showed](#the-highest-heat-level-could-be-one-the-game-never-showed)
+- [The hourly heat report missed changes of level](#the-hourly-heat-report-missed-changes-of-level)
 - [The police could knock before the inspection notice went up](#the-police-could-knock-before-the-inspection-notice-went-up)
+- [The police flyer came a day before the inspection notice](#the-police-flyer-came-a-day-before-the-inspection-notice)
 - [A knock at 10 p.m. sharp could count as an evening visit](#a-knock-at-10-pm-sharp-could-count-as-an-evening-visit)
 - [An arrest scared off a regular who had already left you](#an-arrest-scared-off-a-regular-who-had-already-left-you)
 - [Heat and the case file rolled the same dice as the selling](#heat-and-the-case-file-rolled-the-same-dice-as-the-selling)
@@ -21,6 +39,319 @@ The rules for how much the police notice, and for what happens when they come. M
 - [The arrest story had nothing to say to some players](#the-arrest-story-had-nothing-to-say-to-some-players)
 - [The arrest story told you things that had not happened](#the-arrest-story-told-you-things-that-had-not-happened)
 - [The police search left out how new the hiding place was](#the-police-search-left-out-how-new-the-hiding-place-was)
+
+## A long server crash could turn a waiting search into a full one
+
+If the server crashed and stayed off for more than a day, a search warrant that was waiting could be served as a full search as soon as it came back, before anyone had a chance to log in. Now the time the server was off doesn't count.
+
+*Found 23 December 2026, fixed 24 December 2026.* every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/93aa05ce0911), [2](https://github.com/SubparSalad/FeloniousActivity/commit/b8c18cdaf803).
+
+**What was broken**
+
+```diff
+@@ AwayModel.cpp @@
+- void AfterLoad(FAway& Away, const FRules& Rules)
+- if (!Rules.bEnabled || Away.Online <= 0)
+```
+
+`AfterLoad` runs when the server has started again and read its save. It was never told what time it was, so it couldn't know how long the server had been off. And with nobody marked as on, `return` left at once. A waiting search counts real seconds from the moment it was signed, so the hours the server was dead counted too, and the wait was over before anyone could log in.
+
+**What fixed it**
+
+```diff
+@@ AwayModel.cpp @@
++ void AfterLoad(FAway& Away, const FRules& Rules, FSec Now)
++ const FSec Down = Away.SeenAt > 0 ? Since(Away.SeenAt, Now) : 0;
+  …
++ Away.LeftAt = Away.LeftAt > 0 ? Later(Away.LeftAt, Down) : 0;
++ Away.VacationFrom = Away.VacationFrom > 0 ? Later(Away.VacationFrom, Down) : 0;
++ Away.VacationAgainAt = … Later(Away.VacationAgainAt, Down) : 0;
+  …
++ Held.SignedAt = Later(Held.SignedAt, Down);
++ Held.GoneAt = Held.GoneAt > 0 ? Later(Held.GoneAt, Down) : 0;
+```
+
+Now it is given the server's clock. `Down` is how long ago the server was last up. Every saved moment is moved later by that much: when you left, your vacation, when each warrant was signed and, for an arrest, when its suspect was first seen gone. It is as if the clock had stopped with the server. The short form `a > 0 ? b : 0` means "if there is a time here, use b, otherwise keep nothing".
+
+For this to work the server now notes the time on every tick, even with nobody on:
+
+```diff
+@@ AwayModel.cpp @@
++ Now = Clock(Now);
++ Away.SeenAt = Now;
+```
+
+A later review also changed what happens to anybody who was on when the server crashed:
+
+```diff
+@@ AwayModel.cpp @@
++ const bool bCutOff = Away.Online > 0;
+  …
++ Away.VacationFrom = 0;
+  …
++ Away.LeftAt = std::max<FSec>(Now - Seconds(Rules.OfflineAfterMinutes, 60), 1);
+```
+
+`bCutOff` is a yes-or-no value (a `bool`): was anybody on when the server stopped? If so, they count as away as soon as it is back. Somebody who logs out is treated as still there for 15 minutes, and can be raided live or robbed in that time. That isn't fair to somebody the server threw off. A vacation they had declared doesn't start either, because they didn't leave. It stays declared for when they do.
+
+## A piece of music, once started, played over everything
+
+In the PC game's sound rules, a daytime piece of music that had started could not be stopped: turning the radio on a few seconds later would have played both at once, and a card or the police knock would not have stopped it either. The rules now say when to stop it. Nobody heard this: the Unreal player isn't built.
+
+*Fixed 24 December 2026.* [Pull request 459](https://github.com/SubparSalad/FeloniousActivity/pull/459), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/680be7186a25).
+
+**What was broken**
+
+```diff
+@@ SoundscapeModel.cpp @@
+  if (Sound.Kind == EKind::Loop)
+  {
+!     OutLoops.push_back({ Index, bHeard ? Level(Index, Moment) : 0.f, Fade });
+      continue;
+  }
+```
+
+`OutLoops` is the list of how loud each running sound should be. Only loops were on it. The daytime piece is started once, like a creak, so after it began the rules never mentioned it again.
+
+**What fixed it**
+
+```diff
+@@ SoundscapeModel.cpp @@
++ const bool bMusicSpot = Sound.Kind == EKind::Spot && IsMusicThatRuns(Sound);
++ if (Sound.Kind == EKind::Loop || bMusicSpot)
+```
+
+A piece of music that is started once is now on the list too. A volume of 0 there tells the game to stop it.
+
+## A search signed late in the police week never came
+
+A search signed late in the police week could be forgotten, because the server stopped asking what police should do about it. Now the server asks on every tick, so it isn't missed.
+
+*Found 23 December 2026, fixed 24 December 2026.* every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/93aa05ce0911), [2](https://github.com/SubparSalad/FeloniousActivity/commit/b8c18cdaf803).
+
+**What was broken**
+
+```diff
+@@ AwayModel.h @@
+- //   3. After every hour of a case file, … it calls Step for that
+```
+
+This comment is the header's set of instructions for the server: when to call which function. `Step` is the one that says whether police come now. The server was told to ask only after an hour of police work. Police stop working after a week away, and a search waits a day after it is signed. One signed near the end of the week was still waiting when the asking stopped, and nobody asked again.
+
+A later review found another way to put a search off for good:
+
+```diff
+@@ AwayModel.cpp @@
+- && !CountsOnline(Away, Rules, Now) && Away.Online == 0 && …
+```
+
+A crew still counts as on for 15 minutes after the last one leaves, and a search of an empty home waited for that to end. Stepping in for a second every quarter of an hour started those 15 minutes again, every time.
+
+**What fixed it**
+
+```diff
+@@ AwayModel.h @@
++ //   3. On every tick, … and after every case hour it runs, it
++ //      calls Step, which says when police come: … Every tick, not
++ //      only after a case hour: police stop working after the window, …
++ //      late in it is still served.
+```
+
+The code inside `Step` was right. The mistake was the assumption that nothing about a case can change once police stop working. The instruction now says to call it on every tick, which is each small step of the server's clock. A test signs a search late in the week and asks the same way:
+
+```diff
+@@ AwayExploitTests.cpp @@
++ bCame = Step(…) != EServe::Wait || bCame; // every tick, …
+```
+
+`!=` means "is not". `bCame` turns true once police have come, and the test fails if it never does.
+
+The line that put searches off for the first 15 minutes changed too:
+
+```diff
+@@ AwayModel.cpp @@
++ && Away.Online == 0 && Away.LeftAt > 0 && Since(Held.SignedAt, Now) >= …
+```
+
+A waiting search no longer asks whether the crew still counts as on. It asks that nobody is on and that its day is up. `&&` means "and". Stepping in for a moment no longer starts another 15 minutes of safety. A later change (commit 8faf36b54ed1) put one case back: if somebody was home since the warrant began waiting, and their ten minutes weren't up, police wait until the crew counts as away, so a dropped connection isn't treated as an empty home.
+
+## After a power cut, the room would have stayed silent
+
+In the PC game's sound rules, the game's own event for the power coming back did nothing, so the room would have stayed silent after an outage. Both power events are now understood. Nobody heard this: the Unreal player isn't built.
+
+*Fixed 24 December 2026.* [Pull request 459](https://github.com/SubparSalad/FeloniousActivity/pull/459), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/680be7186a25).
+
+**What was broken**
+
+```diff
+@@ SoundscapeModel.h @@
+! inline constexpr const char* PowerOutageEvent = "Power.Outage";
+```
+
+The rules knew the name of the power cut, but not `Power.Restored`, the name the game uses when the power returns.
+
+**What fixed it**
+
+```diff
+@@ SoundscapeModel.cpp @@
++ if (Event == PowerRestoredEvent)
++ {
++     Ended(PowerOutageEvent);
++ }
+```
+
+When the game says the power is back, the outage is now taken off the list of things going on.
+
+## Coming back every hour stopped police and businesses
+
+Hours away were rounded down every time you left, so coming back about once an hour stopped police and your businesses from ever moving on. Now the part hours add up.
+
+*Found 23 December 2026, fixed 24 December 2026.* every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/93aa05ce0911), [2](https://github.com/SubparSalad/FeloniousActivity/commit/b8c18cdaf803).
+
+**What was broken**
+
+```diff
+@@ AwayModel.cpp @@
+- int Take(FSec Ran, int& Done)
+- const int Hours = static_cast<int>(Ran / SecondsPerHour);
+```
+
+`Take` turns the seconds you've been gone into whole game hours to run. Dividing whole numbers throws away the remainder, so 59 minutes is 0 hours. The next time you left, the count began again from nothing. Coming back every 59 minutes meant not one hour ever ran.
+
+**What fixed it**
+
+```diff
+@@ AwayModel.cpp @@
++ int Take(FSec Ran, FSec Carry, int& Done)
++ const int Hours = … Carry, 0, MaxDays * SecondsPerDay) + Ran) / SecondsPerHour);
+```
+
+`Carry` is time left over from earlier absences, and it is added before dividing. `std::clamp` keeps it between nothing and ten years, so a damaged number can't break the sum.
+
+```diff
+@@ AwayModel.cpp @@
++ FSec Unrun(FSec Carry, FSec Ran, int Done, FSec Window)
+  …
++ … + Ran - static_cast<FSec>(std::max(Done, 0)) * SecondsPerHour, 0,
++ std::max<FSec>(Window, 0));
+  …
++ Away.BusinessCarry = Unrun(Away.BusinessCarry, Absence.Business, …
++ Away.PoliceCarry = Unrun(Away.PoliceCarry, Absence.Police, …
+```
+
+`Unrun` works out what to keep when you come back: the old leftover plus this absence, less the hours the server did run (`Done`). What remains is the part hour, and any whole hours the server hadn't got round to. It never keeps more than `Window`, the 7 days your crew's world can run without you. So two half hours now make one hour.
+
+## Logging out restarted the police-free minutes
+
+Logging out and back in started the ten police-free minutes over, for an arrest or a search, so you could keep putting police off. Now logging out doesn't start them again.
+
+*Found 23 December 2026, fixed 24 December 2026.* every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/93aa05ce0911), [2](https://github.com/SubparSalad/FeloniousActivity/commit/b8c18cdaf803).
+
+**What was broken**
+
+```diff
+@@ AwayModel.cpp @@
+- Away.BackAt = Now;
+  …
+- const FSec Here = bArrest ? … : Since(Away.BackAt, Now);
+- return Here >= Seconds(Rules.LoginGraceMinutes, 60) ? …
+```
+
+After you log in, police wait a few minutes before they come. For a search, those minutes were measured from `BackAt`, the last time the crew came back from being away. Every new return wrote a new `BackAt`, so the wait began again. Arrests had already been given their own running total in an earlier fix, kept in a separate set of notes.
+
+**What fixed it**
+
+```diff
+@@ AwayModel.h @@
++ FSec SeenAt = 0; …
++ FSec TimeOn = 0; …
+@@ AwayModel.cpp @@
++ void BeginWaiting(FHeld& Held)
++ if (!Held.bWaiting)
+  …
++ Held.TimeOn = 0;
+```
+
+Each waiting warrant now keeps its own total, `TimeOn`: how long its target has been on since police began waiting. The target is the suspect for an arrest, and anybody in the crew for a search. `BeginWaiting` sets the total to 0 only once. The `!` means "not", so a warrant that is already waiting is left alone.
+
+```diff
+@@ AwayModel.cpp @@
++ Held.TimeOn = … + Since(Held.SeenAt, Now), MaxDays * SecondsPerDay);
+  …
++ return Held.TimeOn >= Seconds(Rules.LoginGraceMinutes, 60) ? …
+```
+
+`Step` adds the time since it last saw the target, visit after visit. Police come when the total reaches the grace. Logging out keeps what you already used up.
+
+A later review changed when an arrest starts waiting, which is when its total starts:
+
+```diff
+@@ AwayModel.h @@
++ FSec GoneAt = 0; …
+@@ AwayModel.cpp @@
++ if (bArrest ? !bSuspectOnline && Since(Held.GoneAt, Now) >= … : !bCounted)
+  …
+  BeginWaiting(Held);
+```
+
+`a ? b : c` means "if a, ask b, otherwise ask c". A search still starts waiting once the crew counts as away. An arrest now waits to see that its suspect has been gone 15 minutes, counted from `GoneAt`. So a dropped connection doesn't win you ten police-free minutes, or bring police sooner. Nobody is arrested while they're gone, however briefly.
+
+## The score faded out slowly while you had to hide
+
+In the PC game's sound rules, the night score kept playing for up to twelve seconds after the police knocked, when you have thirty to hide and need to hear the hallway. It also lingered under the radio. It now stops at once. Nobody heard this: the Unreal player isn't built.
+
+*Fixed 24 December 2026.* [Pull request 459](https://github.com/SubparSalad/FeloniousActivity/pull/459), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/680be7186a25).
+
+**What was broken**
+
+```diff
+@@ SoundscapeModel.cpp @@
+! else if (!bHeard && (Moment.bQuiet || Now < Row.HushedUntil))
+  {
+      Fade = std::min(Fade, Data.Rules.HushFadeSeconds);
+  }
+```
+
+A sound that must stop gets a fade time. This line picked the short one for a card on screen and for a hushed sound, but forgot the police knock and the radio. Those faded as slowly as the table says for an ordinary change, which is twelve seconds for the score.
+
+**What fixed it**
+
+```diff
+@@ SoundscapeModel.cpp @@
++ else if (!bHeard && (Moment.bQuiet || bGivesWay || Now < Row.HushedUntil || (IsMusicThatRuns(Sound) && Now < MusicQuietUntil)))
+```
+
+`||` means "or". The short fade is now used for any of the four reasons. `std::min` takes the smaller of two numbers, so a sound that was already quicker stays quicker.
+
+## Time away used up the police-free minutes before an arrest
+
+Time you spent away counted toward the ten police-free minutes before an arrest, so police could come sooner than they should after you got back. Now only your time on counts.
+
+*Found 23 December 2026, fixed 24 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/93aa05ce0911).
+
+**What was broken**
+
+```diff
+@@ AwayModel.cpp @@
+- if (Held.SuspectBackAt > 0)
+- Held.SuspectSpent += Since(Held.SuspectBackAt, Now);
+```
+
+`SuspectSpent` was how much of the police-free time the suspect had used. When the server noticed they were gone, it added everything from the start of their visit up to `Now`, the moment it noticed. `+=` means "add to what is there". If it noticed late, the time they had already been away was added too.
+
+**What fixed it**
+
+```diff
+@@ AwayModel.cpp @@
++ for (FHeld& Held : Away.Held)
++ TargetGone(Held, Now);
+  …
++ Held.SeenAt = 0; // they left since the last tick: …
+```
+
+The first two lines run at the moment the last member leaves. `for` goes through every warrant the server is holding, and `TargetGone` adds the time on up to that moment and no further. The last line is for a suspect who leaves while others stay on. `SeenAt = 0` means "not here", and nothing is added for the part nobody saw. The most this can lose is one tick, one small step of the server's clock.
+
+A later review changed when an arrest starts waiting: its suspect now has to be gone 15 minutes first. The count begins at nothing then, and still only time on is added.
 
 ## A deputy sent even those meant to stay back to the stairs
 
@@ -69,6 +400,32 @@ With no deputy, or for somebody who wouldn't stand behind anyway, nothing change
 
 This is where the table is read in. The rules never saw its `Action` column before, and now each row arrives with a yes or no: does it say to wait on the stairs?
 
+## A missing homecoming was taken to be the first event
+
+If the `HomeAgain` row was missing from `Data/Custody/DT_CustodyEvents.csv`, the game didn't notice. It took the first event in the table to be the day you come home. It now refuses the table and says which row it needs. Not tried in Unreal.
+
+*Fixed 23 December 2026.* [Pull request 279](https://github.com/SubparSalad/FeloniousActivity/pull/279), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/a048f8d54513).
+
+**What was broken**
+
+```diff
+@@ Custody/CustodyModel.h @@
+- int Calendar[CalendarCount] = { -1, -1, -1 }; // index into Events
+```
+
+This is a row of four numbered places, one for each day the game acts on by itself. Each holds which event it is, and
+-1 means none. Only three values were written for four places, and C++ fills the rest with 0. 0 isn't "none": it is
+the first event, so the check for a missing row found one.
+
+**What fixed it**
+
+```diff
+@@ Custody/CustodyModel.h @@
++ int Calendar[CalendarCount] = { -1, -1, -1, -1 }; // index into Events, -1 for a row that is missing
+```
+
+All four places now start at -1. The check that was already there sees the empty one and refuses the table.
+
 ## A sentence with no end could cost you your place
 
 With a release day too far away to count (a sentence with no end, or a damaged number), a notice to leave kept its old date, and the place was taken while you were still locked up. Now the last day anybody can be locked up until is day 1,000,000, and the notice comes after it. Renting and buying places starts in stage 3, so this isn't in the game yet.
@@ -102,6 +459,68 @@ With a release day too far away to count (a sentence with no end, or a damaged n
 ```
 
 `std::min` keeps the smaller of the two, so a release day is now never later than day 1,000,000 (the `'` marks only make the number easier to read). Adding a few weeks to that still fits easily, so the notice's date comes after you're due out. A new test locks somebody up with the biggest number an `int` can hold and checks that the place waits.
+
+## An arrest with nothing to charge wiped your case file
+
+When the police had enough to hold you but nothing they could charge you with, the arrest still sent your case file to court, and you walked home with an empty one. Getting arrested with nothing on you was a free way to start over. Now nobody is arrested without something to charge them with, and the file stays. Arrests belong to a later stage, which can't be played yet.
+
+*Fixed 23 December 2026.* [Pull request 330](https://github.com/SubparSalad/FeloniousActivity/pull/330), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/1cfc287d615b).
+
+**What was broken**
+
+```diff
+@@ CaseModel.cpp @@
+  FArrestReport Report = BuildReport(Case, Data, LiveView(Case), Data.Rules.ProbableCauseAt);
+  if (Enabled(Data))
+  {
+      Report.Caught = Report.bHeld ? ECaught::Bail : ECaught::Warning;
+```
+
+`Arrest` asks `BuildReport` what the police can do with your file. `bHeld` says whether they hold you, and it only asked whether the file was strong enough (probable cause), not whether anything in it was a crime. When it was true, the code below moved everything in the file to court and started a new, empty one, even with no charges at all.
+
+**What fixed it**
+
+```diff
+@@ CaseModel.cpp @@
+  FArrestReport Report = BuildReport(Case, Data, LiveView(Case), Data.Rules.ProbableCauseAt);
++ Report.bHeld = Report.bHeld && Report.ChargeCount > 0;
+  if (Enabled(Data))
+```
+
+`&&` means "and": police now hold you only if the file is strong enough and there's at least one charge. If not, `Arrest` stops early, nothing goes to court and the file stays as it was. The detective also waits for a charge before asking a judge for an arrest warrant. A new test tries an arrest, a warrant and a search with plenty of witnesses and no crime.
+
+The first version of this fix had two holes, found in review before it was merged. After a search that turned up nothing to charge, police never acted again: they searched a case only once, and now could not arrest either. And an arrest warrant was still served if the charge had gone by the morning. Now they can ask for another search after such a raid, but only after a few days and only on what has turned up since, so old sightings are never used twice. A warrant with nothing left to charge is dropped.
+
+## An inspection could be ordered with heat switched off
+
+With heat switched off, as in version one, an inspection can still be ordered and its day comes, and a power bill over the limit says it added heat when it added none. Nothing in version one asks for either, so nobody would see it today. Fixed by asking first if anybody could notice anything.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/57995cb659cb).
+
+**What was broken**
+
+```diff
+@@ HeatModel.cpp @@
+- if (!(Data.Responses.InspectionOdorLimit > 0.f) || Heat.InspectionAtMinute != 0)
+
+- AddMark(Heat, Data, EHeatEvent::PowerBillSpike, EventRowOf(Data, EHeatEvent::PowerBillSpike).HeatAdded);
+- return true;
+```
+
+The first line decides if an inspection has to be refused. `||` means "or", and `!` means "not". It refused when there were no rules for inspections, or when one was already announced. Version one has the rules in its tables, but heat itself is switched off, and that was never asked.
+
+The other two lines are for a power bill far over the normal amount. They added heat and then answered "yes, it added heat". With heat switched off, `AddMark` adds nothing, but the answer was still yes.
+
+**What fixed it**
+
+```diff
+@@ HeatModel.cpp @@
++ if (!(Data.Responses.InspectionOdorLimit > 0.f) || !EventRowOf(Data, EHeatEvent::LandlordSmellsGrow).bActive || Heat.InspectionAtMinute != 0)
+
++ return RecordMark(Heat, Data, EHeatEvent::PowerBillSpike, EventRowOf(Data, EHeatEvent::PowerBillSpike).HeatAdded) > 0.f;
+```
+
+An inspector comes to notice something, so the first line now also asks if that is switched on (`bActive`). And the bill no longer assumes its answer: `RecordMark` says how much heat it really added, and only more than nothing (`> 0.f`) is a yes.
 
 ## Changing the wake-up hour gave a save two mornings, or none
 
@@ -167,6 +586,107 @@ The day's summary couldn't show the heat picked up between midnight and waking u
 
 `DayOf` gives the day number of a time, so the two differ (`!=`) only when midnight passed in this hour. Then the report carries a copy of the finished log, `Yesterday`, and `StartSummary` starts the heat part afresh for the new day. `StartDay` still runs at wake-up, but it now clears only the visitors and close calls. A new test plays six days, with a lamp showing through the window one night, and checks that every bit of heat lands on a summary.
 
+## Heat sagged after months of the same smell
+
+Heat can sag by up to two fifths and climb back with nothing changed in the room. It happens when a cause of heat is set to linger for weeks: the list of marks fills, the oldest are merged into one, and that one runs out all at once. Today's numbers never fill the list (smell lasts five days), so it only shows if a cause is tuned to last much longer. Heat arrives with demo version 2 and isn't in the game yet. Fixed by merging the two marks closest in time.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/57995cb659cb).
+
+**What was broken**
+
+```diff
+@@ HeatModel.cpp @@
+- for (int Older = 0; Older < Heat.MarkCount; ++Older)
+
+- for (int Newer = Older + 1; Newer < Heat.MarkCount; ++Newer)
+
+- if (Into.Event != From.Event)
+```
+
+Heat is a list of marks. Each mark says what somebody noticed and when, and gets weaker every day until it's gone. The list holds 512 of them. When it's full, two marks of the same kind are added together to make room for a new one.
+
+These lines look for the two to add together. `for` repeats what's below it, counting up from the start of the list, where the oldest marks are. So it always found the very oldest mark and added it to the next one. The next time, that swollen mark was the oldest again. After a few weeks one mark held a large part of all the heat, and on the day it ran out, all of that went at once.
+
+**What fixed it**
+
+```diff
+@@ HeatModel.cpp @@
++ const std::int64_t Apart = std::abs(Heat.Marks[Index].AddedAtMinute - Heat.Marks[LastOf[Event]].AddedAtMinute);
++ if (Older < 0 || Apart < Closest)
++ {
++   Older = LastOf[Event];
++   Newer = Index;
++   Closest = Apart;
++ }
+```
+
+`Apart` is how many minutes lie between a mark and the one of its kind before it. The code now goes through the whole list once and remembers the pair with the least time between them. Two marks made an hour apart fade almost together, so one mark can stand in for both and nobody can tell. The adding up is spread over the list, and no single mark grows out of proportion. In a test of 200 days with the same smell, heat was up to 42% too low before and less than 1% off now.
+
+## Moving product during a traffic stop hid it
+
+During a traffic stop the rules look again at what you carry with every answer you give, instead of going by what was there when the lights came on. Twenty grams in a jacket were found in 500 of 500 stops; moved to the trunk after the first answer, in 140 of 500. Whether a player can reach the trunk during a stop is up to the room side, so this is written down for when it is built: either the stop remembers the load it began with, or moving things during a stop is itself seen. These are the traffic stops of the first update, which aren't in the game yet. Fixed by the stop remembering what you had when the officer arrived and going by that to its end.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/9101bbbf8234).
+
+**What was broken**
+
+```diff
+@@ RoadModel.cpp @@
+- EResult Answer(FRoad& Road, const FData& Data, int Player, int Row, EReason Named, int Level, const FLoad& Load, FStopEnd& OutEnd)
+```
+
+`Answer` runs each time you reply to the officer. `Load` is the list of what you have with you and where it is, and the game had to hand over a fresh list with every reply. So the officer always went by where things were *now*. Move the bag from your jacket to the trunk between two questions, and the next list said the jacket was empty.
+
+**What fixed it**
+
+```diff
+@@ RoadModel.cpp @@
++ Stop.Load.At[Place] = { Clamp(Held.Grams, 0.f, MaxGrams), Clamp(Held.ProofGrams, 0.f, MaxGrams),
+
++ EResult Answer(FRoad& Road, const FData& Data, int Player, int Row, EReason Named, int Level, FStopEnd& OutEnd)
+
++ const FLoad Load = Stop.Load; // a copy: ending the stop clears it
+```
+
+The list is now written down once, in the stop itself, when the officer reaches your window. `Clamp` keeps a number between a lowest and a highest value, so a broken one can't get in. `Answer` no longer takes a list at all: it reads the one in the stop. Nothing you move afterwards can change it, because nobody asks again.
+
+## One empty traffic stop made a car safe for twelve hours
+
+Nobody is stopped twice within twelve hours, which is meant to keep one patrol from nagging you. It also covers a car that gives a new reason. A player who gets stopped empty on purpose (about $35 in tickets) and then drives the load was stopped in 0 of 500 nights, past 36 patrols that each saw a suspect's known car speeding with its lights off; without the first stop it was stopped in all 500 and lost everything. Which reasons should break the twelve hours is the developer's choice, so nothing was changed at the time. These are the traffic stops of the first update, which aren't in the game yet. Fixed by letting a patrol stop you again within those hours for a reason that isn't already on a ticket.
+
+*Fixed 23 December 2026.* every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/9101bbbf8234), [2](https://github.com/SubparSalad/FeloniousActivity/commit/9e481335c1ab).
+
+**What was broken**
+
+```diff
+@@ RoadModel.cpp @@
+- if (!Data.Rules.bEnabled || Traveler == nullptr || BeingStopped(*Traveler) || Road.Minute < Traveler->NoStopBefore)
+```
+
+`MeetPatrol` decides if a patrol car that sees you pulls you over. `||` means "or", and `NoStopBefore` is the minute twelve hours after your last stop. This line sent every patrol away until then, without looking at what you were doing. It was there so one broken light isn't a ticket on every corner, but it covered speeding with your lights off just as well.
+
+**What fixed it**
+
+```diff
+@@ RoadModel.cpp @@
++ const std::uint32_t Covered = Road.Minute < Traveler->NoStopBefore ? Traveler->Ticketed : 0u;
+
++ if ((Reasons & ~Covered & Bit(Reason)) == 0 || !Roll(Road, bNight ? Row.ChanceNight : Row.ChanceDay))
+```
+
+The game now remembers *which* reasons you were stopped for, in `Ticketed`. Each reason is one switch in a row of on and off switches. `~` flips a row and `&` keeps only the switches that are on in both, so `Reasons & ~Covered` is "everything the officer can see, except what you already have a ticket for". Anything left can stop you again.
+
+One gap was still open. The officer asks if you know why you were stopped, and any true reason you owned up to went on the list too:
+
+```diff
+@@ RoadModel.cpp @@
++ const std::uint32_t Owned = Stop.Reasons & Bit(Named) & ~Traveler->Ticketed;
++ Stop.OnTicket |= Owned;
++ Traveler->Ticketed |= Data.Reasons[static_cast<int>(Named)].Ticket > 0 ? Owned : 0u;
+```
+
+Some reasons, such as driving late at night, cost nothing. Naming one bought twelve quiet hours for free. Now only a reason with a ticket goes on the list. And something you already have a ticket for isn't written down a second time.
+
 ## One player's arrest sent away the other player's customer
 
 With two players, one player's arrest was done to the whole room: it sent away the customer the other player was serving and cancelled tonight's order, though somebody was still home. Now, when the rules are told somebody is still home, the customer at the door or haggling stays, and so do today's orders that were already texted, and those customers aren't scared off. An arrest before the day's texts go out still costs that day's orders, because every regular holds off while somebody is inside. The jar, the bags, the regulars who hold off and the rent are still shared and still taken or changed as before: who pays for an arrest is an open choice in the multiplayer plan. Co-op with arrests comes with stage 3.
@@ -207,6 +727,109 @@ An order is the game's note of somebody who has texted, is coming over or stands
 
 A second change, in the same pull request, was about who gets scared. Keeping the order was not enough, as the same customer could still stop texting and say goodbye while standing at the other player's door. Now anybody with an order that stays is left off the list of people to scare. An automated test arrests one player with a partner at home, then serves the customers who stayed. Nothing in the game sets the new note yet.
 
+## Police could search an empty home before the search was due
+
+In the rules for while you're away, police could search an empty home on paper before that search was due. Now it only happens once the wait is over.
+
+*Fixed 23 December 2026.* every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/93aa05ce0911), [2](https://github.com/SubparSalad/FeloniousActivity/commit/b8c18cdaf803).
+
+**What was broken**
+
+```diff
+@@ AwayModel.cpp @@
+- || … || Away.bRaidedThisAbsence || Away.Online > 0 || …
+- || !Found->bWaiting || … || How != OnEmptyHome(Rules, *Found))
+```
+
+`ServeWhileAway` carries out the search of an empty home. Before doing it, this long `if` lists the reasons to stop. `||` means "or", so any one of them is enough. It checked many things but never the time, so it went ahead even when the wait wasn't over.
+
+**What fixed it**
+
+```diff
+@@ AwayModel.cpp @@
++ || !SearchWaits(Rules, Away, *Found, Now) || How != OnEmptyHome(…
+```
+
+`SearchWaits` is the same question `Step` asks before it says a search is due, and it includes "has it waited long enough". The `!` means "not": if the search isn't ready, stop. Asking one function in both places means the two can't disagree. `ServeWhileAway` is now also given `Now`, the server's clock, so it can ask.
+
+This is what the question asks now:
+
+```diff
+@@ AwayModel.cpp @@
++ bool SearchWaits(const FRules& Rules, const FAway& Away, …
+  …
++ && Away.Online == 0 && Away.LeftAt > 0 && Since(Held.SignedAt, Now) >= …
+```
+
+`&&` means "and", so every part has to be true. Two of them: nobody is on, and a day has passed since the warrant was signed. A later review took out one more condition, that the crew no longer counted as on, because popping in every quarter of an hour could hold a search off for good. The change after that (commit 8faf36b54ed1) asks it again in one case only: somebody was home since the warrant began waiting and their ten minutes weren't up, so a dropped connection isn't treated as an empty home.
+
+## The highest heat level could be one the game never showed
+
+The run's record of the highest heat level can sit one level above anything the game ever showed. The hour's smell and light leaks are counted at full strength, before the hour's fading. Only the save reads the record so far. Heat arrives with demo version 2 and isn't in the game yet. Fixed by leaving the hour's leaks out until its report.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/57995cb659cb).
+
+**What was broken**
+
+```diff
+@@ HeatModel.cpp @@
+  Mark.AddedAtMinute = Heat.Minute;
+- UpdateHighestLevel(Heat, Data);
+  return Amount;
+```
+
+`UpdateHighestLevel` looks at the heat right now and writes its level down if it's the highest so far. It ran every time a mark was added. That's right for a sale, because the game shows the new heat at once. But the smell that leaks during an hour is added first, then the whole hour of fading is taken off, and only then does the hour's report show the heat. In between it could go over a line that nobody ever saw it cross.
+
+**What fixed it**
+
+```diff
+@@ HeatModel.cpp @@
++ float RecordMark(FHeat& Heat, const FData& Data, EHeatEvent Event, float Amount)
++ {
++   const float Added = AddMark(Heat, Data, Event, Amount);
++   if (Added > 0.f)
++   {
++     UpdateHighestLevel(Heat, Data);
++   }
++   return Added;
++ }
+```
+
+There are now two ways to add a mark. `AddMark` only adds it, and the hour's smell, light and noise use that: the end of the hour looks at the level, after the fading. `RecordMark` adds it and looks at once, for what happens at one moment, such as a sale or a visitor.
+
+## The hourly heat report missed changes of level
+
+Heat's report for an hour says the level an hour ago, but reads it after that hour's sales and visitors were counted. So when a sale at the door raises the level, the report shows no change to react to. Nothing reads it yet. Heat arrives with demo version 2 and isn't in the game yet. Fixed by remembering the level each report gave, also in the save.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/57995cb659cb).
+
+**What was broken**
+
+```diff
+@@ HeatModel.cpp @@
+- Report.PreviousLevel = LevelFor(HeatNow(Heat, Data), Data);
+```
+
+Every in-game hour the heat rules hand the game a report with two levels in it, the one before and the one now. If they differ, the game can react. `LevelFor(HeatNow(…))` works out the level for the heat there is at this moment, at the start of the hour's sum. But a sale five minutes ago had already raised that heat. So "before" was already the new level, "now" was the same one, and the report said nothing had changed. In random play about two in five changes were lost this way.
+
+**What fixed it**
+
+```diff
+@@ HeatModel.cpp @@
++ Report.PreviousLevel = Heat.LastLevel >= 0 && Heat.LastLevel < LevelCountOf(Data) ? Heat.LastLevel : LevelFor(HeatNow(Heat, Data), Data);
+
++ Heat.LastLevel = Report.Level;
+```
+
+The second line writes down the level each report gives, in `LastLevel`. The next report uses that note as "before", so whatever happened in between shows as a change, and shows once. `a ? b : c` means "if a, then b, otherwise c": without a usable note, as in an older save, it still works the level out as it used to.
+
+```diff
+@@ HeatSaveSections.cpp @@
++ Out.WriteString(LastLevel, LevelNames[static_cast<std::size_t>(Heat.LastLevel)]);
+```
+
+The note goes in the save too. Otherwise closing the game right after a sale would lose the change again.
+
 ## The police could knock before the inspection notice went up
 
 A warning has to come before what it warns of, but the police could knock before the inspection notice went up. It happened when the notice was tuned to come on only some mornings instead of every morning: on a morning it didn't come, a knock could, if heat was high enough for one. With heat held that high, and both the notice and the knock at one morning in two, the knock came first in about a third of runs. Now nothing overtakes a warning that is still to come. Today's numbers put the notice up the first morning it can, so nobody would have seen this yet.
@@ -244,6 +867,40 @@ Each morning this picks at most one thing to happen. It looks first for a once-o
 ```
 
 These lines sit right after that roll. If the warning didn't come this morning, `return` leaves with `None`, which means a quiet morning, and the warning gets another turn tomorrow. `> 0.f` means a warning that has been switched off in the table holds nothing up. A new test plays 400 runs with the notice at one morning in two and checks that nothing gets ahead of it.
+
+## The police flyer came a day before the inspection notice
+
+When an inspection was ordered late in the morning, as the rival crew's is at 10, the police flyer came under the door a day before the inspection notice, and the notice left one day to get ready instead of two. Now the notice comes the day the inspection is ordered, whatever the hour from 7 in the morning to 11 at night, with the flyer after it. The inspection that heat sets off by itself, at 7, plays as before. Full game only.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/a292514f526c).
+
+**What was broken**
+
+```diff
+@@ HallwayModel.cpp @@
+! while (Soonest > StartOfDay(Day) + Row.ToMinute)
+! {
+!   if (Row.bTodayOnly)
+  …
+!   ++Day;
+! }
+```
+
+This picks the day a visit happens. `Soonest` is the earliest minute it could, and `Row.ToMinute` is when its hours end: 8:30 for the landlord's notice, 10:00 for the flyer. `++Day` adds one to the day, and `while` repeats that until the hours are still ahead. At 10 o'clock the notice's hours were over, so it moved to tomorrow, while the flyer's weren't, so it came today. The heat rules had already set the inspection for two days after today, so tomorrow's notice left only one.
+
+**What fixed it**
+
+```diff
+@@ HallwayModel.cpp @@
++ if (Row.Cause == ECause::InspectionNotice && Soonest > StartOfDay(Day) + Row.ToMinute)
++ {
++   return Soonest;
++ }
+```
+
+`Cause` says what set the visit off, and `&&` means "and". So: if these are papers about an inspection and today's hours have gone, `return` hands back `Soonest` right away and nothing below runs. Every other visit still waits for tomorrow.
+
+The flyer's row in `DT_HallVisits.csv` also got 5 in `AfterMinutes`, so that when both papers are late it slides under the door 5 minutes after the notice, not in the same minute. The mistake was an assumption: that an inspection is only ever ordered early in the morning.
 
 ## A knock at 10 p.m. sharp could count as an evening visit
 

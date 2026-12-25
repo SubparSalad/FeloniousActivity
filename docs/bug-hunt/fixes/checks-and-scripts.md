@@ -6,22 +6,46 @@ The scripts that test, check and package the project.
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**21 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**45 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
+- [Links on the bug hunt pages went nowhere](#links-on-the-bug-hunt-pages-went-nowhere)
+- [A made-up plant problem passed the dialogue check on the wrong channel](#a-made-up-plant-problem-passed-the-dialogue-check-on-the-wrong-channel)
+- [A speed test passed with the customers missing from the save](#a-speed-test-passed-with-the-customers-missing-from-the-save)
+- [An emptied planning table passed every check](#an-emptied-planning-table-passed-every-check)
+- [Nothing tested that the size check weighs a picture GitHub never downloaded](#nothing-tested-that-the-size-check-weighs-a-picture-github-never-downloaded)
+- [Packaging without a home folder didn't say what to set](#packaging-without-a-home-folder-didnt-say-what-to-set)
+- [The browser check was cut off after passing](#the-browser-check-was-cut-off-after-passing)
+- [The check allowed a custody release the game refuses](#the-check-allowed-a-custody-release-the-game-refuses)
+- [The packaging and test scripts didn't start through a link](#the-packaging-and-test-scripts-didnt-start-through-a-link)
+- [The score saw text sizes that weren't there](#the-score-saw-text-sizes-that-werent-there)
+- [The score's robot never dried its harvest](#the-scores-robot-never-dried-its-harvest)
+- [The size check refused a page that showed its title before its pictures arrived](#the-size-check-refused-a-page-that-showed-its-title-before-its-pictures-arrived)
+- [A bondsman could take more than the whole bail off](#a-bondsman-could-take-more-than-the-whole-bail-off)
 - [A build for others could come from code that was never pushed](#a-build-for-others-could-come-from-code-that-was-never-pushed)
+- [A damaged table could stop other checks with a Python error](#a-damaged-table-could-stop-other-checks-with-a-python-error)
+- [A folder where a table belongs stopped the data check with a Python error](#a-folder-where-a-table-belongs-stopped-the-data-check-with-a-python-error)
 - [A patch note line with no empty line above it went missing](#a-patch-note-line-with-no-empty-line-above-it-went-missing)
 - [A percent sign in a folder name broke the app launcher](#a-percent-sign-in-a-folder-name-broke-the-app-launcher)
+- [A row called none slipped past the data check](#a-row-called-none-slipped-past-the-data-check)
 - [A skipped tool test was counted as passed](#a-skipped-tool-test-was-counted-as-passed)
 - [A spreadsheet cut cells in two and the check blamed a comma](#a-spreadsheet-cut-cells-in-two-and-the-check-blamed-a-comma)
+- [A test took a correct refusal for a bug](#a-test-took-a-correct-refusal-for-a-bug)
+- [Bail hours could run backwards and pass the data check](#bail-hours-could-run-backwards-and-pass-the-data-check)
 - [Gathering a release could empty or double the changelog](#gathering-a-release-could-empty-or-double-the-changelog)
 - [Killing the tool tests left their helper programs running](#killing-the-tool-tests-left-their-helper-programs-running)
 - [One stray comma could cut the list of made art short](#one-stray-comma-could-cut-the-list-of-made-art-short)
+- [Renaming a row broke a later check without saying which row](#renaming-a-row-broke-a-later-check-without-saying-which-row)
 - [Scripts ended in an error dump instead of saying what was wrong](#scripts-ended-in-an-error-dump-instead-of-saying-what-was-wrong)
 - [Swapped plant stages or grades would have passed every check](#swapped-plant-stages-or-grades-would-have-passed-every-check)
+- [The browser game built without its sounds and hardly said so](#the-browser-game-built-without-its-sounds-and-hardly-said-so)
+- [The browser game's check could hang after everything passed](#the-browser-games-check-could-hang-after-everything-passed)
 - [The changelog check vouched for what it never compared](#the-changelog-check-vouched-for-what-it-never-compared)
+- [The data check and the game disagreed about half a minute](#the-data-check-and-the-game-disagreed-about-half-a-minute)
+- [The data check refused reasons that fit on the screen](#the-data-check-refused-reasons-that-fit-on-the-screen)
 - [The repository check passed without checking anything](#the-repository-check-passed-without-checking-anything)
 - [The save tests in the editor never read the journal](#the-save-tests-in-the-editor-never-read-the-journal)
 - [Unreal scripts started through a link lost their settings](#unreal-scripts-started-through-a-link-lost-their-settings)
+- [Without Chrome the size check counted main.js twice](#without-chrome-the-size-check-counted-mainjs-twice)
 - [A mistyped option was read as letters to look up](#a-mistyped-option-was-read-as-letters-to-look-up)
 - [Advice about a made-up plant problem passed the dialogue check](#advice-about-a-made-up-plant-problem-passed-the-dialogue-check)
 - [The after-arrest tests would not build with Clang](#the-after-arrest-tests-would-not-build-with-clang)
@@ -29,6 +53,389 @@ The scripts that test, check and package the project.
 - [The repository check let secrets and binary files slip through](#the-repository-check-let-secrets-and-binary-files-slip-through)
 - [The story check would have rejected two finished letters](#the-story-check-would-have-rejected-two-finished-letters)
 - [Unreal tests could pass on old code or half a run](#unreal-tests-could-pass-on-old-code-or-half-a-run)
+
+## Links on the bug hunt pages went nowhere
+
+Four links on the bug hunt pages went nowhere. A bug's own file can link to a plan or to another bug, and the script copied that link to a page in a different folder without changing it. Now the script works out where the link leads and writes the way there from the new page.
+
+*Fixed 25 December 2026.*
+
+**What was broken**
+
+```diff
+@@ Tools/bugs.py @@
+- return f"- **{named(self.where)}.** {self.words}{link}"
+```
+
+`self.words` is the bug's text, exactly as its file has it. A link such as `../../proposals/save-plan.md` means "go up two folders, then into proposals". That is right from the folder the bug's file is in. The bug hunt page is one folder higher, so from there the same directions end up outside `docs/`, where there is no such page.
+
+**What fixed it**
+
+```diff
+@@ Tools/bugs.py @@
++ return f"- **{named(self.where)}.** {moved(self.words, HUNT)}{link}"
++     place = posixpath.normpath(posixpath.join(BUGS, path))
++     return f"]({posixpath.relpath(place, folder)}{hash_}{heading})"
+```
+
+`moved` is a new helper. The first new line hands it the text and the folder the page is in (`HUNT` is `docs/bug-hunt`). The second works out the real address: it starts in the folder with the bug files (`BUGS`) and follows the link. The third asks for the way to that address from the page's own folder (`relpath` is short for relative path). Full web addresses and quoted code stay as they are.
+
+## A made-up plant problem passed the dialogue check on the wrong channel
+
+The dialogue check (`Tools/story.py`) passed a line about a plant problem that doesn't exist, such as a made-up `Trouble_` line, when the line was on the wrong channel for its kind, so it never played and nobody was told. A wrong speaker got through the same way. The check now names the line, whoever says it and on whatever channel. Grow journal lines are still left alone, because the journal has pages about other things.
+
+*Found 23 December 2026, fixed 24 December 2026.* [Pull request 417](https://github.com/SubparSalad/FeloniousActivity/pull/417), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/e0156a35ba82).
+
+**What was broken**
+
+```diff
+@@ story.py @@
+- if (row["Speaker"], row["Channel"]) == (speaker, channel) and row["Situation"].startswith(start) and row["Situation"][len(start):] not in problems:
+```
+
+Every line of dialogue names a speaker, a channel (a thought, a text and so on) and a situation, such as `Trouble_BudRot`. The part after `Trouble_` has to be a plant problem from the table. The check only asked about that when the speaker and the channel were already the expected ones. `and` means every part has to be true, so a `Trouble_Aphids` line sent as a text was never looked at.
+
+**What fixed it**
+
+```diff
+@@ story.py @@
++ starts = {start for _, start, _, _ in PROBLEM_LINES} - {"Journal_"}  # a set, so "Advice_" is tried once
+  for row in barks:
++     for start in starts:
++         if row["Situation"].startswith(start) and row["Situation"][len(start):] not in problems:
+```
+
+Now only the situation decides. `starts` collects the beginnings that always mean a plant problem (`Trouble_`, `Advice_`, `Summary_Trouble_`). The curly brackets make a set, which keeps one copy of each, so a line is named once. Who says it and how no longer matter.
+
+## A speed test passed with the customers missing from the save
+
+The speed test that saves the game and opens it again counted a whole town of customers as read back even when the save had no part for them at all. So if the game had stopped saving its customers, the test would still have passed. Now it also looks for that part of the save, and fails when it isn't there.
+
+*Found 23 December 2026, fixed 24 December 2026.* [Pull request 363](https://github.com/SubparSalad/FeloniousActivity/pull/363), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/c8bf43b35022).
+
+**What was broken**
+
+```diff
+@@ SimSpeed.cpp @@
+  … Opened.Find(Section::Regulars, ""), Seller.Setup, Loaded, Notes, Problem);
+! return bAll && bRead ? Back + static_cast<int>(Loaded.Regulars.size()) : 0;
+```
+
+This reads the town back from the save and then says how much came back: `return` hands that number to the test, and 0 means something was lost. `Loaded.Regulars` is the list of customers, and `.size()` is how many are on it. The list starts out already holding every customer in the game's tables, and a save with no customers in it leaves them as they are. So the count was a whole town either way.
+
+**What fixed it**
+
+```diff
+@@ SimSpeed.cpp @@
++ // The customers read back are a whole town even with no section for them, so look for it.
++ bAll = bAll && Opened.Find(Section::Regulars, "") != nullptr;
+  return bAll && bRead ? Back + static_cast<int>(Loaded.Regulars.size()) : 0;
+```
+
+`Find` looks for one part of the save and gives back `nullptr`, which means "nothing here", when there is none. `bAll` is the test's note that everything so far came back, and `&&` means "and". Now a save with the customers missing turns `bAll` off, and the count is 0.
+
+## An emptied planning table passed every check
+
+Emptying the room's layout table, the suggested-names table or the play-test targets table still ended the repository check with "All clean", although nothing in them was checked. Now the data check names the emptied file.
+
+*Found 23 December 2026, fixed 24 December 2026.* [Pull request 279](https://github.com/SubparSalad/FeloniousActivity/pull/279), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/b8c11a157209).
+
+**What was broken**
+
+```diff
+@@ check-data.py @@
+  place = row.get("Place", "")
+! if place != "Room" and places:
+```
+
+The check looks up where each sound plays in the room's layout table. `and places` means "only if the table had any
+rows", so an emptied table skipped the lookup instead of failing it. The other two tables were read the same way: a
+check that walks through every row has nothing to complain about when there are no rows.
+
+**What fixed it**
+
+```diff
+@@ check-data.py @@
++ if not any(cell == value if value else cell for cell in cells):
++     problem(table, f"{lost}. {BRING_BACK}")
+```
+
+`cells` is one column of the table, read from top to bottom. `any` answers "is at least one of these what I need?".
+For an emptied table the answer is no, and `not` turns that into a reported problem that says which check had nothing
+to work with. The lesson: a check that loops over rows also has to ask whether there were any.
+
+## Nothing tested that the size check weighs a picture GitHub never downloaded
+
+It was reported that GitHub's check of the browser game's start counts every picture kept in Git LFS as about 130 bytes. GitHub's checks fetch the repository without its LFS files, so a picture there is a few lines of text that say where the real one is, and the worry was that `Tools/prototype/build/budget.mjs` weighs that text. It doesn't: since 23 December the check reads those lines and weighs the file by the size they state. GitHub's own log of pull request 351 lists `title/room.webp` at 4.5 KB, its real weight, not 0.1. What was wrong is that no test held the check to it. One changed line and it would have weighed the stand-in, with every check still green while the real start grew past its 450 KB.
+
+*Fixed 24 December 2026.* [Pull request 380](https://github.com/SubparSalad/FeloniousActivity/pull/380), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/ec96ea95c4e5).
+
+**What was broken**
+
+```diff
+@@ budget.mjs @@
+  function contentOf(name) {
+    if (!contents.has(name)) {
+      const data = readFileSync(join(folder, name));
+!     const pointer = data.length < 1024 ? data.toString('latin1').match(LFS) : null;
+!     contents.set(name, pointer ? randomBytes(Number(pointer[1])) : data);
+    }
+```
+
+These lines were right, and they are still there. `contentOf` reads a file of the page. If the file is short
+and reads like Git LFS's stand-in ("version https://git-lfs…", then `size 4536`), `pointer[1]` is that size, and
+the check weighs 4,536 bytes of noise in its place. Noise doesn't zip, so it weighs what the real picture
+does. What was missing is around them: no test in `budget.test.mjs` made a page with such a stand-in, so
+no test ever ran the half of the last line that deals with one.
+
+**What fixed it**
+
+```diff
+@@ budget.test.mjs @@
++ const lfsPointer = (bytes) => `version https://git-lfs.github.com/spec/v1\noid sha256:${'a'.repeat(64)}\nsize ${bytes}\n`;
++   'a file that is only its place in Git LFS, as on GitHub, weighs what the real file does'() {
++     const { code, said } = checked({ 'title.js': 2 * KB, 'title/room.webp': lfsPointer(80 * KB) }, ['title.js', 'title/room.webp']);
++     const over = checked({ 'title/room.webp': lfsPointer(500 * KB) }, ['title/room.webp']);
+```
+
+`lfsPointer` writes the same few lines Git LFS leaves in a picture's place. The test makes a page whose
+picture is only that stand-in, saying 80 KB, and wants the check to list the picture at 80 KB. Then it makes one
+that says 500 KB and wants the start to be over its limit. With the two lines above broken on purpose, the
+test fails and says the picture was listed at 0.1 KB.
+
+## Packaging without a home folder didn't say what to set
+
+`Tools/package-game.sh` ended in "HOME: unbound variable" where the home folder setting (HOME) wasn't set, unless BUILDS_DIR was set too, and didn't say which setting it needed. Now it stops before Unreal starts and says to set BUILDS_DIR, and with BUILDS_DIR set it packages. Tried with stand-ins for Unreal and the project.
+
+*Found 23 December 2026, fixed 24 December 2026.* [Pull request 412](https://github.com/SubparSalad/FeloniousActivity/pull/412), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/5a718b3fdaaf).
+
+**What was broken**
+
+```diff
+@@ package-game.sh @@
+- BUILDS_DIR="$(realpath -m "${BUILDS_DIR:-$HOME/Dev/Builds}")"
+```
+
+`${BUILDS_DIR:-$HOME/Dev/Builds}` means "use BUILDS_DIR, and if it's empty, the Dev/Builds folder in your home folder". HOME is the setting that names your home folder. The script runs with `set -u`, which stops it when it reads a setting that doesn't exist, and the message only names that setting.
+
+**What fixed it**
+
+```diff
+@@ package-game.sh @@
++ if [[ -z "${BUILDS_DIR:-}" && -z "${HOME:-}" ]]; then
++   stop "HOME isn't set, so the usual place for builds (~/Dev/Builds) can't be worked out. Set BUILDS_DIR to the folder they go in."
++ fi
+  BUILDS_DIR="$(realpath -m "${BUILDS_DIR:-$HOME/Dev/Builds}")"
+```
+
+`-z` asks "is this empty?", and `&&` means both have to be true. When there is neither a named builds folder nor a home folder to work one out from, `stop` prints what to set and ends the script.
+
+## The browser check was cut off after passing
+
+GitHub cancelled the check "Browser and PC agree" at its 15-minute limit, even on a run where every check had passed. The run showed as cancelled, so nobody could tell from the list that the change was fine.
+
+*Fixed 24 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/81f865564440).
+
+**What was broken**
+
+```diff
+@@ prototype-tests.yml @@
+     runs-on: ubuntu-latest
+-    timeout-minutes: 15
+```
+
+This file tells GitHub how to run one of the automatic checks. `timeout-minutes` is how long GitHub lets it run
+before stopping it. The tests had grown until a run took 10 to 15 minutes or more, so on a slower machine a good
+change ran out of time and was marked cancelled.
+
+**What fixed it**
+
+```diff
+@@ prototype-tests.yml @@
+     runs-on: ubuntu-latest
++    timeout-minutes: 25
+```
+
+The limit is now 25 minutes. It still stops a run that hangs, and leaves room for a slow machine.
+
+## The check allowed a custody release the game refuses
+
+Putting a custody row off to a later version, with `Later` in its `Release` column, passed the data check, and the game's custody loader then refused the tables. Now the data check reports it, in every custody table the loader reads.
+
+*Found 23 December 2026, fixed 24 December 2026.* [Pull request 279](https://github.com/SubparSalad/FeloniousActivity/pull/279), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/b8c11a157209).
+
+**What was broken**
+
+```diff
+@@ check-data.py @@
+  "Custody/DT_Lawyers.csv": {
+-     "Release": RELEASE,
+```
+
+This line says what may be typed in the `Release` column. `RELEASE` is the list most tables use, and it includes
+`Later`. The custody loader in the game uses the case file's shorter list, which has no `Later`, so the check said
+yes to a word the game says no to.
+
+**What fixed it**
+
+```diff
+@@ check-data.py @@
+  "Custody/DT_Lawyers.csv": {
++     "Release": ("enum", CASE_RELEASES),
+```
+
+`CASE_RELEASES` is the shorter list, and `"enum"` means "only one of these words". The same change is made for each
+of the 11 custody tables the loader reads. The other three keep `Later`, because nothing refuses it there. A check in
+front of a loader has to allow exactly what the loader allows.
+
+## The packaging and test scripts didn't start through a link
+
+Started through a link (a shortcut made with `ln -s`), `Tools/package-game.sh` and `Tools/test-unreal.sh` stopped at once with "unreal-env.sh: No such file or directory". Now both follow the link to their real folder, as the scripts that open and build the project do. Tried with stand-ins for Unreal.
+
+*Found 23 December 2026, fixed 24 December 2026.* [Pull request 412](https://github.com/SubparSalad/FeloniousActivity/pull/412), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/5a718b3fdaaf).
+
+**What was broken**
+
+```diff
+@@ package-game.sh @@
+- source "$(dirname "${BASH_SOURCE[0]}")/unreal-env.sh"
+```
+
+`source` reads in a second file, `unreal-env.sh`, which works out where the project and Unreal are. `${BASH_SOURCE[0]}` is the path the script was started by, and `dirname` takes the folder part of it. Through a link that is the link's folder, where `unreal-env.sh` isn't.
+
+**What fixed it**
+
+```diff
+@@ package-game.sh @@
++ source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/unreal-env.sh"
+```
+
+`realpath` follows a link to the real file before `dirname` takes its folder, so the settings are found next to the script. `test-unreal.sh` got the same line.
+
+## The score saw text sizes that weren't there
+
+The quality score counted text sizes that the game doesn't have: a small or tilted label measured a few percent bigger or smaller than it is, and was taken for a size of its own. A difference that small is left out now.
+
+*Fixed 24 December 2026.* [Pull request 445](https://github.com/SubparSalad/FeloniousActivity/pull/445), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/5334c3b15d1e).
+
+**What was broken**
+
+```diff
+@@ looks.mjs @@
+! } else if (p.offsetWidth) scale = p.getBoundingClientRect().width / p.offsetWidth || 1;
+```
+
+The score finds out how much a label is enlarged by dividing its width on the screen by `offsetWidth`, the width
+the browser laid it out at. `offsetWidth` is always a whole number, and a tilted label takes up a wider box than
+its letters. A 30 px arrow read as 29 px, and a tilted stamp as 31 px.
+
+**What fixed it**
+
+```diff
+@@ looks.mjs @@
++ if (!svg && Math.abs(scale - 1) < 0.08) scale = 1;
+```
+
+A change of less than 8 percent is now read as no change. Real enlargements, such as the Text size setting, change
+the size itself and are still counted.
+
+## The score's robot never dried its harvest
+
+The quality score's robot plays the browser game to reach screens to measure. Since fresh buds go on the drying line, it never dried its harvest, so it had nothing to sell, was put out on day 8 and stopped with "The robot never got to haggle". The lines that use that tour went unmeasured.
+
+*Fixed 24 December 2026.* [Pull request 434](https://github.com/SubparSalad/FeloniousActivity/pull/434), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/9d8a8dea56c0).
+
+**What was broken**
+
+```diff
+@@ stages.mjs @@
+  if (v.naming?.open) { note('screen', 'naming'); send('name Test Batch'); continue; }
+```
+
+This is the robot's list of things to do, one `if` after another. Nothing in it touched the drying line, so
+the buds stayed wet in the basket for good.
+
+**What fixed it**
+
+```diff
+@@ stages.mjs @@
++ if (v.drying && !only) {
++   for (const { id, stem, place } of v.drying.line.branches) if ((place === 'line' || place === 'lamp') && ['snaps', 'crumbles'].includes(stem)) send(`down ${id}`);
+```
+
+Now it takes down each branch whose stem snaps (dry enough), and the lines after this one weigh and clip
+each wet branch from the basket onto the rail, spaced apart so they don't touch and go moldy. The dry weed
+then reaches the table, where the robot already knew what to do with it.
+
+## The size check refused a page that showed its title before its pictures arrived
+
+The check of the browser game's start could not time a page whose title is up before its pictures have arrived. To see that Chrome really slowed the network down, the check compares what has arrived with what a slow connection can carry in the time the title took. But it added up everything that had arrived by a quiet second after the title, and held that against the time to the title alone. A page that showed its title at once and then fetched 80 KB was refused with "The slow network didn't take hold", and the check failed. The game's own page fetches next to nothing right after its title, so it never hit this. Had a job moved 190 KB of pictures to just after the title, every pull request would have failed for no reason anybody could see.
+
+*Fixed 24 December 2026.* [Pull request 380](https://github.com/SubparSalad/FeloniousActivity/pull/380), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/ec96ea95c4e5).
+
+**What was broken**
+
+```diff
+@@ budget.mjs @@
+!       if (method === 'Network.loadingFinished') received += params.encodedDataLength;
+        if (method === 'Runtime.bindingCalled' && params.name === 'titleIsUp') {
+          done({ titleAt: Number(params.payload) });
+        }
+-     const result = { ms: titleAt - started, files, elsewhere, received, wrong };
+      if (result.ms < (result.received / DOWN_BYTES_PER_S) * 1000 * 0.9) throw new Error(`The slow network didn't take hold: …`);
+```
+
+`received` is a running total: every time a file has fully arrived, its size is added. `ms` is how long the title
+took. The last line is the sanity test: if more arrived than a slow connection can carry in `ms`, the slowing
+down can't have worked, and the time is thrown away. The trouble is when the two numbers were read. `ms` stops
+at the title. `received` kept growing for the quiet second the check waits afterwards, so it also held files
+that arrived after the title, which have nothing to do with how long the title took.
+
+**What fixed it**
+
+```diff
+@@ budget.mjs @@
++   let byTheTitle = 0; // and how many of them when the title came up
+        if (method === 'Runtime.bindingCalled' && params.name === 'titleIsUp') {
++         byTheTitle = received;
+          done({ titleAt: Number(params.payload) });
+        }
++     const result = { ms: titleAt - started, files, elsewhere, received: byTheTitle, wrong };
+```
+
+`byTheTitle` is a second note that copies the running total at the moment the page says its title is up. The
+sanity test now compares two numbers taken at the same moment: the bytes that had arrived by the title, and
+the time to the title. What arrives afterwards is still counted as part of the start's size, as before. It just
+no longer counts against the time. A test builds exactly such a page, a title at once and 80 KB after it, and
+fails if the two notes are ever mixed up again.
+
+## A bondsman could take more than the whole bail off
+
+The `BondReady` phone call in `Data/Custody/DT_PhoneCalls.csv` could take more than 100 percent off the bail and pass every repository check, and the game then refused to load the custody tables. The data check now names the row.
+
+*Fixed 23 December 2026.* [Pull request 279](https://github.com/SubparSalad/FeloniousActivity/pull/279), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/1311a338ea57).
+
+**What was broken**
+
+```diff
+@@ Tools/check-data.py @@
+! def check_custody(rows_of):
+```
+
+This function checks the tables for life after an arrest. The amount on a phone call means different things for
+different calls, so its column allowed large numbers. For `BondReady` it is a percentage, and nothing held it to 100.
+
+**What fixed it**
+
+```diff
+@@ Tools/check-data.py @@
++ def check_bond_discount(calls):
+  …
++         if row.get("Effect") == "BondReady" and (num(row, "EffectAmount") or 0) > 100:
+```
+
+`row.get("Effect")` reads what the call does. `and` means both halves must be true: it is the bondsman's call, and the
+number is over 100. `or 0` stands in zero when the cell is empty.
 
 ## A build for others could come from code that was never pushed
 
@@ -59,6 +466,66 @@ A shipping build is one you hand to somebody else, so this part makes sure the c
 ```
 
 This asks Git whether GitHub has the commit you're on (`HEAD`), going by what Git remembers from the last push or pull. If it doesn't, `stop` shows the message and ends the script before anything is built.
+
+## A damaged table could stop other checks with a Python error
+
+A damaged table could stop the other repository checks with a Python error: a folder or a looping link where one of the cast, style or play-test tables belongs, a table saved as something other than text, or a single cell hundreds of thousands of letters long. Each now gets a message that names the file.
+
+*Fixed 23 December 2026.* [Pull request 279](https://github.com/SubparSalad/FeloniousActivity/pull/279), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/a048f8d54513).
+
+**What was broken**
+
+```diff
+@@ Tools/tablekit.py @@
+! with path.open(encoding="utf-8-sig", newline="") as file:
+```
+
+Several scripts open a table and read it straight away. That works for a healthy file. For a folder, a link that
+leads back to itself or a file that isn't text, Python stops and prints where in the script it was, which says nothing
+useful about the table.
+
+**What fixed it**
+
+```diff
+@@ Tools/tablekit.py @@
++ def reading(path: Path):
+  …
++     except (OSError, UnicodeError, csv.Error, KeyError):
+```
+
+`reading` is a wrapper the scripts now put around that opening. `try` and `except` mean "attempt this, and if it fails
+in one of these ways, do this instead": here, print one line with the file's name and stop. A cell is also limited to
+10,000 letters, far more than any real one.
+
+## A folder where a table belongs stopped the data check with a Python error
+
+If a data table's place was taken by a folder, or by a link that points to itself, the data check ended in a Python error. It now says which file it is, that it is not a table, and how to bring it back.
+
+*Fixed 23 December 2026.* [Pull request 279](https://github.com/SubparSalad/FeloniousActivity/pull/279), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/1311a338ea57).
+
+**What was broken**
+
+```diff
+@@ Tools/check-data.py @@
+! if relative not in on_disk:
+!     problem(where, f"is missing. {BRING_BACK}")
+! elif relative not in TABLES:
+```
+
+The data check makes a list of everything under `Data/` that ends in `.csv`, then reads each one. It only asked
+whether a name was on the list, and a folder can have that name too. Reading a folder as if it were a file makes
+Python stop with its own long error, which doesn't say what to do.
+
+**What fixed it**
+
+```diff
+@@ Tools/check-data.py @@
++ elif relative in TABLES and not on_disk[relative].is_file():
++     problem(where, f"is a folder or a broken link, not a table. Delete it, then bring the table back. {BRING_BACK}")
+```
+
+`is_file()` asks "is this really a file?". It answers no for a folder, and for a link that leads nowhere or back to
+itself. The check then adds one plain message to its list and goes on to the next table.
 
 ## A patch note line with no empty line above it went missing
 
@@ -137,6 +604,31 @@ A whole path starts with `/`. `!= /*` asks whether the setting does not start wi
 
 Both folder names now pass through `for_exec`, a new function (a named set of steps). `${text//%/%%}` swaps every `%` for `%%`, which is how a launcher is told that an ordinary percent sign is meant. The other lines put backslashes in front of the other signs that have a special meaning.
 
+## A row called none slipped past the data check
+
+A row named `none` or `NONE` passed the data check. The game reads row names without minding capitals, so it takes that for no name at all. The data check now refuses it like `None`.
+
+*Fixed 23 December 2026.* [Pull request 279](https://github.com/SubparSalad/FeloniousActivity/pull/279), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/a048f8d54513).
+
+**What was broken**
+
+```diff
+@@ Tools/check-data.py @@
+- if not ROW_NAME.match(name) or name == "None":
+```
+
+`None` is the word the game uses for "nothing here", so no row may be called that. `==` compares letter by letter,
+capitals included, so only that one spelling was refused.
+
+**What fixed it**
+
+```diff
+@@ Tools/check-data.py @@
++ if not ROW_NAME.match(name) or name.lower() == "none":
+```
+
+`lower()` turns every capital into a small letter before comparing, so all spellings of the word are caught.
+
 ## A skipped tool test was counted as passed
 
 A tool test that was skipped was counted as passed. The font test is skipped when the font files haven't been downloaded, which is how GitHub runs the tool tests, so it could never fail there. Now, when nothing fails, the summary says how many tests were skipped, names each one with its reason, and says they checked nothing.
@@ -212,6 +704,62 @@ The check now looks for what a spreadsheet leaves behind, and `named` is where t
 ```
 
 The guide now goes through the opening window step by step, including what to tick in an older LibreOffice.
+
+## A test took a correct refusal for a bug
+
+The test that plays thousands of random games called a correct answer a mistake. While one customer at the door is still thinking about your price, a bag offered to somebody else is refused with "answer them first". The test didn't know that answer and reported a broken rule. The few games GitHub plays never ran into it. A wider run did, in 4 of 100 games. The game itself was right all along.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/9e481335c1ab).
+
+**What was broken**
+
+```diff
+@@ FuzzSellTests.cpp @@
+- [&] { if (Tracks[Id].Stage != EStage::Ended) { Tracks[Id].bOpened = true; } });
+```
+
+The test keeps its own notes on every customer, in `Tracks`, and compares them with the game's. `bOpened` is its note that you opened the door to this one. It wrote that down for every bag you offered. But when somebody else is waiting on your answer, the game doesn't open the door yet. From then on the two disagreed, and the test blamed the game.
+
+**What fixed it**
+
+```diff
+@@ FuzzSellTests.cpp @@
++ [&] { if (!bSomebodyHaggles && Tracks[Id].Stage != EStage::Ended) { Tracks[Id].bOpened = true; } });
++ RULE((Result == EOfferResult::AnswerFirst) == bSomebodyHaggles, "a bag was offered past somebody waiting on an answer, or refused with nobody waiting");
+```
+
+The test now looks first if anybody else is waiting, and leaves its note alone if so. `!` means "not". The second line is a new rule: the game must say "answer them first" when somebody is waiting, and never when nobody is. So what used to be a blind spot is now something the test checks.
+
+## Bail hours could run backwards and pass the data check
+
+A bail condition in `Data/Custody/DT_Conditions.csv` could start at or after the hour it ends and pass every repository check, and the game then wouldn't load the custody tables. The data check now names the row.
+
+*Fixed 23 December 2026.* [Pull request 279](https://github.com/SubparSalad/FeloniousActivity/pull/279), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/1311a338ea57).
+
+**What was broken**
+
+```diff
+@@ Tools/check-data.py @@
+! def check_custody(rows_of):
+```
+
+This function holds the data check's rules for what happens after an arrest. It never compared the two hours of the
+phone calls or the deputy's visits. Each hour was fine on its own, so a row that ended before it started went through,
+and only the game's own loader refused it.
+
+**What fixed it**
+
+```diff
+@@ Tools/check-data.py @@
++ def check_condition_hours(conditions):
++     for name in ("BondCalls", "DeputyVisits"):
+  …
++         if None not in (start, end) and not start < end:
+```
+
+`for` runs the lines below it once for each of the two names. `start < end` is true when the first hour is earlier,
+and `not` turns that around, so the message appears exactly when it isn't. `None` means a cell that couldn't be
+read, which another rule already reports.
 
 ## Gathering a release could empty or double the changelog
 
@@ -350,6 +898,35 @@ The new list is first written to a second file next to the old one. `os.replace`
 
 Each script also reads the list before it makes any art, so a bad row stops it with nothing half done. Here `others` holds the rows that aren't this script's own, ready to go into the new list.
 
+## Renaming a row broke a later check without saying which row
+
+Renaming a row that the repository's scripts look up by name, such as `PayInFull`, `PublicDefender` or `KeepYourSide`, got past the data check, and a later check then stopped with a Python error or said only that something couldn't be read. The data check now says which table needs which row. A sweep renamed every row of every table to find them all.
+
+*Fixed 23 December 2026.* [Pull request 279](https://github.com/SubparSalad/FeloniousActivity/pull/279), every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/1311a338ea57), [2](https://github.com/SubparSalad/FeloniousActivity/commit/a048f8d54513).
+
+**What was broken**
+
+```diff
+@@ Tools/check-data.py @@
+! LOOKED_UP = {
+!     "Deputy/DT_DeputyRules.csv": {"TestHour": "the one-hour deputy test plays by it"},
+```
+
+`LOOKED_UP` is the data check's list of rows that code finds by their name. A name in quotes in a script is a promise
+that the table has that row. Many such rows weren't on the list, so nothing noticed when one was renamed, and the
+script that wanted it was the first to find out.
+
+**What fixed it**
+
+```diff
+@@ Tools/check-data.py @@
++ "Custody/DT_Lawyers.csv": {"PublicDefender": "it's the lawyer everybody gets", "Retained": "it's the lawyer you pay for"},
++ "Rivals/DT_RivalDeals.csv": {"KeepYourSide": "the rival crews and their story play by it"},
+```
+
+Each entry is a table, the row it needs, and why. These are two of them. If a listed row is missing, the data check
+says so before any other script runs, and the scripts that play with those numbers wait.
+
 ## Scripts ended in an error dump instead of saying what was wrong
 
 Several scripts ended in a Python error, or in "unbound variable", where a plain sentence was needed: the balance sweep's `--try` with a word in place of a number, the status page, the versions check and the docs check in a copy Git can't read, the status page and the docs check when a page was saved as UTF-16, the Unreal and browser build scripts when no home folder is set, and the cast sheets build when the folder for its pages was missing. Now each says what is wrong and what to do about it, and the cast sheets build makes the folder.
@@ -450,6 +1027,82 @@ Unreal has its own list of plant stages and harvest grades, and the growing mode
 
 Now every stage and grade has its own line, which says its number is the same in both lists. `static_cast<uint8>` is what turns a name from a list into that number. If somebody swaps two, the program won't build, and the error names the two lists that have to match.
 
+## The browser game built without its sounds and hardly said so
+
+On a copy of the project where the sound files were never downloaded, the browser game built without a warning anybody would see, and then played only its made-up tones instead of the recordings. Git LFS leaves a small text file in place of each sound, and the build copies those. The published page has the real sounds. A short note had been added to the middle of the build's messages the same day. Now the build ends with one warning that says how many sounds are missing and to run "git lfs pull". It still builds, because GitHub's checks build without the sounds.
+
+*Fixed 23 December 2026.* [Pull request 291](https://github.com/SubparSalad/FeloniousActivity/pull/291), every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/c6e05401491c), [2](https://github.com/SubparSalad/FeloniousActivity/commit/3f7c9a39068e).
+
+**What was broken**
+
+```diff
+@@ build-prototype.sh @@
+- if grep -rqs "^version https://git-lfs.github.com/spec/v1" "$OUT/sounds"; then
+-   echo "Note: the sounds here are still Git LFS placeholders, so the page plays its tones instead. Get them with: git lfs pull"
+- fi
+```
+
+Big files such as sounds are kept by Git LFS. Until they are downloaded, each is a few lines of text with the
+same name, and copying one works like copying any file, so nothing failed. These lines looked for that text
+and printed a note. The note came before the list of what was built, began with "Note", and looked like
+every other line.
+
+**What fixed it**
+
+```diff
+@@ build-prototype.sh @@
++     IFS= read -r -n 23 First < "$Sound" || true
++   fi
++   if [[ "$First" == "version https://git-lfs" ]]; then
++     POINTERS=$((POINTERS + 1))
+```
+
+`read -n 23` takes the first 23 characters of a file, and no more. A file that starts with those words is a
+placeholder, not a sound, and `POINTERS` counts them.
+
+```diff
+@@ build-prototype.sh @@
++ if ((POINTERS > 0)); then
++   echo >&2
++   echo "WARNING: $POINTERS of the sounds were never downloaded, so this page plays made-up tones in their place. To get them, run: git lfs pull  (then build again)" >&2
+```
+
+This runs after everything else, so the warning is the last thing on the screen. `>&2` sends it where error
+messages go. The script doesn't stop with an error, so a check that builds without sounds still passes.
+
+## The browser game's check could hang after everything passed
+
+GitHub's check of the browser game could print that every test passed and then sit there until it was cancelled after 15 minutes. Node 24, the program that runs those tests, can hang while it closes. The tests now run without the part of Node that causes it, and a script that doesn't end within five minutes is stopped and named.
+
+*Fixed 23 December 2026.* [Pull request 314](https://github.com/SubparSalad/FeloniousActivity/pull/314), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/6dce735937e6).
+
+**What was broken**
+
+```diff
+@@ test-prototype.sh @@
+- "$NODE" "$Test" "$WEB" || FAILED=$((FAILED + 1))
+```
+
+This starts one test in Node and waits for it to end, for as long as that takes. The test did end: its last
+line tells Node to close. While closing, Node waits for its helper threads. One helper can be waiting for
+memory that only the main thread could free, and the main thread is waiting for that helper, so both wait
+forever. It's [a known fault in Node](https://github.com/nodejs/node/issues/64274), and it's rare: over 280
+runs of these tests here never hit it. A setting made for testing Node did bring on the same standstill.
+
+**What fixed it**
+
+```diff
+@@ test-prototype.sh @@
++   run_node "$Test" "$WEB" || FAILED=$((FAILED + 1))
+@@ run-node.sh @@
++   timeout --foreground --kill-after=5 "$Limit" "$NODE" --no-maglev --no-concurrent-sparkplug "$@" || Answer=$?
+```
+
+The helpers that ask for memory are two compilers, called Maglev and Sparkplug, that make long-running
+JavaScript faster. The two words that start with `--no-` leave them out, and the tests come out the same
+without them. `timeout` is the second safety net: it stops a script after five minutes, and a script that
+was stopped counts as failed, never as passed.
+
 ## The changelog check vouched for what it never compared
 
 In a copy of the repository that can't see GitHub's `main`, the changes check couldn't tell whether a line had been typed into `CHANGELOG.md` by hand, yet it passed and said that nothing had been added. Now it says that this part wasn't checked, and why.
@@ -486,6 +1139,56 @@ Nobody should type new lines into the changelog, so the check compares it with t
 ```
 
 `compared` keeps a note of whether the comparison could happen, `True` or `False`. The old message is now only printed when it did. `else` covers the other case: the check still passes, but says plainly that this part was not looked at.
+
+## The data check and the game disagreed about half a minute
+
+The data check turned a time such as 22.875 o'clock into minutes a little differently from the game, so near a neighbor's bedtime it could pass a visit the game refuses, or refuse one the game takes. It now rounds as the game does.
+
+*Fixed 23 December 2026.* [Pull request 279](https://github.com/SubparSalad/FeloniousActivity/pull/279), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/a048f8d54513).
+
+**What was broken**
+
+```diff
+@@ Tools/check-data.py @@
+- return round(num(row, "FromHour") * 60) - slack, round(num(row, "ToHour") * 60) + slack
+```
+
+The tables write times in hours, and both checks multiply by 60 to get minutes. Python's `round` sends a value
+exactly halfway to the even number, so 1372.5 became 1372. The game always sends a half up, to 1373.
+
+**What fixed it**
+
+```diff
+@@ Tools/check-data.py @@
++ return math.floor(single(single(single(hour) * 60) + 0.5))
+```
+
+`floor` drops everything after the point, so adding 0.5 first rounds halves up. `single` keeps only as many digits as
+the game's smaller kind of number holds, so both arrive at the same minute.
+
+## The data check refused reasons that fit on the screen
+
+The data check refused a greyed reason longer than 24 letters, such as "Too damp to bag. The stems still bend", though the page on screen texts had measured room for 40. Now both say 40.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/fe1552ccd9b4).
+
+**What was broken**
+
+```diff
+@@ check-data.py @@
+! SCREEN_TEXT_FITS = {"Verb": 24, "Reason": 24, "Hint": 40, "Tip": 110}
+```
+
+This is a small table of the longest text each kind of screen row may have. A verb, such as *Pick up watering can*, sits on a narrow line and has room for 24 letters. A reason, the greyed line under it, has a wider line, and [its page](../../ui/screen-text.md#how-long-a-row-may-be) had measured 40. The table had the verb's number for both. Nobody noticed, because the longest reason until now was exactly 24 letters.
+
+**What fixed it**
+
+```diff
+@@ check-data.py @@
++ SCREEN_TEXT_FITS = {"Verb": 24, "Reason": 40, "Hint": 40, "Tip": 110}    # docs/ui/screen-text.md, "How long a row may be"
+```
+
+Only the number changed. The note after the `#` is for people, and Python skips it: it says where the numbers come from, so the next person can compare the two.
 
 ## The repository check passed without checking anything
 
@@ -583,6 +1286,31 @@ Started through a link (a shortcut made with `ln -s`, for example in `~/bin`), t
 ```
 
 `realpath` follows a link to the real file, so the settings are found next to it. `set -euo pipefail` makes the script stop at the first thing that goes wrong, and it now comes before the settings are read. The scripts that build, make the project files and add the desktop launcher got the same two lines.
+
+## Without Chrome the size check counted main.js twice
+
+On a PC without Chrome, the browser game's size check said the game's start was 11 KB heavier than it is. With no browser to visit the page, it reads `index.html` to guess what a phone downloads before the title, and `index.html` names `main.js` twice: once to fetch it early and once to run it. The guess added it up twice, though a browser fetches it once. A start above 439 KB would have failed there and passed on GitHub. Now a file that is named twice counts once.
+
+*Fixed 23 December 2026.* [Pull request 343](https://github.com/SubparSalad/FeloniousActivity/pull/343), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/9935c417cf24).
+
+**What was broken**
+
+```diff
+@@ budget.mjs @@
+-   return ['index.html', ...linked].filter((name) => name !== null && isFile(join(folder, name)));
+```
+
+`linked` is the list of every file that `index.html` names, in the order it names them. This line put `index.html` in front and kept the names that are real files in the folder. A list can hold the same name twice, and this one did: `main.js` stands in `index.html` on a line that tells the browser to fetch it early, and again on the line that runs it. The check then added up the size of every name in the list, so `main.js` was weighed twice.
+
+**What fixed it**
+
+```diff
+@@ budget.mjs @@
++   // A file that index.html names twice, once to fetch it early and once to run it, is fetched once.
++   return [...new Set(['index.html', ...linked])].filter((name) => name !== null && isFile(join(folder, name)));
+```
+
+A `Set` is a collection that holds each thing once: put `main.js` in twice and it is in there once. `new Set(list)` makes one from the list, and the three dots inside `[...]` turn it back into a list, in the same order and without the repeats. A new test builds a made-up page whose `index.html` names a file twice, runs the check with no browser to find, and reads the size it prints.
 
 ## A mistyped option was read as letters to look up
 

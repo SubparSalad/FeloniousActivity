@@ -6,22 +6,35 @@ The rules for the plant, the lamp, the jar, the scale and the bags.
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**21 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**34 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
+- [A dead plant hushed the words about the seeds](#a-dead-plant-hushed-the-words-about-the-seeds)
+- [A save right after hanging put the branches back in the basket](#a-save-right-after-hanging-put-the-branches-back-in-the-basket)
+- [A second seed made the first plant's old trouble news again](#a-second-seed-made-the-first-plants-old-trouble-news-again)
+- [A seed planted at dusk was starved of light on its first night](#a-seed-planted-at-dusk-was-starved-of-light-on-its-first-night)
+- [An empty pot spoke as if nothing was planted](#an-empty-pot-spoke-as-if-nothing-was-planted)
+- [Hanging one branch dried the whole harvest](#hanging-one-branch-dried-the-whole-harvest)
 - [A bag the scale read as right was marked light](#a-bag-the-scale-read-as-right-was-marked-light)
+- [A harvest would have come off wet with nowhere to dry it](#a-harvest-would-have-come-off-wet-with-nowhere-to-dry-it)
 - [A lamp swapped during a long skip wasn't noticed](#a-lamp-swapped-during-a-long-skip-wasnt-noticed)
 - [A lamp switching every six hours made a plant flower](#a-lamp-switching-every-six-hours-made-a-plant-flower)
 - [A pinch on the scale counted buds the jar no longer had](#a-pinch-on-the-scale-counted-buds-the-jar-no-longer-had)
 - [A ripe plant with no buds could be cut for an empty batch](#a-ripe-plant-with-no-buds-could-be-cut-for-an-empty-batch)
 - [An empty pot went on growing after the harvest](#an-empty-pot-went-on-growing-after-the-harvest)
+- [An overripe plant was promised for tomorrow](#an-overripe-plant-was-promised-for-tomorrow)
 - [Every guest's computer grew a plant of its own](#every-guests-computer-grew-a-plant-of-its-own)
+- [Feeding a huge amount broke the pot's save](#feeding-a-huge-amount-broke-the-pots-save)
 - [Guests ran their own drying tray and money](#guests-ran-their-own-drying-tray-and-money)
 - [News from the pot arrived before the plant's new look](#news-from-the-pot-arrived-before-the-plants-new-look)
 - [One bag could be paid for by two customers](#one-bag-could-be-paid-for-by-two-customers)
 - [One plant could fill two drying trays](#one-plant-could-fill-two-drying-trays)
+- [Some seeds had a smell from neither parent](#some-seeds-had-a-smell-from-neither-parent)
 - [The jeweler's scale was held to one decimal place](#the-jewelers-scale-was-held-to-one-decimal-place)
+- [The most even seeds scored worst for being even](#the-most-even-seeds-scored-worst-for-being-even)
 - [The scale showed buds that had already left the jar](#the-scale-showed-buds-that-had-already-left-the-jar)
+- [The stash jar held buds too wet to sell](#the-stash-jar-held-buds-too-wet-to-sell)
 - [The words about ripeness and moldy bags were wrong](#the-words-about-ripeness-and-moldy-bags-were-wrong)
+- [Two small burns could hide that a plant went thirsty](#two-small-burns-could-hide-that-a-plant-went-thirsty)
 - [A fix moved the strain pick and made the first rent depend on it](#a-fix-moved-the-strain-pick-and-made-the-first-rent-depend-on-it)
 - [Opening a jar over and over dried fresh buds at once](#opening-a-jar-over-and-over-dried-fresh-buds-at-once)
 - [Pollen made a plant's buds swell by half on the spot](#pollen-made-a-plants-buds-swell-by-half-on-the-spot)
@@ -29,6 +42,209 @@ The rules for the plant, the lamp, the jar, the scale and the bags.
 - [The strain pick came too late, and some scenes were mistimed](#the-strain-pick-came-too-late-and-some-scenes-were-mistimed)
 - [A light bag could be sold as a full one](#a-light-bag-could-be-sold-as-a-full-one)
 - [One impossible number could ruin the plant and its save](#one-impossible-number-could-ruin-the-plant-and-its-save)
+
+## A dead plant hushed the words about the seeds
+
+While the pots were being built, a dead plant left standing silenced the night's words about seeds still in the packet, even with one pot. They are said again.
+
+*Fixed 24 December 2026.* [Pull request 464](https://github.com/SubparSalad/FeloniousActivity/pull/464), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/93907d150596).
+
+**What was broken**
+
+```diff
+@@ DayModel.cpp @@
+- const bool bAnyPlanted = std::any_of(Pots.begin(), Pots.end(), [](const FPot& Pot) { return Pot.bPlanted; });
+```
+
+`bPlanted` says there is a plant in the pot, and a dead one is still there. So a pot with a dead plant counted as growing, and nothing was said about the seeds.
+
+**What fixed it**
+
+```diff
+@@ DayModel.cpp @@
++ const bool bAnyPlanted = std::any_of(Pots.begin(), Pots.end(), [](const FPot& Pot) { return !NoPlant(Pot); }); // a dead one isn't growing
+```
+
+`NoPlant` is true for an empty pot and for a dead plant alike, and `!` turns it round: only a living plant counts.
+
+## A save right after hanging put the branches back in the basket
+
+Saving right after hanging the harvest, before an hour had passed, put the branches back in the basket for good after loading. Now they stay on the line.
+
+*Fixed 24 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/d58df5be5831).
+
+**What was broken**
+
+```diff
+@@ PlantModel.cpp @@
+  Batch.bOnRail = bOnRail;
+  Batch.Touching = Clamp01(TouchingShare);
+! return true;
+```
+
+`HangBatch` hangs a harvest up to dry. The game tells a hung harvest from one in the basket by whether it has any drying time. Just after hanging it had none, so a save made then looked like it had never been hung.
+
+**What fixed it**
+
+```diff
+@@ PlantModel.cpp @@
++ if (!(Batch.DryingHours > 0.f))
++ {
++   Batch.DryingHours = 1e-20f;
++ }
+```
+
+`1e-20f` is a number with nineteen zeros after the decimal point before the 1. It is above zero, so the save knows the harvest was hung, but far too small to change how dry the buds are.
+
+## A second seed made the first plant's old trouble news again
+
+Planting a second seed made the game bring up the first plant's old stretching or burnt tips again, as if they were new. Planting beside another plant now changes nothing that is said about it.
+
+*Fixed 24 December 2026.* [Pull request 464](https://github.com/SubparSalad/FeloniousActivity/pull/464), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/5f47eecdd506).
+
+**What was broken**
+
+```diff
+@@ Game.cpp @@
+  R.Seeds[Row] -= 1;
+! DaySim::SeedPlanted(R.Today);
+```
+
+`SeedPlanted` forgets how burnt and stretched the plant was, so a new plant starts fresh. With several pots, it forgot that for the plants still standing too.
+
+**What fixed it**
+
+```diff
+@@ Game.cpp @@
++ if (std::none_of(R.Pots.begin(), R.Pots.end(), [&InPot](const FRunPot& Any) { return &Any != &InPot && Any.bPlanted; }))
++ {
++   DaySim::SeedPlanted(R.Today);
++ }
+```
+
+`none_of` asks whether no other pot has a plant. Only then is the old news forgotten.
+
+## A seed planted at dusk was starved of light on its first night
+
+A seed planted in the evening, or as the lamp goes off, now comes through its first night unhurt. It used to spend that night, and most of the next morning, counted as starved of light: by the next bedtime it was at health 0.77 and stress 0.17, with water and food in the pot, where the same seed planted in the morning was at 1 and 0. This is what [the first harvest's lesson](../../demo/first-ten-minutes.md) asks for with Maui Wowie: cut tonight, plant tonight, turn the dial at once. A casual player who did that took $451 over two weeks where they now take $598, on today's tables. A plant that flowers half a day younger still comes off a little lighter, which is fair. Found while measuring [week two's balance](../../balance/week-two.md). The browser game is built from the same plant model, so the one fix covers both, and nothing new is saved. Nobody playing the browser game has met it: its lamp never goes off until the dial's screen is built.
+
+*Found 23 December 2026, fixed 24 December 2026.* [Pull request 348](https://github.com/SubparSalad/FeloniousActivity/pull/348), every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/6731316bb037), [2](https://github.com/SubparSalad/FeloniousActivity/commit/cafe72ddd36a).
+
+**What was broken**
+
+```diff
+@@ PlantModel.cpp @@
+  for (int Hour = 0; Hour < Plant.LightHoursRecorded; ++Hour)
+  {
+      Sum += Plant.LightHistory[Hour];
+  }
+- // On the first day, scale what has been seen so far up to a whole day.
+- Sum *= static_cast<float>(HoursPerDay) / static_cast<float>(Plant.LightHoursRecorded);
+
+- const float Starving = bIsSeed ? 1.f : LightStarvationScore(Daily, Rules);
+```
+
+`LightHistory` is the plant's list of how bright each of its last 24 hours was, and `LightHoursRecorded` is how many hours are on the list so far. A plant is judged on a whole day's light. On its first day the list is short, so the code stretched the hours so far up to 24, as if the day would go on the same way. `Sum *= 24 / hours` is that stretch.
+
+For a seed planted at dusk the hours so far were all dark. Nothing stretched to 24 hours is still nothing, so the plant's day came out as no light at all. `LightStarvationScore` turns a day's light into a score from 0 to 1, and no light is 0, the worst there is: the plant was stressed and injured every hour of the night. The morning didn't end it either, because eleven dark hours stayed in the sum and kept the stretched day low until about nine lit hours had passed.
+
+`bIsSeed ? 1.f : …` reads "if it's still a seed, the score is 1, otherwise work it out". A seed can't starve. That only covered the first hours, before it sprouted.
+
+**What fixed it**
+
+```diff
+@@ PlantModel.cpp @@
++ float FirstDayHours(const FPlant& Plant, const FRules& Rules)
++ {
++     if (Plant.LightHoursRecorded >= HoursPerDay)
++     {
++         return static_cast<float>(Plant.LightHoursRecorded);
++     }
++     int Dark = 0;
++     for (int Hour = 0; Hour < Plant.LightHoursRecorded; ++Hour)
++     {
++         Dark += Plant.LightHistory[Hour] <= AtLeast(Rules.RoomLightLevel, 0.f) ? 1 : 0;
++     }
++     const float OneNight = AtLeast(static_cast<float>(HoursPerDay) - Rules.FlowerLightHours, 0.f);
++     return static_cast<float>(Plant.LightHoursRecorded) - Smaller(static_cast<float>(Dark), OneNight);
++ }
+
++ const float Counted = FirstDayHours(Plant, Rules);
++ if (Counted <= 0.f)
++ {
++     return 0.f;
++ }
++ Sum *= static_cast<float>(HoursPerDay) / Counted;
+
++ const bool bNoDayYet = FirstDayHours(Plant, Rules) <= 0.f;
++ const float Starving = bIsSeed || bNoDayYet ? 1.f : LightStarvationScore(Daily, Rules);
+```
+
+The rule is now: **a new plant is allowed one night on its first day.** The new function answers how many of the hours on the list count towards the day. It goes through the list and counts the dark ones, the hours no brighter than room light. `Dark += … ? 1 : 0` adds 1 for a dark hour and 0 for a lit one. `OneNight` is how long a night is at its longest, 24 hours less a flowering day's light, which is 12 hours with the table's numbers. `Smaller` picks the smaller of two numbers, so up to twelve dark hours are left out and any more are counted.
+
+The stretch then divides by the hours that count, not by all of them. For a seed planted at dusk, a night of dark leaves nothing to count, so `bNoDayYet` is true and the plant isn't judged at all. `||` means "or". When the lamp comes on, that morning counts the way a morning seed's does. A seed planted in the afternoon gets the same: its lit hours count, and the night after them doesn't pull its day down.
+
+Three things still bite, and the test holds each of them. A plant left in the dark past one night starves from the thirteenth hour. A lamp that is on but hung far too high is a dim day from the first hour, because dim isn't dark. And once 24 hours are on the list the function answers 24, so every later night counts like any other.
+
+The first try was one line: don't judge any plant until it has lived 24 hours. Two tests failed on it, because it also forgave that lamp hung too high, and a neglected plant then paid the first rent where it shouldn't. The second try left out only the dark before a plant's first light. A review found two holes in it: a seed planted an hour before lights-out was still starved, and a plant kept dark for its whole first day grew for free. One night, no more, closes both. A plant whose lamp never goes off plays exactly as it did, to the last digit, and nothing is added to the save, because the rule only reads the list that was already there.
+
+A plant that isn't starved grows faster, and that asks more of its grower: a simulated careless player's Maui Wowie now reaches the lamp they never raise a little sooner and burns. [Week two's balance](../../balance/week-two.md) has the numbers.
+
+## An empty pot spoke as if nothing was planted
+
+With a plant growing in one pot and another pot empty, the night's words said your seeds were still in the packet. They now speak of an empty closet only when every pot is empty.
+
+*Fixed 24 December 2026.* [Pull request 464](https://github.com/SubparSalad/FeloniousActivity/pull/464), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/5f47eecdd506).
+
+**What was broken**
+
+```diff
+@@ DayModel.cpp @@
+  for (std::size_t Index = 0; Index < Pots.size() && Index < Strains.size(); ++Index)
+  {
+!   const EPlantLine Line = PlantLine(Today, Pots[Index], Strains[Index], Rules, Lamp, bFeedBurnLine);
+```
+
+Each pot is asked what it has to say, and the most pressing answer wins. An empty pot answers "nothing is planted", which beat a healthy plant's "nothing to report".
+
+**What fixed it**
+
+```diff
+@@ DayModel.cpp @@
++ if (bAnyPlanted && Line == EPlantLine::NothingPlanted)
++ {
++   Line = EPlantLine::None; // an empty pot beside a growing plant is nothing to say
++ }
+```
+
+`bAnyPlanted` is true when any pot has a living plant. Then an empty pot's answer is changed to "nothing to report" before the answers are compared.
+
+## Hanging one branch dried the whole harvest
+
+Hanging a single branch dried the whole harvest, the branches still in the basket too. Now a harvest dries only by the share of its branches that are out of the basket.
+
+*Fixed 24 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/d58df5be5831).
+
+**What was broken**
+
+```diff
+@@ Drying.cpp @@
+- PlantSim::AdvanceBatchGameHour(Tray.Batch, *W.PlantRules, 1.f);
+- Log(SessionSim::TrayHours(Tray.Key, 1, 1.f), Now(), 0);
+```
+
+Each game hour this moves a harvest's drying on. The `1.f` is how much of an hour's drying it gets: all of it. It never asked how many branches had left the basket.
+
+**What fixed it**
+
+```diff
+@@ Drying.cpp @@
++ const float Share = bHung ? static_cast<float>(Out) / static_cast<float>(Sprigs.size()) : 1.f;
++ PlantSim::AdvanceBatchGameHour(Tray.Batch, *W.PlantRules, Share);
++ Log(SessionSim::TrayHours(Tray.Key, 1, Share), Now(), 0);
+```
+
+`Out` counts the branches that aren't in the basket. Dividing by all the branches gives a share: one of four is 0.25, so a quarter of an hour's drying. The record written by `Log` carries the share, so a replay dries the same way.
 
 ## A bag the scale read as right was marked light
 
@@ -60,6 +276,30 @@ This calls a sealed bag exact, light or heavy. `Miss` is the bag's true weight m
 ```
 
 `Heavier` is the bigger of the bag's weight and the order's weight. `epsilon` is the gap between 1 and the next number the computer can hold, and from it comes `Hair`, a tiny allowance for rounding at that weight. The hair is taken off the miss before comparing, so the weight a tiny bit under 0.95 g now counts as exact. A bag a thousandth of a gram outside the band is still light or heavy, and the automated tests check that on both edges.
+
+## A harvest would have come off wet with nowhere to dry it
+
+The drying rules, before they reached the main copy of the game, switched on cutting buds wet in the grower's cut. The browser game plays that preset and has no line to dry them on, so every harvest would have come off wet: heavier on the scale and much rougher to smoke, with no way to fix it. A test on main caught it before the merge, and the switch now stays off until the page can dry buds.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/a1e56508fdc7).
+
+**What was broken**
+
+```diff
+@@ DT_PlantRules.csv @@
+- the GrowersCut row: WetMoisture 0.75, DryMoisture 0.12
+```
+
+`WetMoisture` is how much water buds hold when they're cut, and `DryMoisture` is how much they hold once dry. With 0.75 and 0.12, a harvest comes off wet and has to hang. The browser game plays this row but has no line yet, so its buds would have stayed wet for good.
+
+**What fixed it**
+
+```diff
+@@ DT_PlantRules.csv @@
++ the GrowersCut row: WetMoisture 0.12, DryMoisture 0.12
+```
+
+With the two numbers the same, buds come off the plant already dry, as they did before. The change that puts the drying line on the page sets `WetMoisture` to 0.75. A table number like this works as a switch: the rule is built, and nobody meets it until there's a way to play it.
 
 ## A lamp swapped during a long skip wasn't noticed
 
@@ -231,6 +471,36 @@ This loop runs the plant forward through a skip, such as a night's sleep, and `f
 
 The middle part of a `for` line is a test it has to pass before each round, and `&&` means "and". A round now needs hours left and a plant in the pot. `bHasPlant` is the pot's note that something is planted, and a harvest sets it to `false`, so the skip stops there.
 
+## An overripe plant was promised for tomorrow
+
+A plant past its best got the same line on the end-of-day card as one that had just turned ripe: "The plant looks finished. Tomorrow it's inventory." It said so every night while the buds got worse. Now it gets a line of its own that says to cut it now.
+
+*Fixed 23 December 2026.* [Pull request 291](https://github.com/SubparSalad/FeloniousActivity/pull/291), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/fce2af0a5b5b).
+
+**What was broken**
+
+```diff
+@@ DayModel.cpp @@
+- if (Plant.Stage == PlantSim::EStage::Ripe || Plant.Stage == PlantSim::EStage::Overripe)
+  {
+      return EPlantLine::PlantReady;
+```
+
+`||` means "or", so a ripe plant and an overripe one were treated as the same thing and got the same words. Those
+words were written for the day a plant turns ripe, when waiting until tomorrow is fine.
+
+**What fixed it**
+
+```diff
+@@ DayModel.cpp @@
++ if (Plant.Stage == PlantSim::EStage::Overripe)
++ {
++     return EPlantLine::PlantPastBest;
+```
+
+`Ripe` keeps the old line. `Overripe` now has its own answer, `PlantPastBest`, and a new row in the dialogue
+table holds what the narrator says for it.
+
 ## Every guest's computer grew a plant of its own
 
 A pot that wasn't set to be sent to other players grew a plant of its own on every guest's computer, apart from the host's. Now a guest's copy of the pot does nothing by itself and shows only what the host sends it. Found by running the pot's code outside Unreal, before the first build there.
@@ -257,6 +527,36 @@ A pot that wasn't set to be sent to other players grew a plant of its own on eve
 ```
 
 `GetNetMode` says what part this computer plays, and `NM_Client` means a guest who joined somebody else's game. `!=` means "is not" and `&&` means "and", so the answer is yes only for a real copy on a computer that isn't a guest's. A guest's pot now does nothing by itself, whether it is replicated or not.
+
+## Feeding a huge amount broke the pot's save
+
+The game accepted any amount of feed. Feeding a plant an enormous amount twice made its feed infinite, the next big watering turned it into not a number, and the save then refused the pot. Soil now holds at most a set amount of food, far more than it takes to burn a plant, so no feeding can break a pot or its save.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/f644c0338e26).
+
+**What was broken**
+
+```diff
+@@ PlantModel.cpp @@
+- Plant.Feed += AtLeast(Amount, 0.f);
+```
+
+`Feed` adds plant food to the soil. `AtLeast(Amount, 0.f)` stops anybody from taking food out with a negative
+number, but nothing stopped a huge one. A computer's decimal numbers have a top, and past it they turn into
+"infinity", which later sums turn into "not a number".
+
+**What fixed it**
+
+```diff
+@@ PlantModel.h @@
++ inline constexpr float MostSoilFood = 10.f;
+@@ PlantModel.cpp @@
++ Plant.Feed = Smaller(Plant.Feed + AtLeast(Amount, 0.f), MostSoilFood);
+```
+
+`MostSoilFood` is the most food the soil can hold: ten times what a plant needs before its tips burn. `Smaller`
+picks the lower of the two numbers, so the total can't pass that top. The hourly eating line uses the same top,
+so an old save with a huge number comes back into range within an hour.
 
 ## Guests ran their own drying tray and money
 
@@ -405,6 +705,43 @@ Something that reacted the moment the drying tray filled could ask the pot for t
 
 Now the pot is emptied first and the tray is filled second. `Standing` and `StandingLook` are spare copies of the plant and of how it looks, kept in case the tray says no. Anything that reacts to the full tray finds an empty pot, so a second cut is refused and a new seed stays. The `!` means "not", so if the tray does not take the buds, the spares go back into the pot.
 
+## Some seeds had a smell from neither parent
+
+Some seeds grew into plants with a smell that isn't anywhere in their family. About 22 in 100 Short Notice seeds came out peppery or piney, though it is a fruity strain and a fruity plant can only carry fruity. Now each strain has its own smell and one it can hide, and a seed picks from those two. Only bagseed, whose parents nobody knows, can still be anything. Part of the breeding rules for demo version 4, so nothing in today's game changes.
+
+*Fixed 23 December 2026.* [Pull request 273](https://github.com/SubparSalad/FeloniousActivity/pull/273), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/f223459643e2).
+
+**What was broken**
+
+```diff
+@@ StrainGenetics.cpp @@
+! EScent RandomScent(FRandom& Random)
+  {
+!   return static_cast<EScent>(Random.Below(ScentCount));
+  }
+  …
+  Genome.ScentCopies[0] = RandomScent(Random);
+  Genome.ScentCopies[1] = RandomScent(Random);
+```
+
+Every plant carries two copies of its smell, one from each parent. When a seed wasn't settled yet, both copies came from `RandomScent`, which picks any smell in the game. `Random.Below(ScentCount)` rolls a number below the count of smells, and nothing in that line knows which strain it's for. So a fruity strain could roll pepper.
+
+**What fixed it**
+
+```diff
+@@ StrainGenetics.cpp @@
++ EScent UnsettledScent(const FStrainLine& Line, FRandom& Random)
+  {
++   if (Line.bHidesAnyScent)
++   {
++     return static_cast<EScent>(Random.Below(ScentCount));
++   }
++   return Random.Below(2) == 0 ? Line.Scent : Line.HiddenScent;
+  }
+```
+
+The new function is handed `Line`, the strain's own sheet. `Random.Below(2)` is a coin toss: heads gives the strain's own smell, tails the one it hides. The `?` and `:` mean "if that's true, this one, otherwise that one". The hidden smell is a new column, `HiddenScent`, in the seed table, so it can be changed without touching code. Bagseed says `Any` there and keeps the old roll. A test grows thousands of seeds of each strain and fails if one smells of something its strain doesn't carry.
+
 ## The jeweler's scale was held to one decimal place
 
 The note on the weight text said every weight has at most one decimal, but the jeweler's scale sold later reads to a hundredth of a gram, so following the note would have hidden what it is for. Now the note and the translation guide allow two decimals on that scale. The scale isn't in the game yet.
@@ -435,6 +772,46 @@ and both the note and the translation guide allowed one.
 
 Both now name the exception. Only the instructions changed, so whoever builds that scale's screen has to follow
 them.
+
+## The most even seeds scored worst for being even
+
+Crossing two steady strains gave seeds that grow almost alike, and the game scored them 0 out of 100 for Consistency, below bagseed. Their own seeds, which come out all different, scored about 50. It was the wrong way round: breeders know the first cross as the even one and the next as the scattered one. Now Quiet Neighbor with Rent Party scores about 87, and the next cross about 17. Part of the breeding rules for demo version 4, so nothing in today's game changes.
+
+*Fixed 23 December 2026.* [Pull request 273](https://github.com/SubparSalad/FeloniousActivity/pull/273), every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/f223459643e2), [2](https://github.com/SubparSalad/FeloniousActivity/commit/5f876b0930e4).
+
+**What was broken**
+
+```diff
+@@ StrainGenetics.cpp @@
+  float StabilityOf(const FPlantGenes& Genes, const FGeneticsRules& Rules)
+  …
+! if (Genes.Genome.Copies[Trait][Slot][0] == Genes.Genome.Copies[Trait][Slot][1])
+  {
+    ++Matching;
+  }
+  …
+  const float Stable = StabilityOf(Genes, Rules);
+! Out.Stability = 100.f * Stable;
+```
+
+A plant has two copies of every gene. `StabilityOf` counted how many pairs match inside this one plant. That says how even the plant's *children* will be, because matching pairs are always passed on the same. The score is meant to say how even the plant's own *seed lot* is, which depends on its parents. A first cross gets one copy from each of two different strains, so its pairs don't match, and it scored 0 although every seed in the lot is nearly the same.
+
+**What fixed it**
+
+```diff
+@@ StrainGenetics.cpp @@
++ const float Gap = Genome.Copies[Trait][Slot][0] - Genome.Copies[Trait][Slot][1];
++ Sum += Gap * Gap;
+  …
+  Genome.FounderStability = 0.5f * (Mom.FounderStability + Father.FounderStability);
++ Child.Evenness = EvennessOfCross(Mom, Father, Rules);
+  …
++ Out.Stability = 100.f * Clamp01(Genes.Evenness);
+```
+
+The score now looks at the parents. A parent hands over one of its two copies, so only a pair that differs can make its seeds differ, and a small gap matters less than a big one. `Gap` is that difference for one pair, and `Gap * Gap` squares it, which is how spread is added up. `EvennessOfCross` turns the total from both parents into a number from 0 to 1, on the same scale as a seed packet, and the seed keeps it as `Evenness`.
+
+The first try only counted matching pairs in the parents. That put the first cross on top, but it scored crosses too low, down to 9 for a lot whose real spread earned 62. A review caught it by growing the seeds and measuring them. A test does that now: it breeds lots of 200 seeds, measures how far they really spread, and fails if the score is more than 2 points off. Older saves have no `Evenness`, so they load with their strain's Stability instead.
 
 ## The scale showed buds that had already left the jar
 
@@ -488,6 +865,47 @@ When a jar shrank to less than what was on the scale, through a burp, a day of d
 
 `SealBag` now notes what the scale showed, then settles the pan. `&&` means "and": if buds came off (`CameOff`) and the number dropped, `return false` leaves without making a bag, so you can see the new weight and decide. `RoundingHairGrams` is half a milligram, so a tiny rounding leftover doesn't count as buds. The automated tests play out the second player, the emptied jar and the drying jar.
 
+## The stash jar held buds too wet to sell
+
+On the full demo's rules the buds behind the stash jar were cut wet and never dried, so they were too damp to sell and scored low. Nobody could see it yet: nothing played on those rules asks for a jar. The jar's buds are now dried first.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/e956e8be40cb).
+
+**What was broken**
+
+```diff
+@@ DayModel.cpp @@
+  if (!PlantSim::Harvest(Grown, Strain, Rules, Rules.DefaultTrimQuality, Cut))
+  {
+      return false;
+  }
+  const float Weight = PlantSim::WeightGrams(Cut);
+```
+
+`StartingJar` grows a plant for you off screen, cuts it, and weighs what goes in the jar. `Harvest` cuts buds as wet
+as the rules say, and on the full demo's rules that is three quarters water. Nothing hung them up to dry, so the
+jar was filled straight from the cut.
+
+**What fixed it**
+
+```diff
+@@ DayModel.cpp @@
++ if (Cut.Moisture > Rules.DryMoisture) // cut wet
++ {
++     …
++     while (Watched.BiologySpeed > 0.f && Cut.DryProgress < 1.f && Cut.DryingHours < Longest)
++     {
++         PlantSim::AdvanceBatchGameHour(Cut, Watched, 1.f);
++     }
++     …
++     PlantSim::MoveToJar(Cut);
++ }
+```
+
+Now, if the cut came out wet, the game lets the hours pass until the buds are dry, then moves them to the jar.
+`while` repeats the line inside it as long as its condition holds, and `Longest` stops it after 90 days of
+drying, so a rules row that can't dry buds can't freeze the game.
+
 ## The words about ripeness and moldy bags were wrong
 
 The game's own words had two facts wrong: Plumber's lesson said a plant is ready when its little hairs turn from white to amber, and customers with a moldy bag complained of a stomach bug. Now the lesson points at the tiny resin heads, and the customers talk about a cough and a fever, the way the growing books have it.
@@ -515,6 +933,38 @@ These `.csv` files are tables written as plain text, one row to a line, with com
 ```
 
 Only words changed, no rules or numbers. The lesson now sends you past the hairs to the resin heads, and the customers' stomach troubles became coughs, wheezes and fevers. The journal note about the best day to cut was rewritten too.
+
+## Two small burns could hide that a plant went thirsty
+
+A harvest could remember "burnt" as the worst thing that happened to a plant when a dry pot had stressed it more, because a close lamp and too much food were both added up as burning. Now only the worse of the two counts.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/9bec95d3fd79).
+
+**What was broken**
+
+```diff
+@@ PlantModel.cpp @@
+- Count(Plant.Feed < Rules.FeedComfortMin ? ETrouble::Hungry : ETrouble::Burnt, FoodOk);
+- Count(ETrouble::Burnt, 1.f - LampBurn);
+```
+
+`Count` adds a little stress to one trouble's running total, so the harvest can name the worst one. Too much
+food and a lamp that is too close both burn a plant, and each line added to the same `Burnt` total. A plant
+with both was charged twice, so two small burns could add up to more than a long thirst.
+
+**What fixed it**
+
+```diff
+@@ PlantModel.cpp @@
++ const bool bShortOfFood = Plant.Feed < Rules.FeedComfortMin;
++ Count(ETrouble::Hungry, bShortOfFood ? FoodOk : 1.f);
++ // Too much food and a close lamp burn it the same way, so only the worse one counts.
++ Count(ETrouble::Burnt, Smaller(bShortOfFood ? 1.f : FoodOk, 1.f - LampBurn));
+```
+
+These scores run from 0 (awful) to 1 (fine). `a ? b : c` means "if a, use b, otherwise c". `Smaller` picks the
+lower of the two scores, which is the worse one, so burning is now counted once. A hungry plant passes 1 for
+its food, because being short of food can't burn it.
 
 ## A fix moved the strain pick and made the first rent depend on it
 

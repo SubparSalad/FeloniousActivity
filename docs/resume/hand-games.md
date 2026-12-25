@@ -1,5 +1,7 @@
 # Resume: the line and jar hand games (try-out page)
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 **Status (23 December 2026):** built and tested by touch, try-out page up, pull request 265. Picks to check later: [to review](../to-review/hanging-and-jarring.md).
 
 **Decisions:** page side only, not wired into the game or its save. Stand-in numbers in `Tools/prototype/hands/standin.js`. Two ways per action, one marked as the pick; squeeze picks one thumb (phone games are one-handed).
