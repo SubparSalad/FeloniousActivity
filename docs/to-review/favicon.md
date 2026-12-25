@@ -10,4 +10,4 @@ The icon is drawn by [`Tools/make-favicon.py`](../../Tools/make-favicon.py), and
 | Red and blue | On the sides of the slats and the white of the eye | They're the logo's police lights | Amber only, which is calmer |
 | Detail | Three drawings: 16 pixels, tabs, and phone home screens | A tab has no room for shading, and a home screen looks empty without it | One drawing for every size |
 | Private designs | The case file and the phone have it in their sources | It's there already if one of them goes live | Add it when one is picked |
-| Going live | Asked first, with a card | Putting something online is your call | None |
+| Going live | Put on the live page on 25 December 2026 | You tapped "Put it live" | None |
