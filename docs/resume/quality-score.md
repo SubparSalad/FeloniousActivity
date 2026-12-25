@@ -1,5 +1,7 @@
 # Resume: score the browser game with one command
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 **Status (24 December 2026):** built: `Tools/prototype/build/quality.mjs`, with its measures in `build/quality/`. It scores 63 of the 79 lines on [the quality page](../browser/mobile-quality.md) and writes them there with `--write`.
 **Decisions:** never guess (null means "a person has to say"); the page is the record of the last score; parts that time things run alone. The rest is in [the review list](../to-review/quality-score.md).
 **Done:** a pretend phone without Playwright (`phone.mjs`), a robot that brings the game to any moment (`stages.mjs`), six measuring files, each shown to say both pass and fail on broken and mended copies of the game, and a test of the bookkeeping (`quality.test.mjs`).

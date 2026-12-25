@@ -1,4 +1,7 @@
 # Resume: how players learn growing (the grower's cut, browser game)
+
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 Status: PR 264 open with all three pages; merging when GitHub's checks pass.
 Decisions: first seed is always the quick one; slow packet on the handle at noon on day 3, first offered at the first replant, dial taught the day it is planted (which seed it is belongs to the seed choice job); feeding taught on the second plant (day 6), needs a used-soil rule; loupe waits for the hairs; Plumber's branch stays at 6 p.m. on day 2, moves to slice 2, dries to 4 g; no new strip line for the lamp.
 Decisions (strip): a first lesson is a whole round said once; one saved mark per lesson per run; every line has a second exit; waiting lines say "later"; 18 new lines, longest 44 characters.

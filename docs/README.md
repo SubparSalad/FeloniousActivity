@@ -38,7 +38,7 @@ Version one is one loop in one room: grow a plant, bag it, sell it and make rent
 
 ## The browser version
 
-It's the one thing playable today, but it's private: the developer tests it and there's no public link.
+It was finished on 24 December 2026, and no more work goes into it: the PC game comes next. It's still the one thing that can be played, but it's private, with no public link.
 
 | Page | What it answers |
 | --- | --- |
@@ -193,7 +193,7 @@ These pages are for whoever builds the game.
 
 ## Unreal, for later
 
-For when the Unreal build's turn comes: the browser game goes much further first, and nothing has run in Unreal.
+For the day the Unreal project is made. Nothing has run in Unreal yet.
 
 | Page | What it answers |
 | --- | --- |

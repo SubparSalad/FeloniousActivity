@@ -1,0 +1,1 @@
+The browser game is closed, and the work is on the PC game: its code, data and content first, then the Unreal project when the developer says go. The [roadmap](../roadmap.md), the demo pages, the multiplayer plan and the notes from earlier jobs say so. The browser game stays as it is, and its tests still run because they check the rules both games share.

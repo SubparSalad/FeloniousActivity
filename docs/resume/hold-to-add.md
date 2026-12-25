@@ -1,6 +1,6 @@
 # Resume: hold Add at the browser game's scale
 
-**Status (23 December 2026):** built, checked and merged (pull request 236).
+**The browser game was closed on 24 December 2026:** its next steps below won't be done. **Status (23 December 2026):** built, checked and merged (pull request 236).
 
 **Decisions:** page side only. A tap is one grab; a hold goes on at one steady beat of 0.3 seconds and never stops at the right weight by itself. Take back, the tray and the pan work the same way. The setting **Hold to use** doesn't change it: with "press on and off", a press on Add is still one grab.
 

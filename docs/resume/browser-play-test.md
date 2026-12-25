@@ -1,6 +1,6 @@
 # Resume: play testing the browser prototype
 
-**Status (24 December 2026):** first daily play done on main `17539592`: seed to rent day and first sale of own bud at 390x844, the faults repeated at 360x640. 9 new bugs in [bugs/](../bug-hunt/bugs/), quality page rescored, nothing fixed.
+**The browser game was closed on 24 December 2026:** its next steps below won't be done. **Status (24 December 2026):** first daily play done on main `17539592`: seed to rent day and first sale of own bud at 390x844, the faults repeated at 360x640. 9 new bugs in [bugs/](../bug-hunt/bugs/), quality page rescored, nothing fixed.
 
 **Decisions:** play by touch, never judge from code; a problem counts once it is repeated or the code confirms it. The daily play reports and lists, it doesn't fix.
 

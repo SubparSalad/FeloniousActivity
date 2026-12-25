@@ -1,5 +1,7 @@
 # Resume: everything answers a touch
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 **Status (24 December 2026):** both parts built and scored: what answers a touch (pull request 344), and the things that still moved nothing (`moments.js`).
 **Decisions:** one layer that listens to the page and watches where cards appear, so no other file knows about it. Only `translate`, `scale` and opacity move. It loads at the first touch from `juice.js`; `main.js` wasn't changed. The choices are in [the review list](../to-review/answers-to-a-touch.md).
 **Done:** `web/motion.js`, `web/motion.css`, `build/motion.test.mjs`. `web/moments.js`, `build/moments.test.mjs`. Lines T1, M3 and M4 of [the quality page](../browser/mobile-quality.md) pass. The scoring scripts are in the project's files, `aaa-polish/scripts/touch/`.

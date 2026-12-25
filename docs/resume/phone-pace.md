@@ -1,6 +1,6 @@
 # Resume: phone pace for the browser game
 
-**Status (23 December 2026):** done and merged ([PR 284](https://github.com/SubparSalad/FeloniousActivity/pull/284), follow-up [PR 298](https://github.com/SubparSalad/FeloniousActivity/pull/298)), step 6 of [the phone-game plan](../browser/mobile-game.md#the-phones-pace), and on the private play page. Nobody has played it on a phone yet.
+**The browser game was closed on 24 December 2026:** its next steps below won't be done. **Status (23 December 2026):** done and merged ([PR 284](https://github.com/SubparSalad/FeloniousActivity/pull/284), follow-up [PR 298](https://github.com/SubparSalad/FeloniousActivity/pull/298)), step 6 of [the phone-game plan](../browser/mobile-game.md#the-phones-pace), and on the private play page. Nobody has played it on a phone yet.
 
 **Decisions:** the browser game plays a row of its own, `Phone` in `DT_GameRules`. `Phone` is `GrowersCut`, the new runs' rules, and `Tools/check-data.py` lets only three columns differ. The PC demo's `VersionOne` is untouched. The day is 12 minutes and no shorter, because the grow cycle needs room. `DoorWaitMinutes` 150 keeps the wait at the door at 75 real seconds. Only the run's first customer comes early (`FirstVisitHoursAfterText` 2), their text waits until evening, and a late yes gives an hour's notice; moving every knock was turned down, because it cost players who go to bed early $39 to $77 a week. It is on by default: **Settings, Controls, Phone pace** turns it off for the next new run, and a run keeps the pace it started with.
 

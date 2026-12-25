@@ -639,7 +639,7 @@ def name_link(part):
 
 
 def waiting_for_unreal(state):
-    """Until there is a project file, the browser game goes first and the Unreal steps wait their turn."""
+    """Until there is a project file, the Unreal steps wait while the PC game's code, data and content are made here."""
     return not any(name.endswith(".uproject") for name in state["repository"].assets)
 
 
@@ -649,8 +649,8 @@ def write_unreal(state):
     started = [part for part in state["parts"] if part["found"]]
     lines = ["## The Unreal build, when its turn comes", ""]
     if waiting_for_unreal(state):
-        lines += ["There is no Unreal project file yet, and nothing has run in the real Unreal editor. The browser game goes much "
-                  "further before the engine is touched ([decided on 23 December 2026](proposals/perfect-weed-simulator.md"
+        lines += ["There is no Unreal project file yet, and nothing has run in the real Unreal editor. The PC game's code, data and "
+                  "content are made in this repository first ([decided on 24 December 2026](proposals/perfect-weed-simulator.md"
                   "#where-the-game-stands-today)).", ""]
     else:
         lines += ["The Unreal project is in the repository."
@@ -679,6 +679,7 @@ def write_choices(state):
     lines = ["## Choices still open", "",
              "Nothing is held up by these: the designs already follow the suggested answers. They are listed by when a change "
              "would start to cost something.", "",
+             "The choices each job made on its own are in [one list](to-review/open-choices.md).", "",
              f"More of them, mostly about code, are [questions on GitHub]({GITHUB}/issues?q=is%3Aissue+is%3Aopen+label%3Aquestion)."]
     for time in [*plan["time"], {"key": None, "title": "No date yet"}]:
         lists = [entry for entry in state["choices"] if entry["time"] == time["key"]]
@@ -875,13 +876,13 @@ def page_next(state, play, count):
                      "numbers. What's fun and what drags is the most useful thing you can tell us now.</p>"
                      f"<p>{button(play, 'Play it')}</p>")
     elif early:
-        cards.append("<h3>On your phone: the browser version comes first</h3><p>Version one runs in a phone browser, on the "
+        cards.append("<h3>On your phone: the browser version</h3><p>Version one runs in a phone browser, on the "
                      "game's real numbers. Open it from your private link, and say what's fun and what drags.</p>")
     if here:
         unreal = (
             f"<h3>{'Later, at your PC' if early else 'At your PC'}: {esc(here['first'][:1].lower() + here['first'][1:])}</h3>"
             f"<p>{esc(here['part'])}. "
-            + ("It waits while the browser game goes much further. This page can't see your work until session 5 makes the project."
+            + ("It waits while the PC game's code, data and content are made. This page can't see your work until session 5 makes the project."
                if early else f"You end it with: {esc(here['name'][:1].lower() + here['name'][1:])}.")
             + f"</p><p>{button(here['start'], 'Open the guide', quiet=early)}</p>")
     else:

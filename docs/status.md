@@ -6,7 +6,7 @@ What can be played today, what is built and tested but switched off, and what is
 
 ## What can be played today
 
-The browser version is one room, one plant, three regulars and a week with rent on Sunday, played in a phone browser. It is private: the developer tests it, and there is no public link.
+The browser version is one room, one plant, three regulars and a week with rent on Sunday, played in a phone browser. It is finished and private: there is no public link, and the work has moved to the PC game.
 
 It runs on the same C++ simulation and data tables the 3D game will use ([how it works](../Tools/prototype/README.md) and [its plan as a phone game](browser/mobile-game.md)).
 
@@ -16,7 +16,7 @@ It runs on the same C++ simulation and data tables the 3D game will use ([how it
 
 | Stage | Groundwork | Built in 3D |
 | --- | ---: | ---: |
-| Version one, now | 95% | 0% |
+| Version one, now | 100% | 0% |
 | Stage 2 | 84% | 0% |
 | The deputy test | 75% | 0% |
 | Stage 3 | 80% | 0% |
@@ -29,7 +29,7 @@ All 77 parts of the game have a design. Each count below is out of the parts tha
 
 | Stage | Numbers | Tested code |
 | --- | --- | --- |
-| Version one, now (28 parts) | 21 of 22 | 15 of 18 |
+| Version one, now (28 parts) | 22 of 22 | 18 of 18 |
 | Stage 2 (10 parts) | 7 of 10 | 7 of 10 |
 | The deputy test (1 part) | 1 of 1 | 1 of 1 |
 | Stage 3 (22 parts) | 19 of 22 | 15 of 21 |
@@ -79,7 +79,7 @@ Months 0 to 9.
 | [Val, who buys the extra](proposals/cheap-buyer-and-offers.md#part-2-val-who-buys-the-extra) | ✅ | ✅ | ✅ |  |  |  |
 | [Discounts, fat bags and thin bags](mechanics/16-the-price-at-the-door.md) | ✅ | ✅ | ✅ |  |  |  |
 | [Offering less by text](proposals/cheap-buyer-and-offers.md#part-1-offering-less-by-text) | ✅ | ✅ | ✅ |  |  |  |
-| [Regulars order bigger bags](proposals/lamps-and-gear.md#regulars-order-bigger-bags) | ✅ | ⬜ | ✅ |  |  |  |
+| [Regulars order bigger bags](proposals/lamps-and-gear.md#regulars-order-bigger-bags) | ✅ | ✅ | ✅ |  |  |  |
 
 ### Stage 2: someone is watching
 
@@ -194,7 +194,7 @@ Updates 1 to 5.
 
 ## The Unreal build, when its turn comes
 
-There is no Unreal project file yet, and nothing has run in the real Unreal editor. The browser game goes much further before the engine is touched ([decided on 23 December 2026](proposals/perfect-weed-simulator.md#where-the-game-stands-today)).
+There is no Unreal project file yet, and nothing has run in the real Unreal editor. The PC game's code, data and content are made in this repository first ([decided on 24 December 2026](proposals/perfect-weed-simulator.md#where-the-game-stands-today)).
 
 None of the 10 steps to the fun check is done yet. The fun check asks whether selling the first harvest is fun. This page can't see any work before [session 5](guides/first-month/week-1.md#session-5-make-the-real-project), which makes the project.
 
@@ -221,6 +221,8 @@ None of the 10 steps to the fun check is done yet. The fun check asks whether se
 ## Choices still open
 
 Nothing is held up by these: the designs already follow the suggested answers. They are listed by when a change would start to cost something.
+
+The choices each job made on its own are in [one list](to-review/open-choices.md).
 
 More of them, mostly about code, are [questions on GitHub](https://github.com/SubparSalad/FeloniousActivity/issues?q=is%3Aissue+is%3Aopen+label%3Aquestion).
 
@@ -378,7 +380,7 @@ More of them, mostly about code, are [questions on GitHub](https://github.com/Su
 ### No date yet
 
 <details>
-<summary>42 choices</summary>
+<summary>29 choices</summary>
 
 - [The first ten minutes](demo/first-ten-minutes.md#open-questions-and-who-has-them)
   - In the grower's cut: the slow packet on day 3 and offered at the first replant, or held back until after the first rent (the two orders, counted)
@@ -397,7 +399,7 @@ More of them, mostly about code, are [questions on GitHub](https://github.com/Su
   - M3 Workshop: open to all, or approved one by one?
   - M4 Steam Workshop or mod.io?
 - [Where players gather, and how to run that place](marketing/community.md#decisions-for-you)
-  - C1 A Discord at all?
+  - C1 A public Discord at all?
   - C2 Adults only, with Discord's own switch?
   - C3 Who helps you look after it?
 - [The browser game's own web page](marketing/phone-game-page.md#choices-for-you)
@@ -415,21 +417,6 @@ More of them, mostly about code, are [questions on GitHub](https://github.com/Su
   - Thirty years or thirty-one, for Doreen?
   - Is Denise a voice or texts?
   - When does Wren knock, if she works nights?
-- [To review: police balance after the warrant fix](to-review/police-balance.md#the-choices)
-  - A search that finds nothing to charge
-  - How often police search
-  - No hire pays for itself on today's numbers
-- [To review: week two's balance](to-review/week-two-balance.md#choices-made-without-you)
-  - The values the waiting rules switch on with
-  - The first Maui Wowie sale "by day 10"
-  - Drying's cost to a casual player, a fifth of their money
-  - When the second packet comes, and what's in it
-  - Maui Wowie earning less than quick seeds in the first two weeks ($539 against $613 for a careful player)
-  - How hard a capful too many hits, once plant food is on
-  - Whether the hairs alone can tell when to cut
-  - The PC demo's own test shows far less money in week two than this page ($190 left for a careful player, and an ordinary one misses the second rent in 3 runs of 10)
-  - A seed planted at dusk was counted as starved of light
-  - How the simulated players set a price by the bud
 
 </details>
 
@@ -472,49 +459,6 @@ New ideas, by number. One gets built after the developer keeps it. A link marked
 13. [After the arrest](design/after-the-arrest.md): What happens when you get caught.
 14. [Corvale: the town past the one-room demo](world/README.md): The town past the front door, with maps.
 15. [The invented product line](design/products.md): The invented products, the strangest page here.
-
-## Not sorted yet
-
-These arrived without being added to a part of the game in `Tools/status/systems.toml`.
-
-- [docs/research/exploit-hunt.md](research/exploit-hunt.md)
-- [docs/research/same-game-audit.md](research/same-game-audit.md)
-- [docs/research/strain-name-trademarks.md](research/strain-name-trademarks.md)
-- [docs/to-review/aaa-polish.md](to-review/aaa-polish.md)
-- [docs/to-review/ads-and-visitor-counts.md](to-review/ads-and-visitor-counts.md)
-- [docs/to-review/answers-to-a-touch.md](to-review/answers-to-a-touch.md)
-- [docs/to-review/big-moments.md](to-review/big-moments.md)
-- [docs/to-review/browser-graphics.md](to-review/browser-graphics.md)
-- [docs/to-review/characters.md](to-review/characters.md)
-- [docs/to-review/cheap-buyer-and-offers.md](to-review/cheap-buyer-and-offers.md)
-- [docs/to-review/exploit-hunt.md](to-review/exploit-hunt.md)
-- [docs/to-review/full-demo-money.md](to-review/full-demo-money.md)
-- [docs/to-review/game-sound.md](to-review/game-sound.md)
-- [docs/to-review/github-banner.md](to-review/github-banner.md)
-- [docs/to-review/github-cleanup.md](to-review/github-cleanup.md)
-- [docs/to-review/growing-bigger.md](to-review/growing-bigger.md)
-- [docs/to-review/hanging-and-jarring.md](to-review/hanging-and-jarring.md)
-- [docs/to-review/idle-github-work.md](to-review/idle-github-work.md)
-- [docs/to-review/lamps-and-gear.md](to-review/lamps-and-gear.md)
-- [docs/to-review/learning-to-grow.md](to-review/learning-to-grow.md)
-- [docs/to-review/legal-protection.md](to-review/legal-protection.md)
-- [docs/to-review/light-timer-and-flower-picking.md](to-review/light-timer-and-flower-picking.md)
-- [docs/to-review/loupe-and-feeding.md](to-review/loupe-and-feeding.md)
-- [docs/to-review/matching-assets.md](to-review/matching-assets.md)
-- [docs/to-review/offline-rules.md](to-review/offline-rules.md)
-- [docs/to-review/open-choices.md](to-review/open-choices.md)
-- [docs/to-review/play-test-3.md](to-review/play-test-3.md)
-- [docs/to-review/police-balance.md](to-review/police-balance.md)
-- [docs/to-review/price-haggling.md](to-review/price-haggling.md)
-- [docs/to-review/quality-score.md](to-review/quality-score.md)
-- [docs/to-review/quiet-stretches.md](to-review/quiet-stretches.md)
-- [docs/to-review/same-game-audit.md](to-review/same-game-audit.md)
-- [docs/to-review/save-plan.md](to-review/save-plan.md)
-- [docs/to-review/seed-packets-and-nights.md](to-review/seed-packets-and-nights.md)
-- [docs/to-review/strain-lineage.md](to-review/strain-lineage.md)
-- [docs/to-review/strip-rescue-lines.md](to-review/strip-rescue-lines.md)
-- [docs/to-review/teaching-lines.md](to-review/teaching-lines.md)
-- [docs/to-review/week-two-balance.md](to-review/week-two-balance.md)
 
 ## How this page is made
 

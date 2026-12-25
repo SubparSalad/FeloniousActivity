@@ -273,7 +273,7 @@ The last row is the fun check's own first test ("they check on the plant without
 
 ## After day one: learning the grower's cut
 
-*Teaching design version 1, 23 December 2026. For the browser game, where the cut is built first. So far only parts of slice 1 are built, such as the `look` and `price` lessons. It covers the eight slices of [one grow, as it plays](../proposals/perfect-weed-simulator.md#one-grow-as-it-plays) and answers one question: how does somebody who has never grown anything learn to dry, cure, read the resin, feed, choose a seed, set a timer and keep a night dark, by playing? What the strip says, with what each line lights, is in [the browser game's plan](../browser/mobile-game.md#the-strip-in-the-growers-cut). Anything marked "assumption" has not been computed or played. On this part of the page "the line" is the drying line, as in the proposal.*
+*Teaching design version 1, 23 December 2026. For the browser game, where the cut was tried first until that game was closed on 24 December 2026. So far only parts of slice 1 are built, such as the `look` and `price` lessons. It covers the eight slices of [one grow, as it plays](../proposals/perfect-weed-simulator.md#one-grow-as-it-plays) and answers one question: how does somebody who has never grown anything learn to dry, cure, read the resin, feed, choose a seed, set a timer and keep a night dark, by playing? What the strip says, with what each line lights, is in [the browser game's plan](../browser/mobile-game.md#the-strip-in-the-growers-cut). Anything marked "assumption" has not been computed or played. On this part of the page "the line" is the drying line, as in the proposal.*
 
 ### The short version
 

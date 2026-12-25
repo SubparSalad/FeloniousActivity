@@ -2,7 +2,9 @@
 
 *Version 1.3, 24 December 2026: [one command](#how-the-score-was-taken) now scores this page. Research from 23 December. Prices are what each page said then. Nothing was bought.*
 
-The browser game is to be finished to the standard of a top phone game. This page says what that means, line by line, how today's game scores, what a game in a browser can't reach, and the jobs that close the gap, in order.
+**Closed on 24 December 2026.** No more work goes into the browser game ([why](../proposals/perfect-weed-simulator.md#where-the-game-stands-today)), so the lines that still fail stay that way. The page is kept because much of it holds for any game.
+
+The browser game was to be finished to the standard of a top phone game. This page says what that means, line by line, how today's game scores, what a game in a browser can't reach, and the jobs that close the gap, in order.
 
 | | |
 | --- | --- |

@@ -6,6 +6,8 @@ The list of choices was gathered from the other pages in this folder on 24 Decem
 
 **398 choices are listed.** Look first at the 17 marked **Needs you**, where an option costs money, puts something online, or needs your accounts or your own hands: 58, 251, 261, 263, 266, 274, 292, 293, 297, 298, 312, 345, 356, 365, 378, 379, 388.
 
+**The browser game was closed on 24 December 2026.** A row that is only about its screens or its phone money needs no answer any more.
+
 ## Picks you can change
 
 ### Growing, seeds and gear (1 to 131)

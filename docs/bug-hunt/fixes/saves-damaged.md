@@ -6,14 +6,19 @@ What the game does with a save file that was damaged or edited by hand, and with
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**17 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**22 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
+- [A newer plant in a second pot read as a broken save](#a-newer-plant-in-a-second-pot-read-as-a-broken-save)
 - [A bag with a made-up grade stopped the cash and orders loading](#a-bag-with-a-made-up-grade-stopped-the-cash-and-orders-loading)
 - [A giant lamp number made the saved plant impossible to load](#a-giant-lamp-number-made-the-saved-plant-impossible-to-load)
+- [A pot that had stopped saving still offered its harvest](#a-pot-that-had-stopped-saving-still-offered-its-harvest)
 - [A rent day set far off made the cash and orders impossible to load](#a-rent-day-set-far-off-made-the-cash-and-orders-impossible-to-load)
 - [A save copy pasted back over the folder loaded a third moment](#a-save-copy-pasted-back-over-the-folder-loaded-a-third-moment)
 - [A save edited by hand could lose everything you did after loading it](#a-save-edited-by-hand-could-lose-everything-you-did-after-loading-it)
 - [A test bag or a far-off minute made a save that would not load](#a-test-bag-or-a-far-off-minute-made-a-save-that-would-not-load)
+- [An edited save could cut bud with no strength number](#an-edited-save-could-cut-bud-with-no-strength-number)
+- [An edited save could leave a pot that would not save again](#an-edited-save-could-leave-a-pot-that-would-not-save-again)
+- [Changes from another copy of the save could be mixed into yours](#changes-from-another-copy-of-the-save-could-be-mixed-into-yours)
 - [The game saved numbers too big for it to load again](#the-game-saved-numbers-too-big-for-it-to-load-again)
 - [A bag you had sold could come back after a damaged save](#a-bag-you-had-sold-could-come-back-after-a-damaged-save)
 - [A damaged save could hold a traffic stop with no reason](#a-damaged-save-could-hold-a-traffic-stop-with-no-reason)
@@ -25,6 +30,34 @@ What the game does with a save file that was damaged or edited by hand, and with
 - [A save with more Nerve than there can be loaded as good](#a-save-with-more-nerve-than-there-can-be-loaded-as-good)
 - [An older game could write over a newer game's damaged save](#an-older-game-could-write-over-a-newer-games-damaged-save)
 - [Impossibly big numbers in a damaged save loaded as good](#impossibly-big-numbers-in-a-damaged-save-loaded-as-good)
+
+## A newer plant in a second pot read as a broken save
+
+A save with a plant this page can't grow in the second or third pot said it couldn't be read. It now says it is from a newer game, as for the first pot.
+
+*Fixed 24 December 2026.* [Pull request 464](https://github.com/SubparSalad/FeloniousActivity/pull/464), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/5f47eecdd506).
+
+**What was broken**
+
+```diff
+@@ GameSave.cpp @@
+- if (!SaveSim::ReadPlant(*Section, Saved, Problem) || !PutIn(InPot, Saved))
+- {
+-   OutWhy = "BadSave";
+```
+
+Two different troubles shared one answer: bytes that can't be read, and a plant this page has never heard of.
+
+**What fixed it**
+
+```diff
+@@ GameSave.cpp @@
++ if (!PutIn(InPot, Saved))
++ {
++   OutWhy = "NewerSave";
+```
+
+They are asked one after the other now, and the unknown plant gets its own answer, "from a newer game".
 
 ## A bag with a made-up grade stopped the cash and orders loading
 
@@ -94,6 +127,50 @@ This is the code that changes the lamp over a pot. `!` means "not": the lamp was
 ```
 
 `IsNumber` is the same test that loading uses, so a number that couldn't be loaded back is now refused on the way in. `&&` means "and", `||` means "or". When it is refused, `return` leaves before anything changes, so the pot keeps the lamp it had and a message says why.
+
+## A pot that had stopped saving still offered its harvest
+
+A pot that has stopped saving (its saved plant couldn't be loaded, or a number in it got too big for a save) refused to be harvested, but Can Harvest still said yes, so a prompt built on it offered a cut that did nothing. The tray did the same: it showed its grams and gave none. Now Can Harvest says no for such a pot, on a guest's PC too, and the tray has Can Take Product to ask before offering its buds.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/c3379042789d).
+
+**What was broken**
+
+```diff
+@@ PlantGrowthComponent.cpp @@
+  bool UPlantGrowthComponent::CanHarvest() const
+  {
+-     if (!Look.bHasPlant)
+      {
+          return false;
+      }
+```
+
+The words over a plant ask `CanHarvest` whether to offer a cut. `!` means "not", so this says no when there is no plant, and goes on to look for buds when there is one. Cutting asks one more question: is this pot still being saved? If it isn't, the cut is refused, or one plant could give two crops, one now and one from the save. `CanHarvest` never asked that. So the game offered the harvest, you pressed the key, and nothing happened.
+
+**What fixed it**
+
+```diff
+@@ PlantGrowthComponent.cpp @@
++     // A pot that isn't being saved refuses the cut (Harvest Into says why), so don't offer one.
++     if (!Look.bHasPlant || Look.bNotBeingSaved)
+      {
+          return false;
+      }
+```
+
+`||` means "or": no plant, or a pot that isn't being saved, and the answer is no.
+
+```diff
+@@ PlantGrowthComponent.cpp @@
++ void UPlantGrowthComponent::StopSaving()
++ {
++     // Only the server knows this, so it is sent with the look: a guest's PC has to know it too.
++     bKeepSaveUntouched = true;
++     Look.bNotBeingSaved = true;
+```
+
+`Look` is what every player's PC is told about the plant, such as its height and its buds. Saving happens on the host's PC only, so a guest's PC had no way to know that it had stopped. Now the look says so too. The tray had the same fault and got the same cure.
 
 ## A rent day set far off made the cash and orders impossible to load
 
@@ -272,6 +349,104 @@ This part of the game keeps the cash and the orders, and saves them as they chan
 ```
 
 `IsMinute` is the same question loading asks about a minute, and `!` means "not". A minute that fails it gets a red message from `ReportProblem`, and `return` leaves before the clock moves. `IsFinite` asks whether the score is an ordinary number, and not infinity or the computer's "not a number". An ordinary one is then squeezed between 0 and 100 by `Clamp`, so a score below zero can't get in either.
+
+## An edited save could cut bud with no strength number
+
+A save edited by hand with impossible totals for the flowering weeks cut a harvest whose strength was not a number, so the bag had no real grade. The averages are now held between nothing and full before they are used.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/2521b6e4630c).
+
+**What was broken**
+
+```diff
+@@ PlantModel.cpp @@
+- const float AverageStress = bHasStats ? Plant.FlowerStressSum / Plant.FlowerStatHours : Plant.Stress;
+- const float AverageLight = bHasStats ? Plant.FlowerLightSum / Plant.FlowerStatHours : Plant.LastDailyLight;
+```
+
+While a plant flowers, the game adds up how stressed it was and how much light it got, hour by hour. At the cut it
+divides each total by the hours to get an average between 0 and 1. A file could hold totals so wrong that the
+division gave "infinity", and the strength sum after it then had no answer.
+
+**What fixed it**
+
+```diff
+@@ PlantModel.cpp @@
++ const float AverageStress = bHasStats ? Clamp01(Plant.FlowerStressSum / Plant.FlowerStatHours) : Plant.Stress;
++ const float AverageLight = bHasStats ? Clamp01(Plant.FlowerLightSum / Plant.FlowerStatHours) : Plant.LastDailyLight;
+```
+
+`Clamp01` squeezes each average into the range 0 to 1, which is where every real average already is.
+
+## An edited save could leave a pot that would not save again
+
+A save edited by hand to give a ripe plant an impossible size made a pot that the game could no longer save: within an hour its bud weight became a huge number below zero. Buds now grow from a size between nothing and full, whatever the save says.
+
+*Fixed 23 December 2026.* [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/6145e800d2a4).
+
+**What was broken**
+
+```diff
+@@ PlantModel.cpp @@
+- Plant.BudGrams += … * Plant.Frame * BudCare * Creep * Hours / FloweringHours;
+```
+
+`Frame` is how big the plant has grown, from 0 (nothing) to 1 (full size). The game keeps it in that range while
+the plant grows, but a ripe plant has stopped growing, so a wrong number from a file was used as it was. A size of
+minus a million million made the buds "grow" backwards just as fast.
+
+**What fixed it**
+
+```diff
+@@ PlantModel.cpp @@
++ Plant.BudGrams += … * Clamp01(Plant.Frame) * BudCare * Creep * Hours / FloweringHours;
+```
+
+`Clamp01` squeezes a number into the range 0 to 1. Every plant the game grew itself is already in that range, so
+nothing changes for them.
+
+## Changes from another copy of the save could be mixed into yours
+
+If one file of another copy of the same run landed in the save folder on its own (copied by hand, or by a sync program that moves one file at a time) and that file was the list of latest changes, the game could put the other copy's changes on top of this one's: cash from one moment, bags from another. It only happened when the other copy's change numbers happened to follow on from this one's. Now the list of changes says which save file it goes on from, and beside any other save file it is left out. If it held newer changes than the save, the game's log says so and a copy of the list is kept. A save from before this fix still loads, latest changes included.
+
+*Fixed 23 December 2026.* [Pull request 224](https://github.com/SubparSalad/FeloniousActivity/pull/224), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/95f0e8528c4c).
+
+**What was broken**
+
+```diff
+@@ SaveStore.cpp @@
+-     if (bMissing || Record.Sequence != Sequence + 1)
+      {
+  …
+          continue;
+      }
+      Sequence = Record.Sequence;
+      ++Report.JournalRecordsApplied;
+```
+
+A save is two files: a snapshot with everything in it, and a journal, which is the list of changes made since. Every change has a number, `Record.Sequence`. This code skips a change (`continue` goes on to the next one) unless its number is exactly one higher than the last: `!=` means "is not". So it took "the numbers follow on" to mean "this journal belongs to this snapshot". But another copy of the run counts its changes in the same way. If its journal landed beside this snapshot, and its numbers happened to follow on, its changes went on top of the wrong save.
+
+**What fixed it**
+
+```diff
+@@ SaveStore.cpp @@
++     const FBytes Header = EncodeJournalHeader(SnapshotMark(Snapshot));
+```
+
+The game empties the journal each time it writes a new snapshot. Now it also writes a mark at the start: a number worked out from everything that is in the snapshot. Two different snapshots don't share one, short of a chance of one in four billion.
+
+```diff
+@@ SaveStore.cpp @@
++     return Said == Mark ? EJournalOf::ThisSnapshot : EJournalOf::AnotherSnapshot;
+  …
++     if (bMissing || JournalOf == EJournalOf::AnotherSnapshot)
+      {
+  …
+          continue;
+      }
+```
+
+When it loads, the game works out the mark of the snapshot it just read and compares it with what the journal said. `==` asks "are these the same?", and the two answers after the `?` are for yes and for no. The changes of a journal that belongs to another snapshot are all skipped, whatever their numbers are.
 
 ## The game saved numbers too big for it to load again
 

@@ -1,5 +1,7 @@
 # Resume: give every refusal its words (quality line R3)
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 **Status (24 December 2026):** built and tested; waiting on review and checks.
 **Decisions:** screen words, not character lines (docs/to-review/refusal-words.md). Shutting the door stays wordless.
 **Done:** `web/words.js` (NoPacket, NotHaggling, NotTrimming), `build/refusals.test.mjs`.

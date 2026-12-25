@@ -6,8 +6,13 @@ Ordinary play, quitting and loading, where something was missing or changed afte
 
 [Home](../../../README.md) · [Project status](../../status.md) · [Roadmap](../../roadmap.md) · [Patch notes](../../patch-notes/README.md) · [Bug hunt](../README.md) · [How each bug was fixed](README.md) · [All docs](../../README.md)
 
-**18 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
+**25 fixes, newest first.** Red lines were taken out, green lines were put in, and orange marks where the trouble was. New to reading code? [Start here](README.md#how-to-read-a-fix).
 
+- [A later game's lamps were opened as cheap ones and saved over](#a-later-games-lamps-were-opened-as-cheap-ones-and-saved-over)
+- [An older copy would forget a cross's family](#an-older-copy-would-forget-a-crosss-family)
+- [Seeds in a second pot's buds weren't marked in the save](#seeds-in-a-second-pots-buds-werent-marked-in-the-save)
+- [Taking a pot away lost its plant at the next reload](#taking-a-pot-away-lost-its-plant-at-the-next-reload)
+- [A customer at the door would have vanished when you loaded](#a-customer-at-the-door-would-have-vanished-when-you-loaded)
 - [A harvest made as the level started could be wiped away](#a-harvest-made-as-the-level-started-could-be-wiped-away)
 - [A new run after an eviction could bring the old run back](#a-new-run-after-an-eviction-could-bring-the-old-run-back)
 - [A raised lamp dropped back to 80 cm after loading](#a-raised-lamp-dropped-back-to-80-cm-after-loading)
@@ -17,6 +22,8 @@ Ordinary play, quitting and loading, where something was missing or changed afte
 - [A trust level set for testing was forgotten after loading](#a-trust-level-set-for-testing-was-forgotten-after-loading)
 - [After a delete went wrong, the new run couldn't be read back](#after-a-delete-went-wrong-the-new-run-couldnt-be-read-back)
 - [Continue would have been offered with nothing to continue](#continue-would-have-been-offered-with-nothing-to-continue)
+- [Heat that started on day 5 thought it was the first morning](#heat-that-started-on-day-5-thought-it-was-the-first-morning)
+- [The phone forgot its texts when you loaded](#the-phone-forgot-its-texts-when-you-loaded)
 - [A full disk stopped the saving without telling you](#a-full-disk-stopped-the-saving-without-telling-you)
 - [A night that couldn't be saved would have locked you in](#a-night-that-couldnt-be-saved-would-have-locked-you-in)
 - [A once-only warning could come again after loading](#a-once-only-warning-could-come-again-after-loading)
@@ -26,6 +33,150 @@ Ordinary play, quitting and loading, where something was missing or changed afte
 - [Deleting the save could leave a damaged one behind](#deleting-the-save-could-leave-a-damaged-one-behind)
 - [Version one's save picked up zeros for pre-rolls](#version-ones-save-picked-up-zeros-for-pre-rolls)
 - [A second window or copy of the game could write over the save](#a-second-window-or-copy-of-the-game-could-write-over-the-save)
+
+## A later game's lamps were opened as cheap ones and saved over
+
+A save with a kind of lamp this page doesn't know opened as if it had the two cheap lamps, and saving again wrote over what was there. The page now says the save is from a newer game.
+
+*Fixed 24 December 2026.* [Pull request 464](https://github.com/SubparSalad/FeloniousActivity/pull/464), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/5f47eecdd506).
+
+**What was broken**
+
+```diff
+@@ GameSave.cpp @@
+- Loaded.LampCm = Lamps.Lamps[0].HeightCm;
+- Loaded.Lamp2Cm = Lamps.Lamps.size() > 1 ? Lamps.Lamps[1].HeightCm : 0.f;
+```
+
+The save says which lamp hangs on which hook. These two lines read only the heights and took the first entry as the left lamp, whatever it was.
+
+**What fixed it**
+
+```diff
+@@ GameSave.cpp @@
++ if (!bTwo || Hook < 0 || bHung[Hook] || Lamp.GearRow != LampRow || !Lamp.bOn)
++ {
++   OutWhy = "NewerSave";
++   return Loaded;
++ }
+```
+
+Every entry has to be a lamp this page writes: the right kind, on one of its two hooks, each hook once. Anything else is refused, so nothing is written over.
+
+## An older copy would forget a cross's family
+
+The sticker book's new parents and generation were saved without saying the book was newer, so an older copy of the game would have opened it and written it back without them.
+
+*Fixed 24 December 2026.*
+
+**What was broken**
+
+```diff
+@@ Stickers.cpp @@
+- return SaveSim::FinishSection(StickersVersion, Out);
+```
+
+Every part of a save carries a version number. A game that meets a number higher than the one it knows refuses the save and leaves it alone. The book was still marked version 1 after it learned to hold a cross's parents, so an older copy read it happily, skipped what it didn't know and saved the book without it.
+
+**What fixed it**
+
+```diff
+@@ Stickers.cpp @@
++ const bool bFamily = std::any_of(Names.begin(), Names.end(), [](const FNamedProduct& Product) { return !Product.Parents.empty(); });
++ return SaveSim::FinishSection(bFamily ? StickersVersion : std::uint16_t(1), Out);
+```
+
+`any_of` asks whether any name in the book has parents. Only then is the book marked 2, which an older copy refuses. A book without a family is marked 1 and is saved exactly as before.
+
+## Seeds in a second pot's buds weren't marked in the save
+
+A save with seeded buds in the second or third pot wasn't marked as needing a game that knows seeds, so an older copy of the page could open it and lose them. It is now marked, whichever pot they are in.
+
+*Fixed 24 December 2026.* [Pull request 464](https://github.com/SubparSalad/FeloniousActivity/pull/464), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/5f47eecdd506).
+
+**What was broken**
+
+```diff
+@@ GameSave.cpp @@
+- Out[{ ExtrasType, "" }] = SaveSim::FinishSection(R.Closet.LampOnHour != R.Closet.LampOffHour || R.ThePot().Genes.bSeeded ? ExtrasVersion
+```
+
+The number written at the front of this part of the save tells an older game whether it can open it. `ThePot()` is the first pot, so seeds in the others didn't count.
+
+**What fixed it**
+
+```diff
+@@ GameSave.cpp @@
++ Out[{ ExtrasType, "" }] = SaveSim::FinishSection(R.Closet.LampOnHour != R.Closet.LampOffHour || std::any_of(R.Pots.begin(), R.Pots.end(), [](const FRunPot& Any) { return Any.Genes.bSeeded; }) ? ExtrasVersion
+```
+
+`any_of` looks through every pot and says yes if one of them has seeds.
+
+## Taking a pot away lost its plant at the next reload
+
+In the Sandbox you could take a pot away while a plant was in it. It stayed on screen, but after saving and coming back it was gone, and the next save wrote an empty pot over it. A pot with soil or a plant in it now stays.
+
+*Fixed 24 December 2026.* [Pull request 464](https://github.com/SubparSalad/FeloniousActivity/pull/464), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/5f47eecdd506).
+
+**What was broken**
+
+```diff
+@@ Closet.cpp @@
+  StopPouring();
+  LetGoOfLamp();
+! R.Gear[Row] = Words[2][0] - '0';
+```
+
+This line sets how many extra pots are owned, and nothing asked whether the pot being given up was empty. The game kept the plant on screen, but loading a save only opens as many pots as are owned.
+
+**What fixed it**
+
+```diff
+@@ Closet.cpp @@
++ if (R.Pots[Index].bPlanted || R.Pots[Index].bSoil)
++ {
++   Refuse("PotInUse"); // a pot with something in it isn't taken away
++   return;
++ }
+```
+
+Before the number changes, the game now looks at every pot that would go. If one has soil or a plant, it says no and stops there.
+
+## A customer at the door would have vanished when you loaded
+
+Quit with a customer at your door, load again, and the hallway would have been empty: the order was still open, but the knock is announced once, when it happens, and the figure outside was to be put there by that knock alone. Now the game can say at any moment who is standing at the door, since when and with what hello, and the hallway follows that list. Whoever was there when you quit is there again, once, without knocking anew, and can still be sold to. The figure itself isn't built yet: the build guide now makes it follow the list.
+
+*Fixed 23 December 2026.* [Pull request 224](https://github.com/SubparSalad/FeloniousActivity/pull/224), [every line of the change](https://github.com/SubparSalad/FeloniousActivity/commit/3e65c12ad4e7).
+
+**What was broken**
+
+```diff
+@@ EconomyModel.cpp @@
+  case EOrderStatus::Accepted:
+  {
+      Order.Status = EOrderStatus::AtDoor;
+  …
+      FEvent Event = EventFor(Economy, Setup, Order, EEventType::VisitorArrived, ELine::DoorHello);
+  …
+!     OutEvents.push_back(Event);
+```
+
+This runs at the minute a customer comes. It writes on their order that they are at the door, and `push_back` puts a piece of news on a list: a visitor arrived, and this is their hello. The plan for the hallway was to put a figure there when that news came. The order is kept in the save. News isn't, because it is sent once and then it's over. So after loading, the order said "at the door", no news came, and nobody would have stood there. Hearing about something when it happens isn't the same as knowing how things are.
+
+**What fixed it**
+
+```diff
+@@ EconomyModel.cpp @@
++     for (const FOrder& Order : Economy.Orders)
++     {
++         if ((Order.Status != EOrderStatus::AtDoor && Order.Status != EOrderStatus::Haggling)
+  …
++         FEvent Knock = EventFor(Economy, Setup, Order, EEventType::VisitorArrived, ELine::DoorHello);
+  …
++         Knocks.push_back(Knock);
+```
+
+This is part of `VisitorsAtDoor`, a new function that can be asked at any moment. `for` goes through all the orders. Whoever is neither at the door nor haggling is passed over: `!=` means "is not" and `&&` means "and". For everybody else it makes the news of their knock again, with who they are, since when they are there and their hello. The hallway asks it when the game starts and after every change, and shows exactly the people on that list. The news itself only plays the knock.
 
 ## A harvest made as the level started could be wiped away
 
@@ -333,6 +484,94 @@ Every time the game opens its save, the first line writes a note there saying wh
 ```
 
 The first block is inside `HoldsRun`, which is new. A `for` loop goes through the parts of the save one at a time. `!=` means "is not", so as soon as it meets a part other than `RunInfo`, where that note lives, it answers `true`: there is a run here. If there is no such part the answer is no. Continue now needs a yes from `HoldsRun` (`&&` means "and"), where it used to ask whether there were files.
+
+## Heat that started on day 5 thought it was the first morning
+
+A run that got its heat part way through started heat's clock at 7 on day 1, whatever day the run was on. That happened when a save held no heat yet or its heat couldn't be read. From then on late visits didn't count as night visits, mornings came at the wrong hour and an inspection was dated in the past. The long game's balance test did the same with every place it rented after day 1. Now heat started part way through is told the run's own time, and starts on that day and hour.
+
+*Fixed 23 December 2026.* every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/466b38fc4dc3), [2](https://github.com/SubparSalad/FeloniousActivity/commit/7951bda7cf06).
+
+**What was broken**
+
+```diff
+@@ HeatModel.cpp @@
+  FHeat NewHeat(const FData& Data, std::uint64_t Seed)
+  {
+  …
+- Heat.Minute = WakeUpMinute(Data.Rules);
+  …
+- StartDay(Heat, DayOf(Heat.Minute));
+```
+
+`NewHeat` makes the heat of a run in which nothing has happened yet. Heat keeps a clock of its own, `Heat.Minute`, and this code set it to the wake-up hour of day 1. That is right on the first morning. But a save can also have no heat in it, or heat that can't be read, and then the game makes new heat on day 5, or day 50. The code took it for granted that new heat means a new run.
+
+**What fixed it**
+
+```diff
+@@ HeatModel.cpp @@
++ FHeat NewHeat(const FData& Data, std::uint64_t Seed, std::int64_t Now)
+  {
+  …
++ // Heat runs in whole hours: started mid-hour, its hours would never line up with the clock's.
++ Heat.Minute = FloorDiv(Within, MinutesPerHour) * MinutesPerHour;
+  …
++ // The day of the last wake-up, as AdvanceGameHour counts it: after midnight, still yesterday's.
++ StartDay(Heat, DayOf(Heat.Minute - Wake));
+```
+
+The names between the brackets after `NewHeat` are what a caller has to tell it, and there is a new one, `Now`: the time of the run. `Within` is that time again, kept from being earlier than the first morning. `FloorDiv` divides and drops what is left over, so the second line rounds down to a whole hour. The last line works out the day. At 3 in the night it is still the day you woke up on, so it takes the wake-up time off first.
+
+## The phone forgot its texts when you loaded
+
+The phone forgot after loading. Open orders came back, but texts you had already answered, the rent reminder and "rent taken" were gone, and nothing remembered which texts you had read. They were sent once and never saved. Now there is a log of the phone's texts, which of them were read and how each order ended, and the save keeps it, each order together with its text. The phone isn't in the Unreal game yet: it will be built on this log.
+
+*Fixed 23 December 2026.* [Pull request 224](https://github.com/SubparSalad/FeloniousActivity/pull/224), every line of the change in 2 parts: [1](https://github.com/SubparSalad/FeloniousActivity/commit/b2c7634d93bb), [2](https://github.com/SubparSalad/FeloniousActivity/commit/9713f1746196).
+
+**What was broken**
+
+```diff
+@@ EconomyComponent.cpp @@
+  for (const FEconomyEvent& Event : Events)
+  {
+!     OnEconomyEvent.Broadcast(Event);
+  }
+```
+
+This is how the game says that something happened: a customer texted, or the rent was taken. `for` goes through the news one by one, and `Broadcast` calls each piece out, once, to whoever is listening right then. The phone was meant to show a text when it heard one called out. But nobody wrote any of it down. After loading, nothing is called out again, so all that a phone could still find was the orders that were open.
+
+**What fixed it**
+
+```diff
+@@ PhoneLog.h @@
++ // Everything the phone remembers. Server only, and saved whole.
++ struct FLog
++ {
++     std::vector<FText> Texts;    // oldest first
++     std::vector<FText> OnTheWay; // written, and not there yet: nobody sees these
++     std::vector<FCard> Cards;    // the open orders, and the ended ones that a text is still about
++ };
+```
+
+A `struct` keeps several things together under one name, and a `std::vector` is a list. So this is the phone's memory: the texts that came, those that are still on their way, and a card for each order. Each text also remembers whether you read it, and each card how its order ended.
+
+```diff
+@@ PhoneSaveSections.cpp @@
++ FSection WritePhone(const PhoneSim::FLog& Log)
++ {
++     return WriteSectionWith(PhoneVersion, Log, …);
++ }
+```
+
+`WritePhone` turns that memory into a part of the save, and `ReadPhone` turns it back. An older save has no such part. Its open orders each get a card, and the older texts are gone. The phone itself still has to be built in Unreal: it gets this memory from its first day.
+
+```diff
+@@ EconomyComponent.cpp @@
++ // Whatever is saved by those who hear of this change below is saved with it, as one action. The
++ // phone's log writes an order's text down that way, so a crash can't keep one and lose the other.
++ FSaveActionScope SaveAction(USaveGameSubsystem::Get(this));
+```
+
+The order is saved by the money side and its text by the phone, one after the other. Had the game crashed between the two, the order would have come back without its text. While a `SaveAction` exists, everything that wants to be saved waits, and then goes to the disk in one go.
 
 ## A full disk stopped the saving without telling you
 

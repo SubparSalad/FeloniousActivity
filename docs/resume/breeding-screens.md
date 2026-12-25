@@ -1,5 +1,7 @@
 # Resume: breeding screens
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 **Status (24 December 2026):** the page steps P1-P6 are built and merged (pull requests 448, 469, 479, 481, 485 and the family page). All in the Sandbox only.
 **Decisions:** loose seeds come only from the Sandbox's `breeding` command; a male gets no buds in the simulation. Picks: [to review](../to-review/breeding-screens.md).
 **Done:** close look and Pull him, pollen in the rules, envelopes, `tip` and `sow`, names that belong to the cross, the puff, the seeded buds and the card's line, F2 and later on the envelope, parents in the book, tests `loose-seeds`, `joint`, `pollen`, `pollen-screen`, `envelope`, `crossname`.

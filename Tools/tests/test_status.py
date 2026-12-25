@@ -457,7 +457,7 @@ class StatusTest(unittest.TestCase):
         self.run_script("--page")
         page = (self.root / "Saved/Status/index.html").read_text(encoding="utf-8")
         browser, choices, unreal = (page.index(words) for words in
-                                    ("the browser version comes first", "When you have a minute", "Later, at your PC"))
+                                    ("On your phone: the browser version", "When you have a minute", "Later, at your PC"))
         self.assertTrue(browser < choices < unreal)
         self.assertIn(named('class="go quiet" href="https://github.com/SubparSalad/FeloniousActivity/blob/main/'
                             '@/plant.md#build-it">Open the guide'), page)
@@ -466,7 +466,7 @@ class StatusTest(unittest.TestCase):
         self.write("Game.uproject", "{}")
         self.run_script("--page")
         page = (self.root / "Saved/Status/index.html").read_text(encoding="utf-8")
-        self.assertNotIn("the browser version comes first", page)
+        self.assertNotIn("On your phone: the browser version", page)
         self.assertLess(page.index("At your PC: grow it"), page.index("When you have a minute"))
         self.assertIn("Build week 5 · At your PC", page)
 

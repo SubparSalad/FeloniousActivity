@@ -1,5 +1,7 @@
 # Resume: try the light timer and flower picking
 
+**The browser game was closed on 24 December 2026:** its next steps below won't be done.
+
 **Status (23 December 2026):** try-out built and tested with touch at four screen sizes; private page made; pull request next.
 
 **Decisions:** picks are pick-it-up packets, two-peg timer, flick lever, feel-your-way dark, look-closer flowers. Night rule from the broken-nights thread (any lit opening breaks it; no torch). All numbers are stand-ins.
