@@ -334,19 +334,18 @@ def browser_steps(repository):
 
 def browser_line(state):
     built, steps = state["browser"]
-    return (f"**The browser version is {percent(built, steps)} of the way** through its plan as a phone game: "
-            f"{built} of {steps} steps {'is' if built == 1 else 'are'} built.")
+    return ("A private browser version tested the first week of the game. "
+            f"It's closed now, with {built} of {steps} planned steps built.")
 
 
 def write_numbers(state):
     """What goes between README.md's two number markers. No date, or the check would fail the next morning."""
-    lines = [browser_line(state), "",
-             "| Stage | Groundwork | In 3D |", "| --- | ---: | ---: |"]
+    lines = ["| Stage | Groundwork | In 3D |", "| --- | ---: | ---: |"]
     for group in state["plan"]["group"]:
         inside = [part for part in state["parts"] if part["stage"] == group["stage"]]
         lines.append(f"| {group['row']} | {percent(*groundwork(inside))} | {percent(*built_in_3d(inside))} |")
     lines += ["", "Groundwork is what a stage needs before it can be built in 3D: designs, numbers, tested rules, words "
-                  "and art. A script counts what is in this repository, about once a week."]
+                  "and art. A script counts what is in this repository, about once a week.", "", browser_line(state)]
     return "\n\n" + "\n".join(lines) + "\n\n"
 
 
@@ -564,13 +563,13 @@ def write_glance(state):
     def short_name(group):
         return re.split(r"[:,]", group["title"])[0] + (", now" if group["stage"] == state["current"] else "")
 
-    lines = ["## At a glance", "", browser_line(state), "",
+    lines = ["## At a glance", "",
              "| Stage | Groundwork | Built in 3D |", "| --- | ---: | ---: |",
              *(f"| {short_name(group)} | {percent(*groundwork(inside))} | {percent(*built_in_3d(inside))} |"
                for group, inside, _ in by_stage(state)), "",
              "Groundwork is how much of the designs, numbers, tested code, words and art a stage needs is here. "
              "Built in 3D counts the Unreal assets its parts name, and a part that names none yet counts as one still "
-             "to come. Both round down.", "",
+             "to come. Both round down.", "", browser_line(state), "",
              f"{lead} parts of the game have a design. Each count below is out of the parts that need that thing.", "",
              "| Stage | Numbers | Tested code |", "| --- | --- | --- |"]
     for group, inside, _ in by_stage(state):
