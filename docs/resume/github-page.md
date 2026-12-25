@@ -14,7 +14,7 @@ The roadmap and `Tools/status.py` say "Now", "Later" or "Only planned" in plain 
 
 **24 December:** brought up to date (numbers from the script, the week's new touches, the door picture's caption).
 
-**Open questions for the owner:** the link preview picture is GitHub's own, and only the owner can set another one.
+**Waiting on the owner:** Claude can't change repository settings from here, so the owner fills in the About box: the gear beside **About** on the front page, then [this line and the website](../to-review/github-front-page.md). The link preview picture is GitHub's own, and only the owner can set another one.
 
 **Next 3 actions:** none. The seven label pictures that nothing showed were taken out on 24 December 2026. To draw the page like GitHub does, use the scripts in the project's shared files, under `art/github/front-page/`.
 

@@ -15,4 +15,4 @@
 | The label under the closet | "AI-made concept art of the look the PC game is aiming for. It isn't gameplay." | The website says the same | A shorter "Concept art" |
 | The first stage's number, 95% to 100% | Changed now, with the rest | The script makes the table and its order in one go | Wait for Tuesday's check |
 | The words "with friends able to join" in the first row | Left as they are | [Friends in the demo](github-cleanup.md#6-friends-in-the-demo-now-that-the-browser-game-is-closed) is still an open choice | Take them out until it's decided |
-| The About box | "A crime empire sim that starts with one room, one plant and rent due on Sunday. In development for PC." and the website | It's the website's own description | Any other line |
+| The About box | "A crime empire sim that starts with one room, one plant and rent due on Sunday. In development for PC." and https://feloniousactivity.com, for the developer to paste in | It's the website's own description | Any other line |
