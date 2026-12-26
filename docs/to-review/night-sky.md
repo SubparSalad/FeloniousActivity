@@ -12,3 +12,6 @@
 5. **The Moon** is a thin crescent low in the east, so it doesn't wash out the Milky Way, and twice its real size
    so you can see its craters. Other option: a full Moon (`MoonLit` 1), or real size (`MoonDiameter` 0.52).
 6. **Stars stop at magnitude 6**, what the best human eye sees. Other option: add fainter ones for a busier sky.
+7. **The room's exposure doesn't change the sky**, so it looks the same from any level; `EngineBrightness` in
+   `DT_SkySettings.csv` turns it up or down (8 now). Other option: let each level's exposure dim it.
+8. **The names** under the constellations are drawn over the sky in warm yellow. Other option: no names.
