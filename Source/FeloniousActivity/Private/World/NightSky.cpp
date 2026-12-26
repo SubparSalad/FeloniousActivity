@@ -350,7 +350,7 @@ void ANightSky::Reveal(FName Figure)
 	else if (const FSkyFigureRow* Row = FigureTable->FindRow<FSkyFigureRow>(Figure, TEXT("NightSky"), false))
 	{
 		Figures.Add(Row);
-		Words = Row->Nickname.IsEmpty() ? Row->DisplayName : Row->DisplayName + TEXT("<br>") + Row->Nickname;
+		Words = Row->DisplayName.ToString() + (Row->Nickname.IsEmpty() ? FString() : TEXT("<br>") + Row->Nickname.ToString());
 	}
 	bHeld = !Figures.IsEmpty();
 	if (Figures.IsEmpty())

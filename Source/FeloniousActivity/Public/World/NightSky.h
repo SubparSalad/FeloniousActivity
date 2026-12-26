@@ -11,7 +11,7 @@ class UMaterialInterface;
 class UStaticMeshComponent;
 class UTextRenderComponent;
 
-// One star of DT_SkyStars. Direction is in the celestial frame (Tools/sky/skylib.py).
+/** One row of DT_SkyStars: a star. Direction is in the celestial frame (Tools/sky/skylib.py). */
 USTRUCT()
 struct FSkyStarRow : public FTableRowBase
 {
@@ -22,20 +22,22 @@ struct FSkyStarRow : public FTableRowBase
 	UPROPERTY(EditAnywhere) FLinearColor Color = FLinearColor::White;
 };
 
-// One constellation of DT_SkyFigures, real or made up. Segments holds pairs of line ends.
+/** One row of DT_SkyFigures: a constellation, real or made up. Segments holds pairs of line ends. */
 USTRUCT()
 struct FSkyFigureRow : public FTableRowBase
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere) FString DisplayName;
-	UPROPERTY(EditAnywhere) FString Nickname;
+	UPROPERTY(EditAnywhere)
+	FText DisplayName;
+	UPROPERTY(EditAnywhere)
+	FText Nickname;
 	UPROPERTY(EditAnywhere) bool bJoke = false;
 	UPROPERTY(EditAnywhere) TArray<FVector> Segments;
 };
 
-// The sky's tunable numbers: DT_SkySettings, one row per preset. Every float here that the
-// materials also know goes to them under the same name.
+/** One row of DT_SkySettings: the sky's tunable numbers, one row per preset. Every float here that the
+ * materials also know goes to them under the same name. */
 USTRUCT()
 struct FSkySettingsRow : public FTableRowBase
 {
@@ -74,7 +76,8 @@ struct FSkySettingsRow : public FTableRowBase
 	UPROPERTY(EditAnywhere) float RevealDegrees = 11.f;
 	// How bright the whole sky is in Unreal, to match a level's exposure.
 	UPROPERTY(EditAnywhere) float EngineBrightness = 1.f;
-	UPROPERTY(EditAnywhere) FString Note;
+	UPROPERTY(EditAnywhere)
+	FString Note;
 };
 
 /**
