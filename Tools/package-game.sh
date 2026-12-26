@@ -136,11 +136,13 @@ print("{MajorVersion}.{MinorVersion}.{PatchVersion}".format(**json.load(open(sys
 } >"$GAME/build-info.txt"
 
 # The fonts are free to ship, as long as their licenses travel with them (docs/look/visual-style.md#fonts).
-LICENSES=("$REPO_ROOT"/SourceArt/UI/Fonts/*-License.txt)
-if [[ -f "${LICENSES[0]}" ]]; then
-  mkdir -p "$GAME/Licenses"
-  cp "${LICENSES[@]}" "$GAME/Licenses/"
-fi
+# So does the license of the star data behind the night sky (SourceArt/Environment/Sky).
+for license in "$REPO_ROOT"/SourceArt/UI/Fonts/*-License.txt "$REPO_ROOT"/SourceArt/Environment/Sky/*-License.txt; do
+  if [[ -f "$license" ]]; then
+    mkdir -p "$GAME/Licenses"
+    cp "$license" "$GAME/Licenses/"
+  fi
+done
 # Epic asks for its notice, with this year in it (docs/legal/credits.md).
 CREDITS="$REPO_ROOT/docs/legal/credits.txt"
 if [[ -f "$CREDITS" ]]; then

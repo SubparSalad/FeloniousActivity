@@ -84,6 +84,7 @@ UNREAL_TYPES = {
     "FName", "FString", "FText", "FVector", "FVector2D", "FRotator", "FTransform", "FColor", "FLinearColor", "FGuid",
     "FDateTime", "FTimespan", "FDataTableRowHandle", "FTableRowBase", "FTimerHandle", "FGameplayTag", "FGameplayTagContainer",
     "FHitResult", "FSoftObjectPath", "FKey", "ETextGender",
+    "UInstancedStaticMeshComponent", "UTextRenderComponent", "UMaterialInstanceDynamic",
     "UObject", "UDataTable", "UPrimaryDataAsset", "UTexture2D", "UStaticMesh", "USkeletalMesh", "USoundBase", "UAudioComponent", "UMaterialInterface", "UCurveFloat",
     "UActorComponent", "USceneComponent", "UStaticMeshComponent", "UUserWidget", "UWorld", "UGameInstance",
     "UGameInstanceSubsystem", "AActor", "APawn", "ACharacter", "APlayerController",

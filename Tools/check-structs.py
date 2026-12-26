@@ -80,9 +80,11 @@ NUMBER_LIMITS = re.compile(r'\{\s*"(\w+)",\s*&\w+::\w+,\s*(-?[\d.]+)f?,\s*(-?[\d
 
 # The C++ types a column of each kind can go into (TABLES in Tools/check-data.py explains the kinds).
 FITS = {"int": ("int32", "float"), "num": ("float",), "bool": ("bool",), "enum": ("E", "FName"), "row": ("FName",), "name": ("FName",),
-        "event": ("FName",), "asset": ("TSoftObjectPtr<",), "text": ("FText", "FString", "FName")}
+        "event": ("FName",), "asset": ("TSoftObjectPtr<",), "text": ("FText", "FString", "FName"),
+        "vector": ("FVector",), "vectors": ("TArray<FVector>",), "color": ("FLinearColor",)}
 MEANING = {"int": "a whole number", "num": "a number", "bool": "True or False", "enum": "one of a list of words", "row": "the name of a row",
-           "name": "a name", "event": "an event name", "asset": "an asset path", "text": "text"}
+           "name": "a name", "event": "an event name", "asset": "an asset path", "text": "text",
+           "vector": "a direction", "vectors": "a list of directions", "color": "a color"}
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 SCHEMA = {Path(path).stem: (path, columns) for path, columns in importlib.import_module("check-data").TABLES.items()}

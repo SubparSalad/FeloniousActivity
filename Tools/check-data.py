@@ -62,6 +62,7 @@ WHOLE = re.compile(r"^-?\d+$", re.ASCII)
 #   ("asset", "SW", ...)    an asset path whose name starts with one of the prefixes, or None
 #   ("text",)               text that has to be filled in
 #   MAY_BE_BLANK            text that can be left empty
+#   ("vector",)             (X=,Y=,Z=)   ("vectors",) a list of them   ("color",) (R=,G=,B=,A=)
 #   ("maybe", kind)         an empty cell, or that kind
 MAY_BE_BLANK = ("text", "may be blank")
 # The slice a row belongs to (Core/PresetRows.h). Blank on almost every row; check_slices has the rules.
@@ -2454,6 +2455,49 @@ TABLES.update({
     "Fronts/DT_FrontPlans.csv": {"Release": RELEASE, **TABLES["Money/DT_FrontTypes.csv"]},
 })
 
+TABLES.update({     # the night sky (Source/FeloniousActivity/Public/World/NightSky.h)
+    "World/Sky/DT_SkyStars.csv": {
+        "Direction": ("vector",),
+        "Magnitude": ("num", -2, 8),
+        "Color": ("color",),
+    },
+    "World/Sky/DT_SkyFigures.csv": {
+        "DisplayName": ("text",),
+        "Nickname": MAY_BE_BLANK,
+        "bJoke": ("bool",),
+        "Segments": ("vectors",),
+    },
+    "World/Sky/DT_SkySettings.csv": {
+        "Latitude": ("num", -90, 90),
+        "StarHoursAt420": ("num", 0, 24),
+        "NorthYaw": ("num", -180, 180),
+        "TurnSpeed": ("num", 0, 1000),
+        "StarBrightness": ("num", 0, 50),
+        "StarRefMagnitude": ("num", -2, 8),
+        "StarContrast": ("num", 0, 1),
+        "StarRadius": ("num", 0.01, 2),
+        "FaintestMagnitude": ("num", 0, 8),
+        "Twinkle": ("num", 0, 1),
+        "MilkyWayBrightness": ("num", 0, 10),
+        "MilkyWayContrast": ("num", 0.2, 3),
+        "CityGlow": ("num", 0, 5),
+        "DawnGlow": ("num", 0, 5),
+        "CloudCover": ("num", 0, 1),
+        "CloudSpeed": ("num", 0, 1),
+        "MoonAzimuth": ("num", 0, 360),
+        "MoonAltitude": ("num", -90, 90),
+        "MoonDiameter": ("num", 0.1, 20),
+        "MoonLit": ("num", 0, 1),
+        "MoonBrightness": ("num", 0, 10),
+        "DawnAzimuth": ("num", 0, 360),
+        "ShootingStarSeconds": ("num", 0, 3600),
+        "RevealSeconds": ("num", 0, 60),
+        "RevealDegrees": ("num", 0, 90),
+        "EngineBrightness": ("num", 0, 100),
+        "Note": MAY_BE_BLANK,
+    },
+})
+
 # The settings screen and sound captions (Data/UI, docs/demo/settings-and-accessibility.md).
 # A new Kind or Store needs code in the settings screen, so it's a job for Claude.
 SETTING_TABS = ["Controls", "Sound", "Display", "Captions"]
@@ -3916,6 +3960,11 @@ def link_problem(kind, value, row, tables):
     return f"{value} {late}, and this row {here}. Put one that's there by then: {choices(ready, value)}{', or None' if none else ''}."
 
 
+XYZ = r"\(X=-?\d+\.?\d*,Y=-?\d+\.?\d*,Z=-?\d+\.?\d*\)"
+SHAPES = {"vector": re.compile(XYZ), "vectors": re.compile(rf"\({XYZ}(,{XYZ})*\)"),
+          "color": re.compile(r"\(R=[\d.]+,G=[\d.]+,B=[\d.]+,A=[\d.]+\)")}
+
+
 def cell_problem(kind, value, row=None, tables=None):
     """What's wrong with a cell and what to put instead, or None. Links need the row and every table; without them only
     the way the name is written is checked."""
@@ -3929,6 +3978,8 @@ def cell_problem(kind, value, row=None, tables=None):
         if value.strip() == "None":
             return "is None. Leave the cell empty when there isn't one."
         return cell_problem(kind[1], value, row, tables) if value else None
+    if tag in SHAPES:
+        return None if SHAPES[tag].fullmatch(value) else f"is not written as Unreal writes {tag}. Copy the shape of another row."
     if "\n" in value:
         return "has a line break inside. Keep every row on one line: put a space there instead."
     if tag == "text":

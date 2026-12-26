@@ -1,0 +1,9 @@
+// Cloud cover (0 to 0.85) along a world direction D. The dome draws it; the stars hide behind it.
+// Pasted into both materials by build-sky.py. Mirrored in preview.py: change both.
+float2 p = D.xy / (max(D.z, 0.0) + 0.22) * 0.23;
+float2 wind = float2(1.0, 0.37) * CloudSpeed * Time;
+float n = Clouds.Sample(CloudsSampler, p + wind).r * 0.62
+        + Clouds.Sample(CloudsSampler, p * 2.3 - wind * 1.7).g * 0.28
+        + Clouds.Sample(CloudsSampler, p * 6.1 + wind * 2.3).b * 0.10;
+float edge = 1.0 - CloudCover;
+float cover = smoothstep(edge - 0.10, edge + 0.22, n) * 0.85 * smoothstep(-0.02, 0.12, D.z);

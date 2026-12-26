@@ -1,0 +1,2 @@
+Name,Latitude,StarHoursAt420,NorthYaw,TurnSpeed,StarBrightness,StarRefMagnitude,StarContrast,StarRadius,FaintestMagnitude,Twinkle,MilkyWayBrightness,MilkyWayContrast,CityGlow,DawnGlow,CloudCover,CloudSpeed,MoonAzimuth,MoonAltitude,MoonDiameter,MoonLit,MoonBrightness,DawnAzimuth,ShootingStarSeconds,RevealSeconds,RevealDegrees,EngineBrightness,Note
+Demo,40,18.3,-90,8,4.0,2.0,0.66,0.17,6.5,0.22,1.0,1.25,0.3,0.2,0.45,0.006,108,13,1.9,0.24,1.0,68,75,2.0,11,8.0,The one-room demo's sky. 4:20 on a late April night at 40 north.

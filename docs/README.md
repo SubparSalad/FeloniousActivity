@@ -99,6 +99,7 @@ These pages say how the demo should look, move and sound.
 | [Movement and animation](animation/README.md) | What has to move in version one, and how can it be done free? |
 | [Lighting](level/room-lighting.md) | How should the studio be lit at each hour, setting by setting? |
 | [Effects](level/room-effects.md) | How do you make the lamp's glow, the dust and the drip? |
+| [The night sky](guides/night-sky.md) | How do you see the sky and its constellations in a level, and [where does its data come from](../SourceArt/Environment/Sky/README.md)? |
 | [Audio direction](audio/README.md) | When should each piece of music and background sound play? |
 
 ## Simulation and data
