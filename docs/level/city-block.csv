@@ -1,0 +1,86 @@
+Folder,Name,Kind,Asset,X,Y,Z,Pitch,Yaw,ScaleX,ScaleY,ScaleZ,SizeX,SizeY,SizeZ,Version,Note
+City/Ground,Ground_Base,Cube,SM_Street_Lane,-975,94,-1038,0,0,133.5,84.52,0.4,,,,Stage2,
+City/Pavement,KilnOuter_Walk,Cube,SM_Street_Sidewalk,-6700,94,-1008,0,0,3,68.52,0.16,,,,Stage2,
+City/Pavement,ArchOuter_Walk,Cube,SM_Street_Sidewalk,4750,94,-1008,0,0,3,68.52,0.16,,,,Stage2,
+City/Pavement,KilnInner_Walk_South,Cube,SM_Street_Sidewalk,-5250,-656,-1008,0,0,3,24.52,0.16,,,,Stage2,
+City/Pavement,KilnInner_Walk_North,Cube,SM_Street_Sidewalk,-5250,2620,-1008,0,0,3,18,0.16,,,,Stage2,
+City/Pavement,ArchInner_Walk_South,Cube,SM_Street_Sidewalk,3300,-656,-1008,0,0,3,24.52,0.16,,,,Stage2,
+City/Pavement,ArchInner_Walk_North,Cube,SM_Street_Sidewalk,3300,2620,-1008,0,0,3,18,0.16,,,,Stage2,
+City/Pavement,BackInner_Walk,Cube,SM_Street_Sidewalk,-975,-1732,-1008,0,0,82.5,3,0.16,,,,Stage2,
+City/Pavement,BackOuter_Walk,Cube,SM_Street_Sidewalk,-975,-3182,-1008,0,0,111.5,3,0.16,,,,Stage2,
+City/Lines,Kiln_Line_01,Cube,SM_Walk_Cornice,-5975,-2850,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Arch_Line_01,Cube,SM_Walk_Cornice,4025,-2850,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Kiln_Line_02,Cube,SM_Walk_Cornice,-5975,-2250,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Arch_Line_02,Cube,SM_Walk_Cornice,4025,-2250,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Kiln_Line_03,Cube,SM_Walk_Cornice,-5975,-1650,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Arch_Line_03,Cube,SM_Walk_Cornice,4025,-1650,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Kiln_Line_04,Cube,SM_Walk_Cornice,-5975,-1050,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Arch_Line_04,Cube,SM_Walk_Cornice,4025,-1050,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Kiln_Line_05,Cube,SM_Walk_Cornice,-5975,-450,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Arch_Line_05,Cube,SM_Walk_Cornice,4025,-450,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Kiln_Line_06,Cube,SM_Walk_Cornice,-5975,150,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Arch_Line_06,Cube,SM_Walk_Cornice,4025,150,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Kiln_Line_10,Cube,SM_Walk_Cornice,-5975,2550,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Arch_Line_10,Cube,SM_Walk_Cornice,4025,2550,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Kiln_Line_11,Cube,SM_Walk_Cornice,-5975,3150,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Arch_Line_11,Cube,SM_Walk_Cornice,4025,3150,-1015.5,0,0,0.12,3,0.01,,,,Stage2,
+City/Lines,Back_Line_01,Cube,SM_Walk_Cornice,-5250,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_02,Cube,SM_Walk_Cornice,-4650,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_03,Cube,SM_Walk_Cornice,-4050,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_04,Cube,SM_Walk_Cornice,-3450,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_05,Cube,SM_Walk_Cornice,-2850,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_06,Cube,SM_Walk_Cornice,-2250,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_07,Cube,SM_Walk_Cornice,-1650,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_08,Cube,SM_Walk_Cornice,-1050,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_09,Cube,SM_Walk_Cornice,-450,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_10,Cube,SM_Walk_Cornice,150,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_11,Cube,SM_Walk_Cornice,750,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_12,Cube,SM_Walk_Cornice,1350,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_13,Cube,SM_Walk_Cornice,1950,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_14,Cube,SM_Walk_Cornice,2550,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Lines,Back_Line_15,Cube,SM_Walk_Cornice,3150,-2457,-1015.5,0,0,3,0.12,0.01,,,,Stage2,
+City/Buildings,Building_West_01,Cube,SM_Walk_Wall,-7250,-3603.75,-350,0,0,8,10.565,13,,,,Stage2,Front goes here
+City/Buildings,Building_West_02,Cube,SM_Walk_Wall,-7250,-2547.25,-150,0,0,8,10.565,17,,,,Stage2,Front goes here
+City/Buildings,Building_West_03,Cube,SM_Walk_Wall,-7250,-1490.75,-450,0,0,8,10.565,11,,,,Stage2,Front goes here
+City/Buildings,Building_West_04,Cube,SM_Walk_Wall,-7250,-434.25,-250,0,0,8,10.565,15,,,,Stage2,Front goes here
+City/Buildings,Building_West_05,Cube,SM_Walk_Wall,-7250,622.25,50,0,0,8,10.565,21,,,,Stage2,Front goes here
+City/Buildings,Building_West_06,Cube,SM_Walk_Wall,-7250,1678.75,-400,0,0,8,10.565,12,,,,Stage2,Front goes here
+City/Buildings,Building_West_07,Cube,SM_Walk_Wall,-7250,2735.25,-200,0,0,8,10.565,16,,,,Stage2,Front goes here
+City/Buildings,Building_West_08,Cube,SM_Walk_Wall,-7250,3791.75,-500,0,0,8,10.565,10,,,,Stage2,Front goes here
+City/Buildings,Building_East_01,Cube,SM_Walk_Wall,5300,-3603.75,-250,0,0,8,10.565,15,,,,Stage2,Front goes here
+City/Buildings,Building_East_02,Cube,SM_Walk_Wall,5300,-2547.25,-450,0,0,8,10.565,11,,,,Stage2,Front goes here
+City/Buildings,Building_East_03,Cube,SM_Walk_Wall,5300,-1490.75,-50,0,0,8,10.565,19,,,,Stage2,Front goes here
+City/Buildings,Building_East_04,Cube,SM_Walk_Wall,5300,-434.25,-350,0,0,8,10.565,13,,,,Stage2,Front goes here
+City/Buildings,Building_East_05,Cube,SM_Walk_Wall,5300,622.25,-500,0,0,8,10.565,10,,,,Stage2,Front goes here
+City/Buildings,Building_East_06,Cube,SM_Walk_Wall,5300,1678.75,-150,0,0,8,10.565,17,,,,Stage2,Front goes here
+City/Buildings,Building_East_07,Cube,SM_Walk_Wall,5300,2735.25,-400,0,0,8,10.565,12,,,,Stage2,Front goes here
+City/Buildings,Building_East_08,Cube,SM_Walk_Wall,5300,3791.75,-300,0,0,8,10.565,14,,,,Stage2,Front goes here
+City/Buildings,Building_South_01,Cube,SM_Walk_Wall,-6197.222,-3732,-400,0,0,13.056,8,12,,,,Stage2,Front goes here
+City/Buildings,Building_South_02,Cube,SM_Walk_Wall,-4891.667,-3732,-200,0,0,13.056,8,16,,,,Stage2,Front goes here
+City/Buildings,Building_South_03,Cube,SM_Walk_Wall,-3586.111,-3732,-500,0,0,13.056,8,10,,,,Stage2,Front goes here
+City/Buildings,Building_South_04,Cube,SM_Walk_Wall,-2280.556,-3732,0,0,0,13.056,8,20,,,,Stage2,Front goes here
+City/Buildings,Building_South_05,Cube,SM_Walk_Wall,-975.0,-3732,-300,0,0,13.056,8,14,,,,Stage2,Front goes here
+City/Buildings,Building_South_06,Cube,SM_Walk_Wall,330.556,-3732,-450,0,0,13.056,8,11,,,,Stage2,Front goes here
+City/Buildings,Building_South_07,Cube,SM_Walk_Wall,1636.111,-3732,-100,0,0,13.056,8,18,,,,Stage2,Front goes here
+City/Buildings,Building_South_08,Cube,SM_Walk_Wall,2941.667,-3732,-350,0,0,13.056,8,13,,,,Stage2,Front goes here
+City/Buildings,Building_South_09,Cube,SM_Walk_Wall,4247.222,-3732,-250,0,0,13.056,8,15,,,,Stage2,Front goes here
+City/Buildings,Building_North_01,Cube,SM_Walk_Wall,-6197.222,3920,-200,0,0,13.056,8,16,,,,Stage2,Front goes here
+City/Buildings,Building_North_02,Cube,SM_Walk_Wall,-4891.667,3920,-400,0,0,13.056,8,12,,,,Stage2,Front goes here
+City/Buildings,Building_North_03,Cube,SM_Walk_Wall,-3586.111,3920,-250,0,0,13.056,8,15,,,,Stage2,Front goes here
+City/Buildings,Building_North_04,Cube,SM_Walk_Wall,-2280.556,3920,-450,0,0,13.056,8,11,,,,Stage2,Front goes here
+City/Buildings,Building_North_05,Cube,SM_Walk_Wall,-975.0,3920,-100,0,0,13.056,8,18,,,,Stage2,Front goes here
+City/Buildings,Building_North_06,Cube,SM_Walk_Wall,330.556,3920,-350,0,0,13.056,8,13,,,,Stage2,Front goes here
+City/Buildings,Building_North_07,Cube,SM_Walk_Wall,1636.111,3920,-300,0,0,13.056,8,14,,,,Stage2,Front goes here
+City/Buildings,Building_North_08,Cube,SM_Walk_Wall,2941.667,3920,-150,0,0,13.056,8,17,,,,Stage2,Front goes here
+City/Buildings,Building_North_09,Cube,SM_Walk_Wall,4247.222,3920,-500,0,0,13.056,8,10,,,,Stage2,Front goes here
+City/Lamps,Lamp_Kiln_01,Model,SM_Streetlight,-5370,-2000,-1000,0,90,1,1,1,,,,Stage2,
+City/Lamps,Lamp_Arch_01,Model,SM_Streetlight,3420,-1500,-1000,0,-90,1,1,1,,,,Stage2,
+City/Lamps,Lamp_Kiln_02,Model,SM_Streetlight,-5370,0,-1000,0,90,1,1,1,,,,Stage2,
+City/Lamps,Lamp_Arch_02,Model,SM_Streetlight,3420,500,-1000,0,-90,1,1,1,,,,Stage2,
+City/Lamps,Lamp_Kiln_03,Model,SM_Streetlight,-5370,2600,-1000,0,90,1,1,1,,,,Stage2,
+City/Lamps,Lamp_Arch_03,Model,SM_Streetlight,3420,3100,-1000,0,-90,1,1,1,,,,Stage2,
+City/Lamps,Lamp_Back_01,Model,SM_Streetlight,-3600,-1852,-1000,0,180,1,1,1,,,,Stage2,
+City/Lamps,Lamp_Back_02,Model,SM_Streetlight,-600,-1852,-1000,0,180,1,1,1,,,,Stage2,
+City/Lamps,Lamp_Back_03,Model,SM_Streetlight,2000,-1852,-1000,0,180,1,1,1,,,,Stage2,
+City/Ways,Way_Down,Way,,-278,-247,135,0,0,0.18,0.06,0.3,,,,Stage2,Go down to Tallow Street | To 0 640 -905 90
+City/Ways,Way_Up,Way,SM_Walk_Door_Front,-150,270,-900,0,0,1,1,1,,,,Stage2,Go back up to 4B | To -200 -175 92 90

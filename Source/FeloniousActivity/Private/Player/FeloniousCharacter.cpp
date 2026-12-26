@@ -221,6 +221,6 @@ void AFeloniousCharacter::ServerUse_Implementation(AActor* Target, FVector_NetQu
 		&& FVector::Dist(GetPawnViewLocation(), HitAt) <= Reach + 50.f
 		&& Target->GetComponentsBoundingBox().ExpandBy(10.f).IsInsideOrOn(HitAt))
 	{
-		Usable->Use(HitAt);
+		Usable->UseBy(this, HitAt);
 	}
 }
