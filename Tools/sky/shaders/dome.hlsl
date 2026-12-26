@@ -10,10 +10,6 @@ float3 milky = MilkyWay.SampleLevel(MilkyWaySampler, uv, 0).rgb;
 col += milky * 0.09 * MilkyWayBrightness * clearAir * lerp(float3(1.0, 0.72, 0.5), float3(1, 1, 1), smoothstep(0.0, 0.45, h));
 float low = exp(-max(h, 0.0) * 8.0);
 col += float3(0.070, 0.030, 0.010) * CityGlow * low;
-float2 flat_ = normalize(D.xy + 1e-5);
-float toDawn = saturate(dot(flat_, DawnDir));
-col += (float3(0.030, 0.050, 0.110) * exp(-max(h, 0.0) * 4.5) + float3(0.16, 0.055, 0.018) * exp(-max(h, 0.0) * 16.0))
-       * DawnGlow * toDawn * toDawn * toDawn;
 
 // The Moon.
 float theta = acos(clamp(dot(D, MoonDir), -1.0, 1.0));
@@ -25,6 +21,7 @@ float2 side = normalize(float2(dot(sun, mRight), dot(sun, mUp)) + 1e-5);
 float cosPhase = 2.0 * MoonLit - 1.0;
 float3 L = float3(side * sqrt(1.0 - cosPhase * cosPhase), cosPhase);
 float disc = 0.0;
+float3 moon = 0.0;
 // Which mip of the 2048-wide Moon maps suits its size on screen.
 float mip = log2(max(fwidth(theta) / R * 2048.0 / (TAU * 0.5), 1.0));
 if (theta < R * 1.05)
@@ -42,7 +39,7 @@ if (theta < R * 1.05)
     float3 bumped = normalize(east * t.x + north * t.y + n * t.z);
     float mu0 = saturate(dot(bumped, L)) * smoothstep(-0.06, 0.10, dot(n, L));
     float lit = 2.0 * mu0 / (mu0 + max(n.z, 0.06));
-    float3 moon = albedo * (lit * 1.25 * MoonBrightness + float3(0.020, 0.028, 0.045));  // earthshine
+    moon = albedo * (lit * 1.25 * MoonBrightness + float3(0.020, 0.028, 0.045));  // earthshine
     col = lerp(col, moon * (0.35 + 0.65 * clearAir), disc);
 }
 float glow = MoonBrightness * (0.25 + 0.75 * MoonLit);
@@ -53,4 +50,42 @@ float nearMoon = pow(saturate(dot(D, MoonDir)), 24.0);
 float3 cloud = float3(0.0045, 0.0060, 0.0100) + float3(0.055, 0.024, 0.009) * CityGlow * low
              + float3(0.11, 0.13, 0.18) * glow * nearMoon * (1.0 - cover * 0.6);
 col = lerp(col, cloud, cover);
-return (col * smoothstep(-0.25, 0.0, h) + float3(0.002, 0.002, 0.0025) * (1.0 - smoothstep(-0.25, 0.0, h))) * EngineBrightness;
+col *= EngineBrightness;  // the night has units of its own
+
+// Twilight and day, in screen values, so turning the night up can't burn the day out.
+float sunUp = SunDir.z;
+float day = smoothstep(-0.20, 0.06, sunUp);
+if (day > 0.0)
+{
+    float up = saturate(h);
+    float sunSide = saturate(dot(normalize(D.xy + 1e-5), normalize(SunDir.xy + 1e-5)));
+    float dusk = exp(-pow((sunUp - 0.01) / 0.13, 2.0));
+    float high = smoothstep(-0.02, 0.45, sunUp);
+    float3 zenith = lerp(float3(0.012, 0.022, 0.070), float3(0.070, 0.180, 0.460), high);
+    float3 horizon = lerp(float3(0.085, 0.075, 0.140), float3(0.420, 0.530, 0.690), high);
+    float3 sky = lerp(zenith, horizon, pow(1.0 - up, 4.0));
+    sky += float3(0.20, 0.06, 0.09) * dusk * exp(-up * 2.5) * (1.0 - 0.6 * sunSide);              // rose belt
+    sky += float3(0.80, 0.24, 0.04) * dusk * exp(-up * 7.0) * (0.12 + 0.88 * sunSide * sunSide * sunSide);  // fire under the Sun
+    float s = acos(clamp(dot(D, SunDir), -1.0, 1.0));
+    float3 sunColour = lerp(float3(1.0, 0.36, 0.08), float3(1.0, 0.95, 0.86), smoothstep(0.0, 0.35, sunUp));
+    float risen = smoothstep(-0.06, 0.02, sunUp);
+    sky += sunColour * risen * (0.35 * exp(-s / 0.05) + 0.10 * exp(-s / 0.35));
+    sky += sunColour * risen * 14.0 * smoothstep(0.013, 0.010, s) * step(0.0, h);                  // the disc
+    // A covered sky is flat and gray, the more so the less gets through.
+    float overcast = smoothstep(0.55, 0.92, CloudCover);
+    float grey = dot(sky, float3(0.3, 0.6, 0.1));
+    sky = lerp(sky, grey * float3(0.85, 0.92, 1.05) * 0.75, overcast * 0.8);
+    float3 lit = lerp(float3(0.60, 0.62, 0.66), float3(0.17, 0.18, 0.21), overcast) * (0.12 + 0.88 * smoothstep(-0.10, 0.30, sunUp));
+    lit += float3(0.75, 0.27, 0.08) * dusk * (0.15 + 0.85 * sunSide) * (1.0 - overcast) * 0.7;     // lit from below
+    lit += sunColour * risen * 0.45 * exp(-s / 0.22) * (1.0 - overcast);
+    // Thick cloud has darker bellies.
+    lit *= 1.0 - 0.35 * smoothstep(0.45, 0.85, cover) * (0.4 + 0.6 * overcast);
+    sky = lerp(sky, lit, cover);
+    sky += moon * 0.22 * disc * (1.0 - cover);  // the Moon by daylight
+    sky = lerp(horizon * 0.25, sky, smoothstep(-0.12, 0.0, h));
+    col = lerp(col * (1.0 - day), sky, day);
+}
+// Lightning lights the cloud from inside.
+col += float3(0.55, 0.60, 0.85) * Flash * (0.06 + cover * 0.9) * smoothstep(-0.02, 0.05, h);
+float3 ground = float3(0.002, 0.002, 0.0025) * EngineBrightness;
+return lerp(ground, col, smoothstep(-0.25, 0.0, h));

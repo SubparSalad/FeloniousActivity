@@ -85,10 +85,10 @@ namespace SkySim
 		return static_cast<double>(Z >> 11) * 0x1.0p-53;
 	}
 
-	FAstronomy Astronomy(std::int64_t Minute)
+	FAstronomy Astronomy(double Minute)
 	{
-		const double Days = static_cast<double>(Minute) / MinutesPerDay;
-		const double Clock = Wrap(static_cast<double>(Minute), MinutesPerDay) / 60.0;
+		const double Days = Minute / MinutesPerDay;
+		const double Clock = Wrap(Minute, MinutesPerDay) / 60.0;
 		const double SolarHour = Clock - 1.0; // summer time
 		// The Sun's ecliptic longitude: 0 at the spring equinox, day 80 of the year.
 		const double SunLongitude = Wrap((FirstDayOfYear - 80 + Days) * 360.0 / 365.2422, 360.0);
@@ -149,7 +149,7 @@ namespace SkySim
 
 	FSights Sights(std::int64_t Minute, std::uint64_t Seed)
 	{
-		const FAstronomy Sky = Astronomy(Minute);
+		const FAstronomy Sky = Astronomy(static_cast<double>(Minute));
 		const FWeather Now = Weather(Minute, Seed);
 		const std::int64_t Day = Minute / MinutesPerDay;
 		const int DayOfYear = static_cast<int>((FirstDayOfYear + Day) % 365);

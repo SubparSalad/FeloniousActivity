@@ -12,6 +12,11 @@
 
 #include <cstdint>
 
+// Unreal defines this so the game module can call these; the plain C++ tests have no need of it.
+#ifndef FELONIOUSSIM_API
+#define FELONIOUSSIM_API
+#endif
+
 namespace SkySim
 {
 	inline constexpr double Latitude = 40.0;
@@ -52,13 +57,13 @@ namespace SkySim
 		double SatelliteAt = -1.0;  // 0 to 1 along its pass across the sky, or -1
 	};
 
-	FAstronomy Astronomy(std::int64_t Minute);
-	FWeather Weather(std::int64_t Minute, std::uint64_t Seed);
-	FSights Sights(std::int64_t Minute, std::uint64_t Seed);
+	FELONIOUSSIM_API FAstronomy Astronomy(double Minute);
+	FELONIOUSSIM_API FWeather Weather(std::int64_t Minute, std::uint64_t Seed);
+	FELONIOUSSIM_API FSights Sights(std::int64_t Minute, std::uint64_t Seed);
 
 	// A number from 0 to 1 fixed by the seed, a purpose and an index: the same on every machine.
-	double Roll(std::uint64_t Seed, std::uint32_t Purpose, std::int64_t Index);
+	FELONIOUSSIM_API double Roll(std::uint64_t Seed, std::uint32_t Purpose, std::int64_t Index);
 
 	// Meteors in a game hour on this day: more on the nights of the year's real showers.
-	double MeteorsPerHour(int DayOfYear);
+	FELONIOUSSIM_API double MeteorsPerHour(int DayOfYear);
 }

@@ -43,9 +43,6 @@ struct FSkySettingsRow : public FTableRowBase
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere) float Latitude = 40.f;
-	// The right ascension due south at 4:20, in hours: picks the season's stars.
-	UPROPERTY(EditAnywhere) float StarHoursAt420 = 18.3f;
 	// World yaw of compass north. -90 makes south +Y, where the studio's window looks.
 	UPROPERTY(EditAnywhere) float NorthYaw = -90.f;
 	// How fast the sky turns while no game clock drives it, as a multiple of the real sky.
@@ -60,15 +57,9 @@ struct FSkySettingsRow : public FTableRowBase
 	UPROPERTY(EditAnywhere) float MilkyWayBrightness = 1.f;
 	UPROPERTY(EditAnywhere) float MilkyWayContrast = 1.25f;
 	UPROPERTY(EditAnywhere) float CityGlow = 0.35f;
-	UPROPERTY(EditAnywhere) float DawnGlow = 0.25f;
-	UPROPERTY(EditAnywhere) float CloudCover = 0.32f;
 	UPROPERTY(EditAnywhere) float CloudSpeed = 0.006f;
-	UPROPERTY(EditAnywhere) float MoonAzimuth = 108.f;
-	UPROPERTY(EditAnywhere) float MoonAltitude = 13.f;
 	UPROPERTY(EditAnywhere) float MoonDiameter = 1.9f;
-	UPROPERTY(EditAnywhere) float MoonLit = 0.24f;
 	UPROPERTY(EditAnywhere) float MoonBrightness = 1.f;
-	UPROPERTY(EditAnywhere) float DawnAzimuth = 68.f;
 	// Average seconds between shooting stars; 0 for none.
 	UPROPERTY(EditAnywhere) float ShootingStarSeconds = 75.f;
 	// How long to stare at a constellation before it draws itself, and how close to its middle.
@@ -94,8 +85,12 @@ class FELONIOUSACTIVITY_API ANightSky : public AActor
 public:
 	ANightSky();
 
-	// The game's clock, in hours (4.333 is 4:20). Once called, the sky turns with this instead
-	// of on its own, and hides itself between 6 in the morning and 8 at night.
+	// The game's minute and the run's seed, the same for every player: Sun, Moon, stars, weather
+	// and rare sights all follow from them (SkySim). Once called, the sky no longer turns on its own.
+	UFUNCTION(BlueprintCallable, Category = "Night Sky")
+	void SetMoment(int64 Minute, int64 RunSeed);
+
+	// A time of day on the first day, in hours (4.333 is 4:20), for trying the sky out.
 	UFUNCTION(BlueprintCallable, Category = "Night Sky")
 	void SetClock(float Hours);
 
@@ -121,7 +116,9 @@ private:
 	void LoadSettings();
 	void Build();
 	void ApplySettings();
-	void Turn();
+	void Update();
+	void Turn(float SiderealDegrees);
+	void SetOnSky(const TCHAR* Name, float Value);
 	void LookForGaze(float DeltaSeconds, const FVector& Eye, const FVector& Forward);
 	void DrawLines(const TArray<const FSkyFigureRow*>& Figures);
 	void MoveShootingStar(float DeltaSeconds);
@@ -149,9 +146,12 @@ private:
 	UPROPERTY() TArray<TObjectPtr<USceneComponent>> HiddenEngineSky;
 
 	FSkySettingsRow Settings;
-	float Clock = 4.f + 20.f / 60.f;
+	double GameMinutes = 4 * 60 + 20;
+	uint64 Seed = 0;
 	bool bClockDriven = false;
-	bool bDay = false;
+	int64 SightsMinute = -1; // the last game minute whose meteor and lightning were shown
+	float StarFade = 1.f;    // 0 by day, when no star or line shows
+	float Flash = 0.f;       // lightning, fading
 	bool bFourTwenty = false; // the clock reads 4:20, and the leaf shows itself
 
 	FName Gazed;

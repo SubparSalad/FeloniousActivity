@@ -179,9 +179,8 @@ def main():
     dome.input("Time", dome.node(unreal.MaterialExpressionTime))
     dome.vector("MoonDir", 0.0, 1.0, 0.2)
     dome.vector("SunDir", 1.0, 0.0, -0.2)
-    dome.vector("DawnDir", 1.0, 0.0, 0.0)
     for name, default in (("MoonDiameter", 1.9), ("MoonLit", 0.24), ("MoonBrightness", 1.0), ("CityGlow", 0.35),
-                          ("DawnGlow", 0.25), ("CloudCover", 0.32), ("CloudSpeed", 0.006),
+                          ("StarFade", 1.0), ("Flash", 0.0), ("CloudCover", 0.32), ("CloudSpeed", 0.006),
                           ("MilkyWayBrightness", 1.0), ("EngineBrightness", 1.0)):
         dome.scalar(name, default)
     dome.map("MilkyWay", milky, linear)
@@ -198,7 +197,7 @@ def main():
     star.input("Brightness", star.node(unreal.MaterialExpressionPerInstanceCustomData, data_index=3))
     star.input("Phase", star.node(unreal.MaterialExpressionPerInstanceCustomData, data_index=4))
     star.vector("MoonDir", 0.0, 1.0, 0.2)
-    for name, default in (("MoonDiameter", 1.9), ("CloudCover", 0.32), ("CloudSpeed", 0.006), ("Twinkle", 0.22),
+    for name, default in (("MoonDiameter", 1.9), ("StarFade", 1.0), ("CloudCover", 0.32), ("CloudSpeed", 0.006), ("Twinkle", 0.22),
                           ("EngineBrightness", 1.0)):
         star.scalar(name, default)
     star.map("Clouds", clouds, linear)
