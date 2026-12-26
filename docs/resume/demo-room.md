@@ -5,4 +5,4 @@
 - **Done:** `AFeloniousCharacter`, `AFeloniousGameMode`, `Tools/build-studio-level.py` (rebuilds the level from [studio-layout.csv](../level/studio-layout.csv)), `L_Studio` is the default map.
 - **Open questions:** none.
 - **Next 3 actions:** materials and light toward the closet look; then the plant; then things to touch.
-- **Risks:** importing models inside the open editor froze d's whole desktop (KDE's KWin logged two hangs). Run imports and builds without a window, at low priority: `UnrealEditor-Cmd … -ExecutePythonScript=<path to the script> -nullrhi -unattended` with the editor closed. Play with two players is untried.
+- **Risks:** importing models inside the open editor froze d's whole desktop (KDE's KWin logged two hangs). Run imports and builds without a window, at low priority: `UnrealEditor-Cmd … -ExecutePythonScript=<path to the script> -nullrhi -unattended` with the editor closed. Play with two players is untried.  `open-editor.sh` caps the editor at 60 frames a second.
