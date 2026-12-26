@@ -97,6 +97,7 @@ namespace PlantPictures
 		{
 			Growth->PlantSeed();
 		}
+		bool bReached = false;
 		for (int32 Hour = 0; Hour < 24 * 200; ++Hour)
 		{
 			const FPlantLook Look = Growth->GetLook();
@@ -107,6 +108,7 @@ namespace PlantPictures
 			}
 			if (Want.Then == EThen::GoThirsty ? Look.Droop > 0.5f : Look.Stage >= Want.Stage && Look.Size >= Want.MinSize)
 			{
+				bReached = true;
 				break;
 			}
 			if (Want.Then != EThen::GoThirsty && Look.WaterLevel < 0.45f)
@@ -139,7 +141,7 @@ namespace PlantPictures
 			Light.LightOutput = Row->LightOutput;
 			Light.BestDistanceCm = Row->BestDistanceCm;
 			Light.BurnDistanceCm = Row->BurnDistanceCm;
-			for (int32 Hour = 0; Hour < 24 * 20 && Growth->GetLook().TipBurn <= 0.4f; ++Hour)
+			for (int32 Hour = 0; Hour < 24 * 20 && Growth->GetLook().TipBurn <= 0.45f; ++Hour)
 			{
 				Growth->SetLamp(Light, Growth->GetLook().HeightCm + 2.f, true);
 				if (Growth->GetLook().WaterLevel < 0.45f)
@@ -150,7 +152,9 @@ namespace PlantPictures
 			}
 		}
 		const FPlantLook Look = Growth->GetLook();
-		return Look.Stage != EPlantStage::Dead && Look.Stage >= Want.Stage;
+		// A healthy picture must be of the stage it is named for, not one that came after.
+		const bool bStage = Want.Then == EThen::Nothing ? Look.Stage == Want.Stage : Look.Stage >= Want.Stage;
+		return bReached && Look.Stage != EPlantStage::Dead && bStage;
 	}
 
 	/** Whether the pot is drawing what the snapshot grew. */
@@ -185,7 +189,20 @@ namespace PlantPictures
 		}
 		else if (Want.Then == EThen::Burn)
 		{
-			Test.TestTrue(Name + TEXT(": drawn burnt"), Mesh && Mesh == Pot.Flowering.Burnt);
+			Test.TestTrue(Name + TEXT(": drawn burnt"), Mesh && (Mesh == Pot.Flowering.Burnt || Mesh == Pot.Ripe.Burnt));
+		}
+		else
+		{
+			// A well-kept plant shows nothing wrong, ripe ones under the hanging lamp included.
+			const FPlantStageMeshes* Stage =
+				Look.Stage == EPlantStage::Seedling ? &Pot.Seedling :
+				Look.Stage == EPlantStage::Vegetative ? &Pot.Vegetative :
+				Look.Stage == EPlantStage::Flowering ? &Pot.Flowering :
+				Look.Stage == EPlantStage::Ripe ? &Pot.Ripe : nullptr;
+			if (Stage)
+			{
+				Test.TestTrue(Name + TEXT(": drawn healthy"), Mesh && Mesh == Stage->Well);
+			}
 		}
 	}
 }

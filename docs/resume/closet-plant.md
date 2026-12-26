@@ -5,5 +5,5 @@
 - Pictures: `FeloniousActivity.Plant` (top of `PlantPicturesTest.cpp`). Materials: `Tools/build-plant-look.py`.
 - Done: smooth growth, leaf and bud materials, sick looks, wet soil, watering; both play tests.
 - Open questions: none.
-- Next 3 actions: review and merge PR 2; Maui Wowie's own shape and strain choice; harvest.
+- Next 3 actions: merge PR 2 (504) when checks pass; harvest; Maui Wowie shape and strain choice.
 - Risks: a full-grown plant reaches the lamp, which the player can't raise yet on PC.

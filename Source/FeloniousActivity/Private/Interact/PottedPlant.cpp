@@ -13,7 +13,7 @@ namespace
 	// Droop, yellowing, burn and water level are 0 to 1. Past these the plant or the pot shows it.
 	constexpr float HangingDroop = 0.25f;
 	constexpr float ShownYellowing = 0.25f;
-	constexpr float ShownTipBurn = 0.25f;
+	constexpr float ShownTipBurn = 0.4f;
 	constexpr float SoakedSoil = 0.75f;
 
 	constexpr float StreamLengthCm = 30.f;
