@@ -114,7 +114,11 @@ class Material:
                                       "output_type": unreal.CustomMaterialOutputType.CMOT_FLOAT3})
         for name, source in self.inputs:
             assert nodes.connect_material_expressions(source, "", custom, name), name
-        assert nodes.connect_material_property(custom, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+        # A level sets its camera's exposure for its own lamps; undo it, so the sky looks the same
+        # from a bright room and a dark one. EngineBrightness alone then says how bright it is.
+        fixed = self.node(unreal.MaterialExpressionEyeAdaptationInverse)
+        assert nodes.connect_material_expressions(custom, "", fixed, "LightValue")
+        assert nodes.connect_material_property(fixed, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
         nodes.recompile_material(self.mat)
         assets.save_loaded_asset(self.mat)
 
