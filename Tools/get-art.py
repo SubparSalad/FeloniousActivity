@@ -4,10 +4,10 @@ repository, then Tools/import-art.py brings it into Unreal.
 
 Usage: python3 -I Tools/get-art.py <folder>
 """
+import argparse
 import hashlib
 import json
 import pathlib
-import sys
 import urllib.request
 import zipfile
 
@@ -87,6 +87,7 @@ def main(root):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
-        raise SystemExit(__doc__)
-    main(pathlib.Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
+                                     allow_abbrev=False)
+    parser.add_argument('folder', type=pathlib.Path, help='where the originals go, outside the repository')
+    main(parser.parse_args().folder)
