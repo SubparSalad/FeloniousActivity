@@ -1,0 +1,502 @@
+#include "World/NightSky.h"
+
+#include "Camera/PlayerCameraManager.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Components/VolumetricCloudComponent.h"
+#include "Engine/StaticMesh.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "UObject/ConstructorHelpers.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogNightSky, Log, All);
+
+namespace NightSky
+{
+	// Distances in cm. The dome is far enough that the stars and lines are always in front of it.
+	constexpr float StarDistance = 1000000.f;
+	constexpr float DomeScale = 40000.f; // The engine's sphere has a 50 cm radius.
+	constexpr float ShootingLength = 14.f; // degrees
+	constexpr float ShootingSeconds = 0.8f;
+	const TCHAR* Folder = TEXT("/Game/FeloniousActivity/Environment/Sky/");
+
+	// A flat card at Direction, facing the middle of the sky.
+	FTransform Card(const FVector& Direction, float Distance, float WidthDegrees, float HeightDegrees, const FVector& Along)
+	{
+		const FRotator Facing = FRotationMatrix::MakeFromZX(-Direction, Along).Rotator();
+		const auto Size = [Distance](float Degrees) { return 2.f * Distance * FMath::Tan(FMath::DegreesToRadians(Degrees) / 2.f) / 100.f; };
+		return FTransform(Facing, Direction * Distance, FVector(Size(WidthDegrees), Size(HeightDegrees), 1.f));
+	}
+
+	void Quiet(UPrimitiveComponent* Component)
+	{
+		Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Component->SetCastShadow(false);
+		Component->bAffectDistanceFieldLighting = false;
+		Component->bAffectDynamicIndirectLighting = false;
+	}
+}
+
+ANightSky::ANightSky()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickGroup = TG_PostUpdateWork; // after the camera has moved
+
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	Celestial = CreateDefaultSubobject<USceneComponent>(TEXT("Celestial"));
+	Celestial->SetupAttachment(RootComponent);
+	Dome = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Dome"));
+	Dome->SetupAttachment(Celestial);
+	Stars = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Stars"));
+	Stars->SetupAttachment(Celestial);
+	Stars->NumCustomDataFloats = 5;
+	Lines = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Lines"));
+	Lines->SetupAttachment(Celestial);
+	Shooter = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ShootingStar"));
+	Shooter->SetupAttachment(RootComponent);
+	Label = CreateDefaultSubobject<UTextRenderComponent>(TEXT("Name"));
+	Label->SetupAttachment(RootComponent);
+	Label->SetHorizontalAlignment(EHTA_Center);
+	Label->SetTextRenderColor(FColor(255, 214, 140));
+	for (UPrimitiveComponent* Component : TArray<UPrimitiveComponent*>{ Dome, Stars, Lines, Shooter, Label })
+	{
+		NightSky::Quiet(Component);
+	}
+	Shooter->SetVisibility(false);
+	Label->SetVisibility(false);
+
+	const auto Asset = [](const TCHAR* Name) { return FString::Printf(TEXT("%s%s.%s"), NightSky::Folder, Name, Name); };
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Sphere(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Plane(TEXT("/Engine/BasicShapes/Plane.Plane"));
+	static ConstructorHelpers::FObjectFinderOptional<UDataTable> StarAsset(*Asset(TEXT("DT_SkyStars")));
+	static ConstructorHelpers::FObjectFinderOptional<UDataTable> FigureAsset(*Asset(TEXT("DT_SkyFigures")));
+	static ConstructorHelpers::FObjectFinderOptional<UDataTable> SettingsAsset(*Asset(TEXT("DT_SkySettings")));
+	static ConstructorHelpers::FObjectFinderOptional<UMaterialInterface> DomeAsset(*Asset(TEXT("M_SkyDome")));
+	static ConstructorHelpers::FObjectFinderOptional<UMaterialInterface> StarMat(*Asset(TEXT("M_SkyStar")));
+	static ConstructorHelpers::FObjectFinderOptional<UMaterialInterface> LineMat(*Asset(TEXT("M_SkyLine")));
+	Dome->SetStaticMesh(Sphere.Object);
+	Dome->SetRelativeScale3D(FVector(NightSky::DomeScale));
+	Stars->SetStaticMesh(Plane.Object);
+	Lines->SetStaticMesh(Plane.Object);
+	Shooter->SetStaticMesh(Plane.Object);
+	StarTable = StarAsset.Get();
+	FigureTable = FigureAsset.Get();
+	SettingsTable = SettingsAsset.Get();
+	DomeMaterial = DomeAsset.Get();
+	StarMaterial = StarMat.Get();
+	LineMaterial = LineMat.Get();
+}
+
+void ANightSky::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	Build();
+}
+
+void ANightSky::BeginPlay()
+{
+	Super::BeginPlay();
+	Build();
+	ShowEngineSky(false);
+}
+
+void ANightSky::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	ShowEngineSky(true);
+	Super::EndPlay(EndPlayReason);
+}
+
+void ANightSky::LoadSettings()
+{
+	if (SettingsTable)
+	{
+		if (const FSkySettingsRow* Row = SettingsTable->FindRow<FSkySettingsRow>(SettingsRow, TEXT("NightSky")))
+		{
+			Settings = *Row;
+		}
+	}
+}
+
+void ANightSky::Build()
+{
+	LoadSettings();
+	if (!DomeMaterial || !StarMaterial || !LineMaterial || !StarTable)
+	{
+		UE_LOG(LogNightSky, Warning, TEXT("The sky's assets are missing. Make them with Tools/build-sky.py."));
+		return;
+	}
+	DomeInstance = UMaterialInstanceDynamic::Create(DomeMaterial, this);
+	StarInstance = UMaterialInstanceDynamic::Create(StarMaterial, this);
+	LineInstance = UMaterialInstanceDynamic::Create(LineMaterial, this);
+	ShooterInstance = UMaterialInstanceDynamic::Create(LineMaterial, this);
+	Dome->SetMaterial(0, DomeInstance);
+	Stars->SetMaterial(0, StarInstance);
+	Lines->SetMaterial(0, LineInstance);
+	Shooter->SetMaterial(0, ShooterInstance);
+
+	TArray<FTransform> Cards;
+	TArray<float> Data;
+	StarTable->ForeachRow<FSkyStarRow>(TEXT("NightSky"), [&](const FName&, const FSkyStarRow& Star)
+	{
+		if (Star.Magnitude > Settings.FaintestMagnitude)
+		{
+			return;
+		}
+		// The same brightness and size as star_look() in Tools/sky/skylib.py.
+		const float Flux = FMath::Pow(10.f, -0.4f * (Star.Magnitude - Settings.StarRefMagnitude) * Settings.StarContrast);
+		const float Radius = Settings.StarRadius * FMath::Clamp(FMath::Pow(Flux, 0.25f), 0.55f, 3.f);
+		const FVector Direction = Star.Direction.GetSafeNormal();
+		Cards.Add(NightSky::Card(Direction, NightSky::StarDistance, 2.f * Radius, 2.f * Radius, FVector::UpVector));
+		Data.Append({ Star.Color.R, Star.Color.G, Star.Color.B, Flux * Settings.StarBrightness, FMath::Frac(Cards.Num() * 0.618034f) });
+	});
+	Stars->ClearInstances();
+	Stars->AddInstances(Cards, false);
+	for (int32 Index = 0; Index < Cards.Num(); ++Index)
+	{
+		Stars->SetCustomData(Index, MakeArrayView(&Data[Index * 5], 5), false);
+	}
+	Stars->MarkRenderStateDirty();
+	ApplySettings();
+}
+
+FVector ANightSky::ToWorld(float Altitude, float Azimuth) const
+{
+	const float Alt = FMath::DegreesToRadians(Altitude), Az = FMath::DegreesToRadians(Azimuth);
+	const FVector NorthEastUp(FMath::Cos(Alt) * FMath::Cos(Az), FMath::Cos(Alt) * FMath::Sin(Az), FMath::Sin(Alt));
+	return FRotator(0.f, Settings.NorthYaw, 0.f).RotateVector(NorthEastUp);
+}
+
+void ANightSky::ApplySettings()
+{
+	for (UMaterialInstanceDynamic* Instance : { DomeInstance.Get(), StarInstance.Get(), LineInstance.Get(), ShooterInstance.Get() })
+	{
+		if (!Instance)
+		{
+			continue;
+		}
+		for (TFieldIterator<FFloatProperty> Field(FSkySettingsRow::StaticStruct()); Field; ++Field)
+		{
+			Instance->SetScalarParameterValue(Field->GetFName(), Field->GetPropertyValue_InContainer(&Settings));
+		}
+		Instance->SetVectorParameterValue(TEXT("MoonDir"), FLinearColor(ToWorld(Settings.MoonAltitude, Settings.MoonAzimuth)));
+		Instance->SetVectorParameterValue(TEXT("SunDir"), FLinearColor(ToWorld(-12.f, Settings.DawnAzimuth)));
+		Instance->SetVectorParameterValue(TEXT("DawnDir"), FLinearColor(ToWorld(0.f, Settings.DawnAzimuth)));
+	}
+	Turn();
+}
+
+void ANightSky::Turn()
+{
+	// The same matrix as world_matrix() in Tools/sky/skylib.py: where the celestial frame's three
+	// axes point as (north, east, up), then turned so north lies along NorthYaw.
+	const float Sidereal = Settings.StarHoursAt420 * 15.f + (Clock - (4.f + 20.f / 60.f)) * 15.041f;
+	float SinL, CosL, SinP, CosP;
+	FMath::SinCos(&SinL, &CosL, FMath::DegreesToRadians(Sidereal));
+	FMath::SinCos(&SinP, &CosP, FMath::DegreesToRadians(Settings.Latitude));
+	const FMatrix Sky(FVector(-SinP * CosL, -SinL, CosP * CosL), FVector(SinP * SinL, -CosL, -CosP * SinL),
+		FVector(CosP, 0.f, SinP), FVector::ZeroVector);
+	Celestial->SetWorldRotation(FRotator(0.f, Settings.NorthYaw, 0.f).Quaternion() * Sky.ToQuat());
+}
+
+void ANightSky::SetClock(float Hours)
+{
+	Clock = FMath::Fmod(Hours + 24.f, 24.f);
+	bClockDriven = true;
+	const bool bNight = Clock < 6.f || Clock >= 20.f;
+	SetActorHiddenInGame(!bNight);
+	ShowEngineSky(!bNight);
+	Turn();
+	// At 4:20 the leaf shows itself.
+	const bool bFourTwenty = FMath::Abs(Clock - (4.f + 20.f / 60.f)) < 1.f / 60.f;
+	if (bFourTwenty && Shown != TEXT("HerbaFelix"))
+	{
+		Reveal(TEXT("HerbaFelix"));
+		bHeld = false; // fades again when the minute is over and nobody is looking
+	}
+}
+
+void ANightSky::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!bClockDriven && Settings.TurnSpeed > 0.f)
+	{
+		Clock += DeltaSeconds * Settings.TurnSpeed / 3600.f;
+		Turn();
+	}
+	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	if (!Player || !Player->PlayerCameraManager || IsHidden())
+	{
+		return;
+	}
+	const FVector Eye = Player->PlayerCameraManager->GetCameraLocation();
+	SetActorLocation(Eye);
+	LookForGaze(DeltaSeconds, Eye, Player->PlayerCameraManager->GetCameraRotation().Vector());
+	MoveShootingStar(DeltaSeconds);
+}
+
+void ANightSky::LookForGaze(float DeltaSeconds, const FVector& Eye, const FVector& Forward)
+{
+	if (!FigureTable || !LineInstance)
+	{
+		return;
+	}
+	// Which constellation is in the middle of the view, if the view reaches the sky at all.
+	FName Best;
+	float BestCosine = FMath::Cos(FMath::DegreesToRadians(Settings.RevealDegrees));
+	const FQuat Sky = Celestial->GetComponentQuat();
+	FHitResult Hit;
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(NightSkyGaze), false);
+	Query.AddIgnoredActor(GetWorld()->GetFirstPlayerController()->GetPawn());
+	if (!GetWorld()->LineTraceSingleByChannel(Hit, Eye, Eye + Forward * 100000.f, ECC_Visibility, Query))
+	{
+		for (const TPair<FName, uint8*>& Pair : FigureTable->GetRowMap())
+		{
+			const FSkyFigureRow& Figure = *reinterpret_cast<const FSkyFigureRow*>(Pair.Value);
+			FVector Middle = FVector::ZeroVector;
+			for (const FVector& Point : Figure.Segments)
+			{
+				Middle += Point;
+			}
+			// A made-up figure wins over a real one that's about as close.
+			const float Cosine = FVector::DotProduct(Sky.RotateVector(Middle.GetSafeNormal()), Forward) + (Figure.bJoke ? 0.004f : 0.f);
+			if (Cosine > BestCosine)
+			{
+				BestCosine = Cosine;
+				Best = Pair.Key;
+			}
+		}
+	}
+	GazeTime = (Best == Gazed) ? GazeTime + DeltaSeconds : 0.f;
+	Gazed = Best;
+	if (!bHeld && !Best.IsNone() && GazeTime >= Settings.RevealSeconds && Best != Shown)
+	{
+		Reveal(Best);
+		bHeld = false;
+	}
+
+	const bool bWanted = bHeld || (!Shown.IsNone() && Shown == Gazed);
+	ShownAlpha = FMath::Clamp(ShownAlpha + DeltaSeconds * (bWanted ? 0.9f : -0.4f), 0.f, 1.f);
+	LineInstance->SetScalarParameterValue(TEXT("Opacity"), ShownAlpha);
+	Label->SetVisibility(ShownAlpha > 0.15f && !Label->Text.IsEmpty());
+	if (ShownAlpha <= 0.f && !bWanted && !Shown.IsNone())
+	{
+		Shown = NAME_None;
+		Lines->ClearInstances();
+	}
+	if (Label->IsVisible())
+	{
+		const FSkyFigureRow* Figure = FigureTable->FindRow<FSkyFigureRow>(Shown, TEXT("NightSky"), false);
+		if (Figure)
+		{
+			// Under the figure as it stands now: its lowest point, then a little more.
+			FVector Middle = FVector::ZeroVector;
+			for (const FVector& Point : Figure->Segments)
+			{
+				Middle += Point;
+			}
+			Middle = Sky.RotateVector(Middle.GetSafeNormal());
+			float Lowest = Middle.Z;
+			for (const FVector& Point : Figure->Segments)
+			{
+				Lowest = FMath::Min(Lowest, Sky.RotateVector(Point).Z);
+			}
+			const FVector Under = FVector(Middle.X, Middle.Y, Lowest - 0.03f).GetSafeNormal();
+			const float Distance = NightSky::StarDistance * 0.9f;
+			Label->SetWorldLocationAndRotation(Eye + Under * Distance, FRotationMatrix::MakeFromXZ(-Under, FVector::UpVector).Rotator());
+			Label->SetWorldSize(Distance * FMath::Tan(FMath::DegreesToRadians(1.1f)));
+		}
+	}
+}
+
+void ANightSky::DrawLines(const TArray<const FSkyFigureRow*>& Figures)
+{
+	TArray<FTransform> Cards;
+	for (const FSkyFigureRow* Figure : Figures)
+	{
+		for (int32 Index = 0; Index + 1 < Figure->Segments.Num(); Index += 2)
+		{
+			const FVector A = Figure->Segments[Index].GetSafeNormal(), B = Figure->Segments[Index + 1].GetSafeNormal();
+			const float Degrees = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(A, B), -1., 1.)));
+			const float Gap = FMath::Min(0.7f, Degrees * 0.25f); // leave the stars clear
+			const FVector Middle = (A + B).GetSafeNormal();
+			Cards.Add(NightSky::Card(Middle, NightSky::StarDistance * 0.99f, Degrees - 2.f * Gap, 0.12f,
+				(B - A - Middle * FVector::DotProduct(B - A, Middle)).GetSafeNormal()));
+		}
+	}
+	Lines->ClearInstances();
+	Lines->AddInstances(Cards, false);
+}
+
+void ANightSky::Reveal(FName Figure)
+{
+	if (!FigureTable)
+	{
+		return;
+	}
+	TArray<const FSkyFigureRow*> Figures;
+	FString Words;
+	if (Figure == TEXT("All"))
+	{
+		FigureTable->ForeachRow<FSkyFigureRow>(TEXT("NightSky"), [&](const FName&, const FSkyFigureRow& Row) { Figures.Add(&Row); });
+	}
+	else if (const FSkyFigureRow* Row = FigureTable->FindRow<FSkyFigureRow>(Figure, TEXT("NightSky"), false))
+	{
+		Figures.Add(Row);
+		Words = Row->Nickname.IsEmpty() ? Row->DisplayName : Row->DisplayName + TEXT("<br>") + Row->Nickname;
+	}
+	bHeld = !Figures.IsEmpty();
+	if (Figures.IsEmpty())
+	{
+		return; // "Off": Tick fades what's there.
+	}
+	Shown = Figure;
+	ShownAlpha = 0.f;
+	Label->SetText(FText::FromString(Words));
+	DrawLines(Figures);
+}
+
+void ANightSky::ShootStar()
+{
+	ShootFrom = ToWorld(FMath::FRandRange(28.f, 65.f), FMath::FRandRange(0.f, 360.f));
+	// Across the sky, and mostly downwards.
+	const FVector Random = (FMath::VRand() + FVector(0.f, 0.f, -1.2f)).GetSafeNormal();
+	ShootAlong = (Random - ShootFrom * FVector::DotProduct(Random, ShootFrom)).GetSafeNormal();
+	ShootingTime = 0.f;
+}
+
+void ANightSky::MoveShootingStar(float DeltaSeconds)
+{
+	if (ShootingTime < 0.f)
+	{
+		if (Settings.ShootingStarSeconds > 0.f && (NextShootingStar -= DeltaSeconds) <= 0.f)
+		{
+			NextShootingStar = Settings.ShootingStarSeconds * FMath::FRandRange(0.4f, 1.6f);
+			ShootStar();
+		}
+		return;
+	}
+	ShootingTime += DeltaSeconds;
+	const float Done = ShootingTime / NightSky::ShootingSeconds;
+	Shooter->SetVisibility(Done < 1.f);
+	if (Done >= 1.f || !ShooterInstance)
+	{
+		ShootingTime = -1.f;
+		return;
+	}
+	const float Head = Done * NightSky::ShootingLength * 1.6f;
+	const float Tail = FMath::Max(0.f, Head - NightSky::ShootingLength * FMath::Sin(Done * PI));
+	const float Middle = FMath::DegreesToRadians((Head + Tail) / 2.f);
+	const FVector Direction = (ShootFrom * FMath::Cos(Middle) + ShootAlong * FMath::Sin(Middle)).GetSafeNormal();
+	const FVector Along = (ShootAlong * FMath::Cos(Middle) - ShootFrom * FMath::Sin(Middle)).GetSafeNormal();
+	const FTransform Card = NightSky::Card(Direction, NightSky::StarDistance * 0.98f, FMath::Max(Head - Tail, 0.1f), 0.18f, Along);
+	Shooter->SetRelativeTransform(Card);
+	ShooterInstance->SetScalarParameterValue(TEXT("Opacity"), 4.f * FMath::Sin(Done * PI));
+	ShooterInstance->SetScalarParameterValue(TEXT("Streak"), 1.f);
+}
+
+void ANightSky::ShowEngineSky(bool bShow)
+{
+	// A level's own blue atmosphere and clouds would draw over this sky.
+	if (bShow)
+	{
+		for (USceneComponent* Component : HiddenEngineSky)
+		{
+			if (Component)
+			{
+				Component->SetVisibility(true);
+			}
+		}
+		HiddenEngineSky.Reset();
+		return;
+	}
+	if (!GetWorld() || !GetWorld()->IsGameWorld() || IsHidden())
+	{
+		return;
+	}
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		for (UActorComponent* Component : It->GetComponents())
+		{
+			USceneComponent* Scene = Cast<USceneComponent>(Component);
+			if (Scene && Scene->IsVisible() && (Scene->IsA<USkyAtmosphereComponent>() || Scene->IsA<UVolumetricCloudComponent>()))
+			{
+				Scene->SetVisibility(false);
+				HiddenEngineSky.Add(Scene);
+			}
+		}
+	}
+}
+
+bool ANightSky::Tune(const FString& Setting, float Value)
+{
+	const FFloatProperty* Field = FindFProperty<FFloatProperty>(FSkySettingsRow::StaticStruct(), *Setting);
+	if (!Field)
+	{
+		return false;
+	}
+	LoadSettings();
+	Field->SetPropertyValue_InContainer(&Settings, Value);
+	ApplySettings();
+	return true;
+}
+
+#if !UE_BUILD_SHIPPING
+namespace NightSky
+{
+	ANightSky* Find(UWorld* World)
+	{
+		TActorIterator<ANightSky> It(World);
+		return It ? *It : nullptr;
+	}
+
+	ANightSky* FindOrSpawn(UWorld* World)
+	{
+		ANightSky* Sky = Find(World);
+		return Sky ? Sky : World->SpawnActor<ANightSky>();
+	}
+
+	FAutoConsoleCommandWithWorld Toggle(TEXT("fa.Sky"), TEXT("Puts the night sky in this level, or takes it away."),
+		FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+		{
+			if (ANightSky* Sky = Find(World))
+			{
+				Sky->Destroy();
+			}
+			else
+			{
+				World->SpawnActor<ANightSky>();
+			}
+		}));
+
+	FAutoConsoleCommandWithWorldAndArgs Time(TEXT("fa.Sky.Time"), TEXT("fa.Sky.Time <hour> [minute]: the sky at that time."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+		{
+			if (Args.Num() > 0)
+			{
+				FindOrSpawn(World)->SetClock(FCString::Atof(*Args[0]) + (Args.Num() > 1 ? FCString::Atof(*Args[1]) / 60.f : 0.f));
+			}
+		}));
+
+	FAutoConsoleCommandWithWorldAndArgs Show(TEXT("fa.Sky.Reveal"), TEXT("fa.Sky.Reveal <Impudicus|HerbaFelix|TorusVigilum|Ori|All|Off>"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+		{
+			FindOrSpawn(World)->Reveal(Args.Num() > 0 ? FName(*Args[0]) : FName(TEXT("All")));
+		}));
+
+	FAutoConsoleCommandWithWorld Shoot(TEXT("fa.Sky.Shoot"), TEXT("A shooting star, now."),
+		FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World) { FindOrSpawn(World)->ShootStar(); }));
+
+	FAutoConsoleCommandWithWorldAndArgs Set(TEXT("fa.Sky.Set"), TEXT("fa.Sky.Set <column of DT_SkySettings> <number>: try a value without saving it."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+		{
+			if (Args.Num() != 2 || !FindOrSpawn(World)->Tune(Args[0], FCString::Atof(*Args[1])))
+			{
+				UE_LOG(LogNightSky, Warning, TEXT("Use: fa.Sky.Set CloudCover 0.6"));
+			}
+		}));
+}
+#endif

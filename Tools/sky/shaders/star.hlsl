@@ -8,4 +8,4 @@ float clearAir = smoothstep(-0.01, 0.30, h);
 float shimmer = 1.0 + Twinkle * (1.0 - 0.6 * saturate(h)) * sin(Time * (2.2 + Phase * 4.0) + Phase * 61.0) * sin(Time * 1.3 + Phase * 17.0);
 float behindMoon = step(cos(radians(MoonDiameter * 0.52)), dot(D, MoonDir));
 float3 warm = lerp(float3(1.0, 0.62, 0.38), float3(1, 1, 1), smoothstep(0.0, 0.35, h));
-return Color * warm * shape * Brightness * clearAir * shimmer * saturate(1.0 - cover * 1.1) * (1.0 - behindMoon);
+return Color * warm * shape * Brightness * clearAir * shimmer * saturate(1.0 - cover * 1.1) * (1.0 - behindMoon) * EngineBrightness;

@@ -54,8 +54,9 @@ class Sky:
         art = build.ART
         self.milky = np.load(build.BUILT / "milkyway_preview.npy").astype(np.float32)
         self.clouds = np.asarray(Image.open(art / "T_Clouds.png"), np.float32) / 255
-        self.moon = srgb_to_linear(np.asarray(Image.open(art / "T_Moon_Color.png"), np.float32) / 255).astype(np.float32)
-        self.moon_n = np.asarray(Image.open(art / "T_Moon_Normal.png"), np.float32) / 255
+        small = lambda name: np.asarray(Image.open(art / name).convert("RGB").resize((512, 256), Image.LANCZOS), np.float32) / 255
+        self.moon = srgb_to_linear(small("T_Moon_Color.png")).astype(np.float32)
+        self.moon_n = small("T_Moon_Normal.png")
         self.moon_dir = skylib.altaz_vec(s["MoonAltitude"], s["MoonAzimuth"])
         self.sun_dir = skylib.altaz_vec(-12, s["DawnAzimuth"])
         with open(build.DATA / "DT_SkyStars.csv", newline="") as f:

@@ -25,6 +25,8 @@ float2 side = normalize(float2(dot(sun, mRight), dot(sun, mUp)) + 1e-5);
 float cosPhase = 2.0 * MoonLit - 1.0;
 float3 L = float3(side * sqrt(1.0 - cosPhase * cosPhase), cosPhase);
 float disc = 0.0;
+// Which mip of the 2048-wide Moon maps suits its size on screen.
+float mip = log2(max(fwidth(theta) / R * 2048.0 / (TAU * 0.5), 1.0));
 if (theta < R * 1.05)
 {
     float2 xy = float2(dot(D, mRight), dot(D, mUp)) / sin(R);
@@ -33,8 +35,8 @@ if (theta < R * 1.05)
     float3 n = float3(xy, sqrt(max(1.0 - r2, 0.0)));
     float lon = atan2(n.x, n.z), lat = asin(clamp(n.y, -1.0, 1.0));
     float2 muv = float2(0.5 + lon / TAU, 0.5 - lat / (TAU * 0.5));
-    float3 albedo = MoonColor.SampleLevel(MoonColorSampler, muv, 0).rgb;
-    float3 t = MoonNormal.SampleLevel(MoonNormalSampler, muv, 0).rgb * 2.0 - 1.0;
+    float3 albedo = MoonColor.SampleLevel(MoonColorSampler, muv, mip).rgb;
+    float3 t = MoonNormal.SampleLevel(MoonNormalSampler, muv, mip).rgb * 2.0 - 1.0;
     float3 east = float3(cos(lon), 0, -sin(lon));
     float3 north = float3(-sin(lat) * sin(lon), cos(lat), -sin(lat) * cos(lon));
     float3 bumped = normalize(east * t.x + north * t.y + n * t.z);
@@ -51,4 +53,4 @@ float nearMoon = pow(saturate(dot(D, MoonDir)), 24.0);
 float3 cloud = float3(0.0045, 0.0060, 0.0100) + float3(0.055, 0.024, 0.009) * CityGlow * low
              + float3(0.11, 0.13, 0.18) * glow * nearMoon * (1.0 - cover * 0.6);
 col = lerp(col, cloud, cover);
-return col * smoothstep(-0.25, 0.0, h) + float3(0.002, 0.002, 0.0025) * (1.0 - smoothstep(-0.25, 0.0, h));
+return (col * smoothstep(-0.25, 0.0, h) + float3(0.002, 0.002, 0.0025) * (1.0 - smoothstep(-0.25, 0.0, h))) * EngineBrightness;
