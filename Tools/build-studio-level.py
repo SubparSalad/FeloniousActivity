@@ -235,9 +235,13 @@ def wire(placed):
             "on_sound": click_on, "off_sound": click_off})
     pot = placed["Pot"]
     pot.static_mesh_component.set_static_mesh(model("SM_Pot_Fabric11L_Empty"))
-    stages = {stage.lower(): unreal.PlantStageMeshes(well=model("SM_Plant_" + stage),
-                                                     thirsty=model(f"SM_Plant_{stage}_Thirsty"))
-              for stage in ("Seedling", "Vegetative", "Flowering", "Ripe")}
+    # Only the meshes are set: each stage's size limits come from the pot's C++.
+    stages = {}
+    for stage in ("Seedling", "Vegetative", "Flowering", "Ripe"):
+        meshes = pot.get_editor_property(stage.lower())
+        meshes.set_editor_properties({"well": model("SM_Plant_" + stage),
+                                      "thirsty": model(f"SM_Plant_{stage}_Thirsty")})
+        stages[stage.lower()] = meshes
     pot.set_editor_properties({
         "empty_pot": model("SM_Pot_Fabric11L_Empty"), "filled_pot": model("SM_Pot_Fabric11L"),
         "dead_plant": model("SM_Plant_Dead"), "pour_sound": sound("SW_PourWater_Start"), "lamp": placed["GrowLamp"],

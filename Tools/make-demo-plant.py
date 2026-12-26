@@ -33,7 +33,7 @@ FEATURE = "4. One plant that changes every day (#253)"
 # vegetative plant, and 25 to 61 for one in flower, which outgrows its 51 cm model.
 MAX_DROOP_CM = 15.0
 SOIL_GAP, RIM_GAP, RIM_OUT = 0.25, 3.25, 12.25     # cm: a hair inside 0.2, 3.2 and 12.3
-SIZES = {"Seedling": (0.25, 1.0), "Vegetative": (0.17, 1.0), "Flowering": (0.5, 1.2), "Ripe": (0.5, 1.0)}
+SIZES = {"Seedling": (0.25, 1.0), "Vegetative": (0.17, 1.0), "Flowering": (0.3, 1.3), "Ripe": (0.5, 1.3)}
 DEAD_HEIGHT = 39.0
 
 
@@ -218,12 +218,13 @@ def blade(length, width, *, teeth, droop=0.0, curl=0.0, curl_from=1.0, fold=0.35
             z += math.sin(angle) * s / 12
         return x * length, z * length
 
-    pos, along, alpha, mids = [], [], [], []
+    pos, uv, along, alpha, mids = [], [], [], [], []
     for s, w in cuts:
         x, z = midrib(s)
         half = w * width / 2
-        for y in (-half, 0.0, half):
+        for across, y in enumerate((-half, 0.0, half)):
             pos.append((x, y, z + fold * abs(y)))
+            uv.append((s, across / 2))      # base to tip, edge to edge: the leaf textures are drawn so
             along.append(s)
             alpha.append(min(1.0, (start + s * length) / meshkit.DROOP_LENGTH_CM))
     idx = []
@@ -233,7 +234,7 @@ def blade(length, width, *, teeth, droop=0.0, curl=0.0, curl_from=1.0, fold=0.35
         mids += [(cuts[i][0] + cuts[i + 1][0]) / 2] * 4
     pos = np.array(pos)
     idx = np.array(idx)
-    part = Part(pos, smooth_normals(pos, idx), pos[:, :2] / 100, idx, alpha, along)
+    part = Part(pos, smooth_normals(pos, idx), uv, idx, alpha, along)
     return part, np.array(mids)
 
 

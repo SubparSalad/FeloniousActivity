@@ -122,6 +122,8 @@ Several of these play systems that are written and tested, then switched off unt
 | `python3 Tools/make-later-models.py` | Makes the gray-box props for demo versions two to five. |
 | `python3 Tools/make-visitor-models.py` | Makes gray-box bodies for everybody who comes to the door, and the cat and dog. |
 | `python3 Tools/make-demo-plant.py` | Makes the demo's plant: every stage, its "something is wrong" looks and one bud (`budkit.py` draws the buds). |
+| `python3 Tools/make-leaf-textures.py` | Draws the veins on the plant's leaves. |
+| `Tools/build-plant-look.py` (runs inside Unreal; the command is at its top) | Makes the plant's leaf and bud materials and puts them on the plant models. |
 | `python3 Tools/make-demo-gear.py` | Makes the better lamp, pocket scale and zip bags that replace their gray boxes. |
 | `python3 Tools/make-street-kit.py` | Makes the first street's gray boxes, layout table and pictures (with `streetkit.py` and the `street_*.py` files). |
 | `python3 Tools/later-props.py` | Lists the later versions' props and where the fixed ones go in the studio. |
