@@ -89,6 +89,9 @@ class StandIns(unittest.TestCase):
             (self.folder / name).write_text(text, encoding="utf-8")
             (self.folder / name).chmod(0o755)
         self.environment = dict(os.environ, CXX=str(self.folder / "compiler"), STAND_IN=str(self.folder), TMPDIR=str(self.scratch))
+        # No screen for these runs: replay-session.sh opens its page on a desktop, and the page is deleted with the test.
+        for screen in ("DISPLAY", "WAYLAND_DISPLAY"):
+            self.environment.pop(screen, None)
         self.script = None
 
     def start(self, *command):

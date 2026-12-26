@@ -1,0 +1,203 @@
+"""Builds L_Studio, the one-room demo's gray-box room, from the measured floor plan.
+
+Run it with the editor closed and no window (importing models in a window on screen has frozen the
+whole desktop). One line, from the repository, works in fish too:
+
+    ~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor-Cmd $PWD/FeloniousActivity.uproject -ExecutePythonScript=$PWD/Tools/build-studio-level.py -nullrhi -unattended
+
+docs/level/studio-layout.csv is the one place positions live. Running this again replaces every
+actor it made before (they carry the tag FromStudioLayout), so a change you made to one of those
+in the editor is lost: change its row in the CSV instead. Actors you added yourself are left alone.
+It imports any model the level needs that isn't in Content yet, then saves the level.
+"""
+
+import csv
+import pathlib
+import re
+
+import unreal
+
+ROOT = pathlib.Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
+LAYOUT = ROOT / "docs/level/studio-layout.csv"
+LEVEL = "/Game/FeloniousActivity/Maps/L_Studio"
+TAG = "FromStudioLayout"
+CLOCK = (4, 20)  # The time the wall clock shows.
+# Samples of things that only exist once the plant and the watering are in the game.
+NOT_YET = {"Plant", "Puddle", "WaterStream"}
+
+actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+assets = unreal.EditorAssetLibrary
+
+
+def open_level():
+    if assets.does_asset_exist(LEVEL):
+        assert levels.load_level(LEVEL), "could not open " + LEVEL
+        return
+    assert levels.new_level_from_template(LEVEL, "/Engine/Maps/Templates/Template_Default"), "could not make " + LEVEL
+    # Unreal's Basic level brings a floor and a player start of its own. The plan has both.
+    for actor in actors.get_all_level_actors():
+        if isinstance(actor, (unreal.StaticMeshActor, unreal.PlayerStart)):
+            actors.destroy_actor(actor)
+
+
+def flat_import():
+    """Import straight into the folder. Unreal's default buries each mesh two folders deeper."""
+    pipeline = unreal.InterchangeGenericAssetsPipeline()
+    pipeline.set_editor_properties({"asset_type_sub_folders": False, "scene_name_sub_folder": False})
+    stack = unreal.InterchangePipelineStackOverride()
+    stack.add_pipeline(pipeline)
+    return stack
+
+
+def model(name):
+    """The mesh asset for a model in SourceArt, imported the first time."""
+    sources = sorted((ROOT / "SourceArt").rglob(name + ".glb"))
+    assert len(sources) == 1, f"{name}: expected one .glb in SourceArt, found {len(sources)}"
+    folder = "/Game/FeloniousActivity/" + sources[0].parent.relative_to(ROOT / "SourceArt").as_posix()
+    path = f"{folder}/{name}"
+    if not assets.does_asset_exist(path):
+        task = unreal.AssetImportTask()
+        task.set_editor_properties({"filename": str(sources[0]), "destination_path": folder,
+                                    "automated": True, "save": True, "replace_existing": True,
+                                    "options": flat_import()})
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    mesh = assets.load_asset(path)
+    assert isinstance(mesh, unreal.StaticMesh), f"{name}: no static mesh at {path} after import"
+    return mesh
+
+
+def note_number(row, label):
+    found = re.search(label + r" (-?\d+(?:\.\d+)?)", row["Note"])
+    return float(found.group(1)) if found else None
+
+
+def set_light(component, row):
+    component.set_mobility(unreal.ComponentMobility.MOVABLE)
+    temperature = note_number(row, "Temperature")
+    lumens = note_number(row, "Lumens") or note_number(row, "Intensity")
+    assert temperature and lumens, row["Name"] + ": the Note needs a Temperature and Lumens"
+    component.set_editor_properties({"use_temperature": True, "temperature": temperature,
+                                     "intensity_units": unreal.LightUnits.LUMENS, "intensity": lumens})
+    radius = note_number(row, "Attenuation Radius")
+    if radius:
+        component.set_editor_property("attenuation_radius", radius)
+    if isinstance(component, unreal.RectLightComponent):
+        component.set_editor_properties({"source_width": float(row["SizeX"]), "source_height": float(row["SizeY"])})
+        for label, prop in (("Barn Door Angle", "barn_door_angle"), ("Length", "barn_door_length")):
+            value = note_number(row, label)
+            if value is not None:
+                component.set_editor_property(prop, value)
+    elif note_number(row, "Source Radius"):
+        component.set_editor_property("source_radius", note_number(row, "Source Radius"))
+
+
+def spawn(row):
+    kind, name = row["Kind"], row["Name"]
+    where = unreal.Vector(*(float(row[a]) for a in "XYZ"))
+    turn = unreal.Rotator(roll=0, pitch=float(row["Pitch"]), yaw=float(row["Yaw"]))
+    scale = unreal.Vector(*(float(row["Scale" + a]) for a in "XYZ"))
+
+    if kind == "DirectionalLight":
+        # The Basic level's own sun. Only its turn matters.
+        sun = next(a for a in actors.get_all_level_actors() if isinstance(a, unreal.DirectionalLight))
+        sun.set_actor_rotation(turn, False)
+        sun.set_actor_label(name)
+        sun.set_folder_path(row["Folder"])
+        return sun
+
+    cls = {"Cube": unreal.StaticMeshActor, "Model": unreal.StaticMeshActor,
+           "BlockingVolume": unreal.BlockingVolume, "PointLight": unreal.PointLight,
+           "RectLight": unreal.RectLight, "PostProcessVolume": unreal.PostProcessVolume,
+           "PlayerStart": unreal.PlayerStart, "TargetPoint": unreal.TargetPoint}[kind]
+    actor = actors.spawn_actor_from_class(cls, where, turn)
+    assert actor, "could not place " + name
+    actor.set_actor_label(name)
+    actor.set_folder_path(row["Folder"])
+    actor.tags = [TAG]
+
+    if kind in ("Cube", "Model"):
+        mesh = assets.load_asset("/Engine/BasicShapes/Cube") if kind == "Cube" else model(row["Asset"])
+        component = actor.static_mesh_component
+        component.set_static_mesh(mesh)
+        actor.set_actor_scale3d(scale)
+        if name == "Bulb":
+            component.set_editor_property("cast_shadow", False)
+    elif kind == "BlockingVolume":
+        # A new volume's brush is a 200 cm cube, so the wanted size is a scale of it.
+        actor.set_actor_scale3d(unreal.Vector(*(float(row["Size" + a]) / 200.0 for a in "XYZ")))
+    elif kind in ("PointLight", "RectLight"):
+        set_light(actor.get_component_by_class(unreal.LightComponent), row)
+    elif kind == "PostProcessVolume":
+        actor.set_editor_property("unbound", True)
+        settings = actor.get_editor_property("settings")
+        for limit in ("min", "max"):
+            settings.set_editor_property(f"override_auto_exposure_{limit}_brightness", True)
+            settings.set_editor_property(f"auto_exposure_{limit}_brightness", note_number(row, "EV100 both"))
+        actor.set_editor_property("settings", settings)
+    elif kind == "PlayerStart":
+        actor.set_editor_property("player_start_tag", re.search(r"Player Start Tag: (\w+)", row["Note"]).group(1))
+    return actor
+
+
+def set_clock(placed):
+    """Turns the two hands, about the axis out of the clock's face, to CLOCK."""
+    math = unreal.MathLibrary
+    hours, minutes = CLOCK
+    for name, degrees in (("WallClock_HourHand", (hours % 12) * 30 + minutes * 0.5),
+                          ("WallClock_MinuteHand", minutes * 6)):
+        hand = placed[name]
+        # In the mesh a hand points to 12 along its long axis and floats in front of the pivot,
+        # out of the face. Read both directions from the mesh, so the import's axes don't matter.
+        box = hand.static_mesh_component.static_mesh.get_bounding_box()
+        center = [(box.max.x + box.min.x) / 2, (box.max.y + box.min.y) / 2, (box.max.z + box.min.z) / 2]
+        size = [box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z]
+        long_axis = size.index(max(size))
+        face_axis = max((i for i in range(3) if i != long_axis), key=lambda i: abs(center[i]))
+        turn = hand.get_actor_rotation()
+        axes = []
+        for axis in (long_axis, face_axis):
+            local = [0.0, 0.0, 0.0]
+            local[axis] = 1.0 if center[axis] > 0 else -1.0
+            axes.append(math.greater_greater_vector_rotator(unreal.Vector(*local), turn))
+        twelve, out = axes
+        # The viewer looks against `out`; their right hand side is up x forward.
+        right = math.cross_vector_vector(twelve, unreal.Vector(-out.x, -out.y, -out.z))
+        angle = math.deg_cos(degrees), math.deg_sin(degrees)
+        want = unreal.Vector(twelve.x * angle[0] + right.x * angle[1],
+                             twelve.y * angle[0] + right.y * angle[1],
+                             twelve.z * angle[0] + right.z * angle[1])
+        for signed in (degrees, -degrees):
+            spin = math.rotator_from_axis_and_angle(out, signed)
+            got = math.greater_greater_vector_rotator(twelve, spin)
+            if math.dot_vector_vector(got, want) > 0.999:
+                hand.set_actor_rotation(math.compose_rotators(turn, spin), False)
+                break
+        else:
+            raise AssertionError(name + ": could not turn the hand to the time")
+
+
+def build():
+    with open(LAYOUT, newline="", encoding="utf-8") as file:
+        rows = [r for r in csv.DictReader(file) if r["Version"] == "1" and r["Name"] not in NOT_YET]
+    previous = None
+    for row in rows:
+        # A light whose note says "Same settings" takes them from the light above it.
+        if "Same settings" in row["Note"]:
+            row["Note"] = previous["Note"]
+        previous = row
+    open_level()
+    for actor in actors.get_all_level_actors():
+        if actor.actor_has_tag(TAG):
+            actors.destroy_actor(actor)
+    placed = {row["Name"]: spawn(row) for row in rows}
+    rule = unreal.AttachmentRule.KEEP_WORLD
+    placed["Closet_GrowLight"].attach_to_actor(placed["GrowLamp"], "", rule, rule, rule, False)
+    set_clock(placed)
+    assert levels.save_current_level(), "could not save the level"
+    return f"L_Studio: placed {len(placed)} rows and saved"
+
+
+result = build()
+print(result)
+result

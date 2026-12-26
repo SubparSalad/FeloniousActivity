@@ -13,4 +13,5 @@ source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/unreal-env.sh"
 
 export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-x11}"
 
-exec "$UE_ROOT/Engine/Binaries/Linux/UnrealEditor" "$PROJECT_FILE" "$@"
+# At most 60 frames a second, so the editor leaves the graphics card room for the rest of the desktop.
+exec "$UE_ROOT/Engine/Binaries/Linux/UnrealEditor" "$PROJECT_FILE" -ExecCmds="t.MaxFPS 60" "$@"

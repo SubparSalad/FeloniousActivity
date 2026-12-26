@@ -39,6 +39,7 @@ What's in each folder:
 ```text
 FeloniousActivity/
 ├── Config/     Unreal settings
+├── Content/    Unreal's levels and assets
 ├── Data/       Numbers, words
 ├── Plugins/    Simulation code
 ├── Source/     The game in Unreal
