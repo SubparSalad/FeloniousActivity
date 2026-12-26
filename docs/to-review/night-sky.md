@@ -15,3 +15,7 @@
 7. **The room's exposure doesn't change the sky**, so it looks the same from any level; `EngineBrightness` in
    `DT_SkySettings.csv` turns it up or down (8 now). Other option: let each level's exposure dim it.
 8. **The names** under the constellations are drawn over the sky in warm yellow. Other option: no names.
+9. **The days start on 10 May at 40° north**, so the Sun rises near 6 and sets near 20, as the game's rules say.
+   Other option: another season or latitude (`Sky/SkyModel.h`).
+10. **The weather leans gray:** about one day in four is clear, the rest cloudy, overcast, rainy or stormy. Other
+    option: sunnier (`Kinds` in `Sky/SkyModel.cpp`). Rain and fog don't show on screen yet.
