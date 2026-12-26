@@ -1,10 +1,11 @@
-# Resume: the sky (branch claude/sky-day, worktree ~/Dev/FeloniousActivity-sky2)
+# Resume: the sky (branch claude/sky-events, worktree ~/Dev/FeloniousActivity-sky2)
 
-Status: night merged (PR 496). Day and night in PR 498, reviewed; merge when its checks pass.
-Done: stars, Milky Way, Moon, three joke constellations, dawn to midnight, clouds, overcast, storms, lightning.
+Status: night (PR 496) and day (PR 498) merged. Rain, fog and rare sights in one PR, in review.
+Done: stars, Milky Way, Moon, three joke constellations, dawn to midnight, clouds, storms, lightning,
+rain, fog, aurora, comet, satellite, rainbow.
 Small findings are on the bug list, in files starting "sky-".
-Next (small PRs): 1) draw rain and fog (SkySim::Weather has both) 2) draw aurora, comet, rainbow,
-satellite (SkySim::Sights has them) 3) place the sky in L_Studio and call SetMoment from the game's clock.
+Next: place the sky in L_Studio and call SetMoment from the game's clock (wait until the furniture and
+street jobs are done with that file).
 Pictures: run Source/.../Tests/SkyPicturesTest.cpp (command at its top), no other Unreal running.
 Raw data: ~/Dev/sky-sources (outside the repo).
 Risks: rebuilding assets a running class holds crashes Unreal, so ANightSky loads them in Build().
