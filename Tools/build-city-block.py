@@ -10,11 +10,16 @@ Tools/make-street-kit.py) and docs/level/city-block.csv (the streets round the b
 buildings, the lamps and the ways through). Running this again replaces every actor it made before,
 so a change made in the editor is lost: change the table instead. To put a real model in place of a
 gray one, change the row's Asset.
+
+The real street art (Content/FeloniousActivity/Art) is laid over the gray pieces: the gray piece stays
+where it is and is still what you bump into, and the art on top has nothing to bump into. Which gray
+piece wears what is in dress() below; loose things with no gray piece are in docs/level/city-dressing.csv.
 """
 
 import csv
 import pathlib
 import re
+import zlib
 
 import unreal
 
@@ -91,10 +96,8 @@ def spawn(row):
 
 
 def lamp_light(lamp, row):
-    """An orange pool under a street lamp. The head is at the top of the mesh, out along its arm."""
-    top = lamp.static_mesh_component.static_mesh.get_bounding_box().max
-    head = unreal.MathLibrary.greater_greater_vector_rotator(
-        unreal.Vector(0, top.y - 25, top.z - 35), lamp.get_actor_rotation())
+    """An orange pool under a street lamp, in the head of the lamp you see."""
+    head = unreal.Vector(0, 0, 387 * 1.6 - 50)
     light = actors.spawn_actor_from_class(unreal.PointLight, lamp.get_actor_location() + head)
     light.set_actor_label(row["Name"] + "_Light")
     light.set_folder_path("City/Lamps")
@@ -104,6 +107,119 @@ def lamp_light(lamp, row):
     component.set_editor_properties({"use_temperature": True, "temperature": 2100,
                                      "intensity_units": unreal.LightUnits.LUMENS, "intensity": 4000,
                                      "attenuation_radius": 1200})
+
+
+ART = "/Game/FeloniousActivity/Art"
+# Upper floors pick from these: a wall with a hole, and the frame and glass that fill it.
+WINDOWS = ["centered_small_01", "centered_small_02", "centered_large_01", "offset_small_01", "offset_small_03"]
+art_meshes = {}
+
+
+def art(folder):
+    """Every mesh of one downloaded model, by name."""
+    if folder not in art_meshes:
+        found = {}
+        for path in assets.list_assets(f"{ART}/Models/{folder}", True):
+            mesh = assets.load_asset(path.split(".")[0])
+            if isinstance(mesh, unreal.StaticMesh):
+                found[mesh.get_name()] = mesh
+        assert found, "no meshes for " + folder
+        art_meshes[folder] = found
+    return art_meshes[folder]
+
+
+def put(mesh, origin, yaw, offset=(0, 0, 0), scale=(1, 1, 1), material=None, shadow=True):
+    """A piece of art at `offset` in the frame of (origin, yaw). Only for looking at."""
+    turn = unreal.Rotator(roll=0, pitch=0, yaw=yaw)
+    where = origin + unreal.MathLibrary.greater_greater_vector_rotator(unreal.Vector(*offset), turn)
+    actor = actors.spawn_actor_from_class(unreal.StaticMeshActor, where, turn)
+    actor.set_folder_path("City/Art")
+    actor.tags = [TAG]
+    component = actor.static_mesh_component
+    component.set_static_mesh(mesh)
+    component.set_collision_profile_name("NoCollision")
+    component.set_editor_property("cast_shadow", shadow)
+    if material:
+        component.set_material(0, material)
+    actor.set_actor_scale3d(unreal.Vector(*scale))
+
+
+def tile(origin, yaw, along, up, width, height, out, window, backing=None):
+    """One facade panel, `width` by `height`, its left foot `along` the wall and `up` it. The kit is
+    300 cm square and each piece sits somewhere of its own, so it is moved by its own corner."""
+    kit = art("modular_urban_apartments_facade")
+    wall = kit["wall_window_" + window if window else "wall_standard_standard_01"]
+    low = wall.get_bounding_box().min
+    size = (width / 300, 1, height / 300)
+    offset = (along - low.x * size[0], out, up - low.z * size[2])
+    put(wall, origin, yaw, offset, size)
+    if window:
+        put(kit["window_" + window], origin, yaw, offset, size)
+        if backing:  # dark behind the glass, where the hidden gray piece was
+            put(assets.load_asset("/Engine/BasicShapes/Cube"), origin, yaw, (along + width / 2, -26, up + height / 2),
+                (width / 100, 0.02, height / 100), backing)
+
+
+def pick(*key):
+    return zlib.crc32(repr(key).encode())
+
+
+def dress(actor, row, dark):
+    """Lays the real art over one gray piece."""
+    name, asset = row["Name"], row["Asset"]
+    component = actor.static_mesh_component
+    origin, yaw = actor.get_actor_location(), float(row["Yaw"])
+    scale = [float(row["Scale" + a]) for a in "XYZ"]
+    if name.startswith("Building_"):
+        # A dark box with a front hung 26 cm out from it, so the window frames have room to sit back.
+        component.set_material(0, dark)
+        half = [s * 50 for s in scale]
+        side = name.split("_")[1]
+        corner, face, length = {
+            "West": ((half[0], half[1]), -90, half[1] * 2), "East": ((-half[0], -half[1]), 90, half[1] * 2),
+            "South": ((-half[0], half[1]), 0, half[0] * 2), "North": ((half[0], -half[1]), 180, half[0] * 2)}[side]
+        foot = origin + unreal.Vector(corner[0], corner[1], -half[2])
+        across, floors = max(1, round(length / 300)), max(1, round(half[2] * 2 / 300))
+        for i in range(across):
+            for j in range(floors):
+                n = pick(name, i, j)
+                window = WINDOWS[n % len(WINDOWS)] if j and n % 7 else None
+                tile(foot, face, i * length / across, j * half[2] * 2 / floors, length / across,
+                     half[2] * 2 / floors, 26, window)
+    elif row["Kind"] == "Model" and asset in ("SM_Walk_Wall", "SM_Walk_Window"):
+        box = component.static_mesh.get_bounding_box()
+        window = WINDOWS[pick(name) % len(WINDOWS)] if asset == "SM_Walk_Window" else None
+        actor.set_actor_hidden_in_game(True)
+        tile(origin, yaw, box.min.x * scale[0], box.min.z * scale[2], (box.max.x - box.min.x) * scale[0],
+             (box.max.z - box.min.z) * scale[2], 1, window, dark)
+    elif asset == "SM_Car":
+        actor.set_actor_hidden_in_game(True)
+        for mesh in art("covered_car").values():
+            put(mesh, origin, yaw)
+    elif asset == "SM_Streetlight":
+        actor.set_actor_hidden_in_game(True)
+        put(art("street_lamp_01")["street_lamp_01"], origin, yaw, scale=(1.6, 1.6, 1.6), shadow=False)
+    elif asset == "SM_Street_Fence":
+        actor.set_actor_hidden_in_game(True)
+        kit = art("modular_chainlink_fence")
+        for i in range(2):  # two panels of 150 cm fill one gray run of 300
+            put(kit["modular_chainlink_fence_double"], origin, yaw, (i * 150 + 195 * 0.785, -4, -5), (0.785, 1, 0.844))
+            put(kit["modular_chainlink_fence_post"], origin, yaw, (i * 150 + 100, 96, 0), (1, 1, 0.8))
+    else:
+        for i in range(component.get_num_materials()):
+            worn = component.get_material(i)
+            for gray, real in (("Asphalt", "Street_Asphalt"), ("Concrete", "Street_Concrete")):
+                if worn and worn.get_name().endswith(gray):
+                    component.set_material(i, assets.load_asset(f"{ART}/Surfaces/{real}/MI_{real}"))
+
+
+def loose(row):
+    """A row of city-dressing.csv: every mesh of the model whose name starts with Part, together."""
+    origin = unreal.Vector(*(float(row[a]) for a in "XYZ"))
+    found = [m for name, m in art(row["Model"]).items() if re.fullmatch(row["Part"], name)]
+    assert found, "nothing matches " + row["Part"]
+    for mesh in found:
+        put(mesh, origin, float(row["Yaw"]))
 
 
 def read(name):
@@ -125,10 +241,15 @@ def build():
                 actors.destroy_actor(actor)
     else:
         assert levels.new_level(LEVEL), "could not make " + LEVEL
+    dark = model("SM_Car").get_material(1)  # the gray kit's darkest paint
     for row in rows:
         actor = spawn(row)
+        if row["Kind"] != "Way":
+            dress(actor, row, dark)
         if row["Asset"] == "SM_Streetlight":
             lamp_light(actor, row)
+    for row in read("city-dressing.csv"):
+        loose(row)
     assert levels.save_current_level(), "could not save " + LEVEL
 
     assert levels.load_level(ROOM), "could not open " + ROOM

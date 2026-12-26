@@ -1,0 +1,1 @@
+The PC game's room has its first real art: a day bed, a wooden table, a soil bag, a cardboard box, a metal watering can, plank flooring and painted plaster walls and ceiling. The camera now uses the exposure the lighting guide asks for.
