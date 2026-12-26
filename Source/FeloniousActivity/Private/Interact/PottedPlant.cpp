@@ -11,6 +11,13 @@ namespace
 {
 	// Droop and water level are 0 to 1. Past this much droop the leaves hang.
 	constexpr float HangingDroop = 0.25f;
+
+	// How big to draw a plant mesh so it stands as tall as the plant has grown. The mesh's pivot is its stem's foot.
+	float ScaleForHeight(const UStaticMesh* Mesh, float HeightCm, float Min, float Max)
+	{
+		const float MeshHeight = Mesh ? Mesh->GetBoundingBox().Max.Z : 0.f;
+		return MeshHeight > 0.f ? FMath::Clamp(HeightCm / MeshHeight, Min, Max) : 1.f;
+	}
 }
 
 APottedPlant::APottedPlant()
@@ -21,6 +28,13 @@ APottedPlant::APottedPlant()
 	PlantMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Plant"));
 	PlantMesh->SetupAttachment(GetStaticMeshComponent());
 	PlantMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	// The sizes each stage's model is made for (SIZES in Tools/make-demo-plant.py).
+	Vegetative.MinScale = 0.17f;
+	Flowering.MinScale = 0.3f;
+	Flowering.MaxScale = 1.3f;
+	Ripe.MinScale = 0.5f;
+	Ripe.MaxScale = 1.3f;
 
 	Growth = CreateDefaultSubobject<UPlantGrowthComponent>(TEXT("Growth"));
 	Growth->bStartPlanted = false;
@@ -139,13 +153,18 @@ void APottedPlant::Draw(const FPlantLook& Look)
 	}
 
 	UStaticMesh* Mesh = nullptr;
+	float Scale = 1.f;
 	if (Look.bHasPlant && Look.Stage == EPlantStage::Dead)
 	{
 		Mesh = DeadPlant;
+		Scale = ScaleForHeight(Mesh, Look.HeightCm, Seedling.MinScale, 1.f);
 	}
 	else if (Look.bHasPlant && Stage)
 	{
 		Mesh = Look.Droop > HangingDroop && Stage->Thirsty ? Stage->Thirsty : Stage->Well;
+		// Sized by the standing plant, so a drooping one doesn't swell to make up its lost height.
+		Scale = ScaleForHeight(Stage->Well ? Stage->Well.Get() : Mesh, Look.HeightCm, Stage->MinScale, Stage->MaxScale);
 	}
 	PlantMesh->SetStaticMesh(Mesh);
+	PlantMesh->SetRelativeScale3D(FVector(Scale));
 }

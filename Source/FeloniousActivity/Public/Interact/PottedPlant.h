@@ -24,6 +24,13 @@ struct FPlantStageMeshes
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
 	TObjectPtr<UStaticMesh> Thirsty;
+
+	/** The smallest and biggest share of the mesh's own size it is drawn at, so it grows between stages. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	float MinScale = 0.25f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	float MaxScale = 1.f;
 };
 
 UCLASS()
