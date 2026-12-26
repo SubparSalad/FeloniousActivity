@@ -23,6 +23,9 @@ public:
 	/** Does it. Runs on the server only. */
 	virtual void Use(const FVector& HitAt) {}
 
+	/** Use, for a thing that needs to know who used it. Runs on the server only. */
+	virtual void UseBy(APawn* User, const FVector& HitAt) { Use(HitAt); }
+
 	/** For something only this player sees, such as a peephole: the actor to look through. Null uses it as usual. */
 	virtual AActor* ViewThrough(const FVector& HitAt) { return nullptr; }
 };
