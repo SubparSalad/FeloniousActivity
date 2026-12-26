@@ -12,6 +12,7 @@ import json
 import math
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 
@@ -176,6 +177,9 @@ if __name__ == "__main__":
         folder.mkdir(parents=True, exist_ok=True)
     s = skylib.settings()
     build_tables(s)
+    licence = SOURCES / "d3-celestial-LICENSE.txt"  # its licence travels with the game
+    if licence.exists():
+        shutil.copy(licence, ART / "d3-celestial-License.txt")
     build_clouds()
     build_moon()
     build_milkyway(s)

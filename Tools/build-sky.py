@@ -9,15 +9,18 @@ Running it again replaces what it made. The Milky Way is left as it is when its 
 on this computer, so the tables and materials can be rebuilt from the repository alone.
 """
 
+import os
 import pathlib
 
 import unreal
 
 ROOT = pathlib.Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
 SHADERS = ROOT / "Tools/sky/shaders"
-ART = ROOT / "SourceArt/Environment/Sky"
-DATA = ROOT / "Data/World/Sky"
-BUILT = pathlib.Path.home() / "Dev/sky-sources/built"
+# SKY_OUT and SKY_SOURCES point at stand-in files for testing, as in Tools/sky/build.py.
+OUT = pathlib.Path(os.environ["SKY_OUT"]) if "SKY_OUT" in os.environ else None
+ART = OUT / "art" if OUT else ROOT / "SourceArt/Environment/Sky"
+DATA = OUT / "data" if OUT else ROOT / "Data/World/Sky"
+BUILT = pathlib.Path(os.environ.get("SKY_SOURCES", pathlib.Path.home() / "Dev/sky-sources")) / "built"
 HOME = "/Game/FeloniousActivity/Environment/Sky"
 
 assets = unreal.EditorAssetLibrary

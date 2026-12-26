@@ -136,7 +136,7 @@ print("{MajorVersion}.{MinorVersion}.{PatchVersion}".format(**json.load(open(sys
 } >"$GAME/build-info.txt"
 
 # The fonts are free to ship, as long as their licenses travel with them (docs/look/visual-style.md#fonts).
-LICENSES=("$REPO_ROOT"/SourceArt/UI/Fonts/*-License.txt)
+LICENSES=("$REPO_ROOT"/SourceArt/UI/Fonts/*-License.txt "$REPO_ROOT"/SourceArt/Environment/Sky/*-License.txt)
 if [[ -f "${LICENSES[0]}" ]]; then
   mkdir -p "$GAME/Licenses"
   cp "${LICENSES[@]}" "$GAME/Licenses/"

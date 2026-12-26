@@ -1,0 +1,14 @@
+# Night sky (26 December 2026)
+
+1. **Which sky.** Picked 40° north on a late April night: at 4:20 the Milky Way stands to the south, the Summer
+   Triangle is overhead and the Big Dipper is in the north-west. Other option: a winter sky, which has Orion but a
+   much fainter Milky Way (`StarHoursAt420` in `Data/World/Sky/DT_SkySettings.csv`; 5.5 is winter).
+2. **The window looks south**, so the best of the sky is outside it (`NorthYaw`).
+3. **The jokes:** a middle finger (Digitus Impudicus, "The Landlord's Regards"), a seven-leaf (Herba Felix) and a
+   bitten doughnut with sprinkles (Torus Vigilum, "The Officer's Breakfast"). Other options: swap or add figures
+   in `Tools/sky/jokes.json`.
+4. **How they're found.** Stare at any constellation for 2 seconds and it draws itself with its name; at 4:20 the
+   leaf shows itself. Other option: lines always on, or never.
+5. **The Moon** is a thin crescent low in the east, so it doesn't wash out the Milky Way, and twice its real size
+   so you can see its craters. Other option: a full Moon (`MoonLit` 1), or real size (`MoonDiameter` 0.52).
+6. **Stars stop at magnitude 6**, what the best human eye sees. Other option: add fainter ones for a busier sky.
