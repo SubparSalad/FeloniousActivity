@@ -3,7 +3,9 @@
 First make the sources (Tools/sky/fetch.py, then Tools/sky/build.py) and build the C++
 (Tools/build-editor.sh). Then, with the editor closed and no window:
 
-    ~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor-Cmd $PWD/FeloniousActivity.uproject -ExecutePythonScript=$PWD/Tools/build-sky.py -nullrhi -unattended
+    ~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor-Cmd $PWD/FeloniousActivity.uproject -ExecutePythonScript=$PWD/Tools/build-sky.py -RenderOffscreen -unattended
+
+It needs -RenderOffscreen, not -nullrhi: materials can't be made without a renderer.
 
 Running it again replaces what it made. The Milky Way is left as it is when its source file isn't
 on this computer, so the tables and materials can be rebuilt from the repository alone.
@@ -74,7 +76,7 @@ class Material:
         if additive:
             self.mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_ADDITIVE)
             self.mat.set_editor_property("used_with_instanced_static_meshes", True)
-            self.mat.set_editor_property("apply_fogging", False)
+            self.mat.set_editor_property("use_translucency_vertex_fog", False)  # "Apply Fogging"
         else:
             self.mat.set_editor_property("is_sky", True)
         self.inputs = []

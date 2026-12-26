@@ -92,9 +92,9 @@ class Sky:
         h = d[..., 2]
         h3 = h[..., None]
         clear = (0.12 + 0.88 * smooth(-0.02, 0.40, h))[..., None]
-        col = np.array([0.010, 0.014, 0.026]) + (np.array([0.0016, 0.0028, 0.0075]) - [0.010, 0.014, 0.026]) * np.clip(h3 * 1.6, 0, 1)
+        col = np.array([0.0050, 0.0075, 0.0160]) + (np.array([0.0006, 0.0011, 0.0036]) - [0.0050, 0.0075, 0.0160]) * np.clip(h3 * 1.6, 0, 1)
         warm = np.array([1.0, 0.72, 0.5]) + np.array([0.0, 0.28, 0.5]) * smooth(0.0, 0.45, h)[..., None]
-        col = col + sample(self.milky, u, v) * 0.115 * s["MilkyWayBrightness"] * clear * warm
+        col = col + sample(self.milky, u, v) * 0.09 * s["MilkyWayBrightness"] * clear * warm
         low = np.exp(-np.maximum(h3, 0) * 8)
         col += np.array([0.070, 0.030, 0.010]) * s["CityGlow"] * low
         flat = d[..., :2] / np.maximum(np.linalg.norm(d[..., :2], axis=-1, keepdims=True), 1e-5)

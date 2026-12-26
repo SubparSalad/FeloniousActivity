@@ -132,15 +132,17 @@ def build_milkyway(s):
     lum = rgb @ np.array([0.2126, 0.7152, 0.0722], np.float32)
     # Scale by the map's own bright end so the numbers in the settings mean the same for any source.
     top = float(np.percentile(lum[::4, ::4], 99.7))
-    floor = float(np.percentile(lum[::4, ::4], 8))
+    floor = float(np.percentile(lum[::4, ::4], 45))  # hide the grain of the faintest stars
     lum_n = np.clip((lum - floor) / max(top - floor, 1e-6), 0, None)
     shaped = lum_n ** s["MilkyWayContrast"]
     tint = rgb / np.maximum(lum[..., None], 1e-6)
     tint = np.clip(1 + (tint - 1) * 1.5, 0, 3)  # a little more colour: warm core, blue arms
-    out = np.minimum(tint * shaped[..., None], 4.0).astype(np.float32)
+    shaped = shaped / (1 + shaped / 1.6)  # a soft shoulder keeps detail in the bright core
+    out = (tint * shaped[..., None]).astype(np.float32)
     BUILT.mkdir(parents=True, exist_ok=True)
     write_exr(BUILT / "T_MilkyWay.exr", out)
-    np.save(BUILT / "milkyway_preview.npy", out[::2, ::2].astype(np.float16))
+    half = out.reshape(out.shape[0] // 2, 2, out.shape[1] // 2, 2, 3).mean(axis=(1, 3))
+    np.save(BUILT / "milkyway_preview.npy", half.astype(np.float16))
 
 
 def build_moon():

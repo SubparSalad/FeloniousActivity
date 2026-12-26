@@ -12,6 +12,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
+#include "UObject/UObjectGlobals.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogNightSky, Log, All);
 
@@ -22,7 +23,6 @@ namespace NightSky
 	constexpr float DomeScale = 40000.f; // The engine's sphere has a 50 cm radius.
 	constexpr float ShootingLength = 14.f; // degrees
 	constexpr float ShootingSeconds = 0.8f;
-	const TCHAR* Folder = TEXT("/Game/FeloniousActivity/Environment/Sky/");
 
 	// A flat card at Direction, facing the middle of the sky.
 	FTransform Card(const FVector& Direction, float Distance, float WidthDegrees, float HeightDegrees, const FVector& Along)
@@ -30,6 +30,15 @@ namespace NightSky
 		const FRotator Facing = FRotationMatrix::MakeFromZX(-Direction, Along).Rotator();
 		const auto Size = [Distance](float Degrees) { return 2.f * Distance * FMath::Tan(FMath::DegreesToRadians(Degrees) / 2.f) / 100.f; };
 		return FTransform(Facing, Direction * Distance, FVector(Size(WidthDegrees), Size(HeightDegrees), 1.f));
+	}
+
+	template <typename T>
+	void Load(TObjectPtr<T>& Asset, const TCHAR* Name)
+	{
+		if (!Asset)
+		{
+			Asset = LoadObject<T>(nullptr, *FString::Printf(TEXT("/Game/FeloniousActivity/Environment/Sky/%s.%s"), Name, Name));
+		}
 	}
 
 	void Quiet(UPrimitiveComponent* Component)
@@ -69,26 +78,13 @@ ANightSky::ANightSky()
 	Shooter->SetVisibility(false);
 	Label->SetVisibility(false);
 
-	const auto Asset = [](const TCHAR* Name) { return FString::Printf(TEXT("%s%s.%s"), NightSky::Folder, Name, Name); };
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Sphere(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Plane(TEXT("/Engine/BasicShapes/Plane.Plane"));
-	static ConstructorHelpers::FObjectFinderOptional<UDataTable> StarAsset(*Asset(TEXT("DT_SkyStars")));
-	static ConstructorHelpers::FObjectFinderOptional<UDataTable> FigureAsset(*Asset(TEXT("DT_SkyFigures")));
-	static ConstructorHelpers::FObjectFinderOptional<UDataTable> SettingsAsset(*Asset(TEXT("DT_SkySettings")));
-	static ConstructorHelpers::FObjectFinderOptional<UMaterialInterface> DomeAsset(*Asset(TEXT("M_SkyDome")));
-	static ConstructorHelpers::FObjectFinderOptional<UMaterialInterface> StarMat(*Asset(TEXT("M_SkyStar")));
-	static ConstructorHelpers::FObjectFinderOptional<UMaterialInterface> LineMat(*Asset(TEXT("M_SkyLine")));
 	Dome->SetStaticMesh(Sphere.Object);
 	Dome->SetRelativeScale3D(FVector(NightSky::DomeScale));
 	Stars->SetStaticMesh(Plane.Object);
 	Lines->SetStaticMesh(Plane.Object);
 	Shooter->SetStaticMesh(Plane.Object);
-	StarTable = StarAsset.Get();
-	FigureTable = FigureAsset.Get();
-	SettingsTable = SettingsAsset.Get();
-	DomeMaterial = DomeAsset.Get();
-	StarMaterial = StarMat.Get();
-	LineMaterial = LineMat.Get();
 }
 
 void ANightSky::OnConstruction(const FTransform& Transform)
@@ -123,6 +119,14 @@ void ANightSky::LoadSettings()
 
 void ANightSky::Build()
 {
+	// Loaded here and not in the constructor: assets a class holds from startup can't be rebuilt
+	// by Tools/build-sky.py. DefaultGame.ini has their folder cooked into packaged builds.
+	NightSky::Load(StarTable, TEXT("DT_SkyStars"));
+	NightSky::Load(FigureTable, TEXT("DT_SkyFigures"));
+	NightSky::Load(SettingsTable, TEXT("DT_SkySettings"));
+	NightSky::Load(DomeMaterial, TEXT("M_SkyDome"));
+	NightSky::Load(StarMaterial, TEXT("M_SkyStar"));
+	NightSky::Load(LineMaterial, TEXT("M_SkyLine"));
 	LoadSettings();
 	if (!DomeMaterial || !StarMaterial || !LineMaterial || !StarTable)
 	{
