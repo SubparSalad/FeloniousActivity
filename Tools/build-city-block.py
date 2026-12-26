@@ -96,23 +96,30 @@ def spawn(row):
 
 
 def lamp_light(lamp, row):
-    """An orange pool under a street lamp, in the head of the lamp you see."""
+    """An orange pool under a street lamp: a cone down to the ground, and a little glow in the head of
+    the lamp you see."""
     head = unreal.Vector(0, 0, 387 * 1.6 - 50)
-    light = actors.spawn_actor_from_class(unreal.PointLight, lamp.get_actor_location() + head)
-    light.set_actor_label(row["Name"] + "_Light")
-    light.set_folder_path("City/Lamps")
-    light.tags = [TAG]
-    component = light.get_component_by_class(unreal.PointLightComponent)
-    component.set_mobility(unreal.ComponentMobility.MOVABLE)
-    component.set_editor_properties({"use_temperature": True, "temperature": 2100,
-                                     "intensity_units": unreal.LightUnits.LUMENS, "intensity": 4000,
-                                     "attenuation_radius": 1200})
+    for suffix, kind, lumens in (("_Light", unreal.PointLight, 500), ("_Pool", unreal.SpotLight, 3500)):
+        light = actors.spawn_actor_from_class(kind, lamp.get_actor_location() + head,
+                                              unreal.Rotator(roll=0, pitch=-90, yaw=0))
+        light.set_actor_label(row["Name"] + suffix)
+        light.set_folder_path("City/Lamps")
+        light.tags = [TAG, "StreetLamp"]  # DayLight.cpp puts these out by day
+        component = light.get_component_by_class(unreal.LightComponent)
+        component.set_mobility(unreal.ComponentMobility.MOVABLE)
+        component.set_editor_properties({"use_temperature": True, "temperature": 2200,
+                                         "intensity_units": unreal.LightUnits.LUMENS, "intensity": lumens,
+                                         "attenuation_radius": 1300})
+        if kind == unreal.SpotLight:
+            component.set_editor_properties({"inner_cone_angle": 40, "outer_cone_angle": 68})
 
 
 ART = "/Game/FeloniousActivity/Art"
 # Upper floors pick from these: a wall with a hole, and the frame and glass that fill it.
 WINDOWS = ["centered_small_01", "centered_small_02", "centered_large_01", "offset_small_01", "offset_small_03"]
 art_meshes = {}
+# A few windows have someone up behind them. The materials come from Tools/build-daylight.py.
+LIGHTS_ON = ["M_Window_Warm", "M_Window_Warm", "M_Window_Pale"]
 
 
 def art(folder):
@@ -142,6 +149,20 @@ def put(mesh, origin, yaw, offset=(0, 0, 0), scale=(1, 1, 1), material=None, sha
     if material:
         component.set_material(0, material)
     actor.set_actor_scale3d(unreal.Vector(*scale))
+    return actor
+
+
+def light_up(pane, glow):
+    """Someone is up behind this window: its glass glows. DayLight.cpp gives it its glass back by day."""
+    material = assets.load_asset(f"/Game/FeloniousActivity/Environment/DayLight/{glow}")
+    assert material, "run Tools/build-daylight.py first"
+    component = pane.static_mesh_component
+    glass = [i for i, slot in enumerate(component.static_mesh.static_materials)
+             if "glass" in slot.material_interface.get_name()]
+    assert glass, "no glass on " + component.static_mesh.get_name()
+    for i in glass:
+        component.set_material(i, material)
+    pane.tags = [TAG, "NightWindow"]
 
 
 def tile(origin, yaw, along, up, width, height, out, window, backing=None):
@@ -154,7 +175,10 @@ def tile(origin, yaw, along, up, width, height, out, window, backing=None):
     offset = (along - low.x * size[0], out, up - low.z * size[2])
     put(wall, origin, yaw, offset, size)
     if window:
-        put(kit["window_" + window], origin, yaw, offset, size)
+        pane = put(kit["window_" + window], origin, yaw, offset, size)
+        n = pick("lit", round(origin.x), round(origin.y), round(origin.z), round(along), round(up))
+        if n % 6 == 0:
+            light_up(pane, LIGHTS_ON[n // 6 % len(LIGHTS_ON)])
         if backing:  # dark behind the glass, where the hidden gray piece was
             put(assets.load_asset("/Engine/BasicShapes/Cube"), origin, yaw, (along + width / 2, -26, up + height / 2),
                 (width / 100, 0.02, height / 100), backing)

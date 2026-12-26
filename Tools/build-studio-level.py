@@ -138,10 +138,16 @@ def note_number(row, label):
     return float(found.group(1)) if found else None
 
 
+def light_number(row, label):
+    """The number Unreal uses: "PC <label>" where the note has one, or the plan's own."""
+    pc = note_number(row, "PC " + label)
+    return note_number(row, label) if pc is None else pc
+
+
 def set_light(component, row):
     component.set_mobility(unreal.ComponentMobility.MOVABLE)
-    temperature = note_number(row, "Temperature")
-    lumens = note_number(row, "Lumens") or note_number(row, "Intensity")
+    temperature = light_number(row, "Temperature")
+    lumens = light_number(row, "Lumens") or light_number(row, "Intensity")
     assert temperature and lumens, row["Name"] + ": the Note needs a Temperature and Lumens"
     component.set_editor_properties({"use_temperature": True, "temperature": temperature,
                                      "intensity_units": unreal.LightUnits.LUMENS, "intensity": lumens})
@@ -151,7 +157,7 @@ def set_light(component, row):
     if isinstance(component, unreal.RectLightComponent):
         component.set_editor_properties({"source_width": float(row["SizeX"]), "source_height": float(row["SizeY"])})
         for label, prop in (("Barn Door Angle", "barn_door_angle"), ("Length", "barn_door_length")):
-            value = note_number(row, label)
+            value = light_number(row, label)
             if value is not None:
                 component.set_editor_property(prop, value)
     elif note_number(row, "Source Radius"):
@@ -252,8 +258,11 @@ def art(name):
         return (box.max.x - box.min.x) * (box.max.y - box.min.y) * (box.max.z - box.min.z)
 
     mesh = max(meshes, key=volume)
-    editor = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
-    if not editor.get_simple_collision_count(mesh):
+    shapes = mesh.get_editor_property("body_setup").get_editor_property("agg_geom")
+    if not any(shapes.get_editor_property(kind) for kind in ("box_elems", "sphere_elems", "sphyl_elems", "convex_elems")):
+        # Only the editor with a window has this; run without one, the models already carry their boxes.
+        editor = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        assert editor, name + ": needs a box to bump into. Run this script in the editor."
         editor.add_simple_collisions(mesh, unreal.ScriptCollisionShapeType.BOX)
         assets.save_loaded_asset(mesh)
     return mesh

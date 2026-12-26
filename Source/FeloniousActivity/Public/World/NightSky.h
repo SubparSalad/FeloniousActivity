@@ -5,6 +5,7 @@
 #include "GameFramework/Actor.h"
 #include "NightSky.generated.h"
 
+class UDayLightComponent;
 class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
@@ -133,6 +134,7 @@ private:
 	void ShowEngineSky(bool bShow);
 	FVector ToWorld(float Altitude, float Azimuth) const;
 
+	UPROPERTY(VisibleAnywhere) TObjectPtr<UDayLightComponent> DayLight;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> Celestial;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Dome;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UInstancedStaticMeshComponent> Stars;

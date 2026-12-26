@@ -1593,6 +1593,22 @@ TABLES.update({
 # The world past the one-room demo, explained in Data/World/README.md. Map columns are in
 # meters from apartment 4B, which is the center of the map: X is east and Y is south.
 TABLES.update({
+    "World/DayLight/DT_DayLight.csv": {
+        "SunAltitude": ("num", -90, 90),
+        "SunLux": ("num", 0, 200),
+        "SunKelvin": ("num", 1700, 15000),
+        "CloudSunLeft": ("num", 0, 1),
+        "MoonLux": ("num", 0, 5),
+        "MoonKelvin": ("num", 1700, 15000),
+        "SkyScale": ("num", 0, 10),
+        "WindowLumens": ("num", 0, 5000),
+        "WindowKelvin": ("num", 1700, 15000),
+        "CloudWindowLeft": ("num", 0, 1),
+        "StreetLamps": ("num", 0, 1),
+    },
+})
+
+TABLES.update({
     "World/DT_Districts.csv": {
         "Release": RELEASE,
         "DisplayName": ("text",),
