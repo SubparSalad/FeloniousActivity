@@ -1,4 +1,5 @@
 #include "World/NightSky.h"
+#include "World/DayLight.h"
 
 #include "Sky/SkyModel.h"
 
@@ -55,6 +56,7 @@ namespace NightSky
 
 ANightSky::ANightSky()
 {
+	DayLight = CreateDefaultSubobject<UDayLightComponent>(TEXT("DayLight"));
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.TickGroup = TG_PostUpdateWork; // after the camera has moved
 
@@ -227,6 +229,11 @@ void ANightSky::Update()
 	const int64 Minute = static_cast<int64>(GameMinutes);
 	const SkySim::FWeather Weather = SkySim::Weather(Minute, Seed);
 	Turn(static_cast<float>(Now.SiderealHours * 15.0));
+	// Only while the game runs: the editor must not save these hours into a level.
+	if (GetWorld() && GetWorld()->IsGameWorld())
+	{
+		DayLight->Apply(ToWorld(Now.Sun.Altitude, Now.Sun.Azimuth), ToWorld(Now.Moon.Altitude, Now.Moon.Azimuth), Now, Weather);
+	}
 
 	const FLinearColor Sun(ToWorld(Now.Sun.Altitude, Now.Sun.Azimuth));
 	const FLinearColor Moon(ToWorld(Now.Moon.Altitude, Now.Moon.Azimuth));

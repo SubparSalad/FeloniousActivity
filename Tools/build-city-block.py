@@ -101,11 +101,11 @@ def lamp_light(lamp, row):
     light = actors.spawn_actor_from_class(unreal.PointLight, lamp.get_actor_location() + head)
     light.set_actor_label(row["Name"] + "_Light")
     light.set_folder_path("City/Lamps")
-    light.tags = [TAG]
+    light.tags = [TAG, "StreetLamp"]  # DayLight.cpp puts these out by day
     component = light.get_component_by_class(unreal.PointLightComponent)
     component.set_mobility(unreal.ComponentMobility.MOVABLE)
     component.set_editor_properties({"use_temperature": True, "temperature": 2100,
-                                     "intensity_units": unreal.LightUnits.LUMENS, "intensity": 4000,
+                                     "intensity_units": unreal.LightUnits.LUMENS, "intensity": 1800,
                                      "attenuation_radius": 1200})
 
 
@@ -113,6 +113,8 @@ ART = "/Game/FeloniousActivity/Art"
 # Upper floors pick from these: a wall with a hole, and the frame and glass that fill it.
 WINDOWS = ["centered_small_01", "centered_small_02", "centered_large_01", "offset_small_01", "offset_small_03"]
 art_meshes = {}
+# A few windows have someone up behind them. The materials come from Tools/build-daylight.py.
+LIGHTS_ON = ["M_Window_Warm", "M_Window_Warm", "M_Window_Pale"]
 
 
 def art(folder):
@@ -142,6 +144,7 @@ def put(mesh, origin, yaw, offset=(0, 0, 0), scale=(1, 1, 1), material=None, sha
     if material:
         component.set_material(0, material)
     actor.set_actor_scale3d(unreal.Vector(*scale))
+    return actor
 
 
 def tile(origin, yaw, along, up, width, height, out, window, backing=None):
@@ -155,6 +158,12 @@ def tile(origin, yaw, along, up, width, height, out, window, backing=None):
     put(wall, origin, yaw, offset, size)
     if window:
         put(kit["window_" + window], origin, yaw, offset, size)
+        n = pick("lit", round(origin.x), round(origin.y), round(along), round(up))
+        if n % 9 == 0:  # DayLight.cpp shows these only while the street lamps burn
+            glow = assets.load_asset(f"/Game/FeloniousActivity/Environment/DayLight/{LIGHTS_ON[n // 9 % len(LIGHTS_ON)]}")
+            assert glow, "run Tools/build-daylight.py first"
+            put(assets.load_asset("/Engine/BasicShapes/Cube"), origin, yaw, (along + width / 2, out - 22, up + height / 2),
+                (width * 0.6 / 100, 0.02, height * 0.6 / 100), glow, shadow=False).tags = [TAG, "NightWindow"]
         if backing:  # dark behind the glass, where the hidden gray piece was
             put(assets.load_asset("/Engine/BasicShapes/Cube"), origin, yaw, (along + width / 2, -26, up + height / 2),
                 (width / 100, 0.02, height / 100), backing)
