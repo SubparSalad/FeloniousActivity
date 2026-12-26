@@ -94,6 +94,7 @@
 #include "Saving/SaveStore.h"
 #include "Nerve/NerveModel.h"
 #include "Storage/StashModel.h"
+#include "Sky/SkyModel.h"
 #include "Story/LinePicker.h"
 #include "Story/ScenePlayer.h"
 
@@ -297,6 +298,10 @@ NOT_SAVED(AudioSim::FPlay, WorkedOut, Sound, Take, Volume, DelaySeconds)
 NOT_SAVED(AudioSim::FCaptionStack, WorkedOut, Shown)
 NOT_SAVED(AudioSim::FSoundscape, WorkedOut, Data, Rows, On, MusicQuietUntil, Random)
 
+NOT_SAVED(SkySim::FPlace, WorkedOut, Altitude, Azimuth)
+NOT_SAVED(SkySim::FAstronomy, WorkedOut, Sun, Moon, MoonLit, bMoonWaxing, SiderealHours)
+NOT_SAVED(SkySim::FWeather, WorkedOut, Cloud, Rain, Fog, Storm, Wind)
+NOT_SAVED(SkySim::FSights, WorkedOut, bMeteor, bLightning, Aurora, Comet, Rainbow, SatelliteAt)
 NOT_SAVED(DaySim::FPhoneRules, FromTables)
 NOT_SAVED(DaySim::FHours, FromTables)
 NOT_SAVED(DaySim::FWindow, FromTables)

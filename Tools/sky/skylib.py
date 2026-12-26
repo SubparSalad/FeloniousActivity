@@ -17,11 +17,16 @@ DATA = ROOT / "Data/World/Sky"
 SOURCES = pathlib.Path.home() / "Dev/sky-sources"
 
 
+# A still night for preview.py. The game works these out from its clock (SkySim).
+PREVIEW = {"Latitude": 40, "StarHoursAt420": 18.3, "DawnGlow": 0.2, "CloudCover": 0.45, "MoonAzimuth": 108,
+           "MoonAltitude": 13, "MoonLit": 0.24, "DawnAzimuth": 68}
+
+
 def settings(name="Demo"):
     with open(DATA / "DT_SkySettings.csv", newline="") as f:
         for row in csv.DictReader(f):
             if row["Name"] == name:
-                return {k: (v if k in ("Name", "Note") else float(v)) for k, v in row.items()}
+                return {**PREVIEW, **{k: (v if k in ("Name", "Note") else float(v)) for k, v in row.items()}}
     raise SystemExit(f"DT_SkySettings.csv has no row called {name}")
 
 

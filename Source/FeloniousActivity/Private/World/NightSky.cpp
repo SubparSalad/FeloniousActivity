@@ -1,5 +1,7 @@
 #include "World/NightSky.h"
 
+#include "Sky/SkyModel.h"
+
 #include "Camera/PlayerCameraManager.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
@@ -192,47 +194,91 @@ void ANightSky::ApplySettings()
 		{
 			Instance->SetScalarParameterValue(Field->GetFName(), Field->GetPropertyValue_InContainer(&Settings));
 		}
-		Instance->SetVectorParameterValue(TEXT("MoonDir"), FLinearColor(ToWorld(Settings.MoonAltitude, Settings.MoonAzimuth)));
-		Instance->SetVectorParameterValue(TEXT("SunDir"), FLinearColor(ToWorld(-12.f, Settings.DawnAzimuth)));
-		Instance->SetVectorParameterValue(TEXT("DawnDir"), FLinearColor(ToWorld(0.f, Settings.DawnAzimuth)));
 	}
-	Turn();
+	Update();
 }
 
-void ANightSky::Turn()
+void ANightSky::Turn(float Sidereal)
 {
 	// The same matrix as world_matrix() in Tools/sky/skylib.py: where the celestial frame's three
 	// axes point as (north, east, up), then turned so north lies along NorthYaw.
-	const float Sidereal = Settings.StarHoursAt420 * 15.f + (Clock - (4.f + 20.f / 60.f)) * 15.041f;
 	float SinL, CosL, SinP, CosP;
 	FMath::SinCos(&SinL, &CosL, FMath::DegreesToRadians(Sidereal));
-	FMath::SinCos(&SinP, &CosP, FMath::DegreesToRadians(Settings.Latitude));
+	FMath::SinCos(&SinP, &CosP, FMath::DegreesToRadians(static_cast<float>(SkySim::Latitude)));
 	const FMatrix Sky(FVector(-SinP * CosL, -SinL, CosP * CosL), FVector(SinP * SinL, -CosL, -CosP * SinL),
 		FVector(CosP, 0.f, SinP), FVector::ZeroVector);
 	Celestial->SetWorldRotation(FRotator(0.f, Settings.NorthYaw, 0.f).Quaternion() * Sky.ToQuat());
 }
 
+void ANightSky::SetOnSky(const TCHAR* Name, float Value)
+{
+	for (UMaterialInstanceDynamic* Instance : { DomeInstance.Get(), StarInstance.Get() })
+	{
+		if (Instance)
+		{
+			Instance->SetScalarParameterValue(Name, Value);
+		}
+	}
+}
+
+void ANightSky::Update()
+{
+	const SkySim::FAstronomy Now = SkySim::Astronomy(GameMinutes);
+	const int64 Minute = static_cast<int64>(GameMinutes);
+	const SkySim::FWeather Weather = SkySim::Weather(Minute, Seed);
+	Turn(static_cast<float>(Now.SiderealHours * 15.0));
+
+	const FLinearColor Sun(ToWorld(Now.Sun.Altitude, Now.Sun.Azimuth));
+	const FLinearColor Moon(ToWorld(Now.Moon.Altitude, Now.Moon.Azimuth));
+	for (UMaterialInstanceDynamic* Instance : { DomeInstance.Get(), StarInstance.Get() })
+	{
+		if (Instance)
+		{
+			Instance->SetVectorParameterValue(TEXT("SunDir"), Sun);
+			Instance->SetVectorParameterValue(TEXT("MoonDir"), Moon);
+		}
+	}
+	SetOnSky(TEXT("MoonLit"), Now.MoonLit);
+	SetOnSky(TEXT("CloudCover"), Weather.Cloud);
+	// Stars come out as the Sun goes from 4 to 12 degrees under the horizon.
+	StarFade = 1.f - FMath::SmoothStep(-12.f, -4.f, static_cast<float>(Now.Sun.Altitude));
+	SetOnSky(TEXT("StarFade"), StarFade);
+	Stars->SetVisibility(StarFade > 0.f);
+
+	if (bClockDriven && Minute != SightsMinute)
+	{
+		SightsMinute = Minute;
+		const SkySim::FSights Sights = SkySim::Sights(Minute, Seed);
+		if (Sights.bMeteor)
+		{
+			ShootStar();
+		}
+		if (Sights.bLightning)
+		{
+			Flash = 1.f;
+		}
+		// At 4:20 the leaf shows itself, for that minute.
+		const bool bNow = Minute % 1440 == 4 * 60 + 20;
+		if (bNow && !bFourTwenty)
+		{
+			Reveal(TEXT("HerbaFelix"));
+			bHeld = false;
+		}
+		bFourTwenty = bNow;
+	}
+}
+
+void ANightSky::SetMoment(int64 Minute, int64 RunSeed)
+{
+	GameMinutes = static_cast<double>(FMath::Max<int64>(Minute, 0));
+	Seed = static_cast<uint64>(RunSeed);
+	bClockDriven = true;
+	Update();
+}
+
 void ANightSky::SetClock(float Hours)
 {
-	Clock = FMath::Fmod(Hours + 24.f, 24.f);
-	bClockDriven = true;
-	// A clock may call this every frame: only swap skies when night turns to day or back.
-	const bool bNowDay = Clock >= 6.f && Clock < 20.f;
-	if (bNowDay != bDay)
-	{
-		bDay = bNowDay;
-		SetActorHiddenInGame(bDay);
-		ShowEngineSky(bDay);
-	}
-	Turn();
-	// At 4:20 the leaf shows itself, for that minute.
-	const bool bNow = Clock >= 4.f + 19.9f / 60.f && Clock < 4.f + 21.f / 60.f;
-	if (bNow && !bFourTwenty)
-	{
-		Reveal(TEXT("HerbaFelix"));
-		bHeld = false;
-	}
-	bFourTwenty = bNow;
+	SetMoment(FMath::RoundToInt64(FMath::Fmod(Hours + 24.f, 24.f) * 60.f), static_cast<int64>(Seed));
 }
 
 void ANightSky::Tick(float DeltaSeconds)
@@ -240,8 +286,8 @@ void ANightSky::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (!bClockDriven && Settings.TurnSpeed > 0.f)
 	{
-		Clock += DeltaSeconds * Settings.TurnSpeed / 3600.f;
-		Turn();
+		GameMinutes += DeltaSeconds * Settings.TurnSpeed / 60.f;
+		Update();
 	}
 	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
 	if (!Player || !Player->PlayerCameraManager || IsHidden())
@@ -252,6 +298,8 @@ void ANightSky::Tick(float DeltaSeconds)
 	SetActorLocation(Eye);
 	LookForGaze(DeltaSeconds, Eye, Player->PlayerCameraManager->GetCameraRotation().Vector());
 	MoveShootingStar(DeltaSeconds);
+	Flash = FMath::Max(0.f, Flash - DeltaSeconds * 4.f);
+	SetOnSky(TEXT("Flash"), Flash * (0.6f + 0.4f * FMath::Sin(Flash * 37.f)));
 }
 
 void ANightSky::LookForGaze(float DeltaSeconds, const FVector& Eye, const FVector& Forward)
@@ -264,7 +312,7 @@ void ANightSky::LookForGaze(float DeltaSeconds, const FVector& Eye, const FVecto
 	FName Best;
 	float BestCosine = FMath::Cos(FMath::DegreesToRadians(Settings.RevealDegrees));
 	const FQuat Sky = Celestial->GetComponentQuat();
-	if (SeesSky(Eye, Forward))
+	if (StarFade > 0.5f && SeesSky(Eye, Forward))
 	{
 		for (const TPair<FName, uint8*>& Pair : FigureTable->GetRowMap())
 		{
@@ -293,8 +341,8 @@ void ANightSky::LookForGaze(float DeltaSeconds, const FVector& Eye, const FVecto
 
 	const bool bWanted = bHeld || (!Shown.IsNone() && Shown == Gazed) || (bFourTwenty && Shown == TEXT("HerbaFelix"));
 	ShownAlpha = FMath::Clamp(ShownAlpha + DeltaSeconds * (bWanted ? 0.9f : -0.4f), 0.f, 1.f);
-	LineInstance->SetScalarParameterValue(TEXT("Opacity"), ShownAlpha);
-	Label->SetVisibility(ShownAlpha > 0.15f && !Label->Text.IsEmpty());
+	LineInstance->SetScalarParameterValue(TEXT("Opacity"), ShownAlpha * StarFade);
+	Label->SetVisibility(ShownAlpha * StarFade > 0.15f && !Label->Text.IsEmpty());
 	if (ShownAlpha <= 0.f && !bWanted && !Shown.IsNone())
 	{
 		Shown = NAME_None;
@@ -408,7 +456,7 @@ void ANightSky::MoveShootingStar(float DeltaSeconds)
 {
 	if (ShootingTime < 0.f)
 	{
-		if (Settings.ShootingStarSeconds > 0.f && (NextShootingStar -= DeltaSeconds) <= 0.f)
+		if (!bClockDriven && Settings.ShootingStarSeconds > 0.f && (NextShootingStar -= DeltaSeconds) <= 0.f)
 		{
 			NextShootingStar = Settings.ShootingStarSeconds * FMath::FRandRange(0.4f, 1.6f);
 			ShootStar();

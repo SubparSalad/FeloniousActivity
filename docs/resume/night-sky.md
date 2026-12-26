@@ -1,10 +1,10 @@
-# Resume: night sky (branch claude/night-sky, worktree ~/Dev/FeloniousActivity-sky)
+# Resume: the sky (branch claude/sky-day, worktree ~/Dev/FeloniousActivity-sky2)
 
-Status: seen in the game and working (26 Dec). PR open.
-Done: Tools/sky, ANightSky (C++, fa.Sky), Tools/build-sky.py, assets built (LFS), rebased on main, guide, to-review.
-Raw data and pictures: ~/Dev/sky-sources (outside the repo).
-Next: 1) one review, merge when checks pass 2) send d the pictures
-2) day and night: branch claude/sky-day (~/Dev/FeloniousActivity-sky2):
-seeded Sun/Moon/weather/sights sim in FeloniousSim/Sky, tested; nothing on screen yet.
-Risks: Rebuilding assets a running class holds crashes Unreal.
-Hook-up wanted from the room job: place a NightSky in L_Studio.
+Status: night merged (PR 496). Day and night in PR 498, reviewed; merge when its checks pass.
+Done: stars, Milky Way, Moon, three joke constellations, dawn to midnight, clouds, overcast, storms, lightning.
+Small findings are on the bug list, in files starting "sky-".
+Next (small PRs): 1) draw rain and fog (SkySim::Weather has both) 2) draw aurora, comet, rainbow,
+satellite (SkySim::Sights has them) 3) place the sky in L_Studio and call SetMoment from the game's clock.
+Pictures: run Source/.../Tests/SkyPicturesTest.cpp (command at its top), no other Unreal running.
+Raw data: ~/Dev/sky-sources (outside the repo).
+Risks: rebuilding assets a running class holds crashes Unreal, so ANightSky loads them in Build().

@@ -1,6 +1,6 @@
-# The night sky
+# The sky
 
-A sky any level can use: the Milky Way, every star you could see with your own eyes, the Moon, drifting clouds, shooting stars and constellations. Three of the constellations are made up.
+A sky any level can use, from dawn to midnight: the Sun and the Moon where they would be, clouds, overcast and storms with lightning, and at night the Milky Way, every star you could see with your own eyes, shooting stars and constellations. Three of the constellations are made up.
 
 ## See it in the demo room
 
@@ -18,8 +18,8 @@ A sky any level can use: the Milky Way, every star you could see with your own e
 | `fa.Sky` | The sky on or off |
 | `fa.Sky.Reveal Impudicus` | Draws the middle finger. Also `HerbaFelix`, `TorusVigilum`, `Ori` (Orion), `All`, `Off` |
 | `fa.Sky.Shoot` | A shooting star, now |
-| `fa.Sky.Time 4 20` | The sky at 4:20. Daytime hours hide it |
-| `fa.Sky.Set CloudCover 0.6` | Tries any number from `DT_SkySettings` without saving it |
+| `fa.Sky.Time 4 20` | The sky at 4:20 on the first day. Try 5 45, 8 30, 13 0 and 20 0 too |
+| `fa.Sky.Set CityGlow 0.6` | Tries any number from `DT_SkySettings` without saving it |
 
 ## Changing it for good
 
@@ -27,4 +27,4 @@ Edit `Data/World/Sky/DT_SkySettings.csv`, then close the editor and rebuild the 
 
 ## For whoever builds levels
 
-Drag a **Night Sky** actor into the level, or spawn `ANightSky`. It hides the level's own sky atmosphere and clouds while it shows. The game's clock drives it with `SetClock(hours)`.
+Drag a **Night Sky** actor into the level, or spawn `ANightSky`. It hides the level's own sky sphere, atmosphere and clouds. The game drives it with `SetMoment(game minute, run seed)`, so every player sees the same sky. It lights the sky only: the level's own lamps and sunlight don't follow it yet.

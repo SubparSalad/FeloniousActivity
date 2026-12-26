@@ -1,4 +1,4 @@
-// Puts the night sky over the level and checks it builds. With -SkyShots it also saves pictures in
+// Puts the sky over the level and checks it builds. With -SkyShots it also saves pictures in
 // Saved/Screenshots/Sky. Run it in the game, without a window (from the repository):
 //   ~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor-Cmd $PWD/FeloniousActivity.uproject /Game/FeloniousActivity/Maps/L_Studio -game -RenderOffscreen -nosound -unattended -ResX=1920 -ResY=1080 -ForceRes -SkyShots -ExecCmds="Automation RunTests FeloniousActivity.Sky;Quit"
 
@@ -13,15 +13,20 @@
 #include "GameFramework/PlayerController.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Paths.h"
+#include "Sky/SkyModel.h"
 #include "UnrealClient.h"
 #include "World/NightSky.h"
 
 namespace SkyPictures
 {
+	// The sort of sky a picture wants: a seed is searched for that gives it.
+	enum class EWant { Fair, Overcast, Storm };
+
 	struct FView
 	{
 		const TCHAR* Name;
-		float Hour;
+		int32 Minute; // of the first day
+		EWant Want;
 		float Yaw; // south is 90
 		float Pitch;
 		float FieldOfView;
@@ -29,16 +34,32 @@ namespace SkyPictures
 	};
 
 	constexpr FView Views[] = {
-		{ TEXT("01-south"), 0.f, 90.f, 28.f, 90.f, nullptr },
-		{ TEXT("02-west"), 0.f, 180.f, 25.f, 90.f, nullptr },
-		{ TEXT("03-north"), 0.f, -90.f, 28.f, 90.f, nullptr },
-		{ TEXT("04-east-moon"), 0.f, 18.f, 18.f, 75.f, nullptr },
-		{ TEXT("05-overhead"), 0.f, 90.f, 89.f, 100.f, nullptr },
-		{ TEXT("06-finger-hidden"), 0.f, 33.f, 32.f, 55.f, nullptr },
-		{ TEXT("07-finger-shown"), 0.f, 33.f, 32.f, 55.f, TEXT("Impudicus") },
-		{ TEXT("08-doughnut"), 0.f, 74.f, 52.f, 55.f, TEXT("TorusVigilum") },
-		{ TEXT("09-four-twenty-leaf"), 4.f + 20.5f / 60.f, 35.f, 27.f, 55.f, nullptr },
+		{ TEXT("01-dawn"), 5 * 60 + 45, EWant::Fair, -25.f, 18.f, 95.f, nullptr },
+		{ TEXT("02-morning"), 8 * 60 + 30, EWant::Fair, 10.f, 30.f, 95.f, nullptr },
+		{ TEXT("03-noon"), 13 * 60, EWant::Fair, 90.f, 45.f, 100.f, nullptr },
+		{ TEXT("04-evening"), 19 * 60 + 15, EWant::Fair, 195.f, 16.f, 95.f, nullptr },
+		{ TEXT("05-dusk"), 20 * 60 + 25, EWant::Fair, 205.f, 18.f, 95.f, nullptr },
+		{ TEXT("06-midnight"), 0, EWant::Fair, 90.f, 30.f, 90.f, nullptr },
+		{ TEXT("07-overcast-noon"), 13 * 60, EWant::Overcast, 90.f, 35.f, 95.f, nullptr },
+		{ TEXT("08-storm-dusk"), 19 * 60, EWant::Storm, 190.f, 20.f, 95.f, nullptr },
+		{ TEXT("09-four-twenty"), 4 * 60 + 20, EWant::Fair, 35.f, 27.f, 55.f, TEXT("HerbaFelix") },
 	};
+
+	int64 SeedFor(const FView& View)
+	{
+		for (int64 Seed = 1; Seed < 5000; ++Seed)
+		{
+			const SkySim::FWeather Weather = SkySim::Weather(View.Minute, static_cast<uint64>(Seed));
+			const bool bFits = View.Want == EWant::Storm ? Weather.Storm > 0.9
+				: View.Want == EWant::Overcast ? Weather.Cloud > 0.9 && Weather.Storm < 0.1
+				: Weather.Cloud > 0.3 && Weather.Cloud < 0.5 && Weather.Fog < 0.05;
+			if (bFits)
+			{
+				return Seed;
+			}
+		}
+		return 0;
+	}
 }
 
 DEFINE_LATENT_AUTOMATION_COMMAND_TWO_PARAMETER(FSkyPictureViews, FAutomationTestBase*, Test, int32, Next);
@@ -95,7 +116,7 @@ bool FSkyPictureViews::Update()
 		}
 		Camera->SetActorRotation(FRotator(View.Pitch, View.Yaw, 0.f));
 		Camera->GetCameraComponent()->SetFieldOfView(View.FieldOfView);
-		Sky->SetClock(View.Hour);
+		Sky->SetMoment(View.Minute, SkyPictures::SeedFor(View));
 		Sky->Reveal(View.Reveal ? FName(View.Reveal) : FName(TEXT("Off")));
 	}
 	else if (FParse::Param(FCommandLine::Get(), TEXT("SkyShots")))

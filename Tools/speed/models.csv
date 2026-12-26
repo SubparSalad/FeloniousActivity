@@ -81,6 +81,7 @@ Saving/SaveFields,Save Load,
 Saving/SaveSections,Save Load,
 Saving/SaveStore,Save Load,
 Saving/StorySaveSections,,"A few dozen names, written when a scene moves on; the story has no component yet"
+Sky/SkyModel,,"A few sums on each player's PC when the game minute changes, never on the server"
 Storage/StashModel,,"One hiding spot at a time, when a player opens it"
 Story/LinePicker,,"One pass over the lines when somebody speaks, a few times a game day"
 Story/ScenePlayer,,"One pass over the scene rows when something happens, and a lookup when a line plays"
