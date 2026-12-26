@@ -301,6 +301,14 @@ void ANightSky::SetMoment(int64 Minute, int64 RunSeed)
 	Update();
 }
 
+void ANightSky::Hold(int64 Minute, int64 RunSeed)
+{
+	GameMinutes = static_cast<double>(FMath::Max<int64>(Minute, 0));
+	Seed = static_cast<uint64>(RunSeed);
+	bStill = true;
+	Update();
+}
+
 void ANightSky::SetClock(float Hours)
 {
 	SetMoment(FMath::RoundToInt64(FMath::Fmod(Hours + 24.f, 24.f) * 60.f), static_cast<int64>(Seed));
@@ -309,7 +317,7 @@ void ANightSky::SetClock(float Hours)
 void ANightSky::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	if (!bClockDriven && Settings.TurnSpeed > 0.f)
+	if (!bClockDriven && !bStill && Settings.TurnSpeed > 0.f)
 	{
 		GameMinutes += DeltaSeconds * Settings.TurnSpeed / 60.f;
 		Update();

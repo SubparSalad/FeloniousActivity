@@ -91,6 +91,10 @@ public:
 	void SetMoment(int64 Minute, int64 RunSeed);
 
 	// A time of day on the first day, in hours (4.333 is 4:20), for trying the sky out.
+	// Stays at one moment: nothing turns, while the clouds still drift and stars still shoot.
+	UFUNCTION(BlueprintCallable, Category = "Night Sky")
+	void Hold(int64 Minute, int64 RunSeed);
+
 	UFUNCTION(BlueprintCallable, Category = "Night Sky")
 	void SetClock(float Hours);
 
@@ -151,6 +155,7 @@ private:
 
 	FSkySettingsRow Settings;
 	double GameMinutes = 4 * 60 + 20;
+	bool bStill = false;     // set by Hold
 	uint64 Seed = 0;
 	bool bClockDriven = false;
 	int64 SightsMinute = -1; // the last game minute whose meteor and lightning were shown
