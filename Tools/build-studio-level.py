@@ -25,6 +25,8 @@ CLOCK = (4, 20)  # The time the wall clock shows.
 # Samples of things that only exist once the plant and the watering are in the game.
 # The plant is drawn by the pot itself.
 NOT_YET = {"Plant", "Puddle", "WaterStream"}
+# The street's own level (Tools/build-city-block.py) has the real buildings across the road.
+NOT_YET |= {"Building_Across"}
 # Rows that do something when the player uses them, and the C++ class that does it.
 USABLE = {"Closet_Door": "StudioDoor", "FrontDoor": "PeepholeDoor", "LightSwitch": "LightToggle",
           "GrowLamp": "LightToggle", "Pot": "PottedPlant"}

@@ -82,5 +82,5 @@ City/Lamps,Lamp_Arch_03,Model,SM_Streetlight,3420,3100,-1000,0,-90,1,1,1,,,,Stag
 City/Lamps,Lamp_Back_01,Model,SM_Streetlight,-3600,-1852,-1000,0,180,1,1,1,,,,Stage2,
 City/Lamps,Lamp_Back_02,Model,SM_Streetlight,-600,-1852,-1000,0,180,1,1,1,,,,Stage2,
 City/Lamps,Lamp_Back_03,Model,SM_Streetlight,2000,-1852,-1000,0,180,1,1,1,,,,Stage2,
-City/Ways,Way_Down,Way,,-278,-247,135,0,0,0.18,0.06,0.3,,,,Stage2,Go down to Tallow Street | To -150 640 -905 90
+City/Ways,Way_Down,Way,,-278,-247,135,0,0,0.18,0.06,0.3,,,,Stage2,Go down to Tallow Street | To 0 640 -905 90
 City/Ways,Way_Up,Way,SM_Walk_Door_Front,-150,270,-900,0,0,1,1,1,,,,Stage2,Go back up to 4B | To -200 -175 92 90

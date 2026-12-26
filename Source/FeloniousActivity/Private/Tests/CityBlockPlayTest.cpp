@@ -176,9 +176,9 @@ bool FCityBlockPlayTest::RunTest(const FString&)
 	});
 
 	// Home by the front door, up the stoop.
-	Walk(TEXT("toward the Halcyon"), -150.f, 800.f, 45.f);
-	Walk(TEXT("up the stoop"), -150.f, 340.f, 20.f);
-	Prompt(TEXT("HalcyonDoor"), FVector(-150.f, 270.f, -760.f), TEXT("Go back up to 4B"));
+	Walk(TEXT("toward the Halcyon"), 0.f, 800.f, 45.f);
+	Walk(TEXT("up the stoop"), 0.f, 340.f, 20.f);
+	Prompt(TEXT("HalcyonDoor"), FVector(0.f, 270.f, -760.f), TEXT("Go back up to 4B"));
 	Use();
 	After(1.5f, [this]
 	{

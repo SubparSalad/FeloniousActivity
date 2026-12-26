@@ -53,12 +53,16 @@ def model(name):
         unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
         mesh = assets.load_asset(path)
         assert isinstance(mesh, unreal.StaticMesh), f"{name}: no static mesh at {path} after import"
-        # A guessed simple shape would fill in doorways and the bus shelter.
-        mesh.get_editor_property("body_setup").set_editor_property(
-            "collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+    mesh = assets.load_asset(path)
+    # A guessed simple shape would fill in doorways and the bus shelter. Checked on every run, so a
+    # run that stopped half way can't leave a mesh with the guessed shape.
+    body = mesh.get_editor_property("body_setup")
+    exact = unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
+    if body.get_editor_property("collision_trace_flag") != exact:
+        body.set_editor_property("collision_trace_flag", exact)
         assets.save_loaded_asset(mesh, only_if_is_dirty=False)
-    meshes[name] = assets.load_asset(path)
-    return meshes[name]
+    meshes[name] = mesh
+    return mesh
 
 
 def spawn(row):
@@ -129,9 +133,22 @@ def build():
 
     assert levels.load_level(ROOM), "could not open " + ROOM
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    # Two things in the room's level are in the street's way: the floor left from Unreal's Basic level
+    # (80 m wide and 4 m thick, a lid over the street) and the box that stood in for the buildings
+    # across the road.
+    changed = False
+    for actor in actors.get_all_level_actors():
+        if not isinstance(actor, unreal.StaticMeshActor) or actor.actor_has_tag(TAG):
+            continue
+        mesh = actor.static_mesh_component.static_mesh
+        if actor.actor_has_tag("Building_Across") or (mesh and mesh.get_name() == "SM_Template_Map_Floor"):
+            actors.destroy_actor(actor)
+            changed = True
     if not unreal.GameplayStatics.get_streaming_level(world, "L_TallowStreet"):
         assert unreal.EditorLevelUtils.add_level_to_world(world, LEVEL, unreal.LevelStreamingAlwaysLoaded), \
             "could not hang the street on the room's level"
+        changed = True
+    if changed:
         levels.set_current_level_by_name("L_Studio")
         assert levels.save_current_level(), "could not save " + ROOM
     return f"L_TallowStreet: placed {len(rows)} rows and saved"
