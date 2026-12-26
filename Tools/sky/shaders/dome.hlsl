@@ -1,0 +1,54 @@
+// The night sky behind the stars: Milky Way, glows, Moon and clouds. Mirrored in preview.py.
+// D = world direction (Z up), Q = the same direction in the celestial frame, N = north, E = east.
+//CLOUDS
+const float TAU = 6.2831853;
+float2 uv = float2(frac(0.5 - atan2(-Q.y, Q.x) / TAU), 0.5 - asin(clamp(Q.z, -1.0, 1.0)) / (TAU * 0.5));
+float h = D.z;
+float clearAir = 0.12 + 0.88 * smoothstep(-0.02, 0.40, h);  // haze near the horizon
+float3 col = lerp(float3(0.010, 0.014, 0.026), float3(0.0016, 0.0028, 0.0075), saturate(h * 1.6));
+float3 milky = MilkyWay.SampleLevel(MilkyWaySampler, uv, 0).rgb;
+col += milky * 0.115 * MilkyWayBrightness * clearAir * lerp(float3(1.0, 0.72, 0.5), float3(1, 1, 1), smoothstep(0.0, 0.45, h));
+float low = exp(-max(h, 0.0) * 8.0);
+col += float3(0.070, 0.030, 0.010) * CityGlow * low;
+float2 flat_ = normalize(D.xy + 1e-5);
+float toDawn = saturate(dot(flat_, DawnDir));
+col += (float3(0.030, 0.050, 0.110) * exp(-max(h, 0.0) * 4.5) + float3(0.16, 0.055, 0.018) * exp(-max(h, 0.0) * 16.0))
+       * DawnGlow * toDawn * toDawn * toDawn;
+
+// The Moon.
+float theta = acos(clamp(dot(D, MoonDir), -1.0, 1.0));
+float R = radians(MoonDiameter * 0.5);
+float3 mRight = normalize(cross(float3(0, 0, 1), MoonDir));  // Unreal is left-handed: up x forward = right
+float3 mUp = cross(MoonDir, mRight);
+float3 sun = SunDir - MoonDir * dot(SunDir, MoonDir);
+float2 side = normalize(float2(dot(sun, mRight), dot(sun, mUp)) + 1e-5);
+float cosPhase = 2.0 * MoonLit - 1.0;
+float3 L = float3(side * sqrt(1.0 - cosPhase * cosPhase), cosPhase);
+float disc = 0.0;
+if (theta < R * 1.05)
+{
+    float2 xy = float2(dot(D, mRight), dot(D, mUp)) / sin(R);
+    float r2 = dot(xy, xy);
+    disc = saturate((1.0 - sqrt(r2)) * 40.0);
+    float3 n = float3(xy, sqrt(max(1.0 - r2, 0.0)));
+    float lon = atan2(n.x, n.z), lat = asin(clamp(n.y, -1.0, 1.0));
+    float2 muv = float2(0.5 + lon / TAU, 0.5 - lat / (TAU * 0.5));
+    float3 albedo = MoonColor.SampleLevel(MoonColorSampler, muv, 0).rgb;
+    float3 t = MoonNormal.SampleLevel(MoonNormalSampler, muv, 0).rgb * 2.0 - 1.0;
+    float3 east = float3(cos(lon), 0, -sin(lon));
+    float3 north = float3(-sin(lat) * sin(lon), cos(lat), -sin(lat) * cos(lon));
+    float3 bumped = normalize(east * t.x + north * t.y + n * t.z);
+    float mu0 = saturate(dot(bumped, L)) * smoothstep(-0.06, 0.10, dot(n, L));
+    float lit = 2.0 * mu0 / (mu0 + max(n.z, 0.06));
+    float3 moon = albedo * (lit * 1.25 * MoonBrightness + float3(0.020, 0.028, 0.045));  // earthshine
+    col = lerp(col, moon * (0.35 + 0.65 * clearAir), disc);
+}
+float glow = MoonBrightness * (0.25 + 0.75 * MoonLit);
+col += float3(0.55, 0.66, 0.9) * glow * (0.050 * exp(-max(theta - R, 0.0) / 0.020) + 0.010 * exp(-theta / 0.14)) * (1.0 - disc);
+
+// Clouds in front of it all: dark, lit orange from the street and silver near the Moon.
+float nearMoon = pow(saturate(dot(D, MoonDir)), 24.0);
+float3 cloud = float3(0.0045, 0.0060, 0.0100) + float3(0.055, 0.024, 0.009) * CityGlow * low
+             + float3(0.11, 0.13, 0.18) * glow * nearMoon * (1.0 - cover * 0.6);
+col = lerp(col, cloud, cover);
+return col * smoothstep(-0.25, 0.0, h) + float3(0.002, 0.002, 0.0025) * (1.0 - smoothstep(-0.25, 0.0, h));
