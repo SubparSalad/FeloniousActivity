@@ -70,7 +70,7 @@ if (day > 0.0)
     float3 sunColour = lerp(float3(1.0, 0.36, 0.08), float3(1.0, 0.95, 0.86), smoothstep(0.0, 0.35, sunUp));
     float risen = smoothstep(-0.06, 0.02, sunUp);
     sky += sunColour * risen * (0.35 * exp(-s / 0.05) + 0.10 * exp(-s / 0.35));
-    sky += sunColour * risen * 14.0 * smoothstep(0.013, 0.010, s) * step(0.0, h);                  // the disc
+    sky += sunColour * risen * 14.0 * smoothstep(0.013, 0.010, s) * step(0.0, h) * (1.0 - smoothstep(0.55, 0.80, CloudCover));  // the disc
     // A covered sky is flat and gray, the more so the less gets through.
     float overcast = smoothstep(0.55, 0.92, CloudCover);
     float grey = dot(sky, float3(0.3, 0.6, 0.1));
@@ -80,6 +80,11 @@ if (day > 0.0)
     lit += sunColour * risen * 0.45 * exp(-s / 0.22) * (1.0 - overcast);
     // Thick cloud has darker bellies.
     lit *= 1.0 - 0.35 * smoothstep(0.45, 0.85, cover) * (0.4 + 0.6 * overcast);
+    // Under a lid of cloud the sky is mottled, not one flat gray.
+    float2 lid = D.xy / (max(D.z, 0.0) + 0.3) * 0.16 + float2(1.0, 0.37) * CloudSpeed * Time;
+    float mottle = Clouds.Sample(CloudsSampler, lid).r * 0.7 + Clouds.Sample(CloudsSampler, lid * 2.7).g * 0.3;
+    sky *= lerp(1.0, 0.55 + 0.95 * mottle, overcast);
+    lit *= lerp(1.0, 0.55 + 0.95 * mottle, overcast);
     sky = lerp(sky, lit, cover);
     sky += moon * 0.22 * disc * (1.0 - cover);  // the Moon by daylight
     sky = lerp(horizon * 0.25, sky, smoothstep(-0.12, 0.0, h));
