@@ -225,6 +225,13 @@ bool FStudioPlayTest::RunTest(const FString&)
 	});
 	Use();
 	Then(0.5f, [this] { TestFalse(TEXT("E steps back"), Player()->IsPeeping()); });
+	// A walk key still held from walking up to the door leaves you looking; pressing one afresh steps back.
+	Then(0.3f, [] { Stand(-200.f, -170.f, FVector(-200.f, -250.f, 155.f)); });
+	Then(0.3f, [] { Key(EKeys::W, IE_Pressed); });
+	Use();
+	Then(0.5f, [this] { TestTrue(TEXT("still peeping with W held"), Player()->IsPeeping()); Key(EKeys::W, IE_Released); });
+	Then(0.3f, [] { Key(EKeys::S, IE_Pressed); });
+	Then(0.1f, [this] { TestFalse(TEXT("a walk key steps back"), Player()->IsPeeping()); Key(EKeys::S, IE_Released); });
 	Look(TEXT("13-door"), -180.f, -160.f, HandleAt, TEXT("FrontDoor"), TEXT("Open the door on the chain"));
 	Use();
 	Then(1.f, [this]

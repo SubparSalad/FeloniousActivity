@@ -58,6 +58,7 @@ private:
 	void Look(const FInputActionValue& Value);
 	void JumpPressed();
 	void StopPeeping();
+	void MovePressed();
 
 	UFUNCTION(Server, Reliable)
 	void ServerUse(AActor* Target, FVector_NetQuantize HitAt);

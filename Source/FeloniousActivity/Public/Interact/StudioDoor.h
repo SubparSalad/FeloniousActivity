@@ -9,6 +9,15 @@
 
 class USoundBase;
 
+/** As Placed is how the level has it, so a door nobody has used needs nothing sent. */
+UENUM()
+enum class EStudioDoorState : uint8
+{
+	AsPlaced,
+	Open,
+	Shut
+};
+
 UCLASS()
 class FELONIOUSACTIVITY_API AStudioDoor : public AStaticMeshActor, public IFeloniousUsable
 {
@@ -17,14 +26,14 @@ class FELONIOUSACTIVITY_API AStudioDoor : public AStaticMeshActor, public IFelon
 public:
 	AStudioDoor();
 
-	virtual void BeginPlay() override;
+	virtual void PostInitializeComponents() override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	virtual FText UsePrompt(const FVector& HitAt) const override;
 	virtual void Use(const FVector& HitAt) override;
 
-	bool IsOpen() const { return bOpen; }
+	bool IsOpen() const { return State == EStudioDoorState::AsPlaced ? bPlacedOpen : State == EStudioDoorState::Open; }
 
 	/** The yaw when shut and the yaw it swings to, in degrees. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door")
@@ -51,8 +60,10 @@ public:
 
 private:
 	UFUNCTION()
-	void OnRep_Open();
+	void OnRep_State();
 
-	UPROPERTY(ReplicatedUsing = OnRep_Open)
-	bool bOpen = false;
+	UPROPERTY(ReplicatedUsing = OnRep_State)
+	EStudioDoorState State = EStudioDoorState::AsPlaced;
+
+	bool bPlacedOpen = false;
 };

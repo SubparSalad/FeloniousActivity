@@ -43,6 +43,7 @@ void AFeloniousCharacter::NotifyControllerChanged()
 			Subsystem->RemoveMappingContext(Mapping);
 		}
 	}
+	Peeping = nullptr;
 	Super::NotifyControllerChanged();
 }
 
@@ -110,6 +111,7 @@ void AFeloniousCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 
 	UEnhancedInputComponent* Input = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);
 	Input->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AFeloniousCharacter::Move);
+	Input->BindAction(MoveAction, ETriggerEvent::Started, this, &AFeloniousCharacter::MovePressed);
 	Input->BindAction(LookAction, ETriggerEvent::Triggered, this, &AFeloniousCharacter::Look);
 	Input->BindAction(JumpAction, ETriggerEvent::Started, this, &AFeloniousCharacter::JumpPressed);
 	Input->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
@@ -120,7 +122,6 @@ void AFeloniousCharacter::Move(const FInputActionValue& Value)
 {
 	if (Peeping)
 	{
-		StopPeeping();
 		return;
 	}
 	const FVector2D Direction = Value.Get<FVector2D>();
@@ -138,6 +139,15 @@ void AFeloniousCharacter::Look(const FInputActionValue& Value)
 	AddControllerYawInput(Mouse.X);
 	// The engine's pitch scale is negative, so moving the mouse up (positive Y) has to go in negated.
 	AddControllerPitchInput(-Mouse.Y);
+}
+
+// A walk key pressed afresh leaves the peephole. One still held from walking up to the door does not.
+void AFeloniousCharacter::MovePressed()
+{
+	if (Peeping)
+	{
+		StopPeeping();
+	}
 }
 
 void AFeloniousCharacter::JumpPressed()
