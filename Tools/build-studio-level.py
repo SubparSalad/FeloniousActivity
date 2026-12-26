@@ -1,8 +1,9 @@
 """Builds L_Studio, the one-room demo's gray-box room, from the measured floor plan.
 
-Run it INSIDE the Unreal editor: Output Log, switch the box at the bottom from Cmd to Python, then
+Run it with the editor closed and no window (importing models in a window on screen has frozen the
+whole desktop). One line, from the repository, works in fish too:
 
-    exec(open(unreal.Paths.project_dir() + "Tools/build-studio-level.py").read())
+    ~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor-Cmd $PWD/FeloniousActivity.uproject -ExecutePythonScript=$PWD/Tools/build-studio-level.py -nullrhi -unattended
 
 docs/level/studio-layout.csv is the one place positions live. Running this again replaces every
 actor it made before (they carry the tag FromStudioLayout), so a change you made to one of those

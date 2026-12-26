@@ -20,6 +20,7 @@ class FELONIOUSACTIVITY_API AFeloniousCharacter : public ACharacter
 public:
 	AFeloniousCharacter();
 
+	virtual void NotifyControllerChanged() override;
 	virtual void PostInitializeComponents() override;
 	virtual void PawnClientRestart() override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;

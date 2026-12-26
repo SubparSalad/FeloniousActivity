@@ -28,6 +28,21 @@ void AFeloniousCharacter::PostInitializeComponents()
 	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
 }
 
+// A character its player has left takes its keys back. Left on the player, they could claim W A S D and the mouse
+// before the next character's do.
+void AFeloniousCharacter::NotifyControllerChanged()
+{
+	const APlayerController* Left = Cast<APlayerController>(PreviousController);
+	if (Mapping && Left && Left != GetController())
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Left->GetLocalPlayer()))
+		{
+			Subsystem->RemoveMappingContext(Mapping);
+		}
+	}
+	Super::NotifyControllerChanged();
+}
+
 // Made in code so there are no input assets to keep in step: W A S D or the arrows walk, the mouse looks.
 void AFeloniousCharacter::MakeInput()
 {
