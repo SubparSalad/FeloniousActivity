@@ -18,4 +18,6 @@
 9. **The days start on 10 May at 40° north**, so the Sun rises near 6 and sets near 20, as the game's rules say.
    Other option: another season or latitude (`Sky/SkyModel.h`).
 10. **The weather leans gray:** about one day in four is clear, the rest cloudy, overcast, rainy or stormy. Other
-    option: sunnier (`Kinds` in `Sky/SkyModel.cpp`). Rain and fog don't show on screen yet.
+    option: sunnier (`Kinds` in `Sky/SkyModel.cpp`). 
+11. **Rain and fog are drawn on the sky,** so rain never falls indoors, but buildings aren't hazed and no
+    drops fall in front of them. Other option: real drops and fog in the world, once the street is built.
