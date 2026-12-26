@@ -34,7 +34,7 @@ APottedPlant::APottedPlant()
 	Flowering.MinScale = 0.3f;
 	Flowering.MaxScale = 1.3f;
 	Ripe.MinScale = 0.5f;
-	Ripe.MaxScale = 1.3f;
+	Ripe.MaxScale = 1.2f; // 72 cm: a hair under the closet lamp
 
 	Growth = CreateDefaultSubobject<UPlantGrowthComponent>(TEXT("Growth"));
 	Growth->bStartPlanted = false;

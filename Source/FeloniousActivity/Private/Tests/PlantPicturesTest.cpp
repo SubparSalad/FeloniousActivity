@@ -87,13 +87,14 @@ namespace PlantPictures
 		for (int32 Hour = 0; Hour < 24 * 200; ++Hour)
 		{
 			const FPlantLook Look = Growth->GetLook();
-			if (Want.bThirsty ? Look.Droop > 0.5f : Look.Stage == Want.Stage && Look.Size >= Want.MinSize)
-			{
-				return true;
-			}
+			// A dead plant droops all the way, so it is turned away before the thirsty one is looked for.
 			if (Look.Stage == EPlantStage::Dead)
 			{
 				return false;
+			}
+			if (Want.bThirsty ? Look.Droop > 0.5f : Look.Stage == Want.Stage && Look.Size >= Want.MinSize)
+			{
+				return true;
 			}
 			if (!Want.bThirsty && Look.WaterLevel < 0.45f)
 			{
@@ -164,7 +165,12 @@ bool FPlantPictureSteps::Update()
 			const float Drawn = Mesh->GetBoundingBox().Max.Z * Plant->GetRelativeScale3D().Z;
 			Test->AddInfo(FString::Printf(TEXT("%s: grown %.1f cm, drawn %.1f cm, size %.2f, scale %.2f"),
 				Want.Name, Look.HeightCm, Drawn, Look.Size, Plant->GetRelativeScale3D().Z));
-			if (!Want.bThirsty)
+			if (Want.bThirsty)
+			{
+				Test->TestTrue(FString::Printf(TEXT("%s: it is drawn drooping"), Want.Name),
+					Mesh == Pot->Ripe.Thirsty || Mesh == Pot->Flowering.Thirsty);
+			}
+			else
 			{
 				// Drawn as tall as it has grown, within a fifth, and never smaller than the step before.
 				Test->TestTrue(FString::Printf(TEXT("%s: drawn about as tall as grown"), Want.Name),
