@@ -18,6 +18,7 @@ A sky any level can use, from dawn to midnight: the Sun and the Moon where they 
 | `fa.Sky` | The sky on or off |
 | `fa.Sky.Reveal Impudicus` | Draws the middle finger. Also `HerbaFelix`, `TorusVigilum`, `Ori` (Orion), `All`, `Off` |
 | `fa.Sky.Shoot` | A shooting star, now |
+| `fa.Sky.Sight Aurora` | A rare sight, now. Also `Comet`, `Satellite`, `Rainbow` (by day), `Off` |
 | `fa.Sky.Time 4 20` | The sky at 4:20 on the first day. Try 5 45, 8 30, 13 0 and 20 0 too |
 | `fa.Sky.Set CityGlow 0.6` | Tries any number from `DT_SkySettings` without saving it |
 
