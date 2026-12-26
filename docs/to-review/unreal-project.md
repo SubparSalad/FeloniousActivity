@@ -10,3 +10,6 @@
    it. Other option: Edit → Editor Preferences → Model Context Protocol, untick Auto Start Server.
 5. **First level** is Unreal's plain test level until the studio room exists.
 6. **The tests inside Unreal stay off** for now ([how to switch them on](../guides/tests-in-unreal.md)).
+7. **Cache with the VPN on.** NordVPN switches IPv6 off, which made Unreal crash at start. Picked a cache
+   folder, set on your PC only ([why and how](../guides/first-build.md#the-editor-wont-open-the-project)); the VPN
+   stays on. Other option: delete that file and turn IPv6 back on, which the VPN may undo.
