@@ -127,7 +127,7 @@ namespace PreRollSim
 		Economy.Today.MoneyIn += Paid;
 		Economy.Today.PreRollsSold += Sold;
 
-		FEvent Event;
+		EconomySim::FEvent Event; // Unreal has its own FEvent, so say which
 		Event.Type = EEventType::PreRollsSold;
 		Event.Minute = Economy.Minute;
 		Event.OrderId = Order->Id;

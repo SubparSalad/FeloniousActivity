@@ -38,8 +38,10 @@ What's in each folder:
 
 ```text
 FeloniousActivity/
+├── Config/     Unreal settings
 ├── Data/       Numbers, words
 ├── Plugins/    Simulation code
+├── Source/     The game in Unreal
 ├── SourceArt/  Art and sound
 ├── Tools/      Game and scripts
 ├── docs/       Plans and guides
