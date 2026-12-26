@@ -87,6 +87,7 @@ UNREAL_TYPES = {
     "UObject", "UDataTable", "UPrimaryDataAsset", "UTexture2D", "UStaticMesh", "USkeletalMesh", "USoundBase", "UAudioComponent", "UMaterialInterface", "UCurveFloat",
     "UActorComponent", "USceneComponent", "UStaticMeshComponent", "UUserWidget", "UWorld", "UGameInstance",
     "UGameInstanceSubsystem", "AActor", "APawn", "ACharacter", "APlayerController",
+    "UCameraComponent", "UInputAction", "UInputMappingContext",
 }
 
 # Type names Unreal or its own plugins already use, that a game like this one could easily
@@ -808,9 +809,11 @@ class Compiler:
                 target = self.folder / "Pasted" / source.include
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(source.text, encoding="utf-8")
-            jobs.append((source.module, folder / f"{stem}.gen.cpp", source.shown, {source.shown, source.include}))
+            # The game's own module can use all of Unreal, far more than the stand-ins hold, so only plugins are
+            # compiled. Its pasted structs are plain data and still are.
+            if source in checker.pasted or checker.modules[source.module].is_relative_to(checker.root / "Plugins"):
+                jobs.append((source.module, folder / f"{stem}.gen.cpp", source.shown, {source.shown, source.include}))
         for source in checker.others:
-            # The game's own module can use all of Unreal, far more than the stand-ins hold, so only plugins are compiled.
             if source.include.endswith(".cpp") and checker.modules[source.module].is_relative_to(checker.root / "Plugins"):
                 jobs.append((source.module, checker.root / source.shown, source.shown, {source.shown}))
         jobs = [job for job in jobs if only is None or job[3] & only]
