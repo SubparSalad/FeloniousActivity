@@ -4,10 +4,12 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
 #include "Player/FeloniousCharacter.h"
+#include "UI/FeloniousHUD.h"
 
 AFeloniousGameMode::AFeloniousGameMode()
 {
 	DefaultPawnClass = AFeloniousCharacter::StaticClass();
+	HUDClass = AFeloniousHUD::StaticClass();
 }
 
 AActor* AFeloniousGameMode::ChoosePlayerStart_Implementation(AController* Player)

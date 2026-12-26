@@ -87,7 +87,7 @@ UNREAL_TYPES = {
     "UObject", "UDataTable", "UPrimaryDataAsset", "UTexture2D", "UStaticMesh", "USkeletalMesh", "USoundBase", "UAudioComponent", "UMaterialInterface", "UCurveFloat",
     "UActorComponent", "USceneComponent", "UStaticMeshComponent", "UUserWidget", "UWorld", "UGameInstance",
     "UGameInstanceSubsystem", "AActor", "APawn", "ACharacter", "APlayerController",
-    "UCameraComponent", "UInputAction", "UInputMappingContext",
+    "UCameraComponent", "UInputAction", "UInputMappingContext", "ALight", "FVector_NetQuantize",
 }
 
 # Type names Unreal or its own plugins already use, that a game like this one could easily
