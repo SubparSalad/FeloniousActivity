@@ -1,0 +1,44 @@
+Model,Part,X,Y,Z,Yaw,Note
+metal_trash_can,metal_trash_can(_handle_.*|_lid)?,-6830,-2700,-1000,0,
+metal_trash_can,metal_trash_can_rust.*,-6730,-2630,-1000,0,
+metal_trash_can,metal_trash_can(_handle_.*|_lid)?,-6830,-900,-1000,0,
+metal_trash_can,metal_trash_can_rust.*,-6730,-830,-1000,0,
+metal_trash_can,metal_trash_can(_handle_.*|_lid)?,-6830,1400,-1000,0,
+metal_trash_can,metal_trash_can_rust.*,-6730,1470,-1000,0,
+metal_trash_can,metal_trash_can(_handle_.*|_lid)?,-6830,3000,-1000,0,
+metal_trash_can,metal_trash_can_rust.*,-6730,3070,-1000,0,
+metal_trash_can,metal_trash_can_rust.*,4885,-2000,-1000,0,
+utility_box_01,.*,4850,-1580,-1000,90,
+metal_trash_can,metal_trash_can_rust.*,4885,200,-1000,0,
+utility_box_01,.*,4850,620,-1000,90,
+metal_trash_can,metal_trash_can_rust.*,4885,2300,-1000,0,
+utility_box_01,.*,4850,2720,-1000,90,
+utility_box_01,.*,-5200,-3285,-1000,0,
+metal_trash_can,metal_trash_can(_handle_.*|_lid)?,-4940,-3270,-1000,0,
+utility_box_01,.*,-4600,3472,-1000,180,
+utility_box_01,.*,-1900,-3285,-1000,0,
+metal_trash_can,metal_trash_can(_handle_.*|_lid)?,-1640,-3270,-1000,0,
+utility_box_01,.*,-1300,3472,-1000,180,
+utility_box_01,.*,1300,-3285,-1000,0,
+metal_trash_can,metal_trash_can(_handle_.*|_lid)?,1560,-3270,-1000,0,
+utility_box_01,.*,1900,3472,-1000,180,
+modular_fire_escape,modular_fire_escape_platform_middle,-6760,-1500,-1012,-90,First landing
+modular_fire_escape,modular_fire_escape_platform_middle,-6760,-1500,-612,-90,Second landing
+modular_fire_escape,modular_fire_escape_stairs,-6760,-1500,-510,-90,
+modular_fire_escape,modular_fire_escape_platform_middle,-6760,2200,-1012,-90,First landing
+modular_fire_escape,modular_fire_escape_platform_middle,-6760,2200,-612,-90,Second landing
+modular_fire_escape,modular_fire_escape_stairs,-6760,2200,-510,-90,
+modular_fire_escape,modular_fire_escape_platform_middle,4810,-800,-1012,90,First landing
+modular_fire_escape,modular_fire_escape_platform_middle,4810,-800,-612,90,Second landing
+modular_fire_escape,modular_fire_escape_stairs,4810,-800,-510,90,
+modular_fire_escape,modular_fire_escape_platform_middle,4810,2900,-1012,90,First landing
+modular_fire_escape,modular_fire_escape_platform_middle,4810,2900,-612,90,Second landing
+modular_fire_escape,modular_fire_escape_stairs,4810,2900,-510,90,
+modular_fire_escape,modular_fire_escape_railing_middle,-6760,-1500,-1112,-90,
+modular_fire_escape,modular_fire_escape_railing_middle,-6760,-1500,-712,-90,
+modular_fire_escape,modular_fire_escape_railing_middle,-6760,2200,-1112,-90,
+modular_fire_escape,modular_fire_escape_railing_middle,-6760,2200,-712,-90,
+modular_fire_escape,modular_fire_escape_railing_middle,4810,-800,-1112,90,
+modular_fire_escape,modular_fire_escape_railing_middle,4810,-800,-712,90,
+modular_fire_escape,modular_fire_escape_railing_middle,4810,2900,-1112,90,
+modular_fire_escape,modular_fire_escape_railing_middle,4810,2900,-712,90,
