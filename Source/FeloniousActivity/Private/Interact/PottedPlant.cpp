@@ -4,6 +4,7 @@
 #include "Growing/EquipmentRow.h"
 #include "Growing/PlantGrowthComponent.h"
 #include "Interact/LightToggle.h"
+#include "Interact/TrimTray.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Net/UnrealNetwork.h"
@@ -117,6 +118,10 @@ FText APottedPlant::UsePrompt(const FVector& HitAt) const
 	{
 		return NSLOCTEXT("Felonious", "SowAgain", "It died. Sow a new seed");
 	}
+	if (CanCutNow())
+	{
+		return NSLOCTEXT("Felonious", "CutRipe", "Cut the ripe plant");
+	}
 
 	const FText Stage =
 		Look.Stage == EPlantStage::Seed ? NSLOCTEXT("Felonious", "StageSeed", "seed") :
@@ -132,6 +137,12 @@ FText APottedPlant::UsePrompt(const FVector& HitAt) const
 	return FText::Format(NSLOCTEXT("Felonious", "Water", "Water the plant ({0}, soil {1})"), Stage, Soil);
 }
 
+bool APottedPlant::CanCutNow() const
+{
+	const EPlantStage Stage = Growth->GetLook().Stage;
+	return (Stage == EPlantStage::Ripe || Stage == EPlantStage::Overripe) && Growth->CanHarvest() && Tray && Tray->CanTake();
+}
+
 void APottedPlant::Use(const FVector& HitAt)
 {
 	if (!bSoil)
@@ -144,6 +155,11 @@ void APottedPlant::Use(const FVector& HitAt)
 	if (!Look.bHasPlant || Look.Stage == EPlantStage::Dead)
 	{
 		Growth->PlantSeed();
+		return;
+	}
+	if (CanCutNow())
+	{
+		Tray->TakeCut(*this);
 		return;
 	}
 	Growth->AddWater(PourShare);
