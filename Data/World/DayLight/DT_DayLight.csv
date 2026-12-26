@@ -1,0 +1,7 @@
+Name,SunAltitude,SunLux,SunKelvin,CloudSunLeft,MoonLux,MoonKelvin,SkyScale,WindowLumens,WindowKelvin,CloudWindowLeft,StreetLamps
+Night,-18,0,2000,0.2,0.5,9000,1,45,12000,0.6,1
+CivilDusk,-6,0,2000,0.2,0.4,9000,1,60,11000,0.6,1
+Horizon,0,2,2500,0.3,0,9000,1,80,8000,0.6,1
+LowSun,6,10,3400,0.25,0,9000,1,150,6000,0.6,0
+Morning,18,20,4600,0.25,0,9000,1,260,6500,0.6,0
+HighSun,45,30,6000,0.25,0,9000,1,360,7000,0.6,0
