@@ -20,7 +20,7 @@
 namespace SkyPictures
 {
 	// The sort of sky a picture wants: a seed is searched for that gives it.
-	enum class EWant { Fair, Overcast, Storm };
+	enum class EWant { Fair, Overcast, Storm, Rain, Fog };
 
 	struct FView
 	{
@@ -43,6 +43,9 @@ namespace SkyPictures
 		{ TEXT("07-overcast-noon"), 13 * 60, EWant::Overcast, 90.f, 35.f, 95.f, nullptr },
 		{ TEXT("08-storm-dusk"), 19 * 60, EWant::Storm, 190.f, 20.f, 95.f, nullptr },
 		{ TEXT("09-four-twenty"), 4 * 60 + 20, EWant::Fair, 35.f, 27.f, 55.f, TEXT("HerbaFelix") },
+		{ TEXT("10-rain"), 16 * 60, EWant::Rain, 90.f, 14.f, 80.f, nullptr },
+		{ TEXT("11-rain-at-night"), 23 * 60, EWant::Rain, 90.f, 14.f, 80.f, nullptr },
+		{ TEXT("12-foggy-morning"), 7 * 60, EWant::Fog, 0.f, 16.f, 90.f, nullptr },
 	};
 
 	int64 SeedFor(const FView& View)
@@ -50,7 +53,9 @@ namespace SkyPictures
 		for (int64 Seed = 1; Seed < 5000; ++Seed)
 		{
 			const SkySim::FWeather Weather = SkySim::Weather(View.Minute, static_cast<uint64>(Seed));
-			const bool bFits = View.Want == EWant::Storm ? Weather.Storm > 0.9
+			const bool bFits = View.Want == EWant::Rain ? Weather.Rain > 0.6 && Weather.Storm < 0.1 && Weather.Fog < 0.4
+				: View.Want == EWant::Fog ? Weather.Fog > 0.6
+				: View.Want == EWant::Storm ? Weather.Storm > 0.9
 				: View.Want == EWant::Overcast ? Weather.Cloud > 0.9 && Weather.Storm < 0.1
 				: Weather.Cloud > 0.3 && Weather.Cloud < 0.5 && Weather.Fog < 0.05;
 			if (bFits)

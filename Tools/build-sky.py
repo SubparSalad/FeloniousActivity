@@ -180,7 +180,7 @@ def main():
     dome.vector("MoonDir", 0.0, 1.0, 0.2)
     dome.vector("SunDir", 1.0, 0.0, -0.2)
     for name, default in (("MoonDiameter", 1.9), ("MoonLit", 0.24), ("MoonBrightness", 1.0), ("CityGlow", 0.35),
-                          ("StarFade", 1.0), ("Flash", 0.0), ("CloudCover", 0.32), ("CloudSpeed", 0.006),
+                          ("StarFade", 1.0), ("Flash", 0.0), ("Rain", 0.0), ("Fog", 0.0), ("Wind", 0.3), ("CloudCover", 0.32), ("CloudSpeed", 0.006),
                           ("MilkyWayBrightness", 1.0), ("EngineBrightness", 1.0)):
         dome.scalar(name, default)
     dome.map("MilkyWay", milky, linear)

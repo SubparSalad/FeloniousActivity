@@ -242,6 +242,10 @@ void ANightSky::Update()
 	SetOnSky(TEXT("CloudCover"), Weather.Cloud);
 	// Stars come out as the Sun goes from 4 to 12 degrees under the horizon.
 	StarFade = 1.f - FMath::SmoothStep(-12.f, -4.f, static_cast<float>(Now.Sun.Altitude));
+	StarFade *= 1.f - static_cast<float>(Weather.Fog); // fog hides them too
+	SetOnSky(TEXT("Rain"), Weather.Rain);
+	SetOnSky(TEXT("Fog"), Weather.Fog);
+	SetOnSky(TEXT("Wind"), Weather.Wind);
 	SetOnSky(TEXT("StarFade"), StarFade);
 	Stars->SetVisibility(StarFade > 0.f);
 
