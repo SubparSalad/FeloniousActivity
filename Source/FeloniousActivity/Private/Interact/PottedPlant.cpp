@@ -67,7 +67,7 @@ void APottedPlant::BeginPlay()
 	PlantMesh->SetRelativeLocation(FVector(0.f, 0.f, SoilHeightCm));
 	// The water falls a little to one side, so it lands on the soil and not on the stem.
 	Stream->SetRelativeLocation(FVector(-6.f, 0.f, SoilHeightCm + StreamLengthCm));
-	Stream->SetRelativeScale3D(FVector(1.f, 1.f, StreamLengthCm / 100.f));
+	Stream->SetRelativeScale3D(FVector(1.2f, 1.2f, StreamLengthCm / 100.f));
 	Stream->SetStaticMesh(StreamMesh);
 	Puddle->SetStaticMesh(PuddleMesh);
 	Growth->OnLookChanged.AddUniqueDynamic(this, &APottedPlant::Draw);
@@ -186,7 +186,7 @@ void APottedPlant::DrawSoil(float WaterLevel)
 		// Soil that reads "soaked" is as dark as it gets, and wet soil shines a little.
 		const float Wet = FMath::Clamp(WaterLevel / SoakedSoil, 0.f, 1.f);
 		SoilPaint->SetVectorParameterValue(TEXT("Tint"), FMath::Lerp(DrySoil, WetSoil, Wet));
-		SoilPaint->SetScalarParameterValue(TEXT("Roughness"), FMath::Lerp(1.f, 0.35f, Wet));
+		SoilPaint->SetScalarParameterValue(TEXT("Roughness"), FMath::Lerp(1.f, 0.75f, Wet));
 	}
 }
 
@@ -212,12 +212,12 @@ void APottedPlant::Draw(const FPlantLook& Look)
 	}
 	else if (Look.bHasPlant && Stage)
 	{
-		// The most urgent trouble wins: no water, then burning, then going yellow.
+		// The most urgent trouble wins: no water, then cut it now, then burning, then going yellow.
 		Mesh =
 			Look.Droop > HangingDroop && Stage->Thirsty ? Stage->Thirsty.Get() :
+			Look.Stage == EPlantStage::Overripe && OverripePlant ? OverripePlant.Get() :
 			Look.TipBurn > ShownTipBurn && Stage->Burnt ? Stage->Burnt.Get() :
 			Look.Yellowing > ShownYellowing && Stage->Hungry ? Stage->Hungry.Get() :
-			Look.Stage == EPlantStage::Overripe && OverripePlant ? OverripePlant.Get() :
 			Stage->Well.Get();
 		// Sized by the standing plant, so a drooping one doesn't swell to make up its lost height.
 		Scale = ScaleForHeight(Stage->Well ? Stage->Well.Get() : Mesh, Look.HeightCm, Stage->MinScale, Stage->MaxScale);

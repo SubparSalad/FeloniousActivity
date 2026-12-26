@@ -174,7 +174,7 @@ def soil_and_water(solid, models):
     made = instance("Graybox_Soil", soil, {"solid": solid})
     EDIT.set_material_instance_vector_parameter_value(made, "Tint", unreal.LinearColor(0.27, 0.195, 0.13, 1.0))
     EDIT.set_material_instance_vector_parameter_value(made, "FrostColor", unreal.LinearColor(0.45, 0.4, 0.3, 1.0))
-    EDIT.set_material_instance_scalar_parameter_value(made, "Speckle", 0.2)
+    EDIT.set_material_instance_scalar_parameter_value(made, "Speckle", 0.07)
     ASSETS.save_loaded_asset(made)
     pot = unreal.load_asset(f"{GROWING}/SM_Pot_Fabric11L")
     slots = [str(slot.material_slot_name) for slot in pot.static_materials]
