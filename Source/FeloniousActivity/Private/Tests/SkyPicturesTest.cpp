@@ -34,10 +34,10 @@ namespace SkyPictures
 		{ TEXT("03-north"), 0.f, -90.f, 28.f, 90.f, nullptr },
 		{ TEXT("04-east-moon"), 0.f, 18.f, 18.f, 75.f, nullptr },
 		{ TEXT("05-overhead"), 0.f, 90.f, 89.f, 100.f, nullptr },
-		{ TEXT("06-finger-hidden"), 0.f, 123.f, 32.f, 55.f, nullptr },
-		{ TEXT("07-finger-shown"), 0.f, 123.f, 32.f, 55.f, TEXT("Impudicus") },
-		{ TEXT("08-doughnut"), 0.f, 164.f, 52.f, 55.f, TEXT("TorusVigilum") },
-		{ TEXT("09-four-twenty-leaf"), 4.f + 20.5f / 60.f, 125.f, 27.f, 55.f, nullptr },
+		{ TEXT("06-finger-hidden"), 0.f, 33.f, 32.f, 55.f, nullptr },
+		{ TEXT("07-finger-shown"), 0.f, 33.f, 32.f, 55.f, TEXT("Impudicus") },
+		{ TEXT("08-doughnut"), 0.f, 74.f, 52.f, 55.f, TEXT("TorusVigilum") },
+		{ TEXT("09-four-twenty-leaf"), 4.f + 20.5f / 60.f, 35.f, 27.f, 55.f, nullptr },
 	};
 }
 

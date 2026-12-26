@@ -10,6 +10,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/UObjectGlobals.h"
@@ -452,7 +453,11 @@ void ANightSky::ShowEngineSky(bool bShow)
 		for (UActorComponent* Component : It->GetComponents())
 		{
 			USceneComponent* Scene = Cast<USceneComponent>(Component);
-			if (Scene && Scene->IsVisible() && (Scene->IsA<USkyAtmosphereComponent>() || Scene->IsA<UVolumetricCloudComponent>()))
+			// So would a sky sphere, which the engine's level templates put far out around everything.
+			const UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Scene);
+			const UMaterialInterface* Material = Mesh && *It != this ? Mesh->GetMaterial(0) : nullptr;
+			const bool bSkySphere = Material && Material->GetMaterial() && Material->GetMaterial()->bIsSky;
+			if (Scene && Scene->IsVisible() && (bSkySphere || Scene->IsA<USkyAtmosphereComponent>() || Scene->IsA<UVolumetricCloudComponent>()))
 			{
 				Scene->SetVisibility(false);
 				HiddenEngineSky.Add(Scene);
