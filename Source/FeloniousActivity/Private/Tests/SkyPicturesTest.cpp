@@ -31,6 +31,7 @@ namespace SkyPictures
 		float Pitch;
 		float FieldOfView;
 		const TCHAR* Reveal; // a figure to show, or nothing
+		const TCHAR* Sight = nullptr; // a rare sight to put up
 	};
 
 	constexpr FView Views[] = {
@@ -46,6 +47,9 @@ namespace SkyPictures
 		{ TEXT("10-rain"), 16 * 60, EWant::Rain, 90.f, 14.f, 80.f, nullptr },
 		{ TEXT("11-rain-at-night"), 23 * 60, EWant::Rain, 90.f, 14.f, 80.f, nullptr },
 		{ TEXT("12-foggy-morning"), 7 * 60, EWant::Fog, 0.f, 16.f, 90.f, nullptr },
+		{ TEXT("13-aurora"), 0, EWant::Fair, -90.f, 20.f, 95.f, nullptr, TEXT("Aurora") },
+		{ TEXT("14-comet"), 0, EWant::Fair, -145.f, 26.f, 60.f, nullptr, TEXT("Comet") },
+		{ TEXT("15-rainbow"), 17 * 60, EWant::Fair, 10.f, 18.f, 100.f, nullptr, TEXT("Rainbow") },
 	};
 
 	int64 SeedFor(const FView& View)
@@ -123,6 +127,7 @@ bool FSkyPictureViews::Update()
 		Camera->GetCameraComponent()->SetFieldOfView(View.FieldOfView);
 		Sky->SetMoment(View.Minute, SkyPictures::SeedFor(View));
 		Sky->Reveal(View.Reveal ? FName(View.Reveal) : FName(TEXT("Off")));
+		Sky->ShowSight(View.Sight ? FName(View.Sight) : FName(TEXT("Off")));
 	}
 	else if (FParse::Param(FCommandLine::Get(), TEXT("SkyShots")))
 	{

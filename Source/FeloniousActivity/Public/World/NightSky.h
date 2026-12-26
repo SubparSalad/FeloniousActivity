@@ -101,6 +101,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Night Sky")
 	void ShootStar();
 
+	// Puts a rare sight up now: "Aurora", "Comet", "Rainbow" or "Satellite"; "Off" takes them down.
+	UFUNCTION(BlueprintCallable, Category = "Night Sky")
+	void ShowSight(FName Sight);
+
 	// Changes one column of the settings while the game runs. Returns false for an unknown name.
 	bool Tune(const FString& Setting, float Value);
 
@@ -152,6 +156,8 @@ private:
 	int64 SightsMinute = -1; // the last game minute whose meteor and lightning were shown
 	float StarFade = 1.f;    // 0 by day, when no star or line shows
 	float Flash = 0.f;       // lightning, fading
+	FName Forced;            // a sight put up by hand (ShowSight)
+	float SatelliteTime = -1.f; // seconds into a satellite's pass, or -1
 	bool bFourTwenty = false; // the clock reads 4:20, and the leaf shows itself
 
 	FName Gazed;

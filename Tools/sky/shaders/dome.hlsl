@@ -90,6 +90,42 @@ if (day > 0.0)
     sky = lerp(horizon * 0.25, sky, smoothstep(-0.12, 0.0, h));
     col = lerp(col * (1.0 - day), sky, day);
 }
+// Rare sights: an aurora in the north, a comet, a satellite, a rainbow.
+float night = 1.0 - day;
+float open_ = (1.0 - cover) * night;
+if (Aurora * open_ > 0.0)
+{
+    float north = saturate(dot(normalize(D.xy + 1e-5), normalize(NorthDir.xy + 1e-5)));
+    float az = atan2(D.y, D.x);
+    float wave = 0.5 * sin(az * 9.0 + Time * 0.13) + 0.3 * sin(az * 23.0 - Time * 0.21) + 0.4 * sin(az * 4.0 + Time * 0.05);
+    float base = 0.13 + 0.05 * wave;  // the curtain's lower edge
+    float band = smoothstep(base - 0.035, base + 0.02, h) * exp(-max(h - base, 0.0) * 5.5);
+    float rays = 0.65 + 0.35 * sin(az * 140.0 + wave * 7.0 + Time * 0.5);
+    float3 tint = lerp(float3(0.06, 0.55, 0.22), float3(0.28, 0.06, 0.34), saturate((h - base) * 4.0));
+    col += tint * band * rays * north * north * north * Aurora * open_;
+}
+if (Comet * open_ > 0.0)
+{
+    float3 away = -normalize(SunDir - CometDir * dot(SunDir, CometDir));  // the tail points from the Sun
+    float along = dot(D - CometDir, away);
+    float across = length(D - CometDir - away * along);
+    float head = acos(clamp(dot(D, CometDir), -1.0, 1.0));
+    float tail = step(0.0, along) * exp(-pow(across / (0.002 + along * 0.11), 2.0)) * saturate(1.0 - along / 0.22);
+    col += float3(0.55, 0.68, 0.85) * (tail * 0.30 + exp(-head / 0.0035) * 0.9) * Comet * open_ * step(0.5, dot(D, CometDir));
+}
+if (open_ > 0.0)
+{
+    float sat = acos(clamp(dot(D, SatelliteDir), -1.0, 1.0));
+    col += float3(0.9, 0.92, 1.0) * smoothstep(0.0022, 0.0008, sat) * 0.7 * open_;
+}
+if (Rainbow * day > 0.0)
+{
+    float from = degrees(acos(clamp(dot(D, -SunDir), -1.0, 1.0)));  // 40 to 42.5 degrees round the Sun's opposite
+    float k = (from - 40.0) / 2.6;
+    float3 bow = float3(smoothstep(0.35, 0.75, k) + 0.35 * smoothstep(0.25, 0.0, k),
+                        saturate(1.0 - abs(k - 0.5) * 2.4), 1.0 - smoothstep(0.25, 0.65, k));
+    col += bow * smoothstep(0.0, 0.2, k) * smoothstep(1.0, 0.8, k) * 0.16 * Rainbow * day * smoothstep(0.0, 0.05, h);
+}
 // Fog swallows the horizon first; thick, it takes the whole sky.
 if (Fog > 0.0)
 {

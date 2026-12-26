@@ -162,7 +162,7 @@ namespace SkySim
 		Out.bLightning = Roll(Seed, Flash, Minute) < Now.Storm * 0.12;
 		if (bDark && Roll(Seed, AuroraNight, Night) < 0.04)
 		{
-			Out.Aurora = 0.35 + 0.65 * Roll(Seed, AuroraStrength, Night);
+			Out.Aurora = (0.35 + 0.65 * Roll(Seed, AuroraStrength, Night)) * Smooth((-9.0 - Sky.Sun.Altitude) / 4.0); // fades in
 		}
 		// A comet in about one stretch of sixty days in three, on show for twenty of them.
 		const std::int64_t Stretch = Day / 60;
@@ -172,11 +172,8 @@ namespace SkySim
 			Out.Comet = std::max(0.0, 1.0 - std::abs(Into - 30.0) / 10.0);
 		}
 		// Rain still falling while the Sun is out low behind you.
-		if (Sky.Sun.Altitude > 2.0 && Sky.Sun.Altitude < 40.0 && Now.Rain > 0.02 && Now.Cloud < 0.85)
-		{
-			Out.Rainbow = std::min(1.0, Now.Rain * 4.0) * (0.85 - Now.Cloud) / 0.45;
-			Out.Rainbow = std::clamp(Out.Rainbow, 0.0, 1.0);
-		}
+		const double LowSun = Smooth((Sky.Sun.Altitude - 2.0) / 4.0) * Smooth((40.0 - Sky.Sun.Altitude) / 4.0);
+		Out.Rainbow = LowSun * std::clamp(std::min(1.0, Now.Rain * 4.0) * (0.85 - Now.Cloud) / 0.45, 0.0, 1.0);
 		// Most nights one satellite crosses, around four minutes, in the evening or before dawn.
 		if (Roll(Seed, Satellite, Night) < 0.6)
 		{

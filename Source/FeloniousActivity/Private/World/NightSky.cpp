@@ -249,10 +249,24 @@ void ANightSky::Update()
 	SetOnSky(TEXT("StarFade"), StarFade);
 	Stars->SetVisibility(StarFade > 0.f);
 
+	const SkySim::FSights Sights = SkySim::Sights(Minute, Seed);
+	SetOnSky(TEXT("Aurora"), Forced == TEXT("Aurora") ? 1.f : static_cast<float>(Sights.Aurora));
+	SetOnSky(TEXT("Comet"), Forced == TEXT("Comet") ? 1.f : static_cast<float>(Sights.Comet));
+	SetOnSky(TEXT("Rainbow"), Forced == TEXT("Rainbow") ? 1.f : static_cast<float>(Sights.Rainbow));
+	if (DomeInstance)
+	{
+		// The comet hangs low in the north-west while it lasts.
+		DomeInstance->SetVectorParameterValue(TEXT("CometDir"), FLinearColor(ToWorld(24.f, 305.f)));
+		DomeInstance->SetVectorParameterValue(TEXT("NorthDir"), FLinearColor(ToWorld(0.f, 0.f)));
+	}
+
 	if (bClockDriven && Minute != SightsMinute)
 	{
 		SightsMinute = Minute;
-		const SkySim::FSights Sights = SkySim::Sights(Minute, Seed);
+		if (Sights.SatelliteAt == 0.0)
+		{
+			SatelliteTime = 0.f;
+		}
 		if (Sights.bMeteor)
 		{
 			ShootStar();
@@ -270,6 +284,13 @@ void ANightSky::Update()
 		}
 		bFourTwenty = bNow;
 	}
+}
+
+void ANightSky::ShowSight(FName Sight)
+{
+	Forced = Sight;
+	SatelliteTime = Sight == TEXT("Satellite") ? 0.f : -1.f;
+	Update();
 }
 
 void ANightSky::SetMoment(int64 Minute, int64 RunSeed)
@@ -304,6 +325,18 @@ void ANightSky::Tick(float DeltaSeconds)
 	MoveShootingStar(DeltaSeconds);
 	Flash = FMath::Max(0.f, Flash - DeltaSeconds * 4.f);
 	SetOnSky(TEXT("Flash"), Flash * (0.6f + 0.4f * FMath::Sin(Flash * 37.f)));
+	// A satellite takes forty seconds from west to east, high over the south.
+	if (SatelliteTime >= 0.f && DomeInstance)
+	{
+		SatelliteTime += DeltaSeconds;
+		const float Done = SatelliteTime / 40.f;
+		const float Altitude = Done < 1.f ? 62.f * FMath::Sin(Done * PI) : -90.f;
+		DomeInstance->SetVectorParameterValue(TEXT("SatelliteDir"), FLinearColor(ToWorld(Altitude, 265.f - 170.f * Done)));
+		if (Done >= 1.f)
+		{
+			SatelliteTime = -1.f;
+		}
+	}
 }
 
 void ANightSky::LookForGaze(float DeltaSeconds, const FVector& Eye, const FVector& Forward)
@@ -581,6 +614,12 @@ namespace NightSky
 
 	FAutoConsoleCommandWithWorld Shoot(TEXT("fa.Sky.Shoot"), TEXT("A shooting star, now."),
 		FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World) { FindOrSpawn(World)->ShootStar(); }));
+
+	FAutoConsoleCommandWithWorldAndArgs Sight(TEXT("fa.Sky.Sight"), TEXT("fa.Sky.Sight <Aurora|Comet|Rainbow|Satellite|Off>"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+		{
+			FindOrSpawn(World)->ShowSight(Args.Num() > 0 ? FName(*Args[0]) : FName(TEXT("Off")));
+		}));
 
 	FAutoConsoleCommandWithWorldAndArgs Set(TEXT("fa.Sky.Set"), TEXT("fa.Sky.Set <column of DT_SkySettings> <number>: try a value without saving it."),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
