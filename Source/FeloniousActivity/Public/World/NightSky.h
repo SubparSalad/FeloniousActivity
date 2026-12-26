@@ -150,12 +150,15 @@ private:
 	FSkySettingsRow Settings;
 	float Clock = 4.f + 20.f / 60.f;
 	bool bClockDriven = false;
+	bool bDay = false;
+	bool bFourTwenty = false; // the clock reads 4:20, and the leaf shows itself
 
 	FName Gazed;
 	float GazeTime = 0.f;
 	FName Shown;
 	float ShownAlpha = 0.f;
 	bool bHeld = false; // Reveal() was called: stays until told otherwise.
+	bool SeesSky(const FVector& Eye, const FVector& Forward) const;
 
 	float NextShootingStar = 20.f;
 	float ShootingTime = -1.f;

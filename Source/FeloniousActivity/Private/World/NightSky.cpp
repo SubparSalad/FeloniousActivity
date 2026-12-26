@@ -210,17 +210,23 @@ void ANightSky::SetClock(float Hours)
 {
 	Clock = FMath::Fmod(Hours + 24.f, 24.f);
 	bClockDriven = true;
-	const bool bNight = Clock < 6.f || Clock >= 20.f;
-	SetActorHiddenInGame(!bNight);
-	ShowEngineSky(!bNight);
+	// A clock may call this every frame: only swap skies when night turns to day or back.
+	const bool bNowDay = Clock >= 6.f && Clock < 20.f;
+	if (bNowDay != bDay)
+	{
+		bDay = bNowDay;
+		SetActorHiddenInGame(bDay);
+		ShowEngineSky(bDay);
+	}
 	Turn();
-	// At 4:20 the leaf shows itself.
-	const bool bFourTwenty = FMath::Abs(Clock - (4.f + 20.f / 60.f)) < 1.f / 60.f;
-	if (bFourTwenty && Shown != TEXT("HerbaFelix"))
+	// At 4:20 the leaf shows itself, for that minute.
+	const bool bNow = Clock >= 4.f + 19.9f / 60.f && Clock < 4.f + 21.f / 60.f;
+	if (bNow && !bFourTwenty)
 	{
 		Reveal(TEXT("HerbaFelix"));
-		bHeld = false; // fades again when the minute is over and nobody is looking
+		bHeld = false;
 	}
+	bFourTwenty = bNow;
 }
 
 void ANightSky::Tick(float DeltaSeconds)
@@ -252,10 +258,7 @@ void ANightSky::LookForGaze(float DeltaSeconds, const FVector& Eye, const FVecto
 	FName Best;
 	float BestCosine = FMath::Cos(FMath::DegreesToRadians(Settings.RevealDegrees));
 	const FQuat Sky = Celestial->GetComponentQuat();
-	FHitResult Hit;
-	FCollisionQueryParams Query(SCENE_QUERY_STAT(NightSkyGaze), false);
-	Query.AddIgnoredActor(GetWorld()->GetFirstPlayerController()->GetPawn());
-	if (!GetWorld()->LineTraceSingleByChannel(Hit, Eye, Eye + Forward * 100000.f, ECC_Visibility, Query))
+	if (SeesSky(Eye, Forward))
 	{
 		for (const TPair<FName, uint8*>& Pair : FigureTable->GetRowMap())
 		{
@@ -282,7 +285,7 @@ void ANightSky::LookForGaze(float DeltaSeconds, const FVector& Eye, const FVecto
 		bHeld = false;
 	}
 
-	const bool bWanted = bHeld || (!Shown.IsNone() && Shown == Gazed);
+	const bool bWanted = bHeld || (!Shown.IsNone() && Shown == Gazed) || (bFourTwenty && Shown == TEXT("HerbaFelix"));
 	ShownAlpha = FMath::Clamp(ShownAlpha + DeltaSeconds * (bWanted ? 0.9f : -0.4f), 0.f, 1.f);
 	LineInstance->SetScalarParameterValue(TEXT("Opacity"), ShownAlpha);
 	Label->SetVisibility(ShownAlpha > 0.15f && !Label->Text.IsEmpty());
@@ -314,6 +317,29 @@ void ANightSky::LookForGaze(float DeltaSeconds, const FVector& Eye, const FVecto
 			Label->SetWorldSize(Distance * FMath::Tan(FMath::DegreesToRadians(1.1f)));
 		}
 	}
+}
+
+bool ANightSky::SeesSky(const FVector& Eye, const FVector& Forward) const
+{
+	// Window glass doesn't count as being in the way.
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(NightSkyGaze), false);
+	Query.AddIgnoredActor(GetWorld()->GetFirstPlayerController()->GetPawn());
+	for (int32 Panes = 0; Panes < 4; ++Panes)
+	{
+		FHitResult Hit;
+		if (!GetWorld()->LineTraceSingleByChannel(Hit, Eye, Eye + Forward * 100000.f, ECC_Visibility, Query))
+		{
+			return true;
+		}
+		const UPrimitiveComponent* Part = Hit.GetComponent();
+		const UMaterialInterface* Material = Part ? Part->GetMaterial(0) : nullptr;
+		if (!Material || !IsTranslucentBlendMode(Material->GetBlendMode()))
+		{
+			return false;
+		}
+		Query.AddIgnoredComponent(Part);
+	}
+	return false;
 }
 
 void ANightSky::DrawLines(const TArray<const FSkyFigureRow*>& Figures)
