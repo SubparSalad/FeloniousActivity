@@ -168,6 +168,29 @@ def instance(slot, spec, parents):
     return made
 
 
+def soil_and_water(solid, models):
+    """The pot's soil gets a material the pot can darken as it takes water. Water is see-through, so no Nanite."""
+    soil = models["Graybox_Soil"]
+    made = instance("Graybox_Soil", soil, {"solid": solid})
+    EDIT.set_material_instance_vector_parameter_value(made, "Tint", unreal.LinearColor(0.27, 0.195, 0.13, 1.0))
+    EDIT.set_material_instance_vector_parameter_value(made, "FrostColor", unreal.LinearColor(0.45, 0.4, 0.3, 1.0))
+    EDIT.set_material_instance_scalar_parameter_value(made, "Speckle", 0.2)
+    ASSETS.save_loaded_asset(made)
+    pot = unreal.load_asset(f"{GROWING}/SM_Pot_Fabric11L")
+    slots = [str(slot.material_slot_name) for slot in pot.static_materials]
+    pot.set_material(slots.index("Graybox_Soil"), made)
+    ASSETS.save_loaded_asset(pot)
+    editor = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    for name in ("SM_WaterStream", "SM_Puddle"):
+        if not ASSETS.does_asset_exist(f"{GROWING}/{name}"):
+            continue
+        mesh = unreal.load_asset(f"{GROWING}/{name}")
+        nanite = editor.get_nanite_settings(mesh)
+        nanite.enabled = False
+        editor.set_nanite_settings(mesh, nanite, apply_changes=True)
+        ASSETS.save_loaded_asset(mesh)
+
+
 def model_materials(path):
     """The materials written in a .glb, by name."""
     data = path.read_bytes()
@@ -200,6 +223,7 @@ def main():
         editor.set_nanite_settings(mesh, nanite, apply_changes=True)
         ASSETS.save_loaded_asset(mesh)
         unreal.log(f"PLANT-LOOK {source.stem}: {len(mesh.static_materials)} slots")
+    soil_and_water(parents["solid"], model_materials(SOURCE / "SM_Pot_Fabric11L.glb"))
     unreal.log(f"PLANT-LOOK done: {len(made)} materials")
 
 

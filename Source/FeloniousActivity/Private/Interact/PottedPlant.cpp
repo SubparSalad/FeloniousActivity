@@ -5,12 +5,19 @@
 #include "Growing/PlantGrowthComponent.h"
 #include "Interact/LightToggle.h"
 #include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Net/UnrealNetwork.h"
 
 namespace
 {
-	// Droop and water level are 0 to 1. Past this much droop the leaves hang.
+	// Droop, yellowing, burn and water level are 0 to 1. Past these the plant or the pot shows it.
 	constexpr float HangingDroop = 0.25f;
+	constexpr float ShownYellowing = 0.25f;
+	constexpr float ShownTipBurn = 0.25f;
+	constexpr float SoakedSoil = 0.75f;
+
+	constexpr float StreamLengthCm = 30.f;
+	constexpr float PourSeconds = 1.4f;
 
 	// How big to draw a plant mesh so it stands as tall as the plant has grown. The mesh's pivot is its stem's foot.
 	float ScaleForHeight(const UStaticMesh* Mesh, float HeightCm, float Min, float Max)
@@ -28,6 +35,16 @@ APottedPlant::APottedPlant()
 	PlantMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Plant"));
 	PlantMesh->SetupAttachment(GetStaticMeshComponent());
 	PlantMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	Stream = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Stream"));
+	Puddle = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Puddle"));
+	for (UStaticMeshComponent* Water : { Stream.Get(), Puddle.Get() })
+	{
+		Water->SetupAttachment(GetStaticMeshComponent());
+		Water->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Water->SetCastShadow(false);
+		Water->SetVisibility(false);
+	}
 
 	// The sizes each stage's model is made for (SIZES in Tools/make-demo-plant.py).
 	Vegetative.MinScale = 0.17f;
@@ -48,6 +65,11 @@ void APottedPlant::BeginPlay()
 	Super::BeginPlay();
 
 	PlantMesh->SetRelativeLocation(FVector(0.f, 0.f, SoilHeightCm));
+	// The water falls a little to one side, so it lands on the soil and not on the stem.
+	Stream->SetRelativeLocation(FVector(-6.f, 0.f, SoilHeightCm + StreamLengthCm));
+	Stream->SetRelativeScale3D(FVector(1.f, 1.f, StreamLengthCm / 100.f));
+	Stream->SetStaticMesh(StreamMesh);
+	Puddle->SetStaticMesh(PuddleMesh);
 	Growth->OnLookChanged.AddUniqueDynamic(this, &APottedPlant::Draw);
 	if (HasAuthority() && Lamp)
 	{
@@ -125,10 +147,17 @@ void APottedPlant::Use(const FVector& HitAt)
 		return;
 	}
 	Growth->AddWater(PourShare);
+	MulticastPoured();
+}
+
+void APottedPlant::MulticastPoured_Implementation()
+{
 	if (PourSound)
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, PourSound, GetActorLocation());
 	}
+	Stream->SetVisibility(true);
+	GetWorldTimerManager().SetTimer(PourEnds, FTimerDelegate::CreateWeakLambda(this, [this] { Stream->SetVisibility(false); }), PourSeconds, false);
 }
 
 void APottedPlant::OnRep_Soil()
@@ -136,6 +165,28 @@ void APottedPlant::OnRep_Soil()
 	if (UStaticMesh* Mesh = bSoil ? FilledPot : EmptyPot)
 	{
 		GetStaticMeshComponent()->SetStaticMesh(Mesh);
+	}
+	DrawSoil(Growth->GetLook().WaterLevel);
+}
+
+void APottedPlant::DrawSoil(float WaterLevel)
+{
+	Puddle->SetVisibility(bSoil && WaterLevel > SoakedSoil);
+	const int32 Slot = bSoil ? GetStaticMeshComponent()->GetMaterialIndex(TEXT("Graybox_Soil")) : INDEX_NONE;
+	if (Slot == INDEX_NONE)
+	{
+		return;
+	}
+	if (!SoilPaint || GetStaticMeshComponent()->GetMaterial(Slot) != SoilPaint)
+	{
+		SoilPaint = GetStaticMeshComponent()->CreateDynamicMaterialInstance(Slot);
+	}
+	if (SoilPaint)
+	{
+		// Soil that reads "soaked" is as dark as it gets, and wet soil shines a little.
+		const float Wet = FMath::Clamp(WaterLevel / SoakedSoil, 0.f, 1.f);
+		SoilPaint->SetVectorParameterValue(TEXT("Tint"), FMath::Lerp(DrySoil, WetSoil, Wet));
+		SoilPaint->SetScalarParameterValue(TEXT("Roughness"), FMath::Lerp(1.f, 0.35f, Wet));
 	}
 }
 
@@ -161,10 +212,17 @@ void APottedPlant::Draw(const FPlantLook& Look)
 	}
 	else if (Look.bHasPlant && Stage)
 	{
-		Mesh = Look.Droop > HangingDroop && Stage->Thirsty ? Stage->Thirsty : Stage->Well;
+		// The most urgent trouble wins: no water, then burning, then going yellow.
+		Mesh =
+			Look.Droop > HangingDroop && Stage->Thirsty ? Stage->Thirsty.Get() :
+			Look.TipBurn > ShownTipBurn && Stage->Burnt ? Stage->Burnt.Get() :
+			Look.Yellowing > ShownYellowing && Stage->Hungry ? Stage->Hungry.Get() :
+			Look.Stage == EPlantStage::Overripe && OverripePlant ? OverripePlant.Get() :
+			Stage->Well.Get();
 		// Sized by the standing plant, so a drooping one doesn't swell to make up its lost height.
 		Scale = ScaleForHeight(Stage->Well ? Stage->Well.Get() : Mesh, Look.HeightCm, Stage->MinScale, Stage->MaxScale);
 	}
 	PlantMesh->SetStaticMesh(Mesh);
 	PlantMesh->SetRelativeScale3D(FVector(Scale));
+	DrawSoil(Look.WaterLevel);
 }

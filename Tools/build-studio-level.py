@@ -240,11 +240,13 @@ def wire(placed):
     for stage in ("Seedling", "Vegetative", "Flowering", "Ripe"):
         meshes = pot.get_editor_property(stage.lower())
         meshes.set_editor_properties({"well": model("SM_Plant_" + stage),
-                                      "thirsty": model(f"SM_Plant_{stage}_Thirsty")})
+                                      **{trouble.lower(): model(f"SM_Plant_{stage}_{trouble}")
+                                         for trouble in ("Thirsty", "Hungry", "Burnt")}})
         stages[stage.lower()] = meshes
     pot.set_editor_properties({
         "empty_pot": model("SM_Pot_Fabric11L_Empty"), "filled_pot": model("SM_Pot_Fabric11L"),
-        "dead_plant": model("SM_Plant_Dead"), "pour_sound": sound("SW_PourWater_Start"), "lamp": placed["GrowLamp"],
+        "dead_plant": model("SM_Plant_Dead"), "overripe_plant": model("SM_Plant_Overripe"),
+        "stream_mesh": model("SM_WaterStream"), "puddle_mesh": model("SM_Puddle"), "pour_sound": sound("SW_PourWater_Start"), "lamp": placed["GrowLamp"],
         "lamp_row": table("Data/Growing/DT_Equipment.csv", unreal.EquipmentRow, "Lamp_GC75"), **stages})
     growth = pot.get_component_by_class(unreal.PlantGrowthComponent)
     growth.set_editor_property("strain", table("Data/Growing/DT_PlantStrains.csv", unreal.PlantStrainRow, "ShortNotice"))

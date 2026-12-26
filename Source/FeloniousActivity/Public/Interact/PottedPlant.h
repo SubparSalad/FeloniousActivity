@@ -1,4 +1,4 @@
-// The closet's pot: fill it with soil, sow a seed, water it, and watch it grow. The growing itself is
+// The closet's pot: fill it with soil, sow a seed, water it, and watch it grow or suffer. The growing itself is
 // FeloniousSim's UPlantGrowthComponent; this draws the pot and the plant and passes on what the player does.
 
 #pragma once
@@ -11,9 +11,10 @@
 
 class ALightToggle;
 class UPlantGrowthComponent;
+class UMaterialInstanceDynamic;
 class USoundBase;
 
-/** The plant's meshes for one stage: as it should be, and drooping for water. */
+/** The plant's meshes for one stage: as it should be, and how it looks when something is wrong. */
 USTRUCT(BlueprintType)
 struct FPlantStageMeshes
 {
@@ -24,6 +25,14 @@ struct FPlantStageMeshes
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
 	TObjectPtr<UStaticMesh> Thirsty;
+
+	/** Pale yellow leaves: hungry or in poor health. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	TObjectPtr<UStaticMesh> Hungry;
+
+	/** Brown curled tips: too close to the lamp, or too much food. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	TObjectPtr<UStaticMesh> Burnt;
 
 	/** The smallest and biggest share of the mesh's own size it is drawn at, so it grows between stages. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
@@ -50,6 +59,8 @@ public:
 	bool HasSoil() const { return bSoil; }
 	UPlantGrowthComponent* GetGrowth() const { return Growth; }
 	UStaticMeshComponent* GetPlantMesh() const { return PlantMesh; }
+	UStaticMeshComponent* GetStream() const { return Stream; }
+	UStaticMeshComponent* GetPuddle() const { return Puddle; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
 	TObjectPtr<UStaticMesh> EmptyPot;
@@ -71,6 +82,25 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
 	TObjectPtr<UStaticMesh> DeadPlant;
+
+	/** A ripe plant that was left too long. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	TObjectPtr<UStaticMesh> OverripePlant;
+
+	/** A meter of water hanging from its pivot, shown while a pour runs. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	TObjectPtr<UStaticMesh> StreamMesh;
+
+	/** Shown at the pot's foot while the soil is soaked and water drains out. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	TObjectPtr<UStaticMesh> PuddleMesh;
+
+	/** Dry soil is pale and wet soil nearly black (docs/look/visual-style.md, "The soil"). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	FLinearColor DrySoil = FLinearColor(0.27f, 0.195f, 0.13f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	FLinearColor WetSoil = FLinearColor(0.035f, 0.02f, 0.012f);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
 	TObjectPtr<USoundBase> PourSound;
@@ -97,13 +127,29 @@ private:
 	UFUNCTION()
 	void OnRep_Soil();
 
+	/** Every player sees and hears the pour. */
+	UFUNCTION(NetMulticast, Unreliable)
+	void MulticastPoured();
+
 	void TellPlantAboutLamp();
+	void DrawSoil(float WaterLevel);
 
 	UPROPERTY(VisibleAnywhere, Category = "Plant")
 	TObjectPtr<UPlantGrowthComponent> Growth;
 
 	UPROPERTY(VisibleAnywhere, Category = "Plant")
 	TObjectPtr<UStaticMeshComponent> PlantMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Plant")
+	TObjectPtr<UStaticMeshComponent> Stream;
+
+	UPROPERTY(VisibleAnywhere, Category = "Plant")
+	TObjectPtr<UStaticMeshComponent> Puddle;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> SoilPaint;
+
+	FTimerHandle PourEnds;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Soil)
 	bool bSoil = false;
