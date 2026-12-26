@@ -128,6 +128,11 @@ void ANightSky::Build()
 	NightSky::Load(DomeMaterial, TEXT("M_SkyDome"));
 	NightSky::Load(StarMaterial, TEXT("M_SkyStar"));
 	NightSky::Load(LineMaterial, TEXT("M_SkyLine"));
+	NightSky::Load(TextMaterial, TEXT("M_SkyText"));
+	if (TextMaterial)
+	{
+		Label->SetTextMaterial(TextMaterial);
+	}
 	LoadSettings();
 	if (!DomeMaterial || !StarMaterial || !LineMaterial || !StarTable)
 	{

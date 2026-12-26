@@ -123,6 +123,38 @@ class Material:
         assets.save_loaded_asset(self.mat)
 
 
+def text_material():
+    """The names under the constellations, lit by nothing and unmoved by the room's exposure."""
+    path = f"{HOME}/M_SkyText"
+    if assets.does_asset_exist(path):
+        mat = assets.load_asset(path)
+        nodes.delete_all_material_expressions(mat)
+    else:
+        mat = tools.create_asset("M_SkyText", HOME, unreal.Material, unreal.MaterialFactoryNew())
+    mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    mat.set_editor_property("two_sided", True)
+    mat.set_editor_property("use_translucency_vertex_fog", False)
+    # The text component puts its own font into a parameter like this one, a page at a time.
+    letters = nodes.create_material_expression(mat, unreal.MaterialExpressionFontSampleParameter, -600, 200)
+    letters.set_editor_properties({"parameter_name": "Font", "font": unreal.load_asset("/Engine/EngineFonts/RobotoDistanceField"),
+                                   "font_texture_page": 0})
+    colour = nodes.create_material_expression(mat, unreal.MaterialExpressionVertexColor, -600, 0)
+    fixed = nodes.create_material_expression(mat, unreal.MaterialExpressionEyeAdaptationInverse, -300, 0)
+    assert nodes.connect_material_expressions(colour, "", fixed, "")
+    assert nodes.connect_material_property(fixed, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    # A distance field: half is the letter's edge.
+    edge = nodes.create_material_expression(mat, unreal.MaterialExpressionCustom, -300, 200)
+    pin = unreal.CustomInput()
+    pin.set_editor_property("input_name", "A")
+    edge.set_editor_properties({"inputs": [pin], "code": "return saturate((A - 0.5) * 8.0 + 0.5);",
+                                "output_type": unreal.CustomMaterialOutputType.CMOT_FLOAT1})
+    assert nodes.connect_material_expressions(letters, "A", edge, "A")
+    assert nodes.connect_material_property(edge, "", unreal.MaterialProperty.MP_OPACITY)
+    nodes.recompile_material(mat)
+    assets.save_loaded_asset(mat)
+
+
 def shader(name):
     clouds = (SHADERS / "clouds.ush").read_text()
     return (SHADERS / name).read_text().replace("//CLOUDS", clouds)
@@ -177,6 +209,8 @@ def main():
     for name, default in (("Opacity", 0.0), ("Streak", 0.0), ("EngineBrightness", 1.0)):
         line.scalar(name, default)
     line.finish(shader("line.hlsl"))
+
+    text_material()
 
     table("DT_SkySettings", unreal.SkySettingsRow)
     table("DT_SkyStars", unreal.SkyStarRow)

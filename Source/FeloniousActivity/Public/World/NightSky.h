@@ -141,6 +141,7 @@ private:
 	UPROPERTY() TObjectPtr<UMaterialInterface> DomeMaterial;
 	UPROPERTY() TObjectPtr<UMaterialInterface> StarMaterial;
 	UPROPERTY() TObjectPtr<UMaterialInterface> LineMaterial;
+	UPROPERTY() TObjectPtr<UMaterialInterface> TextMaterial;
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> DomeInstance;
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> StarInstance;
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> LineInstance;
