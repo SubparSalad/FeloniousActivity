@@ -8,6 +8,8 @@ Everything in the game that somebody else made, and what they ask for in return.
 
 | Whose | What | What they ask for | Done? |
 | --- | --- | --- | --- |
+| [Poly Haven](https://polyhaven.com/) | Room and street models and the plank floor, in `Content/FeloniousActivity/Art` | Nothing ([CC0](https://polyhaven.com/license)) | Nothing to do |
+| [ambientCG](https://ambientcg.com/) | Plaster, road and sidewalk surfaces, in the same folder | Nothing ([CC0](https://docs.ambientcg.com/license/)) | Nothing to do |
 | Epic Games | Unreal Engine 5.9 | Two sentences in the credits, word for word, if the game has credits ([license](https://www.unrealengine.com/eula/unrealengine), section 9). Epic's logo needs its own permission, so it isn't used | Yes, in `credits.txt` |
 | The Inter project's authors | [Inter](https://github.com/rsms/inter) 4.1 | The license travels with the font, and nobody sells the font by itself | Yes |
 | JetBrains | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) 2.304 | The same | Yes |

@@ -1,0 +1,1 @@
+The PC game now has a first set of real art in `Content/FeloniousActivity/Art`: 22 worn, photo-real models for the room and the block, and surfaces for wall, floor, road and sidewalk, all free to share. None of it is placed in a level yet.
