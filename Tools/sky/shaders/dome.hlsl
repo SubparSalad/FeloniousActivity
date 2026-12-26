@@ -100,7 +100,9 @@ if (Aurora * open_ > 0.0)
     float wave = 0.5 * sin(az * 9.0 + Time * 0.13) + 0.3 * sin(az * 23.0 - Time * 0.21) + 0.4 * sin(az * 4.0 + Time * 0.05);
     float base = 0.13 + 0.05 * wave;  // the curtain's lower edge
     float band = smoothstep(base - 0.035, base + 0.02, h) * exp(-max(h - base, 0.0) * 5.5);
-    float rays = 0.65 + 0.35 * sin(az * 140.0 + wave * 7.0 + Time * 0.5);
+    // Three uneven sets of rays, so the curtain doesn't look like a picket fence.
+    float rays = 0.68 + 0.16 * sin(az * 140.0 + wave * 7.0 + Time * 0.5) + 0.12 * sin(az * 83.0 - wave * 11.0 - Time * 0.31)
+               + 0.10 * sin(az * 37.0 + wave * 3.0 + Time * 0.17);
     float3 tint = lerp(float3(0.06, 0.55, 0.22), float3(0.28, 0.06, 0.34), saturate((h - base) * 4.0));
     col += tint * band * rays * north * north * north * Aurora * open_;
 }
