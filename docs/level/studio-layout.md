@@ -168,9 +168,10 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | Name | Make it with | Location (X, Y, Z) | Rotation (X, Y, Z) | Scale (X, Y, Z) | v | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | `Sun` | The level's own Directional Light | 0, 0, 500 | 0, -35, -90 | — | 1 | The Basic level's own sun. Only its rotation matters. For night set Pitch (Y) to 10 |
-| `Bulb_Light` | Quick Add → Lights → Point Light | 0, 0, 239 | 0, 0, 0 | — | 1 | Use Temperature 2700. Intensity Units Lumens and Intensity 800. Attenuation Radius 1000. Source Radius 3 |
-| `Window_Light` | Quick Add → Lights → Rect Light | -100, 246, 150 | 0, 0, -90 | Source 110 × 110 | 1 | The daylight the gray box is missing. Movable. Use Temperature 7390. Lumens 1460 at noon. Attenuation Radius 900. Barn Door Length 0. Day and night drive it |
-| `Closet_GrowLight` | Quick Add → Lights → Rect Light | 265, 175, 92 | 0, -90, 0 | Source 29 × 19 | 1 | Attach it to GrowLamp. Use Temperature 4500. Lumens 40. Attenuation Radius 400. Barn Door Angle 60 and Length 15 |
+| `Bulb_Light` | Quick Add → Lights → Point Light | 0, 0, 239 | 0, 0, 0 | — | 1 | Use Temperature 2700. Intensity Units Lumens and Intensity 800. Attenuation Radius 1000. Source Radius 3. In Unreal: PC Temperature 3200. PC Lumens 120 |
+| `Window_Light` | Quick Add → Lights → Rect Light | -100, 246, 150 | 0, 0, -90 | Source 110 × 110 | 1 | The daylight the gray box is missing. Movable. Use Temperature 7390. Lumens 1460 at noon. Attenuation Radius 900. Barn Door Length 0. Day and night drive it. In Unreal the sky drives it (DT_DayLight) and it starts at night: PC Temperature 12000. PC Lumens 45 |
+| `Closet_GrowLight` | Quick Add → Lights → Rect Light | 265, 175, 92 | 0, -90, 0 | Source 29 × 19 | 1 | Attach it to GrowLamp. Use Temperature 4500. Lumens 40. Attenuation Radius 400. Barn Door Angle 60 and Length 15. In Unreal: PC Temperature 3600. PC Lumens 75. PC Barn Door Angle 75 |
+| `DoorGap_Light` | Quick Add → Lights → Rect Light | -205, -249, 1 | 0, -8, 90 | Source 88 × 1 | 1 | The hallway light under the door as one thin cold line. Temperature 10000. Lumens 2. Attenuation Radius 70. Barn Door Length 0 |
 | `Exposure` | Quick Add → Visual Effects → Post Process Volume | 0, 0, 130 | 0, 0, 0 | — | 1 | Infinite Extent ticked. Min and Max EV100 both 3 |
 
 **Studio/Starts**

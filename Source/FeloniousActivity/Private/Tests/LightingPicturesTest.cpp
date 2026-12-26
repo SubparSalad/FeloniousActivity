@@ -1,6 +1,6 @@
-// Pictures of the room and the street at chosen hours, to judge the light by.
-// Run it in the game, without a window (from the repository):
-//   ~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor-Cmd $PWD/FeloniousActivity.uproject /Game/FeloniousActivity/Maps/L_Studio -game -RenderOffscreen -nosound -unattended -ResX=1280 -ResY=720 -ForceRes -LightShots=after -ExecCmds="Automation RunTests FeloniousActivity.Lighting.Pictures;Quit"
+// Checks that the level's lights follow the sky, and takes pictures of the room and the street at chosen
+// hours to judge the light by. Run it in the game, without a window (from the repository):
+//   ~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor-Cmd $PWD/FeloniousActivity.uproject /Game/FeloniousActivity/Maps/L_Studio -game -RenderOffscreen -nosound -unattended -ResX=1280 -ResY=720 -ForceRes -LightShots=after -ExecCmds="Automation RunTests FeloniousActivity.Lighting;Quit"
 // The pictures land in Saved/Screenshots/Light, their names starting with the word after -LightShots=.
 
 #include "Misc/AutomationTest.h"
@@ -9,7 +9,13 @@
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Components/LightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/RectLight.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/Engine.h"
+#include "Engine/Light.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "Interact/LightToggle.h"
@@ -49,6 +55,8 @@ namespace LightPictures
 		{ TEXT("12-window-from-street"), Night, true, true, { 250, 1650, -840 }, { -100, 260, 0 }, 80 },
 		{ TEXT("13-street-noon"), 13 * 60, true, true, { -1500, 900, -830 }, { 1500, 1300, -750 }, 95 },
 		{ TEXT("14-street-dawn"), 6 * 60 + 15, true, true, { -1500, 900, -830 }, { 1500, 1300, -750 }, 95 },
+		{ TEXT("15-under-the-door"), Night, false, false, { -150, -100, 110 }, { -205, -250, 20 }, 70 },
+		{ TEXT("16-out-the-window"), Night, false, false, { -100, 200, 165 }, { -100, 900, -150 }, 90 },
 	};
 
 	// A sky with some cloud and no fog or rain, the same every run.
@@ -145,6 +153,119 @@ bool FLightPictureViews::Update()
 	++Next;
 	StartTime = FPlatformTime::Seconds();
 	return false;
+}
+
+namespace LightPictures
+{
+	struct FSeen
+	{
+		float Sun = 0.f;
+		float Window = 0.f;
+		int32 LampsLit = 0;
+		int32 Lamps = 0;
+		int32 PanesLit = 0;
+		int32 Panes = 0;
+	};
+
+	FSeen Look(UWorld* World)
+	{
+		FSeen Seen;
+		for (TActorIterator<ADirectionalLight> It(World); It; ++It)
+		{
+			Seen.Sun = It->GetLightComponent()->IsVisible() ? It->GetLightComponent()->Intensity : 0.f;
+		}
+		for (TActorIterator<ALight> It(World); It; ++It)
+		{
+			if (It->ActorHasTag(TEXT("Window_Light")))
+			{
+				Seen.Window = It->GetLightComponent()->Intensity;
+			}
+			if (It->ActorHasTag(TEXT("StreetLamp")))
+			{
+				++Seen.Lamps;
+				Seen.LampsLit += It->GetLightComponent()->IsVisible() ? 1 : 0;
+			}
+		}
+		for (TActorIterator<AStaticMeshActor> It(World); It; ++It)
+		{
+			if (It->ActorHasTag(TEXT("NightWindow")))
+			{
+				++Seen.Panes;
+				const UStaticMeshComponent* Mesh = It->GetStaticMeshComponent();
+				for (const UMaterialInterface* Material : Mesh->OverrideMaterials)
+				{
+					if (Material)
+					{
+						++Seen.PanesLit;
+						break;
+					}
+				}
+			}
+		}
+		return Seen;
+	}
+}
+
+DEFINE_LATENT_AUTOMATION_COMMAND_TWO_PARAMETER(FLightDayAndNight, FAutomationTestBase*, Test, double, From);
+
+bool FLightDayAndNight::Update()
+{
+	if (FPlatformTime::Seconds() - From < 3.0)
+	{
+		return false;
+	}
+	UWorld* World = nullptr;
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		if (Context.WorldType == EWorldType::Game || Context.WorldType == EWorldType::PIE)
+		{
+			World = Context.World();
+		}
+	}
+	ANightSky* Sky = nullptr;
+	for (TActorIterator<ANightSky> It(World); It; ++It)
+	{
+		Sky = *It;
+	}
+	if (!Sky)
+	{
+		Test->AddError(TEXT("there is no sky: run it with -game on L_Studio"));
+		return true;
+	}
+	LightPictures::SetSwitch(World, TEXT("LightSwitch"), false);
+
+	Sky->SetMoment(13 * 60, LightPictures::FairSeed(13 * 60));
+	const LightPictures::FSeen Noon = LightPictures::Look(World);
+	Sky->SetMoment(23 * 60, LightPictures::FairSeed(23 * 60));
+	const LightPictures::FSeen Night = LightPictures::Look(World);
+
+	Test->TestTrue(TEXT("the sun is up at noon"), Noon.Sun > 10.f);
+	Test->TestTrue(TEXT("at night there is at most moonlight"), Night.Sun < 1.f);
+	Test->TestTrue(TEXT("the window lets in far more light at noon than at night"), Noon.Window > 3.f * Night.Window && Night.Window > 0.f);
+	Test->TestTrue(TEXT("the street has lamps"), Night.Lamps > 0);
+	Test->TestEqual(TEXT("every street lamp burns at night"), Night.LampsLit, Night.Lamps);
+	Test->TestEqual(TEXT("no street lamp burns at noon"), Noon.LampsLit, 0);
+	Test->TestTrue(TEXT("some windows across the street are lit at night"), Night.Panes > 0 && Night.PanesLit == Night.Panes);
+	Test->TestEqual(TEXT("no window glows at noon"), Noon.PanesLit, 0);
+	for (TActorIterator<ALightToggle> It(World); It; ++It)
+	{
+		if (It->ActorHasTag(TEXT("LightSwitch")))
+		{
+			Test->TestFalse(TEXT("the hour leaves the player's switch off"), It->IsOn());
+			Test->TestFalse(TEXT("and its bulb dark"), It->Lights[0]->GetLightComponent()->IsVisible());
+		}
+	}
+	LightPictures::SetSwitch(World, TEXT("LightSwitch"), true);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLightDayAndNightTest, "FeloniousActivity.Lighting.DayAndNight",
+	EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+
+bool FLightDayAndNightTest::RunTest(const FString&)
+{
+	ADD_LATENT_AUTOMATION_COMMAND(FLightDayAndNight(this, FPlatformTime::Seconds()));
+	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLightPicturesTest, "FeloniousActivity.Lighting.Pictures",

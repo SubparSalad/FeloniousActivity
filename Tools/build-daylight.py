@@ -38,6 +38,6 @@ def window_glow(name, red, green, blue):
     assert assets.save_loaded_asset(material)
 
 
-window_glow("M_Window_Warm", 3.2, 1.7, 0.6)
-window_glow("M_Window_Pale", 1.1, 1.6, 2.2)
+window_glow("M_Window_Warm", 1.8, 0.95, 0.34)
+window_glow("M_Window_Pale", 0.45, 0.65, 0.9)
 unreal.log(f"daylight: {len(unreal.DataTableFunctionLibrary.get_data_table_row_names(table))} rows")

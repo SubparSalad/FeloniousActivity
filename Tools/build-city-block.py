@@ -96,17 +96,22 @@ def spawn(row):
 
 
 def lamp_light(lamp, row):
-    """An orange pool under a street lamp, in the head of the lamp you see."""
+    """An orange pool under a street lamp: a cone down to the ground, and a little glow in the head of
+    the lamp you see."""
     head = unreal.Vector(0, 0, 387 * 1.6 - 50)
-    light = actors.spawn_actor_from_class(unreal.PointLight, lamp.get_actor_location() + head)
-    light.set_actor_label(row["Name"] + "_Light")
-    light.set_folder_path("City/Lamps")
-    light.tags = [TAG, "StreetLamp"]  # DayLight.cpp puts these out by day
-    component = light.get_component_by_class(unreal.PointLightComponent)
-    component.set_mobility(unreal.ComponentMobility.MOVABLE)
-    component.set_editor_properties({"use_temperature": True, "temperature": 2100,
-                                     "intensity_units": unreal.LightUnits.LUMENS, "intensity": 1800,
-                                     "attenuation_radius": 1200})
+    for suffix, kind, lumens in (("_Light", unreal.PointLight, 500), ("_Pool", unreal.SpotLight, 3500)):
+        light = actors.spawn_actor_from_class(kind, lamp.get_actor_location() + head,
+                                              unreal.Rotator(roll=0, pitch=-90, yaw=0))
+        light.set_actor_label(row["Name"] + suffix)
+        light.set_folder_path("City/Lamps")
+        light.tags = [TAG, "StreetLamp"]  # DayLight.cpp puts these out by day
+        component = light.get_component_by_class(unreal.LightComponent)
+        component.set_mobility(unreal.ComponentMobility.MOVABLE)
+        component.set_editor_properties({"use_temperature": True, "temperature": 2200,
+                                         "intensity_units": unreal.LightUnits.LUMENS, "intensity": lumens,
+                                         "attenuation_radius": 1300})
+        if kind == unreal.SpotLight:
+            component.set_editor_properties({"inner_cone_angle": 40, "outer_cone_angle": 68})
 
 
 ART = "/Game/FeloniousActivity/Art"
@@ -147,6 +152,19 @@ def put(mesh, origin, yaw, offset=(0, 0, 0), scale=(1, 1, 1), material=None, sha
     return actor
 
 
+def light_up(pane, glow):
+    """Someone is up behind this window: its glass glows. DayLight.cpp gives it its glass back by day."""
+    material = assets.load_asset(f"/Game/FeloniousActivity/Environment/DayLight/{glow}")
+    assert material, "run Tools/build-daylight.py first"
+    component = pane.static_mesh_component
+    glass = [i for i, slot in enumerate(component.static_mesh.static_materials)
+             if "glass" in slot.material_interface.get_name()]
+    assert glass, "no glass on " + component.static_mesh.get_name()
+    for i in glass:
+        component.set_material(i, material)
+    pane.tags = [TAG, "NightWindow"]
+
+
 def tile(origin, yaw, along, up, width, height, out, window, backing=None):
     """One facade panel, `width` by `height`, its left foot `along` the wall and `up` it. The kit is
     300 cm square and each piece sits somewhere of its own, so it is moved by its own corner."""
@@ -157,13 +175,10 @@ def tile(origin, yaw, along, up, width, height, out, window, backing=None):
     offset = (along - low.x * size[0], out, up - low.z * size[2])
     put(wall, origin, yaw, offset, size)
     if window:
-        put(kit["window_" + window], origin, yaw, offset, size)
-        n = pick("lit", round(origin.x), round(origin.y), round(along), round(up))
-        if n % 9 == 0:  # DayLight.cpp shows these only while the street lamps burn
-            glow = assets.load_asset(f"/Game/FeloniousActivity/Environment/DayLight/{LIGHTS_ON[n // 9 % len(LIGHTS_ON)]}")
-            assert glow, "run Tools/build-daylight.py first"
-            put(assets.load_asset("/Engine/BasicShapes/Cube"), origin, yaw, (along + width / 2, out - 22, up + height / 2),
-                (width * 0.6 / 100, 0.02, height * 0.6 / 100), glow, shadow=False).tags = [TAG, "NightWindow"]
+        pane = put(kit["window_" + window], origin, yaw, offset, size)
+        n = pick("lit", round(origin.x), round(origin.y), round(origin.z), round(along), round(up))
+        if n % 6 == 0:
+            light_up(pane, LIGHTS_ON[n // 6 % len(LIGHTS_ON)])
         if backing:  # dark behind the glass, where the hidden gray piece was
             put(assets.load_asset("/Engine/BasicShapes/Cube"), origin, yaw, (along + width / 2, -26, up + height / 2),
                 (width / 100, 0.02, height / 100), backing)

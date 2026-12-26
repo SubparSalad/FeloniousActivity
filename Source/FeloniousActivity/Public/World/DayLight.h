@@ -10,9 +10,11 @@
 #include "DayLight.generated.h"
 
 class ADirectionalLight;
-class APointLight;
+class ALight;
 class ARectLight;
 class ASkyLight;
+class UMaterialInterface;
+class UStaticMeshComponent;
 
 /** One row of DT_DayLight: the light when the Sun stands SunAltitude degrees up. Between rows it blends. */
 USTRUCT()
@@ -40,6 +42,17 @@ struct FDayLightRow : public FTableRowBase
 	UPROPERTY(EditAnywhere) float StreetLamps = 0.f;
 };
 
+/** A window across the street with someone up: the slot of its glass, and the glow it wears at night. */
+USTRUCT()
+struct FLitPane
+{
+	GENERATED_BODY()
+
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Pane;
+	UPROPERTY() TObjectPtr<UMaterialInterface> Glow;
+	int32 Slot = 0;
+};
+
 UCLASS()
 class FELONIOUSACTIVITY_API UDayLightComponent : public UActorComponent
 {
@@ -60,8 +73,8 @@ private:
 	UPROPERTY() TObjectPtr<ADirectionalLight> Sun;
 	UPROPERTY() TObjectPtr<ASkyLight> Fill;
 	UPROPERTY() TObjectPtr<ARectLight> Window;
-	UPROPERTY() TArray<TObjectPtr<APointLight>> Lamps;
-	UPROPERTY() TArray<TObjectPtr<AActor>> LitWindows;
+	UPROPERTY() TArray<TObjectPtr<ALight>> Lamps;
+	UPROPERTY() TArray<FLitPane> LitPanes;
 	TArray<float> LampLumens; // as each lamp was placed
 	int32 LevelsSeen = 0;     // the street is a level of its own, so look again when one arrives
 };

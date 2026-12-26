@@ -4,6 +4,8 @@ This page lights the one-room demo's gray box: a warm bulb, a bright closet, coo
 
 **You need:** the room from [session 13](../guides/first-month/week-3.md#session-13-door-window-closet-and-furniture) and its lights from [session 14](../guides/first-month/week-3.md#session-14-light-the-studio). Part 5 also needs the clock from [build week 4](../guides/build-weeks/weeks-01-04.md#part-3-day-and-night-through-the-window). **Time:** about two hours for Parts 1 to 4, one more for Part 5.
 
+**The PC game no longer needs this page to be lit.** Its room is built by script and its lights follow the sky ([DT_DayLight.csv](../../Data/World/DayLight/DT_DayLight.csv)), using the numbers marked "PC" in the [layout](studio-layout.csv). This page is still the plan for lighting a room by hand.
+
 **Nobody has tried this in Unreal yet.** The brightness was worked out by a small program, `Tools/preview-lighting.py`, which follows light around the room from the real floor plan. [What hasn't been tested](#what-hasnt-been-tested) says what that leaves open. When Unreal and this page disagree, believe your eyes, and tell Claude.
 
 The glow on the lamp, dust and water are on their own page: [Effects for the studio](room-effects.md).

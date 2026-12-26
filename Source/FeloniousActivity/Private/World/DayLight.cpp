@@ -1,11 +1,12 @@
 #include "World/DayLight.h"
 
 #include "Components/DirectionalLightComponent.h"
-#include "Components/PointLightComponent.h"
+#include "Components/LightComponent.h"
 #include "Components/RectLightComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/DirectionalLight.h"
-#include "Engine/PointLight.h"
+#include "Engine/Light.h"
 #include "Engine/RectLight.h"
 #include "Engine/SkyLight.h"
 #include "Engine/StaticMeshActor.h"
@@ -72,19 +73,28 @@ void UDayLightComponent::FindLights()
 			Window = *It;
 		}
 	}
-	for (TActorIterator<APointLight> It(World); It; ++It)
+	for (TActorIterator<ALight> It(World); It; ++It)
 	{
 		if (It->ActorHasTag(TEXT("StreetLamp")) && !Lamps.Contains(*It))
 		{
 			Lamps.Add(*It);
-			LampLumens.Add(It->PointLightComponent->Intensity);
+			LampLumens.Add(It->GetLightComponent()->Intensity);
 		}
 	}
 	for (TActorIterator<AStaticMeshActor> It(World); It; ++It)
 	{
-		if (It->ActorHasTag(TEXT("NightWindow")))
+		UStaticMeshComponent* Mesh = It->GetStaticMeshComponent();
+		if (!It->ActorHasTag(TEXT("NightWindow")) || LitPanes.ContainsByPredicate([Mesh](const FLitPane& Lit) { return Lit.Pane == Mesh; }))
 		{
-			LitWindows.AddUnique(*It);
+			continue;
+		}
+		// The level wears the glow on the glass; the mesh's own material is the glass by day.
+		for (int32 Slot = 0; Slot < Mesh->OverrideMaterials.Num(); ++Slot)
+		{
+			if (Mesh->OverrideMaterials[Slot])
+			{
+				LitPanes.Add({ Mesh, Mesh->OverrideMaterials[Slot], Slot });
+			}
 		}
 	}
 }
@@ -132,11 +142,11 @@ void UDayLightComponent::Apply(const FVector& SunToward, const FVector& MoonTowa
 	}
 	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
 	{
-		Lamps[Index]->PointLightComponent->SetIntensity(LampLumens[Index] * Now.StreetLamps);
-		Lamps[Index]->PointLightComponent->SetVisibility(Now.StreetLamps > 0.f);
+		Lamps[Index]->GetLightComponent()->SetIntensity(LampLumens[Index] * Now.StreetLamps);
+		Lamps[Index]->GetLightComponent()->SetVisibility(Now.StreetLamps > 0.f);
 	}
-	for (AActor* Lit : LitWindows)
+	for (const FLitPane& Lit : LitPanes)
 	{
-		Lit->SetActorHiddenInGame(Now.StreetLamps <= 0.f);
+		Lit.Pane->SetMaterial(Lit.Slot, Now.StreetLamps > 0.f ? Lit.Glow.Get() : nullptr);
 	}
 }
