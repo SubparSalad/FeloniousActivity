@@ -23,7 +23,11 @@ LEVEL = "/Game/FeloniousActivity/Maps/L_Studio"
 TAG = "FromStudioLayout"
 CLOCK = (4, 20)  # The time the wall clock shows.
 # Samples of things that only exist once the plant and the watering are in the game.
+# The plant is drawn by the pot itself.
 NOT_YET = {"Plant", "Puddle", "WaterStream"}
+# Rows that do something when the player uses them, and the C++ class that does it.
+USABLE = {"Closet_Door": "StudioDoor", "FrontDoor": "PeepholeDoor", "LightSwitch": "LightToggle",
+          "GrowLamp": "LightToggle", "Pot": "PottedPlant"}
 
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
@@ -65,6 +69,42 @@ def model(name):
     mesh = assets.load_asset(path)
     assert isinstance(mesh, unreal.StaticMesh), f"{name}: no static mesh at {path} after import"
     return mesh
+
+
+def sound(name):
+    """The asset for a .wav in SourceArt, imported the first time."""
+    sources = sorted((ROOT / "SourceArt").rglob(name + ".wav"))
+    assert len(sources) == 1, f"{name}: expected one .wav in SourceArt, found {len(sources)}"
+    folder = "/Game/FeloniousActivity/" + sources[0].parent.relative_to(ROOT / "SourceArt").as_posix()
+    path = f"{folder}/{name}"
+    if not assets.does_asset_exist(path):
+        task = unreal.AssetImportTask()
+        task.set_editor_properties({"filename": str(sources[0]), "destination_path": folder,
+                                    "automated": True, "save": True})
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    wave = assets.load_asset(path)
+    assert isinstance(wave, unreal.SoundWave), f"{name}: no sound at {path} after import"
+    return wave
+
+
+def table(csv_path, row_type, row_name):
+    """A row of a data table made from a CSV in Data/. The table is remade on every run, so it matches the CSV."""
+    source = ROOT / csv_path
+    folder, name = "/Game/FeloniousActivity/Data", source.stem
+    factory = unreal.CSVImportFactory()
+    settings = factory.get_editor_property("automated_import_settings")
+    settings.set_editor_property("import_row_struct", row_type.static_struct())
+    factory.set_editor_property("automated_import_settings", settings)
+    task = unreal.AssetImportTask()
+    task.set_editor_properties({"filename": str(source), "destination_path": folder, "factory": factory,
+                                "automated": True, "save": True, "replace_existing": True})
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    loaded = assets.load_asset(f"{folder}/{name}")
+    assert isinstance(loaded, unreal.DataTable), f"{name}: the CSV did not import"
+    handle = unreal.DataTableRowHandle()
+    handle.set_editor_property("data_table", loaded)
+    handle.set_editor_property("row_name", row_name)
+    return handle
 
 
 def note_number(row, label):
@@ -110,11 +150,13 @@ def spawn(row):
            "BlockingVolume": unreal.BlockingVolume, "PointLight": unreal.PointLight,
            "RectLight": unreal.RectLight, "PostProcessVolume": unreal.PostProcessVolume,
            "PlayerStart": unreal.PlayerStart, "TargetPoint": unreal.TargetPoint}[kind]
+    if name in USABLE:
+        cls = getattr(unreal, USABLE[name])
     actor = actors.spawn_actor_from_class(cls, where, turn)
     assert actor, "could not place " + name
     actor.set_actor_label(name)
     actor.set_folder_path(row["Folder"])
-    actor.tags = [TAG]
+    actor.tags = [TAG, name]  # the name is how code and tests find it
 
     if kind in ("Cube", "Model"):
         mesh = assets.load_asset("/Engine/BasicShapes/Cube") if kind == "Cube" else model(row["Asset"])
@@ -138,6 +180,36 @@ def spawn(row):
     elif kind == "PlayerStart":
         actor.set_editor_property("player_start_tag", re.search(r"Player Start Tag: (\w+)", row["Note"]).group(1))
     return actor
+
+
+def wire(placed):
+    """Gives the things the player can use their lights, sounds, words and meshes."""
+    click_on, click_off = sound("SW_LightSwitch_On"), sound("SW_LightSwitch_Off")
+    placed["Closet_Door"].set_editor_properties({
+        "shut_yaw": -90, "open_yaw": -165, "open_prompt": "Open the closet", "shut_prompt": "Close the closet",
+        "open_sound": sound("SW_Spot_Creak_01"), "shut_sound": sound("SW_Spot_Creak_02")})
+    # 8 degrees is a 14 cm gap: as far as the chain lets it go.
+    placed["FrontDoor"].set_editor_properties({
+        "shut_yaw": 0, "open_yaw": 8, "swing_speed": 40,
+        "open_prompt": "Open the door on the chain", "shut_prompt": "Shut the door",
+        "open_sound": sound("SW_FrontDoor_Open"), "shut_sound": sound("SW_FrontDoor_Close")})
+    for switch, light, what in (("LightSwitch", "Bulb_Light", "the ceiling light"),
+                                ("GrowLamp", "Closet_GrowLight", "the grow lamp")):
+        placed[switch].set_editor_properties({
+            "lights": [placed[light]], "turn_on_prompt": "Turn on " + what, "turn_off_prompt": "Turn off " + what,
+            "on_sound": click_on, "off_sound": click_off})
+    pot = placed["Pot"]
+    pot.static_mesh_component.set_static_mesh(model("SM_Pot_Fabric11L_Empty"))
+    stages = {stage.lower(): unreal.PlantStageMeshes(well=model("SM_Plant_" + stage),
+                                                     thirsty=model(f"SM_Plant_{stage}_Thirsty"))
+              for stage in ("Seedling", "Vegetative", "Flowering", "Ripe")}
+    pot.set_editor_properties({
+        "empty_pot": model("SM_Pot_Fabric11L_Empty"), "filled_pot": model("SM_Pot_Fabric11L"),
+        "dead_plant": model("SM_Plant_Dead"), "pour_sound": sound("SW_PourWater_Start"), "lamp": placed["GrowLamp"],
+        "lamp_row": table("Data/Growing/DT_Equipment.csv", unreal.EquipmentRow, "Lamp_GC75"), **stages})
+    growth = pot.get_component_by_class(unreal.PlantGrowthComponent)
+    growth.set_editor_property("strain", table("Data/Growing/DT_PlantStrains.csv", unreal.PlantStrainRow, "ShortNotice"))
+    growth.set_editor_property("rules", table("Data/Growing/DT_PlantRules.csv", unreal.PlantRulesRow, "VersionOne"))
 
 
 def set_clock(placed):
@@ -194,6 +266,7 @@ def build():
     rule = unreal.AttachmentRule.KEEP_WORLD
     placed["Closet_GrowLight"].attach_to_actor(placed["GrowLamp"], "", rule, rule, rule, False)
     set_clock(placed)
+    wire(placed)
     assert levels.save_current_level(), "could not save the level"
     return f"L_Studio: placed {len(placed)} rows and saved"
 
