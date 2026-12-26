@@ -37,6 +37,8 @@ namespace PlantPictures
 		EPlantStage Stage;
 		float MinSize; // the share of a full plant to grow to, at least
 		bool bThirsty;
+		int32 Hour = 23; // the sky's hour for the picture: the level's lights follow it
+		bool bRoom = false; // seen from the room, as a player would, not close up
 	};
 
 	const FSnapshot Snapshots[] = {
@@ -46,7 +48,10 @@ namespace PlantPictures
 		{ TEXT("4-flowering"), EPlantStage::Flowering, 0.f, false },
 		{ TEXT("5-flowering-half"), EPlantStage::Flowering, 0.55f, false },
 		{ TEXT("6-flowering-late"), EPlantStage::Flowering, 0.9f, false },
-		{ TEXT("7-ripe"), EPlantStage::Ripe, 0.f, false },
+		{ TEXT("7-ripe-a-night"), EPlantStage::Ripe, 0.f, false },
+		{ TEXT("7-ripe-b-day"), EPlantStage::Ripe, 0.f, false, 13 },
+		{ TEXT("7-ripe-c-room-night"), EPlantStage::Ripe, 0.f, false, 23, true },
+		{ TEXT("7-ripe-d-room-day"), EPlantStage::Ripe, 0.f, false, 13, true },
 		{ TEXT("8-thirsty"), EPlantStage::Ripe, 0.f, true },
 	};
 
@@ -127,15 +132,8 @@ bool FPlantPictureSteps::Update()
 		State->Camera = Where->SpawnActor<ACameraActor>();
 		State->Camera->GetCameraComponent()->SetFieldOfView(50.f);
 		State->Camera->GetCameraComponent()->bConstrainAspectRatio = false;
-		// The room isn't lit for the night yet, so the picture is darkened to keep the leaves' colors.
-		State->Camera->GetCameraComponent()->PostProcessSettings.bOverride_AutoExposureBias = true;
-		State->Camera->GetCameraComponent()->PostProcessSettings.AutoExposureBias = -1.5f;
 		Controller->SetViewTarget(State->Camera.Get());
-		// The room's own light off and the closet open, so the grow lamp is what shows the plant.
-		if (ALightToggle* Ceiling = PlantPictures::Find<ALightToggle>(TEXT("LightSwitch")); Ceiling && Ceiling->IsOn())
-		{
-			Ceiling->Use(Ceiling->GetActorLocation());
-		}
+		// The closet open, and the lights as the game starts with them.
 		if (AActor* Door = PlantPictures::Find<AActor>(TEXT("Closet_Door")))
 		{
 			Door->SetActorHiddenInGame(true);
@@ -171,7 +169,7 @@ bool FPlantPictureSteps::Update()
 				// Drawn as tall as it has grown, within a fifth, and never smaller than the step before.
 				Test->TestTrue(FString::Printf(TEXT("%s: drawn about as tall as grown"), Want.Name),
 					Drawn >= Look.HeightCm * 0.8f - 1.f && Drawn <= Look.HeightCm * 1.2f + 1.f);
-				Test->TestTrue(FString::Printf(TEXT("%s: taller than before"), Want.Name), Drawn >= State->LastHeight - 0.1f);
+				Test->TestTrue(FString::Printf(TEXT("%s: no shorter than before"), Want.Name), Drawn >= State->LastHeight - 0.1f);
 				State->LastHeight = Drawn;
 			}
 		}
@@ -180,13 +178,24 @@ bool FPlantPictureSteps::Update()
 		const FVector Foot = Pot->GetActorLocation() + FVector(0.f, 0.f, Pot->SoilHeightCm);
 		const FVector At = Foot + FVector(0.f, 0.f, Tall * 0.45f);
 		const FVector From = At + FVector(-1.f, 0.12f, 0.45f).GetSafeNormal() * (26.f + Tall * 1.25f);
-		State->Camera->SetActorLocationAndRotation(From, (At - From).Rotation());
+		const FVector Eyes(75.f, 140.f, 160.f);
+		if (Want.bRoom)
+		{
+			State->Camera->GetCameraComponent()->SetFieldOfView(70.f);
+			State->Camera->SetActorLocationAndRotation(Eyes, (At - Eyes).Rotation());
+		}
+		else
+		{
+			State->Camera->GetCameraComponent()->SetFieldOfView(50.f);
+			State->Camera->SetActorLocationAndRotation(From, (At - From).Rotation());
+		}
+		GEngine->Exec(Where, *FString::Printf(TEXT("fa.Sky.Time %d"), Want.Hour));
 		State->bPosed = true;
 		State->Since = Now;
 		return false;
 	}
 	// Give the picture time to settle, take it, then give it time to be written.
-	if (Now - State->Since < 1.5)
+	if (Now - State->Since < 4.0)
 	{
 		return false;
 	}
