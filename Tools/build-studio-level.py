@@ -9,6 +9,9 @@ docs/level/studio-layout.csv is the one place positions live. Running this again
 actor it made before (they carry the tag FromStudioLayout), so a change you made to one of those
 in the editor is lost: change its row in the CSV instead. Actors you added yourself are left alone.
 It imports any model the level needs that isn't in Content yet, then saves the level.
+
+Where there's real art for a gray box (Content/FeloniousActivity/Art), DRESSED and COVERED below
+put it on. The CSV still says where each thing is and how much room it takes.
 """
 
 import csv
@@ -30,6 +33,27 @@ NOT_YET |= {"Building_Across"}
 # Rows that do something when the player uses them, and the C++ class that does it.
 USABLE = {"Closet_Door": "StudioDoor", "FrontDoor": "PeepholeDoor", "LightSwitch": "LightToggle",
           "GrowLamp": "LightToggle", "Pot": "PottedPlant"}
+
+ART = "/Game/FeloniousActivity/Art"
+# Row: the real model that takes its place, its turn, and how it's sized.
+#   "real" keeps the model's own size, "stretch" fills the gray box exactly (turn 0 only),
+#   "inside" shrinks or grows it evenly until it fits in the space of what it replaces.
+# The last number is a nudge in x, in cm: the bed is narrower than the mattress was, so it
+# moves to the wall.
+DRESSED = {
+    "Mattress": ("vintage_day_bed", 90, "real", -27),
+    "Table": ("wooden_table_02", 0, "stretch", 0),
+    "Radio": ("boombox", 0, "inside", 0),
+    "WateringCan": ("watering_can_metal_01", -90, "real", 0),
+    "SoilBag": ("compost_bag_02", 0, "stretch", 0),
+    "StarterKit_Box": ("cardboard_box_01", 0, "inside", 0),
+}
+# Rows that keep their shape and get a real surface.
+COVERED = {"Floor": "Floor_Planks/MI_Floor_Planks", "Ceiling": "Wall_Plaster/MI_Ceiling_Plaster"}
+COVERED.update({name: "Wall_Plaster/MI_Wall_Plaster" for name in (
+    "Wall_East", "Wall_West", "Wall_South_Left", "Wall_South_Right", "Wall_South_OverDoor",
+    "Wall_North_Left", "Wall_North_Right", "Wall_North_UnderWindow", "Wall_North_OverWindow",
+    "Closet_Wall_Side", "Closet_Wall_Front_A", "Closet_Wall_Front_B", "Closet_Header")})
 
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
@@ -178,6 +202,9 @@ def spawn(row):
         for limit in ("min", "max"):
             settings.set_editor_property(f"override_auto_exposure_{limit}_brightness", True)
             settings.set_editor_property(f"auto_exposure_{limit}_brightness", note_number(row, "EV100 both"))
+        # docs/level/room-lighting.md: compensation 0. Left alone, the project's own number brightens everything.
+        settings.set_editor_property("override_auto_exposure_bias", True)
+        settings.set_editor_property("auto_exposure_bias", 0.0)
         actor.set_editor_property("settings", settings)
     elif kind == "PlayerStart":
         actor.set_editor_property("player_start_tag", re.search(r"Player Start Tag: (\w+)", row["Note"]).group(1))
@@ -212,6 +239,44 @@ def wire(placed):
     growth = pot.get_component_by_class(unreal.PlantGrowthComponent)
     growth.set_editor_property("strain", table("Data/Growing/DT_PlantStrains.csv", unreal.PlantStrainRow, "ShortNotice"))
     growth.set_editor_property("rules", table("Data/Growing/DT_PlantRules.csv", unreal.PlantRulesRow, "VersionOne"))
+
+
+def art(name):
+    """The biggest mesh in a model's folder, given a box to bump into if it has none."""
+    meshes = [assets.load_asset(path.split(".")[0]) for path in assets.list_assets(f"{ART}/Models/{name}", recursive=True)]
+    meshes = [mesh for mesh in meshes if isinstance(mesh, unreal.StaticMesh)]
+    assert meshes, name + ": not in Content/FeloniousActivity/Art. Pull with Git LFS."
+
+    def volume(mesh):
+        box = mesh.get_bounding_box()
+        return (box.max.x - box.min.x) * (box.max.y - box.min.y) * (box.max.z - box.min.z)
+
+    mesh = max(meshes, key=volume)
+    editor = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    if not editor.get_simple_collision_count(mesh):
+        editor.add_simple_collisions(mesh, unreal.ScriptCollisionShapeType.BOX)
+        assets.save_loaded_asset(mesh)
+    return mesh
+
+
+def dress(actor, name):
+    """Puts the real model where the gray one stands: same middle, same floor or shelf under it."""
+    model_name, yaw, sizing, nudge = DRESSED[name]
+    middle, half = actor.get_actor_bounds(False)
+    component = actor.static_mesh_component
+    component.set_static_mesh(art(model_name))
+    actor.set_actor_rotation(unreal.Rotator(roll=0, pitch=0, yaw=yaw), False)
+    actor.set_actor_scale3d(unreal.Vector(1, 1, 1))
+    _, own = actor.get_actor_bounds(False)
+    if sizing == "stretch":
+        actor.set_actor_scale3d(unreal.Vector(half.x / own.x, half.y / own.y, half.z / own.z))
+    elif sizing == "inside":
+        fit = min(half.x / own.x, half.y / own.y, half.z / own.z)
+        actor.set_actor_scale3d(unreal.Vector(fit, fit, fit))
+    now, size = actor.get_actor_bounds(False)
+    at = actor.get_actor_location()
+    actor.set_actor_location(unreal.Vector(at.x + middle.x - now.x + nudge, at.y + middle.y - now.y,
+                                           at.z + (middle.z - half.z) - (now.z - size.z)), False, False)
 
 
 def set_clock(placed):
@@ -265,6 +330,14 @@ def build():
         if actor.actor_has_tag(TAG):
             actors.destroy_actor(actor)
     placed = {row["Name"]: spawn(row) for row in rows}
+    for name, actor in placed.items():
+        if name in DRESSED:
+            dress(actor, name)
+        if name in COVERED:
+            surface = COVERED[name]
+            material = assets.load_asset(f"{ART}/Surfaces/{surface}")
+            assert material, surface + ": not in Content/FeloniousActivity/Art"
+            actor.static_mesh_component.set_material(0, material)
     rule = unreal.AttachmentRule.KEEP_WORLD
     placed["Closet_GrowLight"].attach_to_actor(placed["GrowLamp"], "", rule, rule, rule, False)
     set_clock(placed)

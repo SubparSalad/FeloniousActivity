@@ -18,6 +18,23 @@ Picked on 26 December 2026, after the director said "pick all assets you think w
 - The chair is 126 cm tall as made: scale it to 74% when it's placed.
 - To get the originals again: `Tools/get-art.py`, then `Tools/import-art.py`. They're kept outside the repository.
 
+## Placing them in the room
+
+`Tools/build-studio-level.py` puts them on the gray boxes; `docs/level/studio-layout.csv` still says where.
+
+| Choice | Picked | Why | Other option |
+| --- | --- | --- | --- |
+| Where you sleep | The day bed, against the west wall | It's the only bed picked. It fits inside the old mattress's floor space | A mattress on the floor |
+| Soil bag | The compost bag, flattened to half its height | It has to lie on the closet shelf at the planned size | A smaller, unflattened bag |
+| Paints | The colors in the visual style guide | The guide is the target look | Tune them by eye once the light is final |
+| Exposure compensation | 0, as the lighting guide says | Left unset, the project's own number brightened the room | A different number |
+
+**Still a gray box:** the counter, hot plate, sink, fridge, wall shelf, closet shelf and lamp cord. None of the picked art fits them.
+
+**Not placed:** the chair, lights, desk lamp, bulb, TV, rack, planter pot and seeding tray (no planned spot), and the boombox (the radio comes in a later version).
+
+**Still washed out:** the wall by the front door is nearly white, as it was before this change. It needs a lighting pass.
+
 ## Later, with the director's accounts
 
 Sketchfab, all CC Attribution (the credit line is the title and maker, plus "CC BY 4.0"): "Worn Red Door" (FinleySearle), "Old Blue Wardrobe" (victorllorens), "Retro-style Desk Fan" (futaba_blender), "Glass jar" (pranavchavan0937), "Cannabis Sativa plant" (zbrojmistrz), "Weed Bud" (shanti.rize).
