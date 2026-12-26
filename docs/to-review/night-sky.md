@@ -21,3 +21,6 @@
     option: sunnier (`Kinds` in `Sky/SkyModel.cpp`). 
 11. **Rain and fog are drawn on the sky,** so rain never falls indoors, but buildings aren't hazed and no
     drops fall in front of them. Other option: real drops and fog in the world, once the street is built.
+12. **The sky outside stays at 4:20,** like the clock on the wall, and picks a clear enough night each
+    time you play. Other option: follow the game's clock, with all its weather, once the lamps and
+    sunlight follow it too.

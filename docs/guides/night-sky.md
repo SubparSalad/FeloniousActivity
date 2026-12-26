@@ -4,12 +4,13 @@ A sky any level can use, from dawn to midnight: the Sun and the Moon where they 
 
 ## See it in the demo room
 
+The sky is there as soon as you press Play, stopped at 4:20 like the clock on the wall. To see it:
+
 1. In a terminal, type this and press Enter (works in fish):
    `bash ~/Dev/FeloniousActivity/Tools/open-editor.sh`
 2. When the editor has opened `L_Studio`, click the green **Play** triangle at the top.
-3. Press the **`** key (top left of the keyboard, under Esc). A line to type in appears at the bottom.
-4. Type `fa.Sky` and press Enter. The sky is now outside.
-5. Walk to the window and look out and up. Keep looking at one group of stars for two seconds.
+3. Take your keys, go down to Tallow Street and look up. Keep looking at one group of stars for two seconds.
+4. To try the things below, press the **`** key (top left of the keyboard, under Esc), type one and press Enter.
 
 ## Things to type
 
@@ -28,4 +29,4 @@ Edit `Data/World/Sky/DT_SkySettings.csv`, then close the editor and rebuild the 
 
 ## For whoever builds levels
 
-Drag a **Night Sky** actor into the level, or spawn `ANightSky`. It hides the level's own sky sphere, atmosphere and clouds. The game drives it with `SetMoment(game minute, run seed)`, so every player sees the same sky. It lights the sky only: the level's own lamps and sunlight don't follow it yet.
+The demo room and Tallow Street get theirs when the game starts (`USkyOverStudio`; start the game with `-NoSky` to leave it out). In any other level, drag a **Night Sky** actor in, or spawn `ANightSky`. It hides the level's own sky sphere, atmosphere and clouds. The game drives it with `SetMoment(game minute, run seed)`, so every player sees the same sky. It lights the sky only: the level's own lamps and sunlight don't follow it yet.
