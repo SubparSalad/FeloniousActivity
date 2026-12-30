@@ -70,6 +70,7 @@ PlantSim::FRules FPlantRulesRow::ToModel() const
 	Out.GoodNightFade = GoodNightFade;
 	Out.MaleFlowersOpenGameDays = MaleFlowersOpenGameDays;
 	Out.FullNightTroubleBudGrowth = FullNightTroubleBudGrowth;
+	Out.OpenMaleFlowersBudGrowth = OpenMaleFlowersBudGrowth;
 	Out.RoomLightLevel = RoomLightLevel;
 	Out.LightStarvationBelow = LightStarvationBelow;
 	Out.LowLightStretch = LowLightStretch;

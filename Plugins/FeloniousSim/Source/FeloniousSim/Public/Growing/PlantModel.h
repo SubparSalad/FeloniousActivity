@@ -120,6 +120,7 @@ namespace PlantSim
 		float GoodNightFade = 0.f;             // how much of one broken night a good night undoes
 		float MaleFlowersOpenGameDays = 0.f;   // in-game days from male flowers showing to opening, the time to pick them off
 		float FullNightTroubleBudGrowth = 1.f; // how fast buds fill while night trouble is full, picked or not; 1 is no slower
+		float OpenMaleFlowersBudGrowth = 1.f;  // how fast buds fill once male flowers have opened, for plants without genes; 1 is no slower
 		float RoomLightLevel = 0.f;            // what an hour of room light on a plant in the dark is recorded as; 0 means it never reaches the record
 
 		// Stress and health, on in-game time, so the time to react doesn't shrink at high biology speed

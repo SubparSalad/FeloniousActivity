@@ -2691,6 +2691,7 @@ TABLES.update({
         "GoodNightFade": ("num", 0, 5),
         "MaleFlowersOpenGameDays": ("num", 0, 30),
         "FullNightTroubleBudGrowth": SHARE,
+        "OpenMaleFlowersBudGrowth": SHARE,
         "RoomLightLevel": ("num", 0, 0.01),
         "StressThreshold": ("num", 0.01, 1),
         "DamageThreshold": SHARE,
