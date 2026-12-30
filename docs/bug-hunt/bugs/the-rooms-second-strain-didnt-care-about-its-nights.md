@@ -43,3 +43,6 @@ Switching the rule on wasn't enough. What open male flowers cost was worked out 
 the room's plants have none, so leaving the flowers cost the same as picking them. These lines ask whether the
 plant's own male flowers are open, and if so let its buds fill more slowly. `? :` picks the first value when the
 question before it is true and the second when it isn't.
+
+The room reads its own copy of this table, which Unreal makes from the file when `Tools/build-studio-level.py` runs.
+So the room plays the new numbers from the next time that script runs, not before.

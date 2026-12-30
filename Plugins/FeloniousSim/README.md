@@ -722,7 +722,7 @@ These steps are written ahead of time and haven't been tried in the editor yet. 
 
 ### Try broken nights in Unreal (demo version 4)
 
-These steps are written ahead of time and haven't been tried in the editor yet. They need a strain that flowers by light and a rules row with the rule on, which version one doesn't have.
+These steps are written ahead of time and haven't been tried in the editor yet. They need a strain that flowers by light and a rules row with the rule on. `VersionOne` has it on too, with two broken nights to male flowers.
 
 1. **A plant that can have them.** On `BP_Plant`, set **Strain** to `DT_PlantStrains` / `QuietNeighbor` and **Rules** to `DT_PlantRules` / `Standard`. Press **Play** and open [the debug room's console](../../docs/guides/debug-room.md).
 2. **Get it flowering.** Type `fa.Flower`. The plant grows, watered and fed, to the hour it starts flowering.
@@ -730,7 +730,7 @@ These steps are written ahead of time and haven't been tried in the editor yet. 
 4. **Pick them off, or don't.** Type `fa.PickFlowers` within the day, or call **Pick Male Flowers** from a Blueprint: it returns true and **Male Flowers** is unticked. Left alone (`fa.SkipHours 24`), **Male Flowers Open** climbs to 1 and **On Male Flowers Opened** fires. After that the flowers can't be picked.
 5. **The real way.** Without the commands, switch the lamp on for one of the dark hours three nights running. **On Night Broken** fires once for each of those nights, 24 in-game hours after the plant's last whole night ended, which on a steady timer is when the lamp comes on the next morning. Straight after `fa.Flower` the plant is still in the night it started flowering in, and that one counts like the rest. **Let Room Light In** on the component (`fa.RoomLight`) does the same as a lamp hour, but only for a rules row with a `RoomLightLevel`, such as `GrowersCut`. In a Blueprint, **Debug Break Nights** and **Debug Describe Nights** on the component do what `fa.Nights` does.
 
-The plant component doesn't keep genes yet, so in Unreal an open male flower changes nothing about the harvest. The seeds, the lighter buds and the lower strength are in the simulation, and reach Unreal when demo version 4 gives the component its genes: call `AdvancePlantHour` there in place of `AdvanceGameHour`. It asks every in-game hour, because a plant loaded with its flowers already open fires no **On Male Flowers Opened**.
+On `VersionOne` an open male flower makes the buds fill more slowly (`OpenMaleFlowersBudGrowth`). On the other rows the plant component doesn't keep genes yet, so in Unreal an open male flower changes nothing about the harvest there. The seeds, the lighter buds and the lower strength are in the simulation, and reach Unreal when demo version 4 gives the component its genes: call `AdvancePlantHour` there in place of `AdvanceGameHour`. It asks every in-game hour, because a plant loaded with its flowers already open fires no **On Male Flowers Opened**.
 
 ## Switch on selling in Unreal (build week 14)
 

@@ -5,7 +5,7 @@ Picked: now. The room's second strain (Maui Wowie) flowers by light, and nothing
 The catch: the room doesn't show the warning or the male flowers yet, and you can't pick them off until the timer
 and dark nights job builds that. Until then `fa.Nights` in the console shows where the plant stands.
 Other option: leave it off until that job. To undo: set `BrokenNightsToMaleFlowers` to 0 on the `VersionOne` row
-of `Data/Growing/DT_PlantRules.csv`.
+of `Data/Growing/DT_PlantRules.csv`, then run `Tools/build-studio-level.py` in Unreal so the room reads it.
 
 **2. What open male flowers cost in the room.**
 Picked: 35% slower bud growth from then on (`OpenMaleFlowersBudGrowth` 0.65), the same share seeds take where
