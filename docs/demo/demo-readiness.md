@@ -1,5 +1,7 @@
 # What the demo still lacks
 
+**Out of date since 26 December 2026,** when the Unreal project was made. For what is left and in what order, read the [build queue](../roadmap.md#the-build-queue).
+
 Version one of the [one-room demo](one-room-demo.md), moment by moment: what is in the repository, what is missing, and what only you can do in the Unreal editor. Checked on 2026-12-23 against `main`. [Where everything stands](../status.md) gives the same picture part by part for the whole game; this page is only version one, in the order things block a playable demo.
 
 ## The short answer
