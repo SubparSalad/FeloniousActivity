@@ -178,7 +178,8 @@ void APottedPlant::Sow()
 		LampRaises = 0;
 		HangLamp();
 	}
-	if (Lamp && bOnTimer)
+	// Whatever the strain: the timer of the last plant may have left it dark.
+	if (Lamp)
 	{
 		Lamp->SetOn(true);
 	}

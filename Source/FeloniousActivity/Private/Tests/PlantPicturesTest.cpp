@@ -597,6 +597,8 @@ bool FMauiSteps::Update()
 	}
 	else if (State->Step == 3)
 	{
+		// As it is left by a plant cut in the timer's night.
+		Pot->Lamp->SetOn(false);
 		Pot->Use(Here);
 		Test->TestTrue(TEXT("Northern Lights is sown again, short"), Growth->GetLook().bHasPlant && !Pot->IsTall());
 		Test->TestEqual(TEXT("with the lamp back low"), Pot->GetLampRaises(), 0);
