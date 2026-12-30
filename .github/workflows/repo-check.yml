@@ -6,25 +6,27 @@ name: Repo check
 # seconds. The tests of the scripts take minutes, so two jobs run half of them each.
 # It doesn't download LFS files.
 #
-# This one runs on every pull request, whatever it changes: it reads the whole repository.
+# This one runs on every pull request and merge, whatever it changes: it reads the whole repository.
 
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
 
-# A newer push to the same pull request replaces this run, so the old one stops and gives its
-# place in GitHub's queue to the new one. Runs on main are never stopped: every merge is checked.
+# A newer push to the same pull request replaces this run, so the old one stops. On main a run that has started
+# is never stopped, but of the ones still waiting only the newest is kept: it holds every merge before it.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  group: repo-check-${{ github.event_name }}-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
     name: Big files, generated folders and secrets
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     # Running every test here once took 215 of the 300 seconds this job had, on a slow day
     # at GitHub, and every new test adds to that.
@@ -49,6 +51,7 @@ jobs:
   # The other half of the same tests. Another job means another --part, and a new number after both slashes.
   script-tests:
     name: Script tests, second half
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
