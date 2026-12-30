@@ -154,6 +154,8 @@ Each of these is true to life, and each either muddies the basics for a first-ti
 
 ### Measured first: on today's numbers, care doesn't pay
 
+**This has since been fixed, so don't read it as today's state.** It was measured before the price followed the score. On today's `GrowersCut` numbers the careful player takes about 2.8 times the careless player's money over two weeks ([the grower's cut over two weeks](../balance/grower-cut.md), checked again on 30 December 2026), and a test keeps it that way. The heading and the figures below are the record of why the rule was built.
+
 Before any design, the opening week was played again with the eight switched on: version one's week, with buds cut wet, feeding on, cure jars, prices by grade, and Quiet Neighbor as a second seed. 100 weeks per kind of player, on the real simulation, the same random weeks in every row. Version one's own row came out exactly as [the balance report](../balance/week-one.md) has it, week for week, so the rows can be compared.
 
 | Player, first week | Version one today | The eight switched on |
