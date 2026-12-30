@@ -1,0 +1,1 @@
+GitHub runs fewer checks for the same work: the closed browser game's check no longer runs for every simulation change (a nightly run of main covers it), drafts aren't checked, merges that pile up are checked together, and `python3 Tools/check-all.py` runs the checks on your PC first.

@@ -43,6 +43,7 @@ python3 -m http.server 8000 \
 | --- | --- |
 | `bash Tools/check-repo.sh` | Checks files, data tables, dialogue, docs and design rules before a push, as GitHub does. |
 | `bash Tools/test-sim.sh` | Builds and runs the simulation's tests against the real data tables, without Unreal. |
+| `python3 Tools/check-all.py` | Runs the checks GitHub would run for your branch (`--all` for every one), so you push once. |
 | `python3 Tools/test-tools.py` | Runs the tests for these scripts, several at once. |
 | `python3 Tools/check-loaders.py` | Loads every data table with the game's own loaders and says what they refuse. |
 | `python3 Tools/check-data.py` | Checks every cell of the data tables and says what to fix ([how to read it](../docs/guides/changing-numbers.md)). |

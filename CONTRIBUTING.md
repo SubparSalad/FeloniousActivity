@@ -66,14 +66,13 @@ These steps are for the developer and for every Claude session that works here.
 5. **Write down each bug** you find or fix, in a file of its own in `docs/bug-hunt/bugs/`, in the same pull request. It has a plain paragraph, then `Found:`, `Fixed:` and `Where:` lines. Leave `Fixed:` out while the bug is open ([how it works](docs/bug-hunt/how-to.md)).
 6. **Tell the status page.** A new design page, data table, simulation code or test goes under a part in `Tools/status/systems.toml`. Then run `python3 Tools/status.py --check` and commit the list.
 7. **Commit** with a message that starts with [its type](#commit-messages).
-8. **Check it** before you push. `check-repo.sh` says what's wrong and what to do about it. Run `test-sim.sh` as well if you changed the simulation.
+8. **Check it** before you push. This runs what GitHub would run for your branch, and says what's wrong.
 
    ```bash
-   bash Tools/check-repo.sh
-   bash Tools/test-sim.sh
+   python3 Tools/check-all.py
    ```
 
-9. **Open a pull request** and fill in its checklist. GitHub runs the same checks, and the change merges once they pass and any review it needs is done.
+9. **Open a pull request** once the work is finished, and fill in its checklist ([why once](docs/guides/github-checks.md#the-rules)). GitHub runs the same checks, and the change merges once they pass and any review it needs is done.
 
 > [!WARNING]
 > This repository is public. Never commit passwords, keys, payment details, packaged builds or the `Saved/`, `Intermediate/`, `DerivedDataCache/` and `Binaries/` folders. Licenses for bought assets need a private repository, so the developer switches it before the first one is committed.

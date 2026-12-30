@@ -5,16 +5,16 @@ name: Browser prototype
 # has to match, byte for byte. Runs only when something it's built from changes.
 # The same check runs on your PC with: bash Tools/test-prototype.sh
 
-# A pull request runs this only when it changes a file on the list below, and then checks out nothing but those
-# files. So a file the check needs and the list lacks makes it fail here, instead of being skipped by mistake
-# later: add it to both copies of the list. On main it always runs, with every file there.
+# The browser game is closed, and this is one of the slowest checks. So a pull request runs it only when it changes
+# the browser game's own files. A change to the simulation or the data tables is checked by nightly.yml instead,
+# once a day on main, and Tools/check-all.py --browser runs it on your PC before that.
 on:
-  push:
-    branches: [main]
+  workflow_call:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - Plugins/FeloniousSim/**
-      - Data/**
+      - Tools/prototype/**
+      - Tools/playtest/**
       - Tools/build-prototype.sh
       - Tools/test-prototype.sh
       - Tools/package-web.sh
@@ -22,53 +22,28 @@ on:
       - docs/marketing/phone-page/head.html
       - docs/legal/privacy-notice.md
       - docs/browser/mobile-quality.md
-      - Tools/prototype/**
-      - Tools/playtest/**
-      - Tools/balance/*.csv
-      - Tools/*.py
-      - Tools/*/__init__.py
       - .github/workflows/prototype-tests.yml
       - "**/.gitattributes"
 
 permissions:
   contents: read
 
-# A newer push to the same pull request replaces this run, so the old one stops and gives its
-# place in GitHub's queue to the new one. Runs on main are never stopped: every merge is checked.
+# A newer push to the same pull request replaces this run, so the old one stops. On main a run that has started
+# is never stopped, but of the ones still waiting only the newest is kept: it holds every merge before it.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  group: prototype-tests-${{ github.event_name }}-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
-env:
-  NEEDS: |
-    Plugins/FeloniousSim/**
-    Data/**
-    Tools/build-prototype.sh
-    Tools/test-prototype.sh
-    Tools/package-web.sh
-    docs/marketing/phone-game-page.md
-    docs/marketing/phone-page/head.html
-    docs/legal/privacy-notice.md
-    docs/browser/mobile-quality.md
-    Tools/prototype/**
-    Tools/playtest/**
-    Tools/balance/*.csv
-    Tools/*.py
-    Tools/*/__init__.py
-    .github/workflows/prototype-tests.yml
-    **/.gitattributes
 
 jobs:
   test:
     name: Browser and PC agree
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with:
           lfs: false
-          sparse-checkout: ${{ github.event_name == 'pull_request' && env.NEEDS || '' }}
-          sparse-checkout-cone-mode: false
       # The version is pinned in Tools/prototype/build/emsdk-env.sh, which refuses any other.
       - name: Install Emscripten
         run: |
