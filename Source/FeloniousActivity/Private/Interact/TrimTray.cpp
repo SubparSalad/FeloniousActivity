@@ -34,9 +34,8 @@ ATrimTray::ATrimTray()
 	}
 
 	Batch = CreateDefaultSubobject<UProductBatchComponent>(TEXT("Batch"));
-	// The demo's clock, as the pot has: the buds dry while you play.
-	Batch->bRunOwnClock = true;
-	Batch->RealSecondsPerGameHour = 5.f;
+	// No clock of its own: version one's buds come off dry, and with nothing yet to empty the tray time would only
+	// stale them. Drying and curing turn it on.
 }
 
 void ATrimTray::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -91,9 +90,8 @@ FText ATrimTray::UsePrompt(const FVector& HitAt) const
 	const FProductBatchView View = Batch->GetView();
 	FNumberFormattingOptions OneDecimal;
 	OneDecimal.MaximumFractionalDigits = 1;
-	return FText::Format(NSLOCTEXT("Felonious", "TrayWeight", "Buds on the tray: {0} g, {1}"),
-		FText::AsNumber(View.WeightGrams, &OneDecimal),
-		View.Moisture > 0.15f ? NSLOCTEXT("Felonious", "BudsWet", "still drying") : NSLOCTEXT("Felonious", "BudsDry", "dry"));
+	return FText::Format(NSLOCTEXT("Felonious", "TrayWeight", "Buds on the tray: {0} g"),
+		FText::AsNumber(View.WeightGrams, &OneDecimal));
 }
 
 void ATrimTray::Use(const FVector& HitAt)

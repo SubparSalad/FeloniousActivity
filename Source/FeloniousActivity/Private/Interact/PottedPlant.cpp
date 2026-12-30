@@ -154,12 +154,18 @@ void APottedPlant::Use(const FVector& HitAt)
 	const FPlantLook Look = Growth->GetLook();
 	if (!Look.bHasPlant || Look.Stage == EPlantStage::Dead)
 	{
-		Growth->PlantSeed();
+		if (GetWorld()->GetTimeSeconds() - CutAt > 0.5)
+		{
+			Growth->PlantSeed();
+		}
 		return;
 	}
 	if (CanCutNow())
 	{
-		Tray->TakeCut(*this);
+		if (Tray->TakeCut(*this))
+		{
+			CutAt = GetWorld()->GetTimeSeconds();
+		}
 		return;
 	}
 	Growth->AddWater(PourShare);

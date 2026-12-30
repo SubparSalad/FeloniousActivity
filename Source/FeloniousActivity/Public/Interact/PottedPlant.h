@@ -158,6 +158,9 @@ private:
 
 	FTimerHandle PourEnds;
 
+	/** When the plant was last cut, so a second press of E doesn't sow the next seed unasked. Server only. */
+	double CutAt = -10.0;
+
 	UPROPERTY(ReplicatedUsing = OnRep_Soil)
 	bool bSoil = false;
 };

@@ -51,6 +51,7 @@ public:
 
 private:
 	/** Draws what is on the tray. Looks again twice a second, so the order replication arrives in doesn't matter. */
+	UFUNCTION()
 	void Draw();
 
 	UPROPERTY(VisibleAnywhere, Category = "Plant")
@@ -66,13 +67,13 @@ private:
 	TObjectPtr<UInstancedStaticMeshComponent> Buds;
 
 	/** The plant as it stood when it was cut. */
-	UPROPERTY(Replicated)
+	UPROPERTY(ReplicatedUsing = Draw)
 	TObjectPtr<UStaticMesh> CutMesh;
 
-	UPROPERTY(Replicated)
+	UPROPERTY(ReplicatedUsing = Draw)
 	int32 SnipsLeft = 0;
 
 	/** How many buds the harvest shows as, from what it weighed when cut. */
-	UPROPERTY(Replicated)
+	UPROPERTY(ReplicatedUsing = Draw)
 	int32 BudCount = 0;
 };
