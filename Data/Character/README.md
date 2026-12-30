@@ -2,7 +2,7 @@
 
 The tables behind character creation: everything a player can pick for their character, as CSV files that Unreal imports as data tables. Nothing here is in the game yet. The first version of the creator arrives with demo version 5 (stage 3) and the full creator with version 6. Until then everyone plays Ash, the name in the `Player` row of [`Data/Story/DT_Characters.csv`](../Story/DT_Characters.csv).
 
-The design, with the reasoning, the art pipeline and the costs, is the [character creation design](https://claude.ai/artifact/SCpM5RJLNjG3r4ep1rGCm9) (private to the project's owner). When the two disagree, the design doc wins and this folder is updated to match.
+The design, with the reasoning, the art pipeline and the costs, is the character creation design (private to the project's owner). When the two disagree, the design doc wins and this folder is updated to match.
 
 ## What's here
 

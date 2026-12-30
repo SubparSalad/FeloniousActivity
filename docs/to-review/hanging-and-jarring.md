@@ -1,6 +1,6 @@
 # To review: hanging and jarring
 
-Choices made without you, to go through together later. Try them here: [line and jar try-out](https://claude.ai/artifact/PpLDpx8zurxgdEsQESkCEU) (private; **Ways** switches between them). Nothing is in the game yet, so changing any of these is cheap.
+Choices made without you, to go through together later. Try them on your private line and jar try-out page (**Ways** switches between them). Nothing is in the game yet, so changing any of these is cheap.
 
 ## Which way of each action
 

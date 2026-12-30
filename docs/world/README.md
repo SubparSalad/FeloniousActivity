@@ -1,6 +1,6 @@
 # Corvale: the town past the one-room demo
 
-**Status: design and data for stage 2 onward.** The rules for renting and buying are written and tested, and switched off until stage 3. Nothing else here is built, and none of it belongs to stage 1. The one-room demo doesn't change. Numbers like #29 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y), and "I" is Claude.
+**Status: design and data for stage 2 onward.** The rules for renting and buying are written and tested, and switched off until stage 3. Nothing else here is built, and none of it belongs to stage 1. The one-room demo doesn't change. Numbers like #29 are idea numbers in the design doc, and "I" is Claude.
 
 The town lives in tables, in [Data/World](../../Data/World/README.md). The maps and every table on this page are drawn from them by `python Tools/make-world-map.py`, so when a number changes, this page changes with it. What each block is like to stand on, who's there and what the signs say is in [the town guide](town-guide.md).
 
@@ -239,7 +239,7 @@ Most residents are only data. In stage 3 about 60 of the 990 get a face, a home 
 
 ## How it gets built
 
-Everything here is generated: gray boxes from a script, textures from an image generator, and single props from a 3D generator. No bought packs, as the [art plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt) decided. One rule makes that affordable: **build few pieces, and use them everywhere.**
+Everything here is generated: gray boxes from a script, textures from an image generator, and single props from a 3D generator. No bought packs, as the art plan decided. One rule makes that affordable: **build few pieces, and use them everywhere.**
 
 Stage 2's street and the Halcyon's stairs have walkthroughs, piece by piece: [build weeks 39 to 43](../guides/build-weeks/weeks-39-43.md).
 

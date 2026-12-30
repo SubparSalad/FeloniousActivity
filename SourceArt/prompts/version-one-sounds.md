@@ -1,10 +1,10 @@
 # Version one sounds: prompts for ElevenLabs
 
-Version one already has free placeholder sounds, made by `Tools/make-placeholder-sounds.py`. These prompts are for when you want better takes from ElevenLabs. They follow the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt): one sound space for every prompt, no brands, no real people, and nothing that works as real-world instructions.
+Version one already has free placeholder sounds, made by `Tools/make-placeholder-sounds.py`. These prompts are for when you want better takes from ElevenLabs. They follow the Generated art and sound plan: one sound space for every prompt, no brands, no real people, and nothing that works as real-world instructions.
 
 **Before any of these are run:**
 
-- Your ElevenLabs account must be on a paid plan. Free carries no commercial license, so nothing made on it can go in the game. The account was still on Free on 21 December 2026.
+- Your ElevenLabs account must be on a paid plan. Free carries no commercial license, so nothing made on it can go in the game.
 - Switch this repository to private before the first ElevenLabs file is committed (the plan's rule for generated files).
 - Each run gets a row in [`../asset-log.csv`](../asset-log.csv): file, model, prompt, date, plan and generation ID.
 

@@ -2,7 +2,7 @@
 
 The raw files that get imported into Unreal: sounds, models, and later textures. Unreal never reads this folder; you import from it into `Content/FeloniousActivity/`, and each subfolder here matches the Content folder it goes to. Sounds, models, pictures and fonts are tracked by Git LFS, while text files such as the motions' CSVs are plain Git. Each asset has a row in [`asset-log.csv`](asset-log.csv), except the icons' vector originals, the fonts' licenses and letter list, the cast's tables and lineup, and the link preview's background.
 
-How assets get made is in the [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt). This folder holds **version one** of the [one-room demo](../docs/demo/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions and [placeholder sounds](#sounds-for-demo-versions-two-to-five) and [models](later-models.md) for versions two to five.
+How assets get made is in the Generated art and sound plan. This folder holds **version one** of the [one-room demo](../docs/demo/one-room-demo.md): what the 17 features need to reach the fun check, plus music and background sound for all six versions and [placeholder sounds](#sounds-for-demo-versions-two-to-five) and [models](later-models.md) for versions two to five.
 
 ## What's here, and what it cost
 

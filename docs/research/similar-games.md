@@ -4,7 +4,7 @@
 
 **The short version.** One game, Schedule I, earns more than 70% of the money made by crime games on Steam, and the games that copy it flop. The crime games that do well each own a different hook: the cop's side (The Precinct), co-op break-ins (Crime Simulator), laundering by hand (Cash Cleaner Simulator), or a pizza shop with favors out back (I Know a Guy). No game makes **a case that builds against you** the center of play, and no game lets **getting caught open new play**. Those two gaps line up with what Felonious Activity already plans, so they should lead how we describe and market it.
 
-This builds on [Outside ideas and suggestions](https://claude.ai/artifact/3U6qgjL9cwvhxiCHgiuFzx) (ideas O1 to O46, which became #95 to #140 in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y)). That research covered what Schedule I players ask for and lessons from games outside the genre. This one covers the market itself: who the competitors are, what they charge, how they sold, what reviews praise and complain about, and where the openings are. Numbers like #27 are idea numbers in the design doc.
+This builds on Outside ideas and suggestions (ideas O1 to O46, which became #95 to #140 in the design doc). That research covered what Schedule I players ask for and lessons from games outside the genre. This one covers the market itself: who the competitors are, what they charge, how they sold, what reviews praise and complain about, and where the openings are. Numbers like #27 are idea numbers in the design doc.
 
 ## Ideas to pick from
 

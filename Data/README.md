@@ -281,7 +281,7 @@ A new effect needs code to do something, so adding one is a job for Claude, and 
 
 ## Crafting
 
-Every crafting job is one recipe in `DT_Recipes` with one to four hands-on steps in `DT_RecipeSteps`. Each step ends in one number (grams on the pan, the share of clean cuts, how hard you levered), and the step scores it: 1 within `PerfectBand` of the `Target`, 0 at `Window`, and a straight line between. The steps add up to the job's finish, from 0 to 1. The full design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy).
+Every crafting job is one recipe in `DT_Recipes` with one to four hands-on steps in `DT_RecipeSteps`. Each step ends in one number (grams on the pan, the share of clean cuts, how hard you levered), and the step scores it: 1 within `PerfectBand` of the `Target`, 0 at `Window`, and a straight line between. The steps add up to the job's finish, from 0 to 1. The full design is in the crafting system design.
 
 - **Stations and tools are gear.** A recipe's `Station` and `Tool` are rows of `DT_Equipment`. The table (`Table`) is version one's only station.
 - **Hazards are heat events.** A step that goes more than `HazardBeyond` past its target raises the `DT_HeatEvents` row named in `Hazard`. Only overdoing sets one off, never falling short.
@@ -398,7 +398,7 @@ The rules for [the grower's cut](../docs/demo/one-room-demo.md#the-growers-cut-w
 
 ## Money (stage 3, switched off in the demo)
 
-The money tables belong to the stage 3 slice: one laundromat, the Cover meter and the money signals police notice, from the [economy, money and laundering design](https://claude.ai/artifact/VjzDHJ2m5LbtksPMfazeHk). They sit here, tested, and stay switched off in the one-room demo.
+The money tables belong to the stage 3 slice: one laundromat, the Cover meter and the money signals police notice, from the economy, money and laundering design. They sit here, tested, and stay switched off in the one-room demo.
 
 - **The switch.** `DT_GameRules` has a `MoneyRules` column. `None` switches money washing off; a row name of `DT_MoneyRules` switches it on. `VersionOne` and `FullDemo` say `None`, and `python3 Tools/check-data.py` refuses anything else for them. The slice will get a preset of its own.
 - **Laws are rows.** Each row of `DT_MoneyLaws` is one law (`Rule`) in one place (`Jurisdiction`). The game uses the rows whose `Jurisdiction` matches the rules row and whose `bInForce` is True. To change a law in a patch, change its numbers or switch it off and add a new row; only one row per law and place may be in force. `AmountUSD`, `WindowHours` and `Percent` are 0 where a law doesn't use them. `Default` is the fictional state built on US federal rules.

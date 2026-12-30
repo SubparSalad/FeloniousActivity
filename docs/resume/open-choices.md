@@ -1,6 +1,6 @@
 # Resume: the list of the developer's choices
 
-**Status (24 December 2026, 22:50 UTC):** [the list](../to-review/open-choices.md) holds every choice in `docs/to-review/`, 398 rows, with the card answers at its end. The "My own idea" cards have all been picked again.
+**Status (24 December 2026):** [the list](../to-review/open-choices.md) holds every choice in `docs/to-review/`, 398 rows, with the card answers at its end. The "My own idea" cards have all been picked again.
 
 **Decisions:** silence keeps a pick. A row is **Needs you:** when an option costs money, goes online or needs their accounts or hands. Card answers keep their words and headings, so links still work. Cards no longer offer "My own idea".
 

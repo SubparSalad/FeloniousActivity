@@ -22,7 +22,7 @@ Everybody in the game has to look like the same person every time you see them: 
 
 ## Before anything is made
 
-1. **Say yes to the spending,** and check the price on the day. Each page says about how much it would take. Together they're more pictures than the [art plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt) counted on for the whole demo, so do Lenny first, then decide about the rest.
+1. **Say yes to the spending,** and check the price on the day. Each page says about how much it would take. Together they're more pictures than the art plan counted on for the whole demo, so do Lenny first, then decide about the rest.
 2. **Use paid plans only.** ElevenLabs' free plan has no commercial license, and on Meshy's free plan anybody may reuse the model.
 3. **Switch this repository to private** before the first generated file is committed.
 4. **Give each file a row** in [`../asset-log.csv`](../asset-log.csv): file, model, prompt, date, plan and generation ID. The Steam disclosure is written from it.

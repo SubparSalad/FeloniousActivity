@@ -211,20 +211,20 @@ For the day the Unreal project is made. Nothing has run in Unreal yet.
 
 <details><summary>Design docs, private: they open only for the project's owner</summary>
 
-The living design docs are Claude Docs, and when a page here disagrees with one, the design doc wins and the page gets updated.
+The living design docs are private Claude Docs: find each one by its title in the owner's Claude account. Their links are kept out of this repository. When a page here disagrees with one, the design doc wins and the page gets updated.
 
 | Doc | What it answers |
 | --- | --- |
-| [Design doc and release order](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y) | Which ideas are kept or cut, and in what order do they release? |
-| [Unreal Engine tech plan](https://claude.ai/artifact/MSg7vmfadiGEK1gwuGu35n) | How will the game be built, with what milestones, costs and risks? |
-| [One-room demo plan](https://claude.ai/artifact/QtYfhRUJ9hmutfghk7j1SW) | In what order is version one built, and which version gets each idea? |
-| [Growing and production systems](https://claude.ai/artifact/QvJEPxNW21wyGBC63g6keb) | How do plants, pests, genetics, harvest and the invented lab work? |
-| [Law side: cops, courts and prison](https://claude.ai/artifact/UHZ27bHP4M1QTcimAgqbcV) | How do police, courts and prison work, and what gets built first? |
-| [Economy, money and laundering](https://claude.ai/artifact/VjzDHJ2m5LbtksPMfazeHk) | How do prices, customers, money, fronts and laundering work? |
-| [Story and real-world research](https://claude.ai/artifact/PUDESLYiohRfpaKRWcnEuz) | What are the acts and endings, and what are the real numbers on prices, policing and prison? |
-| [Crafting system](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy) | How does the player make things by hand, and in which version? |
-| [Outside ideas](https://claude.ai/artifact/3U6qgjL9cwvhxiCHgiuFzx) | Which ideas came from player reviews, other games, game theory and real events, with what evidence? |
-| [Character creation](https://claude.ai/artifact/SCpM5RJLNjG3r4ep1rGCm9) | What will players be able to set for their character, and how would it be built? |
+| Design doc and release order | Which ideas are kept or cut, and in what order do they release? |
+| Unreal Engine tech plan | How will the game be built, with what milestones, costs and risks? |
+| One-room demo plan | In what order is version one built, and which version gets each idea? |
+| Growing and production systems | How do plants, pests, genetics, harvest and the invented lab work? |
+| Law side: cops, courts and prison | How do police, courts and prison work, and what gets built first? |
+| Economy, money and laundering | How do prices, customers, money, fronts and laundering work? |
+| Story and real-world research | What are the acts and endings, and what are the real numbers on prices, policing and prison? |
+| Crafting system | How does the player make things by hand, and in which version? |
+| Outside ideas | Which ideas came from player reviews, other games, game theory and real events, with what evidence? |
+| Character creation | What will players be able to set for their character, and how would it be built? |
 
 </details>
 

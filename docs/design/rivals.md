@@ -1,6 +1,6 @@
 # Rivals and territory
 
-Who else sells in Corvale, how you compete with them for customers and blocks, what a fight looks like in a game about evidence, and how all of it works with friends. Numbers like #203 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y); O numbers are decisions in the economy design.
+Who else sells in Corvale, how you compete with them for customers and blocks, what a fight looks like in a game about evidence, and how all of it works with friends. Numbers like #203 are idea numbers in the design doc; O numbers are decisions in the economy design.
 
 **Status: the first crew's rules are built and switched off until stage 3.** That is the three stage 3 rows of [the build order](#build-order), as tested C++ with nothing on screen yet ([how it works, in short](../../Plugins/FeloniousSim/README.md#how-the-first-rival-crew-works-in-short)). Everything from Update 1 on is design. Stages 1 and 2 use none of it, and the demo only teases it, with the index card in [the demo script](../story/demo-script.md#rival_note): *THIS BUILDING IS SPOKEN FOR.* The first rival arrives in stage 3, and every part below names its release. The numbers live in the tables in [`Data/Rivals/`](../../Data/Rivals/README.md), and `Tools/turf.py` plays twelve weeks beside each crew to check them.
 

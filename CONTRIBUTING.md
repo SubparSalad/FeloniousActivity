@@ -111,6 +111,18 @@ A bad message, then a good one. The bad one has no type and talks about the code
 + fix: a tapped lamp stays put
 ```
 
+## Keep personal information out
+
+This repository is public, and its history is public too: something removed later can still be read in an older commit. So before anything is pushed or typed into a pull request:
+
+- **Say "the developer",** never a name, and "the developer's computer", never its name or a full path. Write `~/Dev/...` for a folder in a home folder.
+- **No private links.** Name a private page by its title. No session or project links in commit messages or pull requests either.
+- **No time zones.** Merge through the API with the header `Time-Zone: Etc/UTC`, and commit on your own computer with `env TZ=UTC git commit`.
+- **Sensitive things** go in a folder on the developer's computer that isn't inside any copy of this repository.
+- **After importing a file in Unreal,** run `python3 Tools/check-private.py --fix`. Unreal writes the file's full path, user name and all, into the asset. GitHub can't check assets (it doesn't download them), so this is the only place it gets caught.
+
+`Tools/check-repo.sh` runs `Tools/check-private.py`, which fails on a home folder path, an email address or a private claude.ai link. It can't recognize a name or a place, so reading what you push still matters.
+
 ## How not to clash
 
 Two pull requests that change the same line stop each other: the second can't merge until somebody brings `main` in and every check runs again. So a new thing gets a file of its own, and nobody edits a shared list for it:

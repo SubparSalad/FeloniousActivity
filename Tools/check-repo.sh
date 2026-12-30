@@ -36,7 +36,9 @@
 #   23. The bug files are written the way the bug hunt page is made from (Tools/bugs.py --check).
 #   24. The game's own table loaders take every table they read (Tools/check-loaders.py).
 #       It's skipped where there is no C++ compiler.
-# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 24 read the files in the folder.
+#   25. No tracked file holds a home folder path, an email address or a private claude.ai link
+#       (Tools/check-private.py).
+# Checks 1 to 4 look at the last commit (HEAD); checks 5 to 25 read the files in the folder.
 # Run it before pushing: bash Tools/check-repo.sh
 # GitHub runs it on every push and pull request.
 
@@ -250,10 +252,15 @@ if ! python3 Tools/bugs.py --check; then
   problems=$((problems + 1))
 fi
 
+# 25. Nothing personal in a public repository: home folder paths, email addresses, private links.
+if ! python3 Tools/check-private.py; then
+  problems=$((problems + 1))
+fi
+
 if [[ $problems -gt 0 ]]; then
   echo
   echo "Found $problems problem(s). Ask Claude to help fix them before pushing."
   exit 1
 fi
 
-echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, fronts, Unreal code, docs, versions, saves, status, colors, trailer, character sheets, waiting changes and bug files check out."
+echo "  ✓ All clean: big files are in Git LFS, no generated folders or secrets are committed, and the data tables, dialogue, pacing, arrests, rivals, products, fronts, Unreal code, docs, versions, saves, status, colors, trailer, character sheets, waiting changes and bug files check out, with nothing personal in the files."
