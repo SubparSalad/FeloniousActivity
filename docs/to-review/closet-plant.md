@@ -9,3 +9,6 @@
 | Cutting early | E on the empty tray cuts a plant that is still flowering; E on the pot only cuts a ripe one | E on a flowering plant has to keep watering it | A held key, or a question before the cut |
 | Trimming | Five presses of E, always the same trim quality | Quick, and nothing to get wrong yet | Trim longer for better buds, or stop early to save time |
 | A full tray | It takes no second plant until the scale and bags can empty it | Selling is the next step of the demo, not this one | A jar to tip the buds into |
+| Picking a seed | E on the seed box in the closet swaps between Northern Lights and Maui Wowie | The box is where the seeds are, and it takes no new screen | A choice on the pot when you sow |
+| Maui Wowie's nights | The lamp runs on a plug timer, 12 on and 12 off, from the day you sow it | It never flowers under a lamp left on, and growing it on 12 and 12 from seed keeps it smaller, which suits a closet | You flip the timer yourself when you want it to flower |
+| Raising the lamp | The pot offers it when the top gets close; one press, 20 cm; sowing lowers it again | A tall plant burns otherwise, and you see why you are doing it | Raise and lower it at its chain whenever you like (demo step 7) |

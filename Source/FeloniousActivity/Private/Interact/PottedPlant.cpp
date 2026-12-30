@@ -2,8 +2,10 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Growing/EquipmentRow.h"
+#include "Growing/PlantDataRows.h"
 #include "Growing/PlantGrowthComponent.h"
 #include "Interact/LightToggle.h"
+#include "Interact/SeedBox.h"
 #include "Interact/TrimTray.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -15,6 +17,9 @@ namespace
 	constexpr float HangingDroop = 0.25f;
 	constexpr float ShownYellowing = 0.25f;
 	constexpr float ShownTipBurn = 0.4f;
+	// One press raises the lamp this far, and it starts to be offered when the top is this close to burning.
+	constexpr float RaiseCm = 20.f;
+	constexpr float RaiseAheadCm = 2.f;
 	constexpr float SoakedSoil = 0.75f;
 
 	constexpr float StreamLengthCm = 30.f;
@@ -53,6 +58,12 @@ APottedPlant::APottedPlant()
 	Flowering.MaxScale = 1.3f;
 	Ripe.MinScale = 0.5f;
 	Ripe.MaxScale = 1.2f; // 72 cm: a hair under the closet lamp
+	// The tall strain's models are drawn taller, so the same stretch takes them further.
+	TallVegetative.MinScale = Vegetative.MinScale;
+	TallFlowering.MinScale = Flowering.MinScale;
+	TallFlowering.MaxScale = Flowering.MaxScale;
+	TallRipe.MinScale = Ripe.MinScale;
+	TallRipe.MaxScale = Ripe.MaxScale;
 
 	Growth = CreateDefaultSubobject<UPlantGrowthComponent>(TEXT("Growth"));
 	Growth->bStartPlanted = false;
@@ -72,6 +83,10 @@ void APottedPlant::BeginPlay()
 	Stream->SetStaticMesh(StreamMesh);
 	Puddle->SetStaticMesh(PuddleMesh);
 	Growth->OnLookChanged.AddUniqueDynamic(this, &APottedPlant::Draw);
+	if (HasAuthority())
+	{
+		Growth->OnHourPassed.AddUObject(this, &APottedPlant::OnHour);
+	}
 	if (HasAuthority() && Lamp)
 	{
 		Lamp->OnThrown.AddUObject(this, &APottedPlant::TellPlantAboutLamp);
@@ -85,6 +100,8 @@ void APottedPlant::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(APottedPlant, bSoil);
+	DOREPLIFETIME(APottedPlant, bTall);
+	DOREPLIFETIME(APottedPlant, LampRaises);
 }
 
 void APottedPlant::TellPlantAboutLamp()
@@ -112,7 +129,11 @@ FText APottedPlant::UsePrompt(const FVector& HitAt) const
 	const FPlantLook Look = Growth->GetLook();
 	if (!Look.bHasPlant)
 	{
-		return NSLOCTEXT("Felonious", "Sow", "Sow a seed");
+		if (!Seeds)
+		{
+			return NSLOCTEXT("Felonious", "Sow", "Sow a seed");
+		}
+		return FText::Format(NSLOCTEXT("Felonious", "SowStrain", "Sow a {0} seed"), ASeedBox::NameOf(Seeds->Picked()));
 	}
 	if (Look.Stage == EPlantStage::Dead)
 	{
@@ -121,6 +142,10 @@ FText APottedPlant::UsePrompt(const FVector& HitAt) const
 	if (CanCutNow())
 	{
 		return NSLOCTEXT("Felonious", "CutRipe", "Cut the ripe plant");
+	}
+	if (CanRaiseLamp())
+	{
+		return NSLOCTEXT("Felonious", "RaiseLamp", "Raise the lamp, the top is getting close");
 	}
 
 	const FText Stage =
@@ -135,6 +160,87 @@ FText APottedPlant::UsePrompt(const FVector& HitAt) const
 		Look.WaterLevel <= 0.75f ? NSLOCTEXT("Felonious", "SoilDamp", "damp") :
 		NSLOCTEXT("Felonious", "SoilSoaked", "soaked");
 	return FText::Format(NSLOCTEXT("Felonious", "Water", "Water the plant ({0}, soil {1})"), Stage, Soil);
+}
+
+void APottedPlant::Sow()
+{
+	bOnTimer = false;
+	if (Seeds && Growth->ChangeStrain(Seeds->Picked()))
+	{
+		static const FString Context(TEXT("APottedPlant"));
+		const FPlantStrainRow* Strain = Seeds->Picked().GetRow<FPlantStrainRow>(Context);
+		bOnTimer = Strain && Strain->FloweringType == EPlantFloweringType::Photoperiod;
+		bTall = Seeds->IsTall();
+	}
+	TimerHours = 0;
+	if (LampRaises != 0)
+	{
+		LampRaises = 0;
+		HangLamp();
+	}
+	if (Lamp && bOnTimer)
+	{
+		Lamp->SetOn(true);
+	}
+	Growth->PlantSeed();
+}
+
+void APottedPlant::OnHour()
+{
+	if (!bOnTimer || !Lamp)
+	{
+		return;
+	}
+	++TimerHours;
+	// A plug timer only acts as it clicks over, so a hand on the switch holds until then.
+	if (TimerHours % 24 == 12)
+	{
+		Lamp->SetOn(false);
+	}
+	else if (TimerHours % 24 == 0)
+	{
+		Lamp->SetOn(true);
+	}
+}
+
+bool APottedPlant::CanRaiseLamp() const
+{
+	static const FString Context(TEXT("APottedPlant"));
+	const FEquipmentRow* Row = LampRow.GetRow<FEquipmentRow>(Context);
+	const FPlantLook Look = Growth->GetLook();
+	if (!Lamp || !Hanger || !Row || !Look.bHasPlant || Look.Stage == EPlantStage::Dead)
+	{
+		return false;
+	}
+	const float Above = Lamp->GetActorLocation().Z - (GetActorLocation().Z + SoilHeightCm);
+	return Above + RaiseCm <= Row->HangMaxCm && Look.HeightCm > Above - Row->BurnDistanceCm - RaiseAheadCm;
+}
+
+void APottedPlant::HangLamp()
+{
+	if (!Lamp || !Hanger)
+	{
+		return;
+	}
+	FVector At = Lamp->GetActorLocation();
+	if (!LampHungZ.IsSet())
+	{
+		LampHungZ = At.Z;
+	}
+	At.Z = LampHungZ.GetValue() + LampRaises * RaiseCm;
+	Lamp->SetActorLocation(At);
+	// The hanger is a metre long at scale 1, from its pivot at the ceiling down to the lamp.
+	const FVector Scale = Hanger->GetActorScale3D();
+	Hanger->SetActorScale3D(FVector(Scale.X, Scale.Y, FMath::Max(Hanger->GetActorLocation().Z - At.Z, 1.f) / 100.f));
+	if (HasAuthority())
+	{
+		TellPlantAboutLamp();
+	}
+}
+
+void APottedPlant::OnRep_Tall()
+{
+	Draw(Growth->GetLook());
 }
 
 bool APottedPlant::CanCutNow() const
@@ -156,7 +262,7 @@ void APottedPlant::Use(const FVector& HitAt)
 	{
 		if (GetWorld()->GetTimeSeconds() - CutAt > 0.5)
 		{
-			Growth->PlantSeed();
+			Sow();
 		}
 		return;
 	}
@@ -166,6 +272,12 @@ void APottedPlant::Use(const FVector& HitAt)
 		{
 			CutAt = GetWorld()->GetTimeSeconds();
 		}
+		return;
+	}
+	if (CanRaiseLamp())
+	{
+		++LampRaises;
+		HangLamp();
 		return;
 	}
 	Growth->AddWater(PourShare);
@@ -218,10 +330,10 @@ void APottedPlant::Draw(const FPlantLook& Look)
 	switch (Look.Stage)
 	{
 	case EPlantStage::Seedling: Stage = &Seedling; break;
-	case EPlantStage::Vegetative: Stage = &Vegetative; break;
-	case EPlantStage::Flowering: Stage = &Flowering; break;
+	case EPlantStage::Vegetative: Stage = bTall ? &TallVegetative : &Vegetative; break;
+	case EPlantStage::Flowering: Stage = bTall ? &TallFlowering : &Flowering; break;
 	case EPlantStage::Ripe:
-	case EPlantStage::Overripe: Stage = &Ripe; break;
+	case EPlantStage::Overripe: Stage = bTall ? &TallRipe : &Ripe; break;
 	default: break; // a seed is under the soil
 	}
 
@@ -237,7 +349,7 @@ void APottedPlant::Draw(const FPlantLook& Look)
 		// The most urgent trouble wins: no water, then cut it now, then burning, then going yellow.
 		Mesh =
 			Look.Droop > HangingDroop && Stage->Thirsty ? Stage->Thirsty.Get() :
-			Look.Stage == EPlantStage::Overripe && OverripePlant ? OverripePlant.Get() :
+			Look.Stage == EPlantStage::Overripe && (bTall ? TallOverripe : OverripePlant) ? (bTall ? TallOverripe : OverripePlant).Get() :
 			Look.TipBurn > ShownTipBurn && Stage->Burnt ? Stage->Burnt.Get() :
 			Look.Yellowing > ShownYellowing && Stage->Hungry ? Stage->Hungry.Get() :
 			Stage->Well.Get();

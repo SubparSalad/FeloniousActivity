@@ -174,7 +174,7 @@ bool FStudioPlayTest::RunTest(const FString&)
 	const FVector Pot(265.f, 175.f, 12.f);
 	Look(TEXT("03-pot-empty"), 170.f, 175.f, Pot, TEXT("Pot"), TEXT("Fill the pot with soil"));
 	Use();
-	Look(TEXT("04-pot-soil"), 170.f, 175.f, Pot, TEXT("Pot"), TEXT("Sow a seed"));
+	Look(TEXT("04-pot-soil"), 170.f, 175.f, Pot, TEXT("Pot"), TEXT("Sow a Northern Lights Auto seed"));
 	Use();
 	Then(1.f, [this]
 	{

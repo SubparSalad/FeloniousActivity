@@ -28,6 +28,14 @@ void ALightToggle::Use(const FVector& HitAt)
 	OnThrown.Broadcast();
 }
 
+void ALightToggle::SetOn(bool bNewOn)
+{
+	if (HasAuthority() && bNewOn != bOn)
+	{
+		Use(FVector::ZeroVector);
+	}
+}
+
 void ALightToggle::OnRep_On()
 {
 	for (ALight* Light : Lights)
