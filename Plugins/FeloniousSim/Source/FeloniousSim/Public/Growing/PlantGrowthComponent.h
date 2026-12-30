@@ -71,6 +71,9 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
 	void PlantSeed();
 
+	/** Puts another strain's seeds by for the next sowing. Refused over a living plant, or for a row that doesn't read. Server only. */
+	bool ChangeStrain(const FDataTableRowHandle& Row);
+
 	/** Runs the plant forward. Call once per in-game hour from the game clock, or with 8 for a night's sleep. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
 	void AdvanceGameHours(int32 Hours = 1);
@@ -175,6 +178,9 @@ public:
 	/** Fires on the server when the plant dies. */
 	UPROPERTY(BlueprintAssignable, Category = "Plant")
 	FOnPlantSignal OnPlantDied;
+
+	/** Fires on the server after each in-game hour the plant lives through, for whatever runs by the clock: a lamp timer. */
+	FSimpleMulticastDelegate OnHourPassed;
 
 	/** Fires on the server when the pot water drops below the comfortable level. */
 	UPROPERTY(BlueprintAssignable, Category = "Plant")

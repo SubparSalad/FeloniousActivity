@@ -176,8 +176,26 @@ void UPlantGrowthComponent::AdvanceGameHours(int32 Hours)
 		}
 		BroadcastNightEvents(Events);
 		OnSmell.Broadcast(PlantSim::SmellOf(Model, ModelStrain, ModelRules));
+		OnHourPassed.Broadcast();
 	}
 	PublishLook();
+}
+
+bool UPlantGrowthComponent::ChangeStrain(const FDataTableRowHandle& Row)
+{
+	if (!HasServerAuthority() || (bHasPlant && Look.Stage != EPlantStage::Dead))
+	{
+		return false;
+	}
+	const FDataTableRowHandle Before = Strain;
+	Strain = Row;
+	if (!LoadRows())
+	{
+		Strain = Before;
+		LoadRows();
+		return false;
+	}
+	return true;
 }
 
 #if !UE_BUILD_SHIPPING

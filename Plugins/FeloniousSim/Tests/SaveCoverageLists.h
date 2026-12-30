@@ -638,7 +638,7 @@ NOT_SAVED_OTHER(List, "the debug room's list of what fa.Look shows, filled again
 
 UNREAL_SAVES(UPlantGrowthComponent, Model, bHasPlant, Lamp, LampHeightAboveSoilCm, bLampOn)
 UNREAL_FORGETS(UPlantGrowthComponent, "it comes from the data tables, or is worked out again from the model", Look, ModelStrain, ModelRules, bRowsLoaded)
-UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bToldAboutLamp, bSaveRead, bKeepSaveUntouched, SaveRun, TestClockTimer)
+UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bToldAboutLamp, bSaveRead, bKeepSaveUntouched, SaveRun, TestClockTimer, OnHourPassed)
 UNREAL_FORGETS(UPlantGrowthComponent, "a look into the closet is forgotten if the game closes within the same game hour, until Unreal's day is saved (DaySim::FCloset keeps it)", bRoomLightThisHour)
 
 UNREAL_SAVES(UProductBatchComponent, Model, ModelRulesRow, bHasBatch)

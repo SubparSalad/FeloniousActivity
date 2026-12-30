@@ -10,6 +10,8 @@
 #include "PottedPlant.generated.h"
 
 class ALightToggle;
+class ASeedBox;
+class ATrimTray;
 class UPlantGrowthComponent;
 class UMaterialInstanceDynamic;
 class USoundBase;
@@ -61,6 +63,13 @@ public:
 	UStaticMeshComponent* GetPlantMesh() const { return PlantMesh; }
 	UStaticMeshComponent* GetStream() const { return Stream; }
 	UStaticMeshComponent* GetPuddle() const { return Puddle; }
+	/** Whether E here cuts the plant: it is ripe and the tray is free. One still flowering is cut from the tray. */
+	bool CanCutNow() const;
+	/** Whether the top is getting close enough to the lamp to burn, and the chain has room to take it higher. */
+	bool CanRaiseLamp() const;
+	/** Whether what was last sown is the big strain, which is drawn tall and thin-leaved. */
+	bool IsTall() const { return bTall; }
+	int32 GetLampRaises() const { return LampRaises; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
 	TObjectPtr<UStaticMesh> EmptyPot;
@@ -109,6 +118,31 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
 	TObjectPtr<ALightToggle> Lamp;
 
+	/** Where this pot's harvest goes. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	TObjectPtr<ATrimTray> Tray;
+
+	/** Says which seed to sow. Without it the pot sows the strain its Growth is set to. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	TObjectPtr<ASeedBox> Seeds;
+
+	/** What the lamp hangs from, stretched down from the ceiling. With it, the pot can raise the lamp. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	TObjectPtr<AActor> Hanger;
+
+	/** The big strain's models. A seedling looks the same as any. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	FPlantStageMeshes TallVegetative;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	FPlantStageMeshes TallFlowering;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	FPlantStageMeshes TallRipe;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	TObjectPtr<UStaticMesh> TallOverripe;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant", meta = (RowType = "/Script/FeloniousSim.EquipmentRow"))
 	FDataTableRowHandle LampRow;
 
@@ -150,6 +184,32 @@ private:
 	TObjectPtr<UMaterialInstanceDynamic> SoilPaint;
 
 	FTimerHandle PourEnds;
+
+	/** Sows the seed the box has picked, with the lamp back low and switched on. Server only. */
+	void Sow();
+	/** A strain that waits for long nights gets its lamp on a plug timer: 12 hours on, 12 off. Server only. */
+	void OnHour();
+	/** Hangs the lamp as high as it has been raised. Runs on every machine. */
+	UFUNCTION()
+	void HangLamp();
+	UFUNCTION()
+	void OnRep_Tall();
+
+	UPROPERTY(ReplicatedUsing = OnRep_Tall)
+	bool bTall = false;
+
+	UPROPERTY(ReplicatedUsing = HangLamp)
+	int32 LampRaises = 0;
+
+	/** Where the level hung the lamp, read before it is first moved. */
+	TOptional<float> LampHungZ;
+
+	/** Hours since a seed that runs on the timer was sown. Server only. */
+	int32 TimerHours = 0;
+	bool bOnTimer = false;
+
+	/** When the plant was last cut, so a second press of E doesn't sow the next seed unasked. Server only. */
+	double CutAt = -10.0;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Soil)
 	bool bSoil = false;

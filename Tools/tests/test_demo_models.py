@@ -28,7 +28,8 @@ LAMP = "SM_GrowLamp_GC75"
 BAGS = ("SM_Baggie_Empty", "SM_Baggie_Part", "SM_Baggie_Filled")
 # What the two scripts make, as folder/name. The game and the guides ask for the files by these names.
 EXPECTED = [f"Growing/SM_Plant_{stage}{look}" for stage in STAGES for look in ("", "_Thirsty", "_Hungry", "_Burnt")] + [
-    "Growing/SM_Plant_Overripe", "Growing/SM_Plant_Dead", "Growing/SM_Bud", f"Growing/{LAMP}",
+    *(f"Growing/SM_Plant_Tall_{stage}{look}" for stage in STAGES[1:] for look in ("", "_Thirsty", "_Hungry", "_Burnt")),
+    "Growing/SM_Plant_Tall_Overripe", "Growing/SM_Plant_Overripe", "Growing/SM_Plant_Dead", "Growing/SM_Bud", f"Growing/{LAMP}",
     "Products/SM_Scale_Pocket", *(f"Products/{bag}" for bag in BAGS)]
 
 
@@ -60,8 +61,13 @@ def points(parts):
 
 def stage_of(name):
     """Whose size a plant keeps: its own stage's. Overripe and Dead are looks of the ripe plant."""
-    stage = name.split("_")[2]
+    stage = name.replace("_Tall_", "_").split("_")[2]
     return stage if stage in STAGES else "Ripe"
+
+
+def healthy(name):
+    """The healthy plant a look belongs to: the same stage of the same strain."""
+    return f"SM_Plant_{'Tall_' if '_Tall_' in name else ''}{stage_of(name)}"
 
 
 def bounds(name):
@@ -138,9 +144,11 @@ class Shapes(unittest.TestCase):
         for model, parts in plants():
             stage = stage_of(model.name)
             top, height = points(parts)[:, 2].max(), bounds(f"SM_Plant_{stage}")[1][2]   # 7, 33, 51 and 60 cm
+            if "_Tall_" in model.name:
+                height = script("make-demo-plant").TALL[stage]      # the tall strain's own: 46, 76 and 90 cm
             with self.subTest(model.name):
                 self.assertLessEqual(top, height + 0.01)
-                if model.name == f"SM_Plant_{stage}":
+                if model.name == healthy(model.name):
                     self.assertGreaterEqual(top, height - 0.01)
 
     def test_nothing_reaches_below_the_floor(self):
@@ -163,7 +171,7 @@ class Shapes(unittest.TestCase):
             with self.subTest(name):
                 self.assertLess(np.linalg.norm(foot, axis=1).min(initial=np.inf), 1e-6, "no stem foot at the pivot")
                 if name != "SM_Plant_Dead":   # built on the flowering stems: it only shares the pivot
-                    apart = np.linalg.norm(foot[:, None] - feet[f"SM_Plant_{stage_of(name)}"][None], axis=2)
+                    apart = np.linalg.norm(foot[:, None] - feet[healthy(name)][None], axis=2)
                     self.assertLessEqual(max(apart.min(axis=0).max(), apart.min(axis=1).max()), 0.05)
 
     def test_leaf_slots_carry_sag_and_distance_along_from_0_to_1(self):

@@ -174,6 +174,7 @@ About 44 build weeks in all. Recommended: fold each into the roadmap stage it ma
 
 ## Asked for, not started
 
-Wishes written down for later, in the developer's words.
+Wishes written down for later.
 
-- **26 December 2026:** "You should be able to also walk out of the apartment through the building and unlock your chain lock. Buy a door stopper that'll seal the door as well."
+- Walk out of the apartment through the building, unlocking the chain lock on the way.
+- Buy a door stopper that seals the door as well.

@@ -32,7 +32,8 @@ NOT_YET = {"Plant", "Puddle", "WaterStream"}
 NOT_YET |= {"Building_Across"}
 # Rows that do something when the player uses them, and the C++ class that does it.
 USABLE = {"Closet_Door": "StudioDoor", "FrontDoor": "PeepholeDoor", "LightSwitch": "LightToggle",
-          "GrowLamp": "LightToggle", "Pot": "PottedPlant"}
+          "GrowLamp": "LightToggle", "Pot": "PottedPlant", "TrimTray": "TrimTray",
+          "StarterKit_Box": "SeedBox"}
 
 ART = "/Game/FeloniousActivity/Art"
 # Row: the real model that takes its place, its turn, and how it's sized.
@@ -58,6 +59,10 @@ COVERED.update({name: "Wall_Plaster/MI_Wall_Plaster" for name in (
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 assets = unreal.EditorAssetLibrary
+
+
+# Rows the plan draws as size checks, which the game draws itself: the trim tray lays out its own.
+DRAWN_BY_THE_GAME = {"Bud", "TrimPile"}
 
 
 def open_level():
@@ -248,6 +253,25 @@ def wire(placed):
         "dead_plant": model("SM_Plant_Dead"), "overripe_plant": model("SM_Plant_Overripe"),
         "stream_mesh": model("SM_WaterStream"), "puddle_mesh": model("SM_Puddle"), "pour_sound": sound("SW_PourWater_Start"), "lamp": placed["GrowLamp"],
         "lamp_row": table("Data/Growing/DT_Equipment.csv", unreal.EquipmentRow, "Lamp_GC75"), **stages})
+    # The big strain: the same stages on their own models, and a lamp that can be raised for it.
+    for stage in ("Vegetative", "Flowering", "Ripe"):
+        name = "tall_" + stage.lower()
+        meshes = pot.get_editor_property(name)
+        meshes.set_editor_properties({"well": model("SM_Plant_Tall_" + stage),
+                                      **{trouble.lower(): model(f"SM_Plant_Tall_{stage}_{trouble}")
+                                         for trouble in ("Thirsty", "Hungry", "Burnt")}})
+        pot.set_editor_property(name, meshes)
+    for name in ("GrowLamp", "LampHanger"):
+        placed[name].static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+    box = placed["StarterKit_Box"]
+    box.set_editor_properties({
+        "quick_seed": table("Data/Growing/DT_PlantStrains.csv", unreal.PlantStrainRow, "ShortNotice"),
+        "tall_seed": table("Data/Growing/DT_PlantStrains.csv", unreal.PlantStrainRow, "RentParty")})
+    pot.set_editor_properties({"tall_overripe": model("SM_Plant_Tall_Overripe"), "seeds": box,
+                               "hanger": placed["LampHanger"]})
+    tray = placed["TrimTray"]
+    tray.set_editor_properties({"pot": pot, "trim_pile_mesh": model("SM_TrimPile"), "bud_mesh": model("SM_Bud")})
+    pot.set_editor_property("tray", tray)
     growth = pot.get_component_by_class(unreal.PlantGrowthComponent)
     growth.set_editor_property("strain", table("Data/Growing/DT_PlantStrains.csv", unreal.PlantStrainRow, "ShortNotice"))
     growth.set_editor_property("rules", table("Data/Growing/DT_PlantRules.csv", unreal.PlantRulesRow, "VersionOne"))
@@ -333,7 +357,7 @@ def set_clock(placed):
 
 def build():
     with open(LAYOUT, newline="", encoding="utf-8") as file:
-        rows = [r for r in csv.DictReader(file) if r["Version"] == "1" and r["Name"] not in NOT_YET]
+        rows = [r for r in csv.DictReader(file) if r["Version"] == "1" and r["Name"] not in NOT_YET and r["Name"] not in DRAWN_BY_THE_GAME]
     previous = None
     for row in rows:
         # A light whose note says "Same settings" takes them from the light above it.

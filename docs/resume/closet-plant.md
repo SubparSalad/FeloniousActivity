@@ -1,9 +1,9 @@
 # Resume: the closet plant
 
-- Status: PR 1 merged (503). PR 2 (sick looks, wet soil, pour, puddle) built on branch `claude/plant-care`, same worktree.
-- Decisions: [to-review](../to-review/closet-plant.md). L_Studio is not edited (the lighting job has it); the pot and materials do it all.
+- Status: PR 1 (503) and PR 2 (504) merged; harvest is PR 505. Maui Wowie (seed box, lamp timer, raising, tall models) on `claude/maui-wowie`, same worktree.
+- Decisions: [to-review](../to-review/closet-plant.md). L_Studio is rebuilt by `Tools/build-studio-level.py`; restore the data tables it re-saves.
 - Pictures: `FeloniousActivity.Plant` (top of `PlantPicturesTest.cpp`). Materials: `Tools/build-plant-look.py`.
 - Done: smooth growth, leaf and bud materials, sick looks, wet soil, watering; both play tests.
 - Open questions: none.
-- Next 3 actions: merge PR 2 (504) when checks pass; harvest; Maui Wowie shape and strain choice.
+- Next 3 actions: merge 505 when checks pass; review and merge Maui Wowie; report to the coordinator.
 - Risks: a full-grown plant reaches the lamp, which the player can't raise yet on PC.

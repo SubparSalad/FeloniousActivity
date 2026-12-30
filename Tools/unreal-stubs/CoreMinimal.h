@@ -806,6 +806,17 @@ namespace UnrealStandIn
 #define UE_CLOG(Condition, CategoryName, Verbosity, Format, ...) \
 	do { if (Condition) { ::UnrealStandIn::Log(CategoryName, ::ELogVerbosity::Verbosity, Format __VA_OPT__(,) __VA_ARGS__); } } while (false)
 
+// ---- Ready-made delegates ----
+
+// The engine's multicast delegate with no arguments, from Delegates/Delegate.h, which CoreMinimal brings in.
+class FSimpleMulticastDelegate
+{
+public:
+	void Broadcast() const;
+	template <typename UserClass>
+	void AddUObject(UserClass* InUserObject, void (UserClass::*InMethodPtr)());
+};
+
 // ---- Globals ----
 
 extern FString GGameIni;
