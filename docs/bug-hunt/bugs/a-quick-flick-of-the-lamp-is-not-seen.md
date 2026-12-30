@@ -3,4 +3,4 @@ and off again before the hour is out, and the night counts as whole, where one a
 hour is a few seconds on the room's test clock.
 
 Found: 2026-12-30
-Where: PC game
+Where: game rules
