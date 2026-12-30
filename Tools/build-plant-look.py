@@ -82,6 +82,8 @@ def master(name):
         material = TOOLS.create_asset(name, LOOK, unreal.Material, unreal.MaterialFactoryNew())
     material.set_editor_property("two_sided", True)
     EDIT.set_base_material_usage(material, unreal.MaterialUsage.MATUSAGE_NANITE)
+    # the trim tray lays its buds out as instances
+    EDIT.set_base_material_usage(material, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
     return material
 
 
@@ -203,7 +205,7 @@ def main():
                "solid": solid_material()}
     made = {}
     editor = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
-    for source in sorted(SOURCE.glob("SM_Plant_*.glb")):
+    for source in [*sorted(SOURCE.glob("SM_Plant_*.glb")), SOURCE / "SM_Bud.glb"]:
         path = f"{GROWING}/{source.stem}"
         if not ASSETS.does_asset_exist(path):
             continue    # a look the game doesn't draw yet

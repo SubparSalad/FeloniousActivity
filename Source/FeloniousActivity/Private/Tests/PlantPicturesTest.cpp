@@ -9,6 +9,7 @@
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
@@ -16,8 +17,10 @@
 #include "GameFramework/PlayerController.h"
 #include "Growing/EquipmentRow.h"
 #include "Growing/PlantGrowthComponent.h"
+#include "Growing/ProductBatchComponent.h"
 #include "Interact/LightToggle.h"
 #include "Interact/PottedPlant.h"
+#include "Interact/TrimTray.h"
 #include "Misc/Paths.h"
 #include "UnrealClient.h"
 
@@ -28,6 +31,9 @@ namespace PlantPictures
 		int32 Step = 0;
 		double Since = 0.0;
 		bool bPosed = false;
+		/** The pot's tray, set aside while the pictures are taken: with it free, E on a ripe plant cuts it. */
+		TWeakObjectPtr<ATrimTray> Tray;
+		float EarlyGrams = 0.f;
 		float LastHeight = 0.f;
 		TWeakObjectPtr<ACameraActor> Camera;
 	};
@@ -240,16 +246,21 @@ bool FPlantPictureSteps::Update()
 		{
 			Door->SetActorHiddenInGame(true);
 		}
+		State->Tray = Pot->Tray.Get();
+		Pot->Tray = nullptr;
 		// A pot with soil and a seed in it.
 		for (int32 i = 0; i < 2 && (!Pot->HasSoil() || !Pot->GetGrowth()->GetLook().bHasPlant); ++i)
 		{
 			Pot->Use(Pot->GetActorLocation());
 		}
+		// A new one, whatever another test left standing.
+		Pot->GetGrowth()->PlantSeed();
 		State->Since = Now;
 		return false;
 	}
 	if (State->Step >= UE_ARRAY_COUNT(PlantPictures::Snapshots))
 	{
+		Pot->Tray = State->Tray.Get();
 		return Now - State->Since > 1.0;
 	}
 
@@ -316,6 +327,125 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlantPicturesTest, "FeloniousActivity.Plant.Pi
 bool FPlantPicturesTest::RunTest(const FString&)
 {
 	ADD_LATENT_AUTOMATION_COMMAND(FPlantPictureSteps(this, MakeShared<PlantPictures::FState>()));
+	return true;
+}
+
+DEFINE_LATENT_AUTOMATION_COMMAND_TWO_PARAMETER(FHarvestSteps, FAutomationTestBase*, Test, TSharedRef<PlantPictures::FState>, State);
+
+/** Cuts the plant early from the tray and ripe at the pot, then trims it, with a picture of the tray before and after. */
+bool FHarvestSteps::Update()
+{
+	const double Now = FPlatformTime::Seconds();
+	if (State->Since == 0.0)
+	{
+		State->Since = Now;
+		return false;
+	}
+	UWorld* Where = PlantPictures::World();
+	APottedPlant* Pot = Where ? PlantPictures::Find<APottedPlant>(TEXT("Pot")) : nullptr;
+	ATrimTray* Tray = Where ? PlantPictures::Find<ATrimTray>(TEXT("TrimTray")) : nullptr;
+	APlayerController* Controller = Where ? Where->GetFirstPlayerController() : nullptr;
+	if (!Pot || !Tray || !Controller)
+	{
+		Test->AddError(TEXT("No pot, tray or player. Run it with -game on L_Studio."));
+		return true;
+	}
+	if (Now - State->Since < (State->Step == 0 ? 2.0 : 4.0))
+	{
+		return false;
+	}
+	UProductBatchComponent* Batch = Tray->GetBatch();
+	const FVector Here = Pot->GetActorLocation();
+	const auto Picture = [](const TCHAR* Name)
+	{
+		FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("Screenshots/Plant") / FString(Name) + TEXT(".png"), false, false);
+	};
+	if (State->Step == 0)
+	{
+		Test->TestTrue(TEXT("the level joins the pot and the tray"), Pot->Tray == Tray && Tray->Pot == Pot);
+		FPlantQualityReport Report;
+		if (Batch->HasProduct())
+		{
+			Batch->TakeProduct(100000.f, Report);
+		}
+		for (int32 i = 0; i < 2 && (!Pot->HasSoil() || !Pot->GetGrowth()->GetLook().bHasPlant); ++i)
+		{
+			Pot->Use(Here);
+		}
+
+		// Early: still flowering, so E at the pot waters and the tray offers the cut.
+		Test->TestTrue(TEXT("a flowering plant gets there"), PlantPictures::Grow(*Pot, { TEXT("early"), EPlantStage::Flowering, 0.7f, PlantPictures::EThen::Nothing, true }));
+		Test->TestFalse(TEXT("the pot doesn't cut a flowering plant"), Pot->CanCutNow());
+		Pot->Use(Here);
+		Test->TestTrue(TEXT("E at a flowering plant leaves it standing"), Pot->GetGrowth()->GetLook().bHasPlant);
+		Test->TestFalse(TEXT("the empty tray offers to cut it"), Tray->UsePrompt(Here).IsEmpty());
+		Tray->Use(Here);
+		State->EarlyGrams = Batch->GetView().WeightGrams;
+		Test->TestTrue(TEXT("an early cut fills the tray and empties the pot"), Batch->HasProduct() && State->EarlyGrams > 0.f && !Pot->GetGrowth()->GetLook().bHasPlant);
+		Batch->TakeProduct(100000.f, Report);
+		Tray->Tick(0.f);
+		Test->TestFalse(TEXT("an emptied tray shows no plant"), Tray->GetBranch()->IsVisible());
+
+		// Ripe: E at the pot cuts it.
+		Test->TestTrue(TEXT("a ripe plant gets there"), PlantPictures::Grow(*Pot, { TEXT("ripe"), EPlantStage::Ripe, 0.f, PlantPictures::EThen::Nothing, true }));
+		Test->TestTrue(TEXT("the pot offers to cut a ripe plant"), Pot->CanCutNow());
+		Pot->Use(Here);
+		const float Grams = Batch->GetView().WeightGrams;
+		Test->AddInfo(FString::Printf(TEXT("cut early %.1f g, cut ripe %.1f g"), State->EarlyGrams, Grams));
+		Test->TestTrue(TEXT("a ripe plant gives more than an early one"), Grams > State->EarlyGrams);
+		Test->TestFalse(TEXT("the pot is empty after the cut"), Pot->GetGrowth()->GetLook().bHasPlant);
+		Test->TestTrue(TEXT("the plant lies on the tray"), Tray->GetBranch()->IsVisible() && Tray->GetBranch()->GetStaticMesh());
+		Test->TestEqual(TEXT("untrimmed"), Tray->GetSnipsLeft(), ATrimTray::Snips);
+
+		State->Camera = Where->SpawnActor<ACameraActor>();
+		State->Camera->GetCameraComponent()->bConstrainAspectRatio = false;
+		State->Camera->GetCameraComponent()->SetFieldOfView(50.f);
+		const FVector At = Tray->GetActorLocation();
+		const FVector From = At + FVector(-30.f, 20.f, 55.f);
+		State->Camera->SetActorLocationAndRotation(From, (At - From).Rotation());
+		Controller->SetViewTarget(State->Camera.Get());
+		GEngine->Exec(Where, TEXT("fa.Sky.Time 13"));
+	}
+	else if (State->Step == 1)
+	{
+		Picture(TEXT("16-cut"));
+	}
+	else if (State->Step == 2)
+	{
+		for (int32 i = 0; i < ATrimTray::Snips; ++i)
+		{
+			Tray->Use(Here);
+		}
+		Test->TestEqual(TEXT("trimmed"), Tray->GetSnipsLeft(), 0);
+		Test->TestFalse(TEXT("the branch is gone once trimmed"), Tray->GetBranch()->IsVisible());
+		Test->TestTrue(TEXT("the buds lie on the tray"), Tray->GetBuds()->IsVisible() && Tray->GetBuds()->GetInstanceCount() >= 3 && Tray->GetBuds()->GetStaticMesh());
+		Test->AddInfo(FString::Printf(TEXT("%d buds shown, prompt: %s"), Tray->GetBuds()->GetInstanceCount(), *Tray->UsePrompt(Here).ToString()));
+
+		// A second ripe plant can't be cut onto a full tray.
+		Test->TestTrue(TEXT("a second plant grows"), PlantPictures::Grow(*Pot, { TEXT("second"), EPlantStage::Ripe, 0.f, PlantPictures::EThen::Nothing, true }));
+		Test->TestFalse(TEXT("a full tray takes no second plant"), Pot->CanCutNow());
+		Pot->Use(Here);
+		Test->TestTrue(TEXT("the second plant is left standing"), Pot->GetGrowth()->GetLook().bHasPlant);
+	}
+	else if (State->Step == 3)
+	{
+		Picture(TEXT("17-trimmed"));
+	}
+	else
+	{
+		return true;
+	}
+	++State->Step;
+	State->Since = Now;
+	return false;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHarvestTest, "FeloniousActivity.Plant.Harvest",
+	EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+
+bool FHarvestTest::RunTest(const FString&)
+{
+	ADD_LATENT_AUTOMATION_COMMAND(FHarvestSteps(this, MakeShared<PlantPictures::FState>()));
 	return true;
 }
 

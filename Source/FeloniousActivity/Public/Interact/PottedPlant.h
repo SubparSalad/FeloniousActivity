@@ -10,6 +10,7 @@
 #include "PottedPlant.generated.h"
 
 class ALightToggle;
+class ATrimTray;
 class UPlantGrowthComponent;
 class UMaterialInstanceDynamic;
 class USoundBase;
@@ -61,6 +62,8 @@ public:
 	UStaticMeshComponent* GetPlantMesh() const { return PlantMesh; }
 	UStaticMeshComponent* GetStream() const { return Stream; }
 	UStaticMeshComponent* GetPuddle() const { return Puddle; }
+	/** Whether E here cuts the plant: it is ripe and the tray is free. One still flowering is cut from the tray. */
+	bool CanCutNow() const;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
 	TObjectPtr<UStaticMesh> EmptyPot;
@@ -109,6 +112,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
 	TObjectPtr<ALightToggle> Lamp;
 
+	/** Where this pot's harvest goes. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant")
+	TObjectPtr<ATrimTray> Tray;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Plant", meta = (RowType = "/Script/FeloniousSim.EquipmentRow"))
 	FDataTableRowHandle LampRow;
 
@@ -150,6 +157,9 @@ private:
 	TObjectPtr<UMaterialInstanceDynamic> SoilPaint;
 
 	FTimerHandle PourEnds;
+
+	/** When the plant was last cut, so a second press of E doesn't sow the next seed unasked. Server only. */
+	double CutAt = -10.0;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Soil)
 	bool bSoil = false;
