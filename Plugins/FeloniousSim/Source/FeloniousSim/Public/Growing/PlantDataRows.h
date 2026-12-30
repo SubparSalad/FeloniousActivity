@@ -236,6 +236,10 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float FullNightTroubleBudGrowth = 1.f;
 
+	/** How fast buds fill once male flowers have opened and seeded the plant, on a row whose plants have no genes. Leave at 1 where genetics are on: there the seeds take their share. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
+	float OpenMaleFlowersBudGrowth = 1.f;
+
 	/** What an hour of room light on a plant in the dark goes on its record as: enough to break its night, too little to grow on. 0 means the room's light never reaches a plant. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float RoomLightLevel = 0.f;

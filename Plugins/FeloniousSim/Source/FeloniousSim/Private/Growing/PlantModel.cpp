@@ -149,6 +149,15 @@ namespace PlantSim
 			return Plant.NightTrouble >= 1.f && BrokenNightGain(Strain, Rules) > 0.f ? Clamp01(Rules.FullNightTroubleBudGrowth) : 1.f;
 		}
 
+		// The share of a day's bud growth a plant still makes: a seeded one puts the rest into seeds.
+		// With genes, the strain the model is given already says so (StrainGenetics.h). Without them,
+		// the plant's own open male flowers say it here.
+		float BudShare(const FPlant& Plant, const FStrain& Strain, const FRules& Rules)
+		{
+			const bool bSeededItself = HasOpenMaleFlowers(Plant) && BrokenNightGain(Strain, Rules) > 0.f;
+			return Clamp01(Strain.BudGrowthShare) * (bSeededItself ? Clamp01(Rules.OpenMaleFlowersBudGrowth) : 1.f);
+		}
+
 		// Male flowers swell every in-game hour until they open, whatever the lamp does now.
 		void SwellMaleFlowers(FPlant& Plant, const FRules& Rules, std::uint32_t& Events)
 		{
@@ -368,7 +377,7 @@ namespace PlantSim
 				if (FloweringHours > 0.f)
 				{
 					const float Creep = Stage == EStage::Ripe ? 1.f - Clamp01(Rules.RipeBudGrowthLoss) : 1.f;
-					Plant.BudGrams += Strain.MaxDryYieldGrams * Strain.BudGrowthShare * Clamp01(Plant.Frame) * BudCare * Creep
+					Plant.BudGrams += Strain.MaxDryYieldGrams * BudShare(Plant, Strain, Rules) * Clamp01(Plant.Frame) * BudCare * Creep
 						* NightBudGrowth(Plant, Strain, Rules) * Hours / FloweringHours;
 				}
 				Plant.FlowerStatHours += Hours;
@@ -753,7 +762,7 @@ namespace PlantSim
 		{
 			// What a buyer will find in the bud, counted as the share of a day's bud growth it cost.
 			Plant.TroubleStress[static_cast<int>(ETrouble::BrokenNights)] += (1.f - NightBudGrowth(Plant, Strain, Rules)) / Day;
-			Plant.TroubleStress[static_cast<int>(ETrouble::Seeded)] += (1.f - Clamp01(Strain.BudGrowthShare)) / Day;
+			Plant.TroubleStress[static_cast<int>(ETrouble::Seeded)] += (1.f - BudShare(Plant, Strain, Rules)) / Day;
 		}
 
 		// Growth and stages run on biological time.

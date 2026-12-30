@@ -2171,7 +2171,7 @@ SIM_TEST("broken nights: autoflowers, males, plants not in flower and version on
 
 	const FNightRun Off = FlowerUnder(StablePhotoperiod(), RoundRules(), Days(10), NeverDark);
 	EXPECT_TRUE(Off.BrokenNights == 0 && !Off.Plant.bMaleFlowers, "with BrokenNightsToMaleFlowers at 0 the rule is off");
-	EXPECT_NEAR(RulesRow("VersionOne").BrokenNightsToMaleFlowers, 0.0, 0.0, "which is how version one's row has it");
+	EXPECT_NEAR(RulesRow("VersionOne").BrokenNightsToMaleFlowers, 2.0, 0.0, "version one's row has it on, for the PC room's second packet (DarkNightsTests.cpp)");
 
 }
 
