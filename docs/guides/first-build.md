@@ -314,7 +314,7 @@ Copy the `rm` line exactly. Those four folders hold only generated files. `Sourc
 
 ## The editor won't open the project
 
-**"Unable to use cache graph 'Installed' because it has no writable nodes available"** with a VPN on (seen 26 December 2026 with NordVPN): the VPN switches IPv6 off, and Unreal only looks for its cache server (Zen) at an IPv6 address. Keep the cache in an ordinary folder instead: put this in `~/.config/Epic/Unreal Engine/Engine/Config/UserEngine.ini` (make the file if it's missing). It applies to your PC only, and Unreal warns that this kind of cache will go away in a later version.
+**"Unable to use cache graph 'Installed' because it has no writable nodes available"** with a VPN that turns IPv6 off (seen December 2026): Unreal only looks for its cache server (Zen) at an IPv6 address. Keep the cache in an ordinary folder instead: put this in `~/.config/Epic/Unreal Engine/Engine/Config/UserEngine.ini` (make the file if it's missing). It applies to your PC only, and Unreal warns that this kind of cache will go away in a later version.
 
 ```ini
 [DerivedDataCacheStores]

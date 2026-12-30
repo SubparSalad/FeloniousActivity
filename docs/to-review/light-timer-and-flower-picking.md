@@ -1,6 +1,6 @@
 # To review: light timer and flower picking
 
-Choices made without you, to go through together later. Try them here: [hand games try-out](https://claude.ai/artifact/Jvih31roYocWaHbNMRFzci) (private). Nothing is in the game yet, so changing any of these is cheap.
+Choices made without you, to go through together later. Try them on your private hand games try-out page. Nothing is in the game yet, so changing any of these is cheap.
 
 ## Which way of each action
 

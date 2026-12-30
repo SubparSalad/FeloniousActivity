@@ -20,7 +20,7 @@ This week is in the **real project**. Commit at the end of every session.
 
 ### What the room has to hold
 
-From the one-room demo ideas you kept in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y) (numbers in brackets):
+From the one-room demo ideas you kept in the design doc (numbers in brackets):
 
 - A **front door** with a peephole and a chain lock, where customers knock (#272, #256)
 - One **window** onto the street, with blinds, where day and night show (#262, #263, #264)

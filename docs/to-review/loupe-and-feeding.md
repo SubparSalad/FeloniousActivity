@@ -1,6 +1,6 @@
 # To review: the loupe and feeding
 
-Try both ways on your phone, held upright: **[the try-out page](https://claude.ai/artifact/LY7fdHdjvpLPyD45Ky4TgA)**
+Try both ways on your phone, held upright: **your private try-out page**
 (private). Tap **Loupe** or **Feeding** at the top, then **A** or **B**. The star marks the pick.
 Work carries on with the picks, so nothing waits on this.
 

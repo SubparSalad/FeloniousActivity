@@ -1,6 +1,6 @@
 # The invented product line
 
-What you sell after the first plant: eight made-up products, who buys each one and why, what it takes from them, how you make it, and how it gets you caught. Numbers like #3 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y), and G numbers belong to the [growing design](https://claude.ai/artifact/QvJEPxNW21wyGBC63g6keb).
+What you sell after the first plant: eight made-up products, who buys each one and why, what it takes from them, how you make it, and how it gets you caught. Numbers like #3 are idea numbers in the design doc, and G numbers belong to the growing design.
 
 **Status: design.** Nothing here is built, and stages 1 to 4 build none of it. The first of these products arrives in Update 1. The numbers live in the tables in [`Data/Products/`](../../Data/Products/README.md), which nothing in the game reads yet, and `Tools/products.py` plays them to check them. Whether lab products should be invented at all is still your call (G23). This page assumes yes, as the crafting design recommends, and it can all be undone: see [K1](#decisions-for-the-director).
 
@@ -559,5 +559,5 @@ Each has a recommendation, and the tables already follow it. None blocks anythin
 
 - **Street prices, spending and rungs** come from the tables the game already has: [the ladder](progression.md), [the town's blocks](../world/README.md), [rivals and noise](rivals.md) and the case file.
 - **The line** is the story research's Act 2, where a supplier offers fakes at a huge margin and a customer you know is hurt. The two-week win and the week 8 loss are design targets, and the numbers were tuned until they held.
-- **A product that's legal until it's listed** follows idea O38 in the [outside ideas](https://claude.ai/artifact/3U6qgjL9cwvhxiCHgiuFzx).
+- **A product that's legal until it's listed** follows idea O38 in the outside ideas.
 - **Everything else is tuned by simulation:** what people pay, how often they buy, windows, hazards and the jar. They're starting points for a playtest, and nobody has played any of it. The police in the script are a simple stand-in, good for comparing products and not for exact strengths.

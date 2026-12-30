@@ -82,7 +82,7 @@ Where the game stands on each line is in [Settings and accessibility](../demo/se
 
 ## Speed
 
-The [tech plan's](https://claude.ai/artifact/MSg7vmfadiGEK1gwuGu35n) target is 60 frames a second at 1920 × 1080 on a mid-range PC, checked every week. Your PC is faster than that, so a game that just reaches 60 here is too slow for most players.
+The tech plan's target is 60 frames a second at 1920 × 1080 on a mid-range PC, checked every week. Your PC is faster than that, so a game that just reaches 60 here is too slow for most players.
 
 **Who most players are.** In November 2026 the most common cards on Steam were the RTX 5070, 3060 and 4060 ([cards](https://store.steampowered.com/hwsurvey/videocard/)). In October half of all players had a 1920 × 1080 screen, and 8 GB of video memory was the most common amount ([survey](https://store.steampowered.com/hwsurvey/Steam-Hardware-Software-Survey-Welcome-to-Steam?l=brazilian)). Your RX 6700 XT is about a third faster than an RTX 3060 at that size ([comparison](https://technical.city/en/video/GeForce-RTX-3060-vs-Radeon-RX-6700-XT)).
 

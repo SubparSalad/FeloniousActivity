@@ -1,4 +1,4 @@
-# Weekly bug check: the Unreal-facing code (Tuesdays, 08:36 UTC)
+# Weekly bug check: the Unreal-facing code (Tuesdays)
 
 - **Status:** run 1 (23 Dec 2026) is merged as pull request 230, joined with pull request 224's save changes: two save bugs fixed, two blind spots in the checks closed. The scheduled task "Weekly Unreal code bug check" starts every later run on a Tuesday, the first on 29 Dec: on 23 Dec the developer chose one bug-hunt day a week over daily hunts. Area: everything in `Plugins/FeloniousSim/Source` that uses Unreal types, plus `Tools/unreal-stubs`.
 - **Last checked commit:** `caa16fc`. Merged before it and not yet read: the debug room (PR 199) and what PR 200 changed around the save glue's callers. Nothing merged after it is read yet, the final `DeleteSave` with its run number included.

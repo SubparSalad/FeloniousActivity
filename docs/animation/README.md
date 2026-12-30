@@ -254,7 +254,7 @@ Two pages would not open when this was checked: the sample's own page on Fab, an
 | 5 | [Your hands on screen](../demo/one-room-demo.md#later-versions) for every action | Real arms with bones, so this is the first true character animation |
 | 5 and 6 | Better models for the people at the door | A walking body, from one of the sources above or generated |
 
-**One choice for you, and not yet.** Version 5's hands can use Epic's free first-person arms and animations, or generated ones. The [Generated art and sound plan](https://claude.ai/artifact/1BUEazXGHSdCpEDwD9VEwt) recommends Epic's and leaves it open. Nothing in version one depends on it.
+**One choice for you, and not yet.** Version 5's hands can use Epic's free first-person arms and animations, or generated ones. The Generated art and sound plan recommends Epic's and leaves it open. Nothing in version one depends on it.
 
 ## Change a motion, or make a new one
 

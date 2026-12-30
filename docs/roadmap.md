@@ -237,6 +237,6 @@ Every kept idea not listed here joins the stage of the idea it builds on. The st
 
 ## How this page is made
 
-- This is the release order from the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y) (a private link, for the project's owner). Numbers like #2 are idea numbers there, and L30 comes from the law side design.
+- This is the release order from the design doc (a private page, for the project's owner). Numbers like #2 are idea numbers there, and L30 comes from the law side design.
 - **Rule:** a new idea goes on this list, not into the stage being built.
 - [Project status](status.md) reads the stage with the hammer and these checkboxes, so tick a box rather than rewording it.

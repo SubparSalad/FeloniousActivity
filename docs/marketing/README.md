@@ -15,7 +15,7 @@ Everything for telling people about the game, written ahead of time. **Nothing h
 | [Logo and store art](logo-and-capsules.md) | The logo (the blinds, picked 23 December 2026) and Steam's pictures, with the three ideas not chosen | No. Every size is drafted. |
 | [Steam store page](steam-store-page.md) | The page's text, tags, pictures and trailer brief | No. It waits for demo version 2, or stage 4. |
 
-The [marketing plan](https://claude.ai/artifact/8jtiKVuAzsFZWkBs9PPvs7) (private to the project's owner) has the reasons and the goals. Which communities to use is now on the [community page](community.md), with what each one says about AI.
+The marketing plan (private to the project's owner) has the reasons and the goals. Which communities to use is now on the [community page](community.md), with what each one says about AI.
 
 **This repository is public**, so these drafts can be read by anyone who finds them. Nothing in them is secret, but a post isn't a surprise once it's here.
 
