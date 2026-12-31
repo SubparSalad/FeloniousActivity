@@ -3,6 +3,9 @@
 #include "Tests/TestRoom.h"
 
 #include "Core/GameRulesRow.h"
+#include "Crafting/CraftingRows.h"
+#include "Crafting/WeighingComponent.h"
+#include "Day/GameClockComponent.h"
 #include "Economy/EconomyComponent.h"
 #include "Economy/EconomyDataRows.h"
 #include "GameFramework/Actor.h"
@@ -13,6 +16,8 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Phone/PhoneComponent.h"
+#include "Saving/SaveGameSubsystem.h"
 #include "Tests/TestHallway.h"
 
 namespace
@@ -68,6 +73,21 @@ namespace SimTests
 		return Strains.IsValid() && Rules.IsValid();
 	}
 
+	float TrueGrams(const UProductBatchComponent& Buds)
+	{
+		return Buds.GetTrueGrams();
+	}
+
+	bool FScaleTables::Read(FAutomationTestBase& Test)
+	{
+		GameRules = ReadTable(Test, TEXT("Core/DT_GameRules.csv"), FGameRulesRow::StaticStruct());
+		PackageSizes = ReadTable(Test, TEXT("Economy/DT_PackageSizes.csv"), FPackageSizeRow::StaticStruct());
+		CraftRules = ReadTable(Test, TEXT("Crafting/DT_CraftRules.csv"), FCraftRulesRow::StaticStruct());
+		RecipeSteps = ReadTable(Test, TEXT("Crafting/DT_RecipeSteps.csv"), FRecipeStepRow::StaticStruct());
+		Equipment = ReadTable(Test, TEXT("Growing/DT_Equipment.csv"), FEquipmentRow::StaticStruct());
+		return GameRules.IsValid() && PackageSizes.IsValid() && CraftRules.IsValid() && RecipeSteps.IsValid() && Equipment.IsValid();
+	}
+
 	bool FMoneyTables::Read(FAutomationTestBase& Test)
 	{
 		GameRules = ReadTable(Test, TEXT("Core/DT_GameRules.csv"), FGameRulesRow::StaticStruct());
@@ -119,6 +139,41 @@ namespace SimTests
 		return Start(Test, Actor, *Batch) ? Batch : nullptr;
 	}
 
+	UWeighingComponent* FRoom::AddScale(FAutomationTestBase& Test, const FScaleTables& Tables, bool bSave)
+	{
+		AActor& Actor = Spawner.SpawnActor<AActor>();
+		UWeighingComponent* Scale = NewObject<UWeighingComponent>(&Actor);
+		const auto Row = [](FDataTableRowHandle& Handle, const TStrongObjectPtr<UDataTable>& Table, const TCHAR* Name)
+		{
+			Handle.DataTable = Table.Get();
+			Handle.RowName = FName(Name);
+		};
+		Row(Scale->GameRules, Tables.GameRules, TEXT("VersionOne"));
+		Row(Scale->CraftRules, Tables.CraftRules, TEXT("VersionOne"));
+		Row(Scale->WeighStep, Tables.RecipeSteps, TEXT("Bag_Zip_1"));
+		Row(Scale->ScaleRow, Tables.Equipment, TEXT("Scale_Pocket"));
+		Row(Scale->BaggieRow, Tables.Equipment, TEXT("Baggies_100"));
+		Scale->PackageSizes = Tables.PackageSizes.Get();
+		Scale->Seed = 7;
+		Scale->bSaveAndLoad = bSave;
+		Scale->SaveId = TEXT("TestScale");
+		return Start(Test, Actor, *Scale) ? Scale : nullptr;
+	}
+
+	bool FRoom::FillJar(UProductBatchComponent& Jar, const FPlantTables& Plants, const FScaleTables& Tables, float Grams)
+	{
+		FDataTableRowHandle Strain;
+		Strain.DataTable = Plants.Strains.Get();
+		Strain.RowName = FName(TEXT("ShortNotice"));
+		FDataTableRowHandle Rules;
+		Rules.DataTable = Plants.Rules.Get();
+		Rules.RowName = FName(TEXT("VersionOne"));
+		FDataTableRowHandle Lamp;
+		Lamp.DataTable = Tables.Equipment.Get();
+		Lamp.RowName = FName(TEXT("Lamp_GC75"));
+		return Jar.FillStartingJar(Strain, Rules, Lamp, Grams, FName(TEXT("PlumbersChoice")));
+	}
+
 	UEconomyComponent& FRoom::MakeMoney(const FMoneyTables& Tables, bool bSave)
 	{
 		UEconomyComponent* Money = NewObject<UEconomyComponent>(&Spawner.SpawnActor<AActor>());
@@ -140,6 +195,17 @@ namespace SimTests
 	{
 		UEconomyComponent& Money = MakeMoney(Tables, bSave);
 		return StartMoney(Test, Money) ? &Money : nullptr;
+	}
+
+	UPhoneComponent* FRoom::AddMoneyAndPhone(FAutomationTestBase& Test, const FMoneyTables& Tables, UDataTable* Lines, bool bSave)
+	{
+		UEconomyComponent& Money = MakeMoney(Tables, bSave);
+		AActor& Actor = *Money.GetOwner();
+		UPhoneComponent* Phone = NewObject<UPhoneComponent>(&Actor);
+		Phone->Lines = Lines;
+		// On the game state the phone listens before the money side begins play, whichever was added
+		// first. Here a component begins play as soon as it is registered, so the phone goes first.
+		return Start(Test, Actor, *Phone) && StartMoney(Test, Money) ? Phone : nullptr;
 	}
 
 	UTestHallway* FRoom::AddMoneyAndHallway(FAutomationTestBase& Test, const FMoneyTables& Tables, bool bSave, bool bHallwayFirst, int32 AsVersion)
@@ -201,5 +267,41 @@ namespace SimTests
 		{
 			LookAfter(Plant, 1);
 		}
+	}
+
+	UPhoneComponent* FRoom::AddPhoneAsTheGameDoes(FAutomationTestBase& Test)
+	{
+		AActor& Actor = Spawner.SpawnActor<AActor>();
+		UEconomyComponent* Money = NewObject<UEconomyComponent>(&Actor);
+		UPhoneComponent* Phone = NewObject<UPhoneComponent>(&Actor);
+		return Start(Test, Actor, *Phone) && StartMoney(Test, *Money) ? Phone : nullptr;
+	}
+
+	UGameClockComponent* FRoom::AddClock(FAutomationTestBase& Test, UDataTable* GameRules)
+	{
+		AActor& Actor = Spawner.SpawnActor<AActor>();
+		UGameClockComponent* Clock = NewObject<UGameClockComponent>(&Actor);
+		Clock->GameRules.DataTable = GameRules;
+		Clock->GameRules.RowName = FName(TEXT("VersionOne"));
+		return Start(Test, Actor, *Clock) ? Clock : nullptr;
+	}
+
+	// Deletes the tests' own save, so nothing is left from the last test. False if the save
+	// subsystem isn't there or isn't using the tests' folder.
+	bool ClearTestSave(FAutomationTestBase& Test, const FRoom& Room)
+	{
+		const FString Folder = USaveGameSubsystem::GetSaveFolder();
+		if (!Test.TestTrue(FString::Printf(TEXT("The save folder is the tests' own (%s)"), *Folder), Folder.EndsWith(TEXT("FeloniousTests"))))
+		{
+			return false;
+		}
+		USaveGameSubsystem* Save = USaveGameSubsystem::Get(Room.Pot);
+		if (!Test.TestTrue(TEXT("The room has a save, and it can be written"), Save != nullptr && Save->CanSave()))
+		{
+			return false;
+		}
+		// Deletes nothing unless the save that is open is in that folder too.
+		return Test.TestTrue(FString::Printf(TEXT("The open save is the tests' own (%s)"), *Save->GetOpenFolder()), Save->GetOpenFolder() == Folder)
+			&& Test.TestTrue(TEXT("The tests' last save can be deleted"), Save->DeleteSave() && Save->CanSave());
 	}
 }

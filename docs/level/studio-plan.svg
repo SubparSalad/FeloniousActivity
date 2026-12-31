@@ -45,7 +45,7 @@
 <polygon points="160.0,770.0 160.0,857.5 97.5,857.5 97.5,770.0" fill="#555555" fill-opacity="1.0" stroke="#333" stroke-width="0.8"/>
 <polygon points="157.5,856.2 100.0,856.2 100.0,771.2 157.5,771.2" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="143.1,803.8 131.9,803.8 131.9,786.2 143.1,786.2" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
-<polygon points="133.1,818.1 124.4,818.1 124.4,809.4 133.1,809.4" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
+<polygon points="133.1,809.4 133.1,818.1 124.4,818.1 124.4,809.4" fill="#f2c14e" fill-opacity="1.0" stroke="#8c6d1f" stroke-width="0.7"/>
 <polygon points="347.5,107.5 347.5,282.5 97.5,282.5 97.5,107.5" fill="#dcdcdc" fill-opacity="1.0" stroke="#666" stroke-width="1"/>
 <text x="222.5" y="199.0" font-size="11" text-anchor="middle" fill="#222" font-weight="normal">Mattress</text>
 <polygon points="403.8,457.5 403.8,607.5 316.2,607.5 316.2,457.5" fill="#dcdcdc" fill-opacity="1.0" stroke="#666" stroke-width="1"/>

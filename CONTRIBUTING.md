@@ -66,14 +66,13 @@ These steps are for the developer and for every Claude session that works here.
 5. **Write down each bug** you find or fix, in a file of its own in `docs/bug-hunt/bugs/`, in the same pull request. It has a plain paragraph, then `Found:`, `Fixed:` and `Where:` lines. Leave `Fixed:` out while the bug is open ([how it works](docs/bug-hunt/how-to.md)).
 6. **Tell the status page.** A new design page, data table, simulation code or test goes under a part in `Tools/status/systems.toml`. Then run `python3 Tools/status.py --check` and commit the list.
 7. **Commit** with a message that starts with [its type](#commit-messages).
-8. **Check it** before you push. `check-repo.sh` says what's wrong and what to do about it. Run `test-sim.sh` as well if you changed the simulation.
+8. **Check it** before you push. This runs what GitHub would run for your branch, and says what's wrong.
 
    ```bash
-   bash Tools/check-repo.sh
-   bash Tools/test-sim.sh
+   python3 Tools/check-all.py
    ```
 
-9. **Open a pull request** and fill in its checklist. GitHub runs the same checks, and the change merges once they pass and any review it needs is done.
+9. **Open a pull request** once the work is finished, and fill in its checklist ([why once](docs/guides/github-checks.md#the-rules)). GitHub runs the same checks, and the change merges once they pass and any review it needs is done.
 
 > [!WARNING]
 > This repository is public. Never commit passwords, keys, payment details, packaged builds or the `Saved/`, `Intermediate/`, `DerivedDataCache/` and `Binaries/` folders. Licenses for bought assets need a private repository, so the developer switches it before the first one is committed.
@@ -111,6 +110,18 @@ A bad message, then a good one. The bad one has no type and talks about the code
 + fix: a tapped lamp stays put
 ```
 
+## Keep personal information out
+
+This repository is public, and its history is public too: something removed later can still be read in an older commit. So before anything is pushed or typed into a pull request:
+
+- **Say "the developer",** never a name, and "the developer's computer", never its name or a full path. Write `~/Dev/...` for a folder in a home folder.
+- **No private links.** Name a private page by its title. No session or project links in commit messages or pull requests either.
+- **No time zones.** Merge through the API with the header `Time-Zone: Etc/UTC`, and commit on your own computer with `env TZ=UTC git commit`.
+- **Sensitive things** go in a folder on the developer's computer that isn't inside any copy of this repository.
+- **After importing a file in Unreal,** run `python3 Tools/check-private.py --fix`. Unreal writes the file's full path, user name and all, into the asset. GitHub can't check assets (it doesn't download them), so this is the only place it gets caught.
+
+`Tools/check-repo.sh` runs `Tools/check-private.py`, which fails on a home folder path, an email address or a private claude.ai link. It can't recognize a name or a place, so reading what you push still matters.
+
 ## How not to clash
 
 Two pull requests that change the same line stop each other: the second can't merge until somebody brings `main` in and every check runs again. So a new thing gets a file of its own, and nobody edits a shared list for it:
@@ -127,7 +138,30 @@ Two pull requests that change the same line stop each other: the second can't me
 | A browser game test | A file named `<part>.test.mjs` in `Tools/prototype/build/`. `Tools/test-prototype.sh` finds it. |
 | A browser game screen or feature | A file in [Tools/prototype/web/parts](Tools/prototype/web/parts/), with no line in `main.js`. [registry.js](Tools/prototype/web/registry.js) lists what it can hook into. Its looks go in a `.css` file of its own, which it adds itself, not at the end of `style.css`. **A new screen stays out of the start:** show it with `later()` from [later.js](Tools/prototype/web/later.js), which fetches it at the tap that opens it. A screen of the page's own uses `laterScreen()` there, which fetches at the first touch, and lists its files in [first-touch.mjs](Tools/prototype/build/first-touch.mjs). |
 | A tool's test | A file named `test_<tool>.py` in `Tools/tests/`. |
+| Something in the 3D room | Its row in [studio-layout.csv](docs/level/studio-layout.csv) and its name in one file of [Tools/studio](Tools/studio/), which says which level holds it. See below. |
 | A line in a list or table | Its place by the alphabet or beside its relatives, not the end, where everybody else's goes. |
+
+#### The 3D room's levels
+
+Unreal keeps a level in one file that can't be merged: when two branches save the same level, one branch's work is thrown away. So the room is several levels, and a job saves only its own.
+
+| Level | Its file | What's in it | The job that changes it, from the [build queue](docs/roadmap.md) |
+| --- | --- | --- | --- |
+| `L_Studio` | `Tools/build-studio-level.py` | Walls, floor, lights, kitchen, the player starts | Settings, sounds and other work on the room itself |
+| `L_Studio_Grow` | [grow.py](Tools/studio/grow.py) | The closet door, pot, lamp, seeds and trim tray | Lamp height, feeding and other plant work |
+| `L_Studio_Table` | [table.py](Tools/studio/table.py) | The table, scale, bags and cash | Scale and bags; later the price and cash jar |
+| `L_Studio_Door` | [door.py](Tools/studio/door.py) | The front door, its chain and the hallway | Regulars at the door |
+| `L_Studio_Bed` | [bed.py](Tools/studio/bed.py) | The mattress | Rent, sleep and continue |
+| `L_Studio_Clock` | [clock.py](Tools/studio/clock.py) | The wall clock | Time passes |
+| `L_Studio_Phone` | [phone.py](Tools/studio/phone.py) | The phone | The phone |
+| `L_Studio_Carry` | [carry.py](Tools/studio/carry.py) | The watering can and soil bag | Pick up and carry |
+| `L_TallowStreet` | `Tools/build-city-block.py` | The street and everything outside | Street and city work |
+
+- **Build only your level:** `build-studio-level.py grow`, never `all` for one change. The script's top says the whole command. Check `git status`: only your level's `.umap` should have changed.
+- **A data table it remade** shows in `git status` as a changed `Data/*.uasset`. If you didn't change its CSV, put it back with `git checkout -- Content/FeloniousActivity/Data`.
+- **A thing that moves to another job** moves its name between the two files. Build both levels.
+- **Things that point at each other** (the pot and its lamp) stay in one level: Unreal drops a link from one level to another.
+- **A new level** is a new file in `Tools/studio` and a row here. Building it also saves `L_Studio`, where it's hung, so add new levels one branch at a time.
 
 Some things look like shared lists and have to stay in one file, because the clash is real. Two branches that take the same save section or field number would break saves, so [the save plan](docs/proposals/save-plan.md#reserved-numbers) hands each feature its own numbers, and a feature that isn't in it takes the next free block there. The same goes for the size checks of saved structs: change the number to what the compiler says after merging.
 

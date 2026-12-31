@@ -6,6 +6,7 @@
 
 #include "Growing/PlantGrowthComponent.h"
 
+#include "Growing/EquipmentRow.h"
 #include "Growing/PlantDataRows.h"
 #include "Growing/ProductBatchComponent.h"
 #include "Misc/AutomationTest.h"
@@ -94,7 +95,7 @@ bool FPotHarvestTest::RunTest(const FString& Parameters)
 	}
 
 	TestTrue(TEXT("A ripe plant can be harvested"), Pot.HarvestInto(&Tray));
-	const float Grams = Tray.GetView().WeightGrams;
+	const float Grams = SimTests::TrueGrams(Tray);
 	TestTrue(FString::Printf(TEXT("The tray holds the buds (%.1f g)"), Grams), Tray.HasProduct() && Grams > 1.f);
 	TestTrue(TEXT("The pot is empty"), !Pot.GetLook().bHasPlant);
 
@@ -106,11 +107,124 @@ bool FPotHarvestTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	TestFalse(TEXT("A harvest into a full tray is refused"), Pot.HarvestInto(&Tray));
-	TestTrue(TEXT("The first harvest is still all there"), Tray.GetView().WeightGrams == Grams);
+	TestTrue(TEXT("The first harvest is still all there"), SimTests::TrueGrams(Tray) == Grams);
 	TestTrue(TEXT("The plant that was refused is still in the pot, and ripe"), Pot.CanHarvest());
 
 	FPlantQualityReport Report;
 	const float Taken = Tray.TakeProduct(Grams * 2.f, Report);
 	TestTrue(FString::Printf(TEXT("Everything can be taken out, and no more (%.1f g)"), Taken), FMath::Abs(Taken - Grams) < 0.01f && !Tray.HasProduct());
+	return true;
+}
+
+namespace
+{
+	// The starter lamp where it starts for this pot, switched on or off.
+	void SwitchLamp(UPlantGrowthComponent& Pot, float HeightCm, bool bOn)
+	{
+		const FEquipmentRow Row = SimTests::FRoom::StarterLamp();
+		FGrowLampLight Lamp;
+		Lamp.LightOutput = Row.LightOutput;
+		Lamp.BestDistanceCm = Row.BestDistanceCm;
+		Lamp.BurnDistanceCm = Row.BurnDistanceCm;
+		Pot.SetLamp(Lamp, HeightCm, bOn);
+	}
+
+	float StartHeight(const UPlantGrowthComponent& Pot)
+	{
+		const FEquipmentRow Row = SimTests::FRoom::StarterLamp();
+		return Row.HangMinCm + static_cast<float>(Pot.GetLampStartNotch(Row)) * Row.HangStepCm;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPotFlickTest, "FeloniousActivity.Pot.A flick of the lamp within an hour breaks the night",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FPotFlickTest::RunTest(const FString& Parameters)
+{
+	SimTests::FPlantTables Tables;
+	SimTests::FRoom Room;
+	if (!Tables.Read(*this) || !Room.Open(*this, Tables, TEXT("QuietNeighbor"), false))
+	{
+		return false;
+	}
+	UPlantGrowthComponent* Left = Room.Pot;
+	UPlantGrowthComponent* Flicked = Room.AddPot(*this, Tables, TEXT("QuietNeighbor"), false);
+	if (Flicked == nullptr)
+	{
+		return false;
+	}
+	const float Height = StartHeight(*Left);
+	TestTrue(TEXT("This strain waits for long nights"), Left->WaitsForLongNights());
+
+	// Twelve hours on and twelve off for both, until the pot left alone flowers. In the middle of
+	// every night, somebody flicks the other one's lamp on and straight off again.
+	for (int32 Hour = 0; Hour < 60 * 24 && Left->GetLook().Stage < EPlantStage::Flowering; ++Hour)
+	{
+		for (UPlantGrowthComponent* Pot : { Left, Flicked })
+		{
+			if (Pot->GetLook().WaterLevel < 0.4f)
+			{
+				Pot->AddWater(0.4f);
+			}
+			SwitchLamp(*Pot, Height, Hour % 24 < 12);
+			if (Pot == Flicked && Hour % 24 == 18)
+			{
+				SwitchLamp(*Pot, Height, true);
+				SwitchLamp(*Pot, Height, false);
+			}
+			Pot->AdvanceGameHours(1);
+		}
+	}
+	TestTrue(TEXT("Left in the dark, it flowered"), Left->GetLook().Stage == EPlantStage::Flowering);
+	TestTrue(TEXT("With its nights broken by a flick, it didn't"), Flicked->GetLook().Stage < EPlantStage::Flowering);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPotLoadedTest, "FeloniousActivity.Pot.A loaded pot knows its age and how its lamp was left",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FPotLoadedTest::RunTest(const FString& Parameters)
+{
+	SimTests::FPlantTables Tables;
+	if (!Tables.Read(*this))
+	{
+		return false;
+	}
+	float Height = 0.f;
+	{
+		SimTests::FRoom Room;
+		if (!Room.Open(*this, Tables, TEXT("QuietNeighbor"), false) || !SimTests::ClearTestSave(*this, Room))
+		{
+			return false;
+		}
+		UPlantGrowthComponent* Pot = Room.AddPot(*this, Tables, TEXT("QuietNeighbor"), true);
+		if (Pot == nullptr)
+		{
+			return false;
+		}
+		TestFalse(TEXT("A new pot has nothing to put back"), Pot->WasRestored());
+		Height = StartHeight(*Pot);
+		SwitchLamp(*Pot, Height, true);
+		SimTests::FRoom::LookAfter(*Pot, 30);
+		SwitchLamp(*Pot, Height, false);
+	}
+	{
+		SimTests::FRoom Room;
+		if (!Room.Open(*this, Tables, TEXT("QuietNeighbor"), false))
+		{
+			return false;
+		}
+		UPlantGrowthComponent* Pot = Room.AddPot(*this, Tables, TEXT("QuietNeighbor"), true);
+		if (Pot == nullptr)
+		{
+			return false;
+		}
+		TestTrue(TEXT("The saved pot came back"), Pot->WasRestored());
+		TestTrue(TEXT("Its age in game hours"), Pot->GetGameHoursSinceSown() == 30);
+		TestFalse(TEXT("The lamp was left off"), Pot->IsLampOn());
+		TestTrue(TEXT("And hangs where it did"), Pot->GetLampHeightAboveSoilCm() == Height);
+		TestTrue(TEXT("Its strain still waits for long nights"), Pot->WaitsForLongNights());
+		SimTests::ClearTestSave(*this, Room);
+	}
 	return true;
 }

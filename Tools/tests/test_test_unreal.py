@@ -132,6 +132,13 @@ class TestUnrealTest(unittest.TestCase):
         only_save = results(result("FeloniousActivity.Save.C"))
         self.assertEqual(self.run_tests("FeloniousActivity.Save", UNREAL_RESULTS=only_save), 0, self.output)
 
+    def test_a_test_that_needs_the_game_running_is_named_and_not_counted(self):
+        self.repo.write(CODE, code("FeloniousActivity.A") + 'IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGame, "FeloniousActivity.Walk",\n'
+                        "\tEAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)\n\nbool FGame::RunTest(const FString&);\n")
+        self.build()
+        self.assertEqual(self.run_tests(UNREAL_RESULTS=results(result("FeloniousActivity.A"))), 0, self.output)
+        self.assertIn("they need the game running: FeloniousActivity.Walk.", self.output)
+
     def test_a_test_with_cases_counts_as_run(self):
         self.repo.write(CODE, code("FeloniousActivity.Strains"))
         self.build()

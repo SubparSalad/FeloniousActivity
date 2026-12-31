@@ -16,6 +16,7 @@ class UWorld final : public UObject
 public:
 	FTimerManager& GetTimerManager() const;
 	ENetMode GetNetMode() const;
+	class AGameStateBase* GetGameState() const;
 	UGameInstance* GetGameInstance() const;
 	template <class T>
 	T* GetGameInstance() const;

@@ -100,6 +100,14 @@ FLAGS=(
 if [[ -f "$UE_ROOT/Engine/Build/InstalledBuild.txt" ]]; then
   FLAGS+=(-installed)
 fi
+# Unreal's profiler thread can crash as the program starts and leave it asleep for good, so it stays off.
+COOKER="-notracethreading"
+# Unreal's cache server is only looked for at the IPv6 address [::1]. Some VPNs switch IPv6 off,
+# and then the cook crashes, so it goes without the server.
+if [[ "$(cat /proc/sys/net/ipv6/conf/lo/disable_ipv6 2>/dev/null)" == 1 ]]; then
+  COOKER+=" -SkipZenStore"
+fi
+FLAGS+=("-AdditionalCookerOptions=$COOKER")
 if [[ "$KIND" == "Shipping" ]]; then
   # The files that make a crash readable are kept apart, below, and never handed out.
   FLAGS+=(-nodebuginfo)
@@ -121,6 +129,9 @@ for expected in "$GAME/$PROJECT_NAME.sh" "$GAME/$PROJECT_NAME/Binaries/Linux/$PR
   fi
 done
 
+# The same goes for the game the player starts.
+sed -i "s/ $PROJECT_NAME \"\$@\"/ $PROJECT_NAME -notracethreading \"\$@\"/" "$GAME/$PROJECT_NAME.sh"
+grep -q -- -notracethreading "$GAME/$PROJECT_NAME.sh" || echo "Note: the start file isn't as expected, so it starts with the profiler on."
 unreal_version() {
   python3 -c 'import json, sys
 print("{MajorVersion}.{MinorVersion}.{PatchVersion}".format(**json.load(open(sys.argv[1]))))' \

@@ -35,24 +35,6 @@ namespace
 		return Test.TestTrue(FString::Printf(TEXT("%s (notch %d, told %d)"), What, Notch, Told), Told == Notch);
 	}
 
-	// Deletes the tests' own save, so nothing is left from the last test. False if the save
-	// subsystem isn't there or isn't using the tests' folder.
-	bool ClearTestSave(FAutomationTestBase& Test, const SimTests::FRoom& Room)
-	{
-		const FString Folder = USaveGameSubsystem::GetSaveFolder();
-		if (!Test.TestTrue(FString::Printf(TEXT("The save folder is the tests' own (%s)"), *Folder), Folder.EndsWith(TEXT("FeloniousTests"))))
-		{
-			return false;
-		}
-		USaveGameSubsystem* Save = USaveGameSubsystem::Get(Room.Pot);
-		if (!Test.TestTrue(TEXT("The room has a save, and it can be written"), Save != nullptr && Save->CanSave()))
-		{
-			return false;
-		}
-		// Deletes nothing unless the save that is open is in that folder too.
-		return Test.TestTrue(FString::Printf(TEXT("The open save is the tests' own (%s)"), *Save->GetOpenFolder()), Save->GetOpenFolder() == Folder)
-			&& Test.TestTrue(TEXT("The tests' last save can be deleted"), Save->DeleteSave() && Save->CanSave());
-	}
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSaveComesBackTest, "FeloniousActivity.Save.The pot and the tray come back",
@@ -127,7 +109,7 @@ bool FSaveComesBackTest::RunTest(const FString& Parameters)
 		}
 		TestTrue(TEXT("It ripens exactly like a plant that was never saved"), SamePlant(Evening.Pot->GetLook(), NeverStopped->GetLook()));
 		TestTrue(TEXT("It can be harvested"), Evening.Pot->HarvestInto(Evening.Tray));
-		Grams = Evening.Tray->GetView().WeightGrams;
+		Grams = SimTests::TrueGrams(*Evening.Tray);
 	}
 
 	// The third evening: the harvest moved from one to the other, and stayed there.
@@ -138,7 +120,7 @@ bool FSaveComesBackTest::RunTest(const FString& Parameters)
 			return false;
 		}
 		TestTrue(TEXT("The pot is empty"), !Evening.Pot->GetLook().bHasPlant);
-		TestTrue(FString::Printf(TEXT("The tray holds the same %.1f g"), Grams), Grams > 1.f && Evening.Tray->GetView().WeightGrams == Grams);
+		TestTrue(FString::Printf(TEXT("The tray holds the same %.1f g"), Grams), Grams > 1.f && SimTests::TrueGrams(*Evening.Tray) == Grams);
 		return ClearTestSave(*this, Evening);
 	}
 }

@@ -1,7 +1,7 @@
 #include "Interact/StudioDoor.h"
 
+#include "Audio/RoomSoundsComponent.h"
 #include "Components/StaticMeshComponent.h"
-#include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
 
 AStudioDoor::AStudioDoor()
@@ -42,7 +42,7 @@ void AStudioDoor::OnRep_State()
 	SetActorTickEnabled(true);
 	if (USoundBase* Sound = IsOpen() ? OpenSound : ShutSound)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, Sound, GetActorLocation());
+		RoomSounds::PlayWave(this, Sound, GetActorLocation());
 	}
 }
 

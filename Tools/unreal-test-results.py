@@ -7,8 +7,8 @@ unreal.log.
 
 Usage: python3 Tools/unreal-test-results.py Saved/TestResults --name FeloniousActivity --unreal-said 0
 
-Ends with 0 only when every test in the code whose name starts like that ran, passed, and
-logged no error, and Unreal's own totals and ending agree.
+Ends with 0 only when every test the editor can run, of those in the code whose name starts like that, ran,
+passed and logged no error, and Unreal's own totals and ending agree.
 """
 
 import argparse
@@ -18,17 +18,20 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WRITTEN_TEST = re.compile(r'\bIMPLEMENT_\w*AUTOMATION_TEST\w*\s*\(\s*\w+\s*,\s*(?:\w+\s*,\s*)?(?:TEXT\s*\(\s*)?"([^"]+)"')
+# A test's name, then its flags.
+WRITTEN_TEST = re.compile(r'\bIMPLEMENT_\w*AUTOMATION_TEST\w*\s*\(\s*\w+\s*,\s*(?:\w+\s*,\s*)?(?:TEXT\s*\(\s*)?"([^"]+)"([^)]*(?:\)\s*,[^)]*)?)\)')
 
 
 def written_tests(name):
-    """The tests in the C++ whose names start like this."""
-    found = set()
+    """The tests in the C++ whose names start like this: those the editor runs, and those only a running game does."""
+    editor, game = set(), set()
     for folder in ("Source", "Plugins"):
         for path in (ROOT / folder).rglob("*.cpp"):
             code = re.sub(r"//[^\n]*|/\*.*?\*/", "", path.read_text(encoding="utf-8", errors="replace"), flags=re.S)
-            found.update(test for test in WRITTEN_TEST.findall(code) if test.startswith(name))
-    return found
+            for test, rest in WRITTEN_TEST.findall(code):
+                if test.startswith(name):
+                    (game if "ClientContext" in rest and "EditorContext" not in rest else editor).add(test)
+    return editor, game
 
 
 def messages(test, kinds):
@@ -95,7 +98,11 @@ def main():
             print(f"      {message}")
 
     # A test with several cases is listed once for each, with the case after its name.
-    for name in sorted(written_tests(options.name)):
+    in_editor, in_game = written_tests(options.name)
+    if in_game:
+        print(f"  - Not run here, because they need the game running: {', '.join(sorted(in_game))}. "
+              "The top of each one's file says how to run it.")
+    for name in sorted(in_editor):
         if not any(each == name or each.startswith(name + ".") for each in ran):
             bad += 1
             print(f"  ✗ {name}: it's in the code, but Unreal didn't run it. Is the last build up to date?")

@@ -55,6 +55,8 @@ And these, which the voice player (`VoiceLineSubsystem`) uses:
 - `FWaveModInfo`, `TEnumAsByte`, `UWorld::GetSubsystem` and `UWorldSubsystem::GetWorld`, read on the 5.8 pages;
 - that `CoreGlobals.h` is where `LogTemp` comes from, which Epic's logging guide says without giving its declaration.
 
+These, which the settings (`PlayerSettings`) use, were written down from a build that Unreal 5.9 accepted and not from Epic's pages: `USaveGame`, `UGameUserSettings`, `UGameViewportClient`, `EWindowMode`, the save functions of `UGameplayStatics`, `GetWorldFromContextObject`, `FIntPoint`, `FVector2D`, `NSLOCTEXT`, `TestEqual`, `AddExpectedMessage` and `FTSTicker`.
+
 ## When the check says a header or a name is missing
 
 1. Look the call up in [Epic's API reference](https://dev.epicgames.com/documentation/en-us/unreal-engine/API) for 5.9. Don't write it from memory.

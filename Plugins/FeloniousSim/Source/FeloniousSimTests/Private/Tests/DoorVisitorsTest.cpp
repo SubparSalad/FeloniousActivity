@@ -143,6 +143,7 @@ bool FDoorQuitAndPlayAgainTest::RunTest(const FString& Parameters)
 
 			// The first evening: somebody knocks, and the game is quit.
 			FEconomyEvent Knock;
+			int64 FirstOffer = 0;
 			{
 				SimTests::FRoom Evening;
 				UTestHallway* Hallway = PlayWithHallway(*this, Evening, Tables, bHallwayFirst, 0);
@@ -170,6 +171,8 @@ bool FDoorQuitAndPlayAgainTest::RunTest(const FString& Parameters)
 				{
 					TestTrue(Case + TEXT("They made a counter-offer"),
 						HandOverTheBag(*Hallway->Economy, Tables, Hallway->Economy->GetView().Orders[0]) == EEconomyOfferResult::Haggling);
+					const EconomySim::FOrder* Offered = EconomySim::FindOrder(Hallway->Economy->GetModel(), Knock.OrderId);
+					FirstOffer = Offered ? Offered->OfferPrice : 0;
 				}
 			}
 
@@ -199,7 +202,15 @@ bool FDoorQuitAndPlayAgainTest::RunTest(const FString& Parameters)
 			Economy.AdvanceGameMinutes(1);
 			TestTrue(Case + TEXT("A minute later there is still that one figure"), Hallway->Figures.Num() == 1 && Hallway->FiguresMade == 1);
 
-			const EEconomyOfferResult Result = Moment == EDoorMoment::Haggling ? Economy.AnswerHaggle(Knock.OrderId, false) : HandOverTheBag(Economy, Tables, Order);
+			EEconomyOfferResult Result = HandOverTheBag(Economy, Tables, Order);
+			if (Moment == EDoorMoment::Haggling)
+			{
+				// An open haggle is saved as before the offer. The same bag gets the same offer again.
+				TestTrue(Case + TEXT("They haggle again over the same bag"), Result == EEconomyOfferResult::Haggling);
+				const EconomySim::FOrder* Offered = EconomySim::FindOrder(Economy.GetModel(), Knock.OrderId);
+				TestTrue(Case + TEXT("And offer what they did before"), Offered && FirstOffer > 0 && Offered->OfferPrice == FirstOffer);
+				Result = Economy.AnswerHaggle(Knock.OrderId, false);
+			}
 			TestTrue(Case + TEXT("They can still be sold to"), Result == EEconomyOfferResult::Sold);
 			TestTrue(Case + TEXT("And then nobody stands there"), Hallway->Figures.IsEmpty() && Hallway->FiguresMade == 1);
 		}

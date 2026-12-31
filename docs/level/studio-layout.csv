@@ -20,7 +20,7 @@ Studio/Closet,StarterKit_Box,Model,SM_StarterKitBox,265,225,0,0,90,1,1,1,,,,1,Th
 Studio/Closet,Closet_Shelf,Cube,,265,225,78.5,0,0,0.7,0.5,0.03,,,,1,Beside the pot. Holds the soil and the seeds
 Studio/Closet,SoilBag,Model,SM_SoilBag_50L,265,225,80,0,90,1,1,1,,,,1,The 50 L bag of potting mix on the shelf
 Studio/Closet,SeedPacket,Model,SM_SeedPacket,250,218,102,0,90,1,1,1,,,,1,On top of the soil bag
-Studio/Closet,StashJar,Model,SM_StashJar,265,225,30,0,90,1,1,1,,,,1,"The stash jar of Plumber's Choice, on top of StarterKit_Box"
+Studio/Closet,StashJar,Model,SM_StashJar,265,225,30,0,0,1,1,1,,,,1,"The stash jar of Plumber's Choice, on top of StarterKit_Box"
 Studio/Closet,StashJar_Fill,Model,SM_StashJar_Fill,265,225,30,0,0,1,1,0.9,,,,1,The 8 g inside it. Same place as the jar. Scale Z 0 is empty and 1 is full
 Studio/Props,Mattress,Cube,,-230,150,12.5,0,0,1.4,2.0,0.25,,,,1,On the floor. Sleep and save
 Studio/Props,Table,Cube,,40,40,37.5,0,0,1.2,0.7,0.75,,,,1,Work from its window side and you face the front door

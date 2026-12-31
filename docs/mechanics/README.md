@@ -4,7 +4,7 @@ The design doc and the 500-idea list hold hundreds of ideas, most of them one li
 
 Two of them have code already, built ahead and switched off: the plain memory under [M7's diary](../../Plugins/FeloniousSim/README.md#how-regulars-remember-in-short-demo-version-3) and the first slice of [M9, Nerve](../../Plugins/FeloniousSim/README.md#how-nerve-works-in-short). Version 3 needs that memory with or without M7, so cutting M7 drops no finished work: keeping or cutting it decides only the five extras [its page](07-regulars-keep-a-diary.md) lists. The rest isn't built, and nothing here changes version one. Each mechanic names the demo version or update it belongs to, so it waits there (CLAUDE.md's scope guard). They're numbered, M1 to M15 by now, so you can keep or cut them by number, the same way as the design doc. Kept ones get a # number when they move into the design doc.
 
-**How numbers are written here:** #68 is an idea in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y). A plain number with the list named, like "381 in the 500-idea list", is from [500 more game ideas](https://claude.ai/artifact/KoKkDEQtUAFFWdfYBT4E3S), whose numbers are different from the design doc's. G, L and O numbers are from the growing, law and outside-ideas designs listed in [docs/README.md](../README.md).
+**How numbers are written here:** #68 is an idea in the design doc. A plain number with the list named, like "381 in the 500-idea list", is from 500 more game ideas, whose numbers are different from the design doc's. G, L and O numbers are from the growing, law and outside-ideas designs listed in [docs/README.md](../README.md).
 
 ## The ten
 

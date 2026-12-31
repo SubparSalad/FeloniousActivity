@@ -477,6 +477,19 @@ namespace SaveSim
 		return Changes;
 	}
 
+	bool ReadEconomyMinute(const FSection& MoneySection, std::int64_t& OutMinute)
+	{
+		FFieldReader Money;
+		std::string Problem;
+		std::int64_t Minute = 0;
+		if (!Open(&MoneySection, MoneyVersion, "cash jar", Money, Problem) || !Money.ReadInt64(MoneyField::Minute, Minute) || !Limits::IsMinute(Minute))
+		{
+			return false;
+		}
+		OutMinute = Minute;
+		return true;
+	}
+
 	bool ReadEconomy(const FSection* MoneySection, const FSection* OrdersSection, const FSection* BillsSection, const EconomySim::FSetup& Setup,
 		EconomySim::FEconomy& InOut, std::vector<std::string>& OutNotes, std::string& OutProblem)
 	{
@@ -662,14 +675,13 @@ namespace SaveSim
 			Economy.Bills[static_cast<size_t>(Index)] = State;
 			FromSave[static_cast<size_t>(Index)] = true;
 		}
-		// A bill added to the tables since this run began starts at its next due day from today.
+		// A bill added to the tables since this run began, as rent was, starts at its next due day after today:
+		// due tonight, it could end a run whose player never had a day to save up for it.
 		for (size_t Index = 0; Index < Setup.Bills.size(); ++Index)
 		{
-			EconomySim::FBillState& State = Economy.Bills[Index];
-			const int Interval = std::max(1, Setup.Bills[Index].IntervalDays);
-			while (!FromSave[Index] && State.NextDueDay < Today)
+			if (!FromSave[Index])
 			{
-				State.NextDueDay += Interval;
+				Economy.Bills[Index].NextDueDay = EconomySim::FirstDueDayAfter(Setup.Bills[Index], Today);
 			}
 		}
 		if (!Bills.ReadBool(BillsField::Evicted, Economy.bEvicted)) // every save says it, evicted or not

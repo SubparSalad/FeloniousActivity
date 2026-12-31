@@ -24,6 +24,8 @@ public:
 	virtual void Use(const FVector& HitAt) override;
 
 	bool IsOn() const { return bOn; }
+	/** Switches it, for a timer: the same as somebody's hand on it, if it isn't already so. Server only. */
+	void SetOn(bool bNewOn);
 
 	/** Told on the server after the switch is thrown. */
 	FSimpleMulticastDelegate OnThrown;

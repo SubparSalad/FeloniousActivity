@@ -15,5 +15,5 @@ public:
 	virtual void DrawHUD() override;
 
 private:
-	void Write(const FText& Text, float CenterX, float Y, float Scale);
+	void Write(const FText& Text, float CenterX, float Y, float Scale, const FLinearColor& Ink = FLinearColor::White);
 };

@@ -36,6 +36,12 @@ SOIL_GAP, RIM_GAP, RIM_OUT = 0.25, 3.25, 12.25     # cm: a hair inside 0.2, 3.2 
 SIZES = {"Seedling": (0.25, 1.0), "Vegetative": (0.17, 1.0), "Flowering": (0.3, 1.3), "Ripe": (0.5, 1.3)}
 DEAD_HEIGHT = 39.0
 
+# The tall strain (Maui Wowie, mostly sativa): thin fingers, long gaps between the leaves and long loose
+# buds, on the same skeletons drawn taller. The seedling looks like any other.
+TALL = {"Vegetative": 46.0, "Flowering": 76.0, "Ripe": 90.0}
+TALL_LEAF = 0.6      # a finger's width, beside the short strain's
+TALL_BUD = (1.25, 0.75)   # length and radius
+
 
 def material(color, rough=0.7, two_sided=True):
     return {"color": (*color, 1), "metal": 0.0, "rough": rough, "two_sided": two_sided}
@@ -270,6 +276,7 @@ def add_leaf(model, spec, look):
     level, fingers, length, stalk = spec["level"], spec["fingers"], spec["length"], spec["stalk"]
     lift, pitch, droop, spread, narrow = spec["lift"], -6.0, 0.55, 1.0, 1.0
     curl, curl_from, slots = 0.0, 1.0, [(2.0, "Graybox_Leaf")]
+    thin = spec.get("narrow", 1.0)
     jitter = rng.uniform(-1, 1, 4)
 
     if look == "Thirsty":
@@ -318,7 +325,7 @@ def add_leaf(model, spec, look):
         wide = 1.0 if seed_leaf else {1: 0.36, 3: 0.27, 5: 0.235, 7: 0.215}[fingers]
         teeth = 0 if seed_leaf else int(np.clip(round(ln * 0.7), 3, 7)) + (2 if fingers == 1 else 0)
         fold = 0.9 if look == "Dead" else (0.1 if seed_leaf else 0.3)      # a dry leaf folds up on itself
-        part, mids = blade(ln, ln * wide * narrow, teeth=teeth, droop=droop * rng.uniform(0.8, 1.2), curl=curl,
+        part, mids = blade(ln, ln * wide * narrow * thin, teeth=teeth, droop=droop * rng.uniform(0.8, 1.2), curl=curl,
                            curl_from=curl_from, fold=fold, start=stalk, serrate=0.34 if fingers == 1 else 0.24)
         roll = rng.uniform(-0.25, 0.25) if look == "Dead" else 0.0
         spin = turn @ rot_z(angle * spread + rng.uniform(-3, 3))
@@ -379,10 +386,12 @@ def add_bud(model, spec, stage, look, sugar=True):
 # A plant
 # ---------------------------------------------------------------------------
 
-def build(stage, look):
+def build(stage, look, tall=False):
     """One plant: the parts, before it is fitted to its stage's size."""
     shape = "Ripe" if look == "Overripe" else stage
     stems, leaves, buds = skeleton(shape)
+    if tall and shape == "Ripe":     # its small side buds never fill out: gaps down the branch, and fewer triangles
+        buds = [bud for bud in buds if bud["length"] >= 4]
     model = Model("plant", "Growing", FEATURE, "", "")
     model.leaf_groups = []
     for i, (points, radii) in enumerate(stems):
@@ -394,11 +403,15 @@ def build(stage, look):
     for spec in leaves:
         if look == "Thirsty":
             spec = dict(spec, base=sagged(spec["base"], stems))
+        if tall:
+            spec = dict(spec, narrow=TALL_LEAF)
         with one_leaf(model):
             add_leaf(model, spec, look)
     for spec in buds:
         if look == "Thirsty":
             spec = dict(spec, base=sagged(spec["base"], stems))
+        if tall:
+            spec = dict(spec, length=spec["length"] * TALL_BUD[0], radius=spec["radius"] * TALL_BUD[1])
         add_bud(model, spec, shape, look)
     return model
 
@@ -557,13 +570,15 @@ def finished(name, what, slots, scale, leaf_groups, sizes):
 
 def plants():
     out = []
-    for stage, info in STAGES.items():
+    every = [(stage, info, False) for stage, info in STAGES.items()]
+    every += [(stage, dict(STAGES[stage], height=height), True) for stage, height in TALL.items()]
+    for stage, info, tall in every:
         looks = [None, *LOOKS]
         if stage == "Ripe":
             looks.append("Overripe")
         built, groups = {}, {}
         for look in looks:
-            raw = build(stage, look)
+            raw = build(stage, look, tall)
             built[look], groups[look] = settle_all(raw, look, info["height"]), raw.leaf_groups
         healthy = np.concatenate([p.pos for parts in built[None].values() for p in parts])
         up = info["height"] / healthy[:, 2].max()
@@ -579,6 +594,8 @@ def plants():
                 name, what = f"SM_Plant_{stage}_{look}", f"{stage} plant, {LOOKS[look]}"
             else:
                 name, what = f"SM_Plant_{stage}", info["what"]
+            if tall:
+                name, what = name.replace("SM_Plant_", "SM_Plant_Tall_"), "Maui Wowie, thin-fingered and tall. " + what
             out.append(finished(name, what, slots, scale, groups[look], SIZES[stage]))
     # the dead one is its own shape; it is drawn at the flowering plant's scale
     raw = dead_shape()

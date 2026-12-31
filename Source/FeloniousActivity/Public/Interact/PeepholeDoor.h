@@ -1,4 +1,4 @@
-// The front door: it opens as far as its chain, and has a peephole to look through while it is shut.
+// The front door: it opens as far as its chain, has a peephole to look through while it is shut, and customers come to it.
 
 #pragma once
 
@@ -7,6 +7,7 @@
 #include "PeepholeDoor.generated.h"
 
 class UCameraComponent;
+class UDoorVisitsComponent;
 
 UCLASS()
 class FELONIOUSACTIVITY_API APeepholeDoor : public AStudioDoor
@@ -29,4 +30,8 @@ private:
 	/** The view from the hallway side of the peephole. */
 	UPROPERTY(VisibleAnywhere, Category = "Door")
 	TObjectPtr<UCameraComponent> Peephole;
+
+	/** Who comes to it. */
+	UPROPERTY(VisibleAnywhere, Category = "Door")
+	TObjectPtr<UDoorVisitsComponent> Visits;
 };

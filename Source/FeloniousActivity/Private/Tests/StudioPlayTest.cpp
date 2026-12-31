@@ -10,19 +10,25 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/LightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Day/GameClockComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/Light.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "Growing/PlantGrowthComponent.h"
 #include "InputKeyEventArgs.h"
+#include "Interact/Holdable.h"
 #include "Interact/LightToggle.h"
 #include "Interact/PeepholeDoor.h"
 #include "Interact/PottedPlant.h"
+#include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Paths.h"
 #include "Player/FeloniousCharacter.h"
+#include "Saving/SaveGameSubsystem.h"
+#include "TestSave.h"
 #include "UnrealClient.h"
+#include "World/WallClock.h"
 
 namespace StudioPlay
 {
@@ -65,6 +71,12 @@ namespace StudioPlay
 		Controller()->InputKey(FInputKeyEventArgs::CreateSimulated(Which, Event, Event == IE_Released ? 0.f : 1.f));
 	}
 
+	/** One click of the mouse wheel: 1 is up, -1 is down. */
+	void Wheel(float Turn)
+	{
+		Controller()->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::MouseWheelAxis, IE_Axis, Turn, 1));
+	}
+
 	/** Puts the player's feet at X, Y and turns their eyes to the target. */
 	void Stand(float X, float Y, const FVector& Target)
 	{
@@ -82,7 +94,7 @@ namespace StudioPlay
 	}
 }
 
-DEFINE_LATENT_AUTOMATION_COMMAND_ONE_PARAMETER(FStudioSteps, TSharedRef<TArray<StudioPlay::FStep>>, Steps);
+DEFINE_LATENT_AUTOMATION_COMMAND_TWO_PARAMETER(FStudioSteps, FAutomationTestBase*, Test, TSharedRef<TArray<StudioPlay::FStep>>, Steps);
 
 bool FStudioSteps::Update()
 {
@@ -94,13 +106,22 @@ bool FStudioSteps::Update()
 	{
 		return false;
 	}
-	const StudioPlay::FStep Step = (*Steps)[0];
-	Steps->RemoveAt(0);
 	if (!StudioPlay::Player())
 	{
+		// The room goes and comes back when the test begins a new run.
+		if (FPlatformTime::Seconds() - StartTime < 40.0)
+		{
+			return false;
+		}
 		UE_LOG(LogTemp, Error, TEXT("StudioPlay: there is no player. Run it with -game on L_Studio."));
 		return true;
 	}
+	if (!TestSave::IsTheTests(*Test, StudioPlay::Player()))
+	{
+		return true; // asked before every step: the test ends before it touches somebody's own run
+	}
+	const StudioPlay::FStep Step = (*Steps)[0];
+	Steps->RemoveAt(0);
 	Step.Run();
 	StartTime = FPlatformTime::Seconds();
 	return false;
@@ -118,6 +139,7 @@ bool FStudioPlayTest::RunTest(const FString&)
 	using StudioPlay::Player;
 	using StudioPlay::Shot;
 	using StudioPlay::Stand;
+	using StudioPlay::Wheel;
 	const TSharedRef<TArray<FStep>> Steps = MakeShared<TArray<FStep>>();
 	const auto Then = [Steps](float Wait, TFunction<void()> Run) { Steps->Add({ Wait, MoveTemp(Run) }); };
 	// Press E and let go.
@@ -140,10 +162,21 @@ bool FStudioPlayTest::RunTest(const FString&)
 		});
 	};
 
+	// A new run, with the pot empty: it is in the save.
+	Then(2.f, [this, Steps]
+	{
+		if (!TestTrue(TEXT("the last test's save can be deleted"), TestSave::Delete(*this, Player())))
+		{
+			Steps->Empty(); // the test ends here
+			return;
+		}
+		UGameplayStatics::OpenLevel(StudioPlay::World(), TEXT("/Game/FeloniousActivity/Maps/L_Studio"));
+	});
+
 	// Jump.
 	const TSharedRef<float> Floor = MakeShared<float>(0.f);
 	const TSharedRef<float> Highest = MakeShared<float>(0.f);
-	Then(2.f, [] { Stand(0.f, -100.f, FVector(0.f, 100.f, 150.f)); });
+	Then(3.f, [] { Stand(0.f, -100.f, FVector(0.f, 100.f, 150.f)); });
 	Then(1.f, [Floor] { *Floor = Player()->GetActorLocation().Z; Key(EKeys::SpaceBar, IE_Pressed); });
 	for (int32 i = 0; i < 12; ++i)
 	{
@@ -174,7 +207,7 @@ bool FStudioPlayTest::RunTest(const FString&)
 	const FVector Pot(265.f, 175.f, 12.f);
 	Look(TEXT("03-pot-empty"), 170.f, 175.f, Pot, TEXT("Pot"), TEXT("Fill the pot with soil"));
 	Use();
-	Look(TEXT("04-pot-soil"), 170.f, 175.f, Pot, TEXT("Pot"), TEXT("Sow a seed"));
+	Look(TEXT("04-pot-soil"), 170.f, 175.f, Pot, TEXT("Pot"), TEXT("Sow a Northern Lights Auto seed"));
 	Use();
 	Then(1.f, [this]
 	{
@@ -182,15 +215,49 @@ bool FStudioPlayTest::RunTest(const FString&)
 		TestTrue(TEXT("a seed is in the pot"), Plant->GetGrowth()->GetLook().bHasPlant);
 		Shot(TEXT("05-pot-sown"));
 	});
+	// The pot is only watered with the can in hand: it says so, and the can is fetched from the table.
+	const FVector CanOnTable(88.f, 40.f, 86.f);
+	Then(0.5f, [this] { TestTrue(TEXT("the pot asks for the can"), Player()->CurrentPrompt().ToString().Contains(TEXT("water it with the watering can"))); });
+	Look(TEXT("05a-can"), 90.f, 130.f, CanOnTable, TEXT("WateringCan"), TEXT("Pick up the watering can"));
+	Use();
+	Then(1.f, [this]
+	{
+		TestNotNull(TEXT("E picks up the can"), Player()->GetHolding());
+		Shot(TEXT("05b-can-in-hand"));
+		Stand(170.f, 175.f, FVector(265.f, 175.f, 12.f));
+	});
 	const TSharedRef<float> Wet = MakeShared<float>(0.f);
 	Then(0.3f, [Wet] { *Wet = Find<APottedPlant>(TEXT("Pot"))->GetGrowth()->GetLook().WaterLevel; });
 	Use();
-	Then(0.5f, [this, Wet]
+	Then(0.5f, [this, Wet, CanOnTable]
 	{
 		TestTrue(TEXT("E waters the plant"), Find<APottedPlant>(TEXT("Pot"))->GetGrowth()->GetLook().WaterLevel > *Wet + 0.1f);
+		Stand(90.f, 130.f, CanOnTable);
 	});
-	// The demo's clock: the seedling should be up within half a minute.
-	Then(20.f, [this]
+	Then(1.f, [this]
+	{
+		TestEqual(TEXT("over the table it offers to put the can down"), Player()->CurrentPrompt().ToString(), FString(TEXT("Put down the watering can")));
+		Shot(TEXT("05c-put-down"));
+	});
+	Use();
+	Then(1.f, [this] { TestNull(TEXT("E puts the can back"), Player()->GetHolding()); });
+	// The room's clock: time passes by itself. Eight hours of it, waited out at once, bring up the
+	// seedling. The clock then stays at 4:20, so the pictures are the same every run.
+	Then(3.f, [this]
+	{
+		Stand(170.f, 175.f, FVector(265.f, 175.f, 12.f)); // back from the table, for the seedling's picture
+		UGameClockComponent* Clock = UGameClockComponent::Get(Player());
+		if (!TestNotNull(TEXT("the level has a clock"), Clock))
+		{
+			return;
+		}
+		TestTrue(TEXT("time passes by itself"), Clock->GetMinute() > 260);
+		Clock->SkipMinutes(8 * 60);
+		TestTrue(TEXT("the pot grew by the clock's hours"), Find<APottedPlant>(TEXT("Pot"))->GetGrowth()->GetGameHoursSinceSown() >= 8);
+		Clock->SetRunning(false);
+		Clock->DebugSetMinute(260);
+	});
+	Then(1.f, [this]
 	{
 		const APottedPlant* Plant = Find<APottedPlant>(TEXT("Pot"));
 		TestTrue(TEXT("the seedling is showing"), Plant->GetPlantMesh()->GetStaticMesh() != nullptr);
@@ -206,6 +273,25 @@ bool FStudioPlayTest::RunTest(const FString&)
 	Use();
 	Then(0.5f, [this] { TestFalse(TEXT("the grow lamp is off"), Find<ALightToggle>(TEXT("GrowLamp"))->IsOn()); Shot(TEXT("08-grow-lamp-off")); });
 	Use();
+	// The wheel lowers the lamp a notch and raises it again.
+	const TSharedRef<float> Hung = MakeShared<float>(0.f);
+	Then(0.5f, [this, Hung]
+	{
+		*Hung = Find<APottedPlant>(TEXT("Pot"))->GetLampHeightCm();
+		TestFalse(TEXT("looking at the lamp says how high it hangs"), Player()->CurrentLampLine().IsEmpty());
+		Wheel(-1.f);
+	});
+	Then(0.5f, [this, Hung]
+	{
+		TestTrue(TEXT("the wheel lowers the lamp a notch"), FMath::IsNearlyEqual(Find<APottedPlant>(TEXT("Pot"))->GetLampHeightCm(), *Hung - 5.f, 0.5f));
+		Shot(TEXT("08b-lamp-lower"));
+	});
+	// The picture is taken on a later frame, so the lamp is raised again in a step of its own.
+	Then(0.5f, [this] { Wheel(1.f); });
+	Then(0.5f, [this, Hung]
+	{
+		TestTrue(TEXT("and raises it again"), FMath::IsNearlyEqual(Find<APottedPlant>(TEXT("Pot"))->GetLampHeightCm(), *Hung, 0.5f));
+	});
 	Look(TEXT("09-switch"), -125.f, -170.f, FVector(-137.f, -249.f, 120.f), TEXT("LightSwitch"), TEXT("Turn off the ceiling light"));
 	Use();
 	Then(1.f, [this] { TestFalse(TEXT("the ceiling light is off"), Find<ALightToggle>(TEXT("LightSwitch"))->IsOn()); Shot(TEXT("10-light-off")); });
@@ -243,9 +329,40 @@ bool FStudioPlayTest::RunTest(const FString&)
 	// Too far away, nothing happens.
 	Then(0.5f, [] { Stand(0.f, 0.f, FVector(265.f, 175.f, 12.f)); });
 	Then(0.5f, [this] { TestTrue(TEXT("no prompt from across the room"), Player()->CurrentPrompt().IsEmpty()); });
-	Then(1.f, [] {});
+	// The wall clock: at three o'clock the hour hand has turned back 40 degrees from 4:20 and the
+	// minute hand 120, to point at the twelve. The picture shows which way they went.
+	const TSharedRef<FQuat> HourAt = MakeShared<FQuat>();
+	const TSharedRef<FQuat> MinuteAt = MakeShared<FQuat>();
+	Then(0.3f, [] { Stand(60.f, 115.f, FVector(220.f, 115.f, 190.f)); });
+	Then(0.5f, [this, HourAt, MinuteAt]
+	{
+		const AWallClock* Wall = Find<AWallClock>(TEXT("WallClock"));
+		if (!TestNotNull(TEXT("the wall clock is in the room"), Wall) || !TestNotNull(TEXT("with its hour hand"), Wall->HourHand.Get())
+			|| !TestNotNull(TEXT("and its minute hand"), Wall->MinuteHand.Get()))
+		{
+			return;
+		}
+		Shot(TEXT("11-wall-clock-4-20"));
+		*HourAt = Wall->HourHand->GetActorQuat();
+		*MinuteAt = Wall->MinuteHand->GetActorQuat();
+		UGameClockComponent::Get(Player())->DebugSetMinute(24 * 60 + 3 * 60);
+	});
+	Then(0.5f, [this, HourAt, MinuteAt]
+	{
+		const AWallClock* Wall = Find<AWallClock>(TEXT("WallClock"));
+		if (!Wall || !Wall->HourHand || !Wall->MinuteHand)
+		{
+			return;
+		}
+		TestEqual(TEXT("the hands follow the clock"), Wall->GetShownMinute(), static_cast<int64>(24 * 60 + 3 * 60));
+		TestEqual(TEXT("the hour hand turned 40 degrees"), FMath::RadiansToDegrees(Wall->HourHand->GetActorQuat().AngularDistance(*HourAt)), 40.0, 0.5);
+		TestEqual(TEXT("the minute hand turned 120 degrees"), FMath::RadiansToDegrees(Wall->MinuteHand->GetActorQuat().AngularDistance(*MinuteAt)), 120.0, 0.5);
+		Shot(TEXT("12-wall-clock-3-00"));
+		UGameClockComponent::Get(Player())->DebugSetMinute(260);
+	});
+	Then(1.f, [this] { TestTrue(TEXT("tidied up"), TestSave::Delete(*this, Player())); });
 
-	ADD_LATENT_AUTOMATION_COMMAND(FStudioSteps(Steps));
+	ADD_LATENT_AUTOMATION_COMMAND(FStudioSteps(this, Steps));
 	return true;
 }
 

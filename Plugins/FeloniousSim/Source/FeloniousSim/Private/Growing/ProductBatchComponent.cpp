@@ -2,14 +2,22 @@
 
 #include "Growing/ProductBatchComponent.h"
 
+#include "Day/DayModel.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "Growing/EquipmentRow.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 #include "Saving/SaveGameSubsystem.h"
 #include "Saving/SaveSections.h"
 #include "TimerManager.h"
+
+namespace
+{
+	// Half a milligram: what the arithmetic leaves behind when the last buds are taken, not buds.
+	constexpr float NothingLeftGrams = 0.0005f;
+}
 
 UProductBatchComponent::UProductBatchComponent()
 {
@@ -78,7 +86,7 @@ void UProductBatchComponent::ReportProblem(const FString& Message) const
 	}
 }
 
-bool UProductBatchComponent::ReceiveHarvest(const PlantSim::FBatch& Cut, const FDataTableRowHandle& RulesRow)
+bool UProductBatchComponent::ReceiveHarvest(const PlantSim::FBatch& Cut, const FDataTableRowHandle& RulesRow, FName Product)
 {
 	if (!HasServerAuthority() || bHasBatch)
 	{
@@ -116,10 +124,59 @@ bool UProductBatchComponent::ReceiveHarvest(const PlantSim::FBatch& Cut, const F
 	}
 	ModelRules = Row->ToModel();
 	ModelRulesRow = RulesRow.RowName;
+	ModelProduct = Product;
 	Model = Cut;
 	bHasBatch = true;
 	PublishView();
 	return true;
+}
+
+bool UProductBatchComponent::FillStartingJar(const FDataTableRowHandle& Strain, const FDataTableRowHandle& RulesRow,
+	const FDataTableRowHandle& LampRow, float Grams, FName Product)
+{
+	if (!HasServerAuthority() || bHasBatch)
+	{
+		return false;
+	}
+	static const FString Context(TEXT("UProductBatchComponent"));
+	const FPlantStrainRow* StrainRow = Strain.GetRow<FPlantStrainRow>(Context);
+	const FPlantRulesRow* Rules = RulesRow.GetRow<FPlantRulesRow>(Context);
+	const FEquipmentRow* Lamp = LampRow.GetRow<FEquipmentRow>(Context);
+	if (StrainRow == nullptr || Rules == nullptr || Lamp == nullptr)
+	{
+		ReportProblem(TEXT("the starting jar needs a row of DT_PlantStrains, one of DT_PlantRules and a lamp of DT_Equipment."));
+		return false;
+	}
+	PlantSim::FBatch Jar;
+	const PlantSim::FLamp ModelLamp{ Lamp->LightOutput, Lamp->BestDistanceCm, Lamp->BurnDistanceCm };
+	if (!DaySim::StartingJar(StrainRow->ToModel(), Rules->ToModel(), ModelLamp, Grams, Jar))
+	{
+		ReportProblem(FString::Printf(TEXT("the strain %s gives no buds to start the jar with."), *Strain.RowName.ToString()));
+		return false;
+	}
+	return ReceiveHarvest(Jar, RulesRow, Product);
+}
+
+bool UProductBatchComponent::KeepWhatIsLeft(const PlantSim::FBatch& Left)
+{
+	if (!HasServerAuthority() || !CanTakeProduct())
+	{
+		return false;
+	}
+	Model = Left;
+	if (PlantSim::WeightGrams(Model) <= NothingLeftGrams)
+	{
+		EmptyOut();
+	}
+	PublishView();
+	return true;
+}
+
+void UProductBatchComponent::EmptyOut()
+{
+	Model = PlantSim::FBatch();
+	ModelProduct = NAME_None;
+	bHasBatch = false;
 }
 
 void UProductBatchComponent::AdvanceGameHours(int32 Hours)
@@ -189,8 +246,7 @@ float UProductBatchComponent::TakeProduct(float Grams, FPlantQualityReport& Repo
 	Report.WeightGrams = Taken;
 	if (Model.DryGrams <= 0.f)
 	{
-		Model = PlantSim::FBatch();
-		bHasBatch = false;
+		EmptyOut();
 	}
 	PublishView();
 	return Taken;
@@ -201,14 +257,24 @@ void UProductBatchComponent::TickTestClock()
 	AdvanceGameHours(1);
 }
 
+float UProductBatchComponent::GetTrueGrams() const
+{
+	return bHasBatch ? PlantSim::WeightGrams(Model) : 0.f;
+}
+
 void UProductBatchComponent::PublishView()
 {
 	FProductBatchView NewView;
 	if (bHasBatch)
 	{
 		NewView.Stage = Model.Stage == PlantSim::EBatchStage::Curing ? EProductBatchStage::Curing : EProductBatchStage::Drying;
-		NewView.WeightGrams = PlantSim::WeightGrams(Model);
+		// To the tenth of a gram, as a scale would say. The exact weight stays here: what a jar loses when a bag is
+		// sealed is what that bag truly weighs, and that's for the customer to find out.
+		const float Grams = PlantSim::WeightGrams(Model);
+		NewView.WeightGrams = Grams > 0.f ? FMath::Max(FMath::RoundToFloat(Grams * 10.f) / 10.f, 0.1f) : 0.f;
 		NewView.Moisture = Model.Moisture;
+		NewView.Product = ModelProduct;
+		NewView.bTooDamp = !PlantSim::GradeBatch(Model, ModelRules).bReadyToSell;
 	}
 	NewView.bNotBeingSaved = bKeepSaveUntouched;
 	View = NewView;
@@ -269,7 +335,9 @@ bool UProductBatchComponent::RestoreFromSave()
 	}
 
 	Model = Saved.Batch;
+	ModelProduct = Saved.ProductKey.empty() ? FName() : FName(UTF8_TO_TCHAR(Saved.ProductKey.c_str()));
 	bHasBatch = Saved.bHasBatch;
+	bRestored = true;
 	PublishView();
 	return true;
 }
@@ -290,6 +358,7 @@ void UProductBatchComponent::WriteToSave()
 	Container.bHasBatch = bHasBatch;
 	Container.RulesRow = bHasBatch ? std::string(TCHAR_TO_UTF8(*ModelRulesRow.ToString())) : std::string();
 	Container.Batch = Model;
+	Container.ProductKey = ModelProduct.IsNone() ? std::string() : std::string(TCHAR_TO_UTF8(*ModelProduct.ToString()));
 	SaveSim::FSection Section = SaveSim::WriteBatch(Container);
 
 	// Loading refuses a number that is bigger than a save can hold (SaveLimits.h), so buds that

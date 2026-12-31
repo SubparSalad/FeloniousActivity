@@ -292,7 +292,7 @@ bool FSaveHugeBudNumberTest::RunTest(const FString& Parameters)
 			return false;
 		}
 		Room.Tray->AdvanceGameHours(5);
-		Grams = Room.Tray->GetView().WeightGrams;
+		Grams = SimTests::TrueGrams(*Room.Tray);
 		TestTrue(TEXT("Buds that are saved are offered"), Room.Tray->CanTakeProduct());
 
 		// A drying spot hotter than the sun: a real number, but an hour of it leaves the buds with
@@ -317,7 +317,7 @@ bool FSaveHugeBudNumberTest::RunTest(const FString& Parameters)
 		{
 			return false;
 		}
-		TestTrue(FString::Printf(TEXT("The tray holds the same %.1f g it last saved"), Grams), Grams > 1.f && Room.Tray->GetView().WeightGrams == Grams);
+		TestTrue(FString::Printf(TEXT("The tray holds the same %.1f g it last saved"), Grams), Grams > 1.f && SimTests::TrueGrams(*Room.Tray) == Grams);
 		TestTrue(TEXT("And they are offered again"), Room.Tray->CanTakeProduct() && !Room.Tray->GetView().bNotBeingSaved);
 		FPlantQualityReport Report;
 		TestTrue(TEXT("And they can be taken again"), Room.Tray->TakeProduct(1.f, Report) > 0.f);
@@ -564,7 +564,7 @@ bool FSaveEarlyHarvestTest::RunTest(const FString& Parameters)
 			return false;
 		}
 		Room.Tray->AdvanceGameHours(48);
-		Grams = Room.Tray->GetView().WeightGrams;
+		Grams = SimTests::TrueGrams(*Room.Tray);
 		Room.Pot->PlantSeed();
 		SimTests::FRoom::GrowUntilRipe(*Room.Pot);
 		if (!TestTrue(TEXT("The next plant got ripe"), Room.Pot->CanHarvest()))
@@ -597,7 +597,7 @@ bool FSaveEarlyHarvestTest::RunTest(const FString& Parameters)
 		{
 			return false;
 		}
-		TestTrue(FString::Printf(TEXT("The tray still holds the first harvest (%.1f g)"), Grams), Grams > 1.f && Room.Tray->GetView().WeightGrams == Grams);
+		TestTrue(FString::Printf(TEXT("The tray still holds the first harvest (%.1f g)"), Grams), Grams > 1.f && SimTests::TrueGrams(*Room.Tray) == Grams);
 		TestTrue(TEXT("The next plant is still in its pot, and ripe"), Room.Pot->CanHarvest());
 		return GuardedClearSave(*this, Room);
 	}

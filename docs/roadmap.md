@@ -10,7 +10,7 @@ What is being made now, what comes next and what comes later, as Felonious Activ
 | --- | --- | --- |
 | [Browser version](#done-the-browser-version) | Done | The one-room demo as a phone game, on the same rules the 3D game will use. Closed on 24 December 2026. |
 | [Groundwork for the PC game](#now-groundwork-for-the-pc-game) | Now | The one-room demo's code, data and content, made in this repository. |
-| [Stage 1 in Unreal](#before-launch) | Next | The same room in 3D, from the day the Unreal project is made. |
+| [Stage 1 in Unreal](#before-launch) | Now | The same room in 3D, in the order of the [build queue](#the-build-queue). |
 | [Stage 2](#stage-2-heat-and-ai-cops) | Later | Heat and AI cops: somebody notices what you do, up to a raid, arrest and bail. |
 | [The deputy test](#the-deputy-test-one-hour-as-a-cop) | Later | One hour played as a sheriff's deputy, to decide about a cop career. |
 | [Stage 3](#stage-3-playable-slice) | Later | One small neighborhood with residents, a front business, a car and co-op. |
@@ -21,11 +21,82 @@ Month ranges are estimates, assuming about 20 to 30 hours a week. The fun check 
 
 ## Now: groundwork for the PC game
 
-The one-room demo's code, data and content are made here first, so that much of it is ready when the Unreal project starts. This was [decided on 24 December 2026](proposals/perfect-weed-simulator.md#where-the-game-stands-today).
+The Unreal project was made on 26 December 2026. The room can be walked, the plant grows and drinks, the city outside has a sky, and harvest and trim are being built. The goal is the complete game: the one-room demo first, then the versions below.
 
-- **What is ready:** [project status](status.md) counts it, part by part.
-- **What still stands between it and a playable room:** [what the demo still lacks](demo/demo-readiness.md).
+- **What is ready:** [project status](status.md) counts the code, data and content, part by part. Much of it is rules that nothing in the level uses yet.
+- **What comes next, in order:** the build queue below.
 - **Picked, not built yet:** an order's price can move until the bag changes hands, and each pot gets its own lamp and timer ([the list](to-review/open-choices.md#picked-again-on-24-december)).
+
+### The build queue
+
+Jobs start from the top, each when what it needs is merged. **PC** means it needs Unreal on the developer's computer, because the game's own C++ and levels can't be built in the cloud. **Cloud** jobs can run at any time beside them. Every job passes its [Done when test](demo/one-room-demo.md) and the two-player test, and adds its own save data and sounds as it goes. "Feature" numbers are the demo page's.
+
+**Already running:** harvest and trim on the tray (feature 8), then the second strain, Maui Wowie.
+
+#### 1. The demo, from seed to sale
+
+| Job | What you can do afterwards | Needs | Touches | Where | Size |
+| --- | --- | --- | --- | --- | --- |
+| 1. Room to work side by side | Nothing new to see. Later jobs stop queuing on one level file, and the two-player test runs | Harvest merged | `Tools/build-studio-level.py`, `docs/level/studio-layout.csv`, `L_Studio` split into a sublevel each for the grow corner, table, door and bed; in-editor tests on | PC | Medium |
+| 2. Time passes (feature 3) | Watch a day go by on the wall clock and at the window, saved when you quit | 1 | A day clock, the sky and daylight code, the game mode, the pot, `DT_GameRules` | PC | Medium |
+| 3. Pick up and carry (feature 2) | Carry the watering can to the closet while a friend watches | 1 | The character code, new carry code | PC | Medium |
+| 4. Lamp height (feature 7) | Raise and lower the lamp, and burn or stretch the plant. **First checkpoint** | 2 | The pot and lamp code, the grow sublevel, `DT_Equipment` | PC | Easy |
+| 5. Scale and bags (features 9 and 10) | Weigh trimmed bud, fill and seal bags labelled with the strain (naming your own waits for breeding) | 3 | New scale and bag code, the table sublevel, `DT_PackageSizes` | PC | Medium |
+| 6. The phone (feature 11) | Feel it buzz, read an order, accept or decline | 2 | The game's first screens, the phone tables, the economy | PC | Hard |
+| 7. Regulars at the door (feature 12) | Answer the knock, look through the peephole, pass a bag through the chain and hear them | 5, 6 | A visitor, the front door code, the door sublevel, `DT_Customers`, the recorded voices | PC | Hard |
+| 8. Price, haggle and cash jar (features 13 and 14) | Name a price, get haggled with, watch the jar fill. **Second checkpoint: seed to sale** | 7 | A price screen, the haggle tables, the cash jar | PC | Medium |
+| 9. Rent, sleep and continue (features 15 and 16) | End the day, read what happened, quit and carry on, pay the rent or lose the room | 8 | The bed, a summary screen, the save code, `DT_Bills` | PC | Hard |
+| 10. Sounds (feature 17) | Hear every action | 5 to start, 9 to finish | `DT_Soundscape`, the sounds in `SourceArt` | PC | Medium |
+| 11. Settings and pause | Change the 21 [version one settings](demo/settings-and-accessibility.md) | 6 | `DT_Settings`, new screens | PC | Medium |
+| 12. The first ten minutes | A title screen, look-at prompts and gentle nudges, as [designed](demo/first-ten-minutes.md) | 9 | Screens and prompts | PC | Medium |
+| 13. Out of the apartment | Unlock the chain, walk through the building to the street, buy a door stopper that seals the door | 9 | A new hallway sublevel, the city block script | PC | Hard |
+| 14. Tuning and a tester build | Hand a Linux build to three new people: **the fun check** | 10, 11, 12 | Data tables, `Tools/package-game.sh` | PC | Medium |
+
+The walk out of the apartment is the wish under [asked for](demo/one-room-demo.md#asked-for-not-started), placed after the sale loop.
+
+#### 2. The grower's cut
+
+In the order the [demo page recommends](demo/one-room-demo.md#the-growers-cut-what-makes-it-a-weed-simulator). No proper demo goes out before all of it passes.
+
+| Job | What you can do afterwards | Needs | Where | Size |
+| --- | --- | --- | --- | --- |
+| 15. The bud tells its story | Look closely at a bud, and customers pay by its quality | 8, C1 | PC | Hard |
+| 16. Drying line | Hang branches and watch the weight fall | 15 | PC | Medium |
+| 17. Curing jars | Jar, check and burp; damp buds spoil | 16 | PC | Easy |
+| 18. Loupe | Cut by the resin heads, not the hairs | 17 | PC | Easy |
+| 19. Feeding | Feed, see burnt tips and hold back | 4 | PC | Medium |
+| 20. Two seed packets | Pick an autoflower or a strain that flowers by light | 19 | PC | Easy |
+| 21. Switch, timer and dark nights | Flower a plant by the clock, and see what broken nights do | 20, C2 | PC | Hard |
+| 22. Fact pass | No plant line on screen disagrees with the [book check](research/cannabis-books.md) | 15 to 21 | Cloud | Easy |
+
+#### Cloud jobs that can start now
+
+| Job | What it does | Touches | Size |
+| --- | --- | --- | --- |
+| C1. Careful growing pays | Fixes [what was measured](proposals/perfect-weed-simulator.md#measured-first-on-todays-numbers-care-doesnt-pay): care earns less than carelessness. Job 15 needs it | `Plugins/FeloniousSim`, data tables | Medium |
+| C2. Broken nights, version 3 | Makes the [broken nights rule](proposals/broken-nights.md) do something at this speed. Job 21 needs it | The plant rules, `DT_PlantRules` | Medium |
+
+#### What can run at the same time
+
+- **On the developer's computer:** at most two PC jobs at once, with only one of them running Unreal at any moment. This limit is a guess, to be changed if the computer copes with more or fewer.
+- **Job 1 goes alone.** Then 2 with 3, then 4. Then 5 with 6. Jobs 10 to 13 can pair with each other, and 10 and 11 can start while 7 to 9 run.
+- **In the grower's cut,** 15 to 18 (the table) are one line and 19 to 21 (the plant) another, side by side.
+- **Cloud jobs** C1 and C2 run beside anything. They share data tables with each other only if both change `DT_PlantRules`.
+- **Still shared, so keep edits there small:** the character, HUD and debug room code, the save sections, `DT_ScreenText`, `DT_GameRules` and `Tools/status/systems.toml`.
+
+#### 3. After the demo, coarsely
+
+Each of these is split into jobs like the ones above when the queue gets near it.
+
+| Order | What it is | Needs from the developer |
+| --- | --- | --- |
+| 23. [Stage 2](#stage-2-heat-and-ai-cops) (demo version 2) | Neighbors, the landlord and the window; patrols and hiding; the case file; raid, arrest and bail | Testing |
+| 24. [The deputy test](#the-deputy-test-one-hour-as-a-cop) | One hour as a deputy, to decide about a cop career | Three testers |
+| 25. [Stage 3](#stage-3-playable-slice) (demo versions 3 to 5) | Customers who remember, a neighborhood, a front business, a car, character creation, co-op, a room that feels lived in | A Steam account for co-op |
+| 26. [Stage 4](#stage-4-demo-then-early-access) (demo version 6) | Endings, a Steam page, the free demo, playtests, Early Access | Steam fee, going public, a Windows drive |
+| 27. [After launch](#after-launch) | The five updates | Decided then |
+
+**What only the developer can do:** play at the two checkpoints, find three testers for the fun check, switch the repository to private before the first bought asset, and everything in the last column. None of it stops the jobs before it, and the queue [carries on past the fun check](to-review/build-queue.md) while testers are found.
 
 ## Done: the browser version
 
@@ -237,6 +308,6 @@ Every kept idea not listed here joins the stage of the idea it builds on. The st
 
 ## How this page is made
 
-- This is the release order from the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y) (a private link, for the project's owner). Numbers like #2 are idea numbers there, and L30 comes from the law side design.
+- This is the release order from the design doc (a private page, for the project's owner). Numbers like #2 are idea numbers there, and L30 comes from the law side design.
 - **Rule:** a new idea goes on this list, not into the stage being built.
 - [Project status](status.md) reads the stage with the hammer and these checkboxes, so tick a box rather than rewording it.

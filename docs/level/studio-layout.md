@@ -111,7 +111,7 @@ Made by the script from [studio-layout.csv](studio-layout.csv). Every Outliner f
 | `Closet_Shelf` | Quick Add → Shapes → Cube | 265, 225, 78.5 | 0, 0, 0 | 0.7, 0.5, 0.03 | 1 | Beside the pot. Holds the soil and the seeds |
 | `SoilBag` | `SM_SoilBag_50L` | 265, 225, 80 | 0, 0, 90 | 1, 1, 1 | 1 | The 50 L bag of potting mix on the shelf |
 | `SeedPacket` | `SM_SeedPacket` | 250, 218, 102 | 0, 0, 90 | 1, 1, 1 | 1 | On top of the soil bag |
-| `StashJar` | `SM_StashJar` | 265, 225, 30 | 0, 0, 90 | 1, 1, 1 | 1 | The stash jar of Plumber's Choice, on top of StarterKit_Box |
+| `StashJar` | `SM_StashJar` | 265, 225, 30 | 0, 0, 0 | 1, 1, 1 | 1 | The stash jar of Plumber's Choice, on top of StarterKit_Box |
 | `StashJar_Fill` | `SM_StashJar_Fill` | 265, 225, 30 | 0, 0, 0 | 1, 1, 0.9 | 1 | The 8 g inside it. Same place as the jar. Scale Z 0 is empty and 1 is full |
 
 **Studio/Props**

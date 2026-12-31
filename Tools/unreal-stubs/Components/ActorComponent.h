@@ -22,6 +22,7 @@ public:
 	TArray<FName> ComponentTags;
 	uint8 bReplicateUsingRegisteredSubObjectList : 1;
 	uint8 bAutoActivate : 1;
+	uint8 bWantsInitializeComponent : 1;
 
 	AActor* GetOwner() const;
 	template <class T>

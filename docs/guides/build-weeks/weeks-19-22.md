@@ -290,17 +290,9 @@ Version one has no tutorial. When a new player gets stuck, the room makes a smal
 4. **Two players:** the client window hears the knock at the door and the server's pouring, from where they happen.
 5. **Sound captions:** switch them on (Claude says how until the settings screen exists), mute your PC, and play a whole day. You should never miss a text, a knock or a pot that's full.
 
-### Part 6, optional: the building around you
+### Part 6: the building around you
 
-The lamp's hum, the neighbors through the walls, the street, and 4C's record every evening. The files and the table are ready, and it's about an evening's work: [build version one's part](../../audio/README.md#build-version-ones-part-in-unreal). 
-
-**The lamp's hum is not optional.** [The first ten minutes](../../demo/first-ten-minutes.md) uses it to lead a new player to the closet. If you skip the rest of this part, do these five steps:
-
-1. From your file manager, drag `SW_Amb_LampHum_Loop.wav` from `SourceArt/Audio/Ambience/` into `Content/FeloniousActivity/Audio`.
-2. Double-click it in the Content Browser, tick **Looping** in its Details, set **Sound Class** to `SC_Background`, and press Ctrl+S.
-3. Open `BP_GrowLamp`. Click **Add** → **Audio**, name it `Hum`, and set its **Sound** to `SW_Amb_LampHum_Loop`. Tick **Override Attenuation**, and set **Inner Radius** to 100 and **Falloff Distance** to 500, so it's quiet at the mattress and clear at the closet door.
-4. Compile, save and press Play. With your eyes shut you should be able to walk to the closet by ear, and the Background slider in Settings should turn it down.
-5. If you build the whole part later, delete `Hum` from `BP_GrowLamp` first: the soundscape player plays the same loop from its `LampHum` row, and two of them would be twice as loud.
+The lamp's hum, the neighbors through the walls, the street, and 4C's record every evening. This part is built: one script brings it all in, and [the sound page](../../audio/README.md#how-it-gets-into-unreal) has the command and what to try. [The first ten minutes](../../demo/first-ten-minutes.md) uses the lamp's hum to lead a new player to the closet.
 
 You can hear a whole day of it now, without Unreal: `python3 Tools/preview-soundscape.py`.
 

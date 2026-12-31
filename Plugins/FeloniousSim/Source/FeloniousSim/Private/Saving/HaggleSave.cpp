@@ -174,4 +174,27 @@ namespace SaveSim
 		InOut = Haggle;
 		return true;
 	}
+
+	EconomySim::FEconomy BeforeTheOffer(EconomySim::FEconomy Economy)
+	{
+		for (EconomySim::FOrder& Order : Economy.Orders)
+		{
+			if (Order.Status != EconomySim::EOrderStatus::Haggling || Order.bBringIt) // that's their door, and you have the bag with you
+			{
+				continue;
+			}
+			Order.Status = EconomySim::EOrderStatus::AtDoor;
+			Order.Bag = EconomySim::FBag{};
+			Order.OfferPrice = 0;
+			Order.MiddlePrice = 0;
+			if (Order.Haggle.Open == HaggleSim::EOpenOffer::Discount) // any other reason is one they gave by text
+			{
+				Order.Haggle.Reason = -1;
+				Order.Haggle.bReasonTrue = false;
+			}
+			Order.Haggle.Open = HaggleSim::EOpenOffer::None;
+			Order.Haggle.bByWeight = false;
+		}
+		return Economy;
+	}
 }

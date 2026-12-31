@@ -19,13 +19,12 @@ name: Simulation tests
 # GitHub's machine is makes no difference: docs/guides/simulation-speed.md.
 # On your PC: bash Tools/sim-speed.sh
 
-# A pull request runs this only when it changes a file on the list below, and then checks out nothing but those
-# files. So a file the check needs and the list lacks makes it fail here, instead of being skipped by mistake
-# later: add it to both copies of the list. On main it always runs, with every file there.
+# A pull request or a merge runs this only when it changes a file on the list below. A pull request then checks
+# out nothing but those files. So a file the check needs and the list lacks makes it fail here, instead of being
+# skipped by mistake later: add it to all three copies of the list. nightly.yml runs it with every file there.
 on:
   push:
     branches: [main]
-  pull_request:
     paths:
       - Plugins/FeloniousSim/**
       - Data/**
@@ -39,7 +38,37 @@ on:
       - Tools/playtest/**
       - Tools/prototype/core/**
       - Tools/prototype/*.csv
-      - Tools/*.py
+      - Tools/sim-speed.py
+      - Tools/check-data.py
+      - Tools/balance-sweep.py
+      - Tools/sidebyside.py
+      - Tools/*/__init__.py
+      - docs/design/after-the-arrest.md
+      - docs/level/studio-layout.csv
+      - .github/actions/compiled-files/**
+      - .github/workflows/sim-tests.yml
+      - "**/.gitattributes"
+  # Called by nightly.yml, which runs it on everything.
+  workflow_call:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - Plugins/FeloniousSim/**
+      - Data/**
+      - Tools/test-sim.sh
+      - Tools/replay-session.sh
+      - Tools/sim-speed.sh
+      - Tools/sim-files.sh
+      - Tools/stress-saves/**
+      - Tools/speed/**
+      - Tools/balance/**
+      - Tools/playtest/**
+      - Tools/prototype/core/**
+      - Tools/prototype/*.csv
+      - Tools/sim-speed.py
+      - Tools/check-data.py
+      - Tools/balance-sweep.py
+      - Tools/sidebyside.py
       - Tools/*/__init__.py
       - docs/design/after-the-arrest.md
       - docs/level/studio-layout.csv
@@ -50,10 +79,10 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same pull request replaces this run, so the old one stops and gives its
-# place in GitHub's queue to the new one. Runs on main are never stopped: every merge is checked.
+# A newer push to the same pull request replaces this run, so the old one stops. On main a run that has started
+# is never stopped, but of the ones still waiting only the newest is kept: it holds every merge before it.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  group: sim-tests-${{ github.event_name }}-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -70,7 +99,10 @@ env:
     Tools/playtest/**
     Tools/prototype/core/**
     Tools/prototype/*.csv
-    Tools/*.py
+    Tools/sim-speed.py
+    Tools/check-data.py
+    Tools/balance-sweep.py
+    Tools/sidebyside.py
     Tools/*/__init__.py
     docs/design/after-the-arrest.md
     docs/level/studio-layout.csv
@@ -81,6 +113,7 @@ env:
 jobs:
   test:
     name: Simulation models (${{ matrix.compiler }})
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -113,6 +146,7 @@ jobs:
 
   memory-checks:
     name: Simulation under memory checks
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -135,6 +169,7 @@ jobs:
   speed:
     name: Simulation speed
     # The recorded numbers are from this image's g++ 15. A newer image would bring another compiler.
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:

@@ -86,8 +86,13 @@ class FELONIOUSACTIVITY_API ANightSky : public AActor
 public:
 	ANightSky();
 
+	// A sky follows the game's clock (UGameClockComponent) where there is one. This shows a moment
+	// until that clock is there, and for good in a level without one.
+	void ShowUntilClock(int64 Minute, int64 RunSeed);
+
 	// The game's minute and the run's seed, the same for every player: Sun, Moon, stars, weather
-	// and rare sights all follow from them (SkySim). Once called, the sky no longer turns on its own.
+	// and rare sights all follow from them (SkySim). Once called, the sky no longer turns on its own,
+	// and no longer follows the game's clock: whoever called is in charge of it.
 	UFUNCTION(BlueprintCallable, Category = "Night Sky")
 	void SetMoment(int64 Minute, int64 RunSeed);
 
@@ -123,6 +128,7 @@ public:
 
 private:
 	void LoadSettings();
+	void FollowClock();
 	void Build();
 	void ApplySettings();
 	void Update();
@@ -160,6 +166,7 @@ private:
 	bool bStill = false;     // set by Hold
 	uint64 Seed = 0;
 	bool bClockDriven = false;
+	bool bFollowsClock = true; // until SetMoment, SetClock or Hold takes it over
 	int64 SightsMinute = -1; // the last game minute whose meteor and lightning were shown
 	float StarFade = 1.f;    // 0 by day, when no star or line shows
 	float Flash = 0.f;       // lightning, fading

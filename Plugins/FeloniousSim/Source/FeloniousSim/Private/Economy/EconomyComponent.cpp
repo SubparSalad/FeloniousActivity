@@ -11,6 +11,7 @@
 #include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 #include "Saving/EconomySaveSections.h"
+#include "Saving/HaggleSave.h"
 #include "Saving/SaveGameSubsystem.h"
 #include "Saving/SaveSections.h"
 #include "../Saving/SaveLimits.h"
@@ -141,8 +142,19 @@ void UEconomyComponent::StartNewRun()
 	}
 	const uint64 RunSeed = Seed != 0 ? static_cast<uint64>(Seed) : static_cast<uint64>(FDateTime::UtcNow().GetTicks());
 	const EconomySim::FMinute WakeUp = static_cast<EconomySim::FMinute>(Setup.Rules.WakeUpHour) * EconomySim::MinutesPerHour;
+	// A run saved before it had a money side carries on from its clock's time. From the first
+	// morning, every day since would be played at once, with every order missed.
+	EconomySim::FMinute Start = WakeUp;
+	USaveGameSubsystem* Save = bSaveAndLoad ? USaveGameSubsystem::Get(this) : nullptr;
+	const SaveSim::FSection* ClockSection = Save ? Save->FindSection(SaveSim::Section::Clock, FString()) : nullptr;
+	SaveSim::FClockSave Clock;
+	std::string ClockProblem; // the clock says what is wrong with its own section
+	if (ClockSection != nullptr && SaveSim::ReadClock(*ClockSection, Clock, ClockProblem))
+	{
+		Start = FMath::Max<EconomySim::FMinute>(Start, Clock.GameMinutes);
+	}
 	EconomySim::FEvents Events;
-	Model = EconomySim::NewEconomy(Setup, WakeUp, RunSeed, Events);
+	Model = EconomySim::NewEconomy(Setup, Start, RunSeed, Events);
 	Publish(Events);
 }
 
@@ -159,8 +171,11 @@ void UEconomyComponent::AdvanceToMinute(int64 Minute)
 		return;
 	}
 	EconomySim::FEvents Events;
+	const int64 Before = Model.Minute;
 	EconomySim::AdvanceTo(Model, Setup, Minute, Events);
-	Publish(Events);
+	// The day clock moves the money on every game minute. A minute in which nothing happened isn't
+	// worth a write to disk: the next hour's end saves it, and the clock is saved no more often.
+	Publish(Events, !Events.empty() || Before / 60 != Model.Minute / 60);
 }
 
 void UEconomyComponent::AdvanceGameMinutes(int32 Minutes)
@@ -456,7 +471,7 @@ bool UEconomyComponent::RestoreFromSave()
 	{
 		UE_LOG(LogFeloniousSim, Warning, TEXT("%s: %s"), *GetPathNameSafe(this), UTF8_TO_TCHAR(Note.c_str()));
 	}
-	Model = Loaded;
+	Model = SaveSim::BeforeTheOffer(MoveTemp(Loaded)); // a save from before this rule may have one open
 	Publish({});
 	return true;
 }
@@ -475,7 +490,7 @@ void UEconomyComponent::WriteToSave()
 	// The sections always change together, so a crash can't leave the jar and the customers
 	// out of step, or a bag given on credit off the regular's book.
 	FSaveActionScope SaveAction(Save);
-	SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Model, Setup);
+	SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(SaveSim::BeforeTheOffer(Model), Setup); // an open haggle is never saved
 	Save->WriteSection(SaveSim::Section::Money, FString(), MoveTemp(Saved.Money), SaveRun);
 	Save->WriteSection(SaveSim::Section::Orders, FString(), MoveTemp(Saved.Orders), SaveRun);
 	Save->WriteSection(SaveSim::Section::Bills, FString(), MoveTemp(Saved.Bills), SaveRun);
@@ -546,7 +561,7 @@ FEconomyEvent UEconomyComponent::ToBlueprintEvent(const EconomySim::FEvent& Even
 	return Out;
 }
 
-void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
+void UEconomyComponent::Publish(const EconomySim::FEvents& Events, bool bSave)
 {
 	// The debug room asks for one push, so once it has come the dice decide again.
 	for (const EconomySim::FEvent& Event : Events)
@@ -625,8 +640,12 @@ void UEconomyComponent::Publish(const EconomySim::FEvents& Events)
 	MARK_PROPERTY_DIRTY_FROM_NAME(UEconomyComponent, View, this);
 
 	// Every change to the economy ends here, so this is where it gets saved.
-	WriteToSave();
+	if (bSave)
+	{
+		WriteToSave();
+	}
 
+	OnModelEvents.Broadcast(Events);
 	OnViewChanged.Broadcast(View);
 
 	if (!Events.empty())

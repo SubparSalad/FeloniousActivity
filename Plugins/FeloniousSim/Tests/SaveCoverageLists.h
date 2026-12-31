@@ -50,12 +50,14 @@
 #include "Growing/PlantModelColumns.h"
 #include "Growing/StrainGenetics.h"
 #include "Growing/StrainGeneticsColumns.h"
+#include "Hallway/DoorLine.h"
 #include "Hallway/HallwayModel.h"
 #include "Heat/HeatModel.h"
 #include "Investigator/InvestigatorModel.h"
 #include "Laundering/LaunderingModel.h"
 #include "Naming/ProductName.h"
 #include "UI/SettingsModel.h"
+#include "Phone/PhoneFeed.h"
 #include "Phone/PhoneLog.h"
 #include "Laundering/MoneySignals.h"
 #include "Playtest/SessionLog.h"
@@ -316,6 +318,7 @@ NOT_SAVED(StorySim::FSceneBook, FromTables, Lines, Held)
 NOT_SAVED(StorySim::FOpening, HandedOver, Speaker, Day, bFirstVisit, bLightBag, bRentDay, bLateNight, bRecordPlaying, bOwnHarvest)
 NOT_SAVED(StorySim::FFacts, HandedOver, Package, Visit, WindowStart, WindowEnd, Day, RentDay, Offer, Middle, Price, Rent, PerGram, Grams, RememberedGrams,
 	RememberedMinutes, ProductName)
+NOT_SAVED(PhoneSim::FFeed, HandedOver, Economy, Setup, Lines, ProductName, BagTextDelay, Roll)
 NOT_SAVED(StorySim::FMoment, HandedOver, Speaker, Situation, Channel, Feeling, bBeenBefore, bFirstTime, Values)
 NOT_SAVED(StorySim::FSaid, HandedOver, Row, Values) // a text's row and values are saved with the phone log
 NOT_SAVED(StorySim::FSlot, WorkedOut, Token, bCapital)
@@ -432,6 +435,8 @@ NOT_SAVED(HallwaySim::FSetup, FromTables)
 NOT_SAVED(HallwaySim::FStay, WorkedOut, Routine, From, To)
 NOT_SAVED(HallwaySim::FPlannedVisit, WorkedOut, Visit, Minute)
 NOT_SAVED(HallwaySim::FCue, WorkedOut, Cue, Minute)
+NOT_SAVED(HallwaySim::FFigure, WorkedOut, Order, Person, Post, Behind, bThere, bLeaving, VisitMinute, LeaveMinute, SteppedUp, KnocksPlayedTo)
+NOT_SAVED(HallwaySim::FDoorLine, WorkedOut, Figures, bFollowed)
 NOT_SAVED(HallwaySim::FCaller, WorkedOut, Id, Person, VisitMinute, LeaveMinute)
 NOT_SAVED(HallwaySim::FScene, HandedOver, WaitedMinutes, Smell, NoiseDb, Others, bGrowInSight, bPolice, bKnock)
 
@@ -638,22 +643,50 @@ NOT_SAVED_OTHER(List, "the debug room's list of what fa.Look shows, filled again
 
 UNREAL_SAVES(UPlantGrowthComponent, Model, bHasPlant, Lamp, LampHeightAboveSoilCm, bLampOn)
 UNREAL_FORGETS(UPlantGrowthComponent, "it comes from the data tables, or is worked out again from the model", Look, ModelStrain, ModelRules, bRowsLoaded)
-UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bToldAboutLamp, bSaveRead, bKeepSaveUntouched, SaveRun, TestClockTimer)
+UNREAL_FORGETS(UPlantGrowthComponent, "it only matters while the game is open", bToldAboutLamp, bSaveRead, bKeepSaveUntouched, SaveRun, TestClockTimer, OnHourPassed)
 UNREAL_FORGETS(UPlantGrowthComponent, "a look into the closet is forgotten if the game closes within the same game hour, until Unreal's day is saved (DaySim::FCloset keeps it)", bRoomLightThisHour)
 
-UNREAL_SAVES(UProductBatchComponent, Model, ModelRulesRow, bHasBatch)
+UNREAL_FORGETS(UPlantGrowthComponent, "a lamp flicked on and off is forgotten if the game closes within the same game hour, under a minute of play", bLampCameOn)
+UNREAL_FORGETS(UPlantGrowthComponent, "it says what this Begin Play did, and the next one works it out again", bRestored)
+
+UNREAL_SAVES(UGameClockComponent, Minute, Seed)
+UNREAL_FORGETS(UGameClockComponent, "it comes from the data tables", RealMinutesPerGameDay)
+UNREAL_FORGETS(UGameClockComponent, "it is under a game minute, less than a second of play", Part)
+UNREAL_FORGETS(UGameClockComponent, "it only matters while the game is open", bRunning, bStarted, bKeepSaveUntouched, SaveRun)
+
+UNREAL_SAVES(UProductBatchComponent, Model, ModelRulesRow, ModelProduct, bHasBatch)
 UNREAL_FORGETS(UProductBatchComponent, "it comes from the data tables, or is worked out again from the model", View, ModelRules)
 UNREAL_FORGETS(UProductBatchComponent, "it only matters while the game is open", bKeepSaveUntouched, SaveRun, TestClockTimer)
+UNREAL_FORGETS(UProductBatchComponent, "it says what this Begin Play did, and the next one works it out again", bRestored)
+
+UNREAL_SAVES(UWeighingComponent, Random, BaggiesLeft, Bags)
+UNREAL_FORGETS(UWeighingComponent, "the buds on the pan never left their tray or jar, so a load finds the pan empty and every gram where it came from", Pan)
+UNREAL_FORGETS(UWeighingComponent, "it comes from the data tables, or is worked out again from the pan and the bags", View, ModelRules, ModelStep, StepGrams, SmellReductionPercent, bRowsLoaded)
+UNREAL_FORGETS(UWeighingComponent, "bags are numbered anew each time the game starts", LastBagId)
+UNREAL_FORGETS(UWeighingComponent, "it only matters while the game is open", bSealing, bKeepSaveUntouched, SaveRun)
 
 UNREAL_SAVES(UEconomyComponent, Model)
 UNREAL_FORGETS(UEconomyComponent, "it comes from the data tables, or is worked out again from the model", View, Setup, bRowsLoaded)
-UNREAL_FORGETS(UEconomyComponent, "it only matters while the game is open", bKeepSaveUntouched, SaveRun, TestClockTimer)
+UNREAL_FORGETS(UEconomyComponent, "it only matters while the game is open", bKeepSaveUntouched, SaveRun, TestClockTimer, OnModelEvents)
+
+UNREAL_SAVES(UPhoneComponent, Log)
+UNREAL_FORGETS(UPhoneComponent, "it comes from the data tables, or is worked out again from the log", Texts, Cards, Economy, Book, Rules, BagTextDelay)
+UNREAL_FORGETS(UPhoneComponent, "it only matters while the game is open: an unread text lights the phone again after loading", Light, Dice, SaveRun, bLoaded, bKeepSaveUntouched, OnChanged, OnBuzz)
 
 UNREAL_FORGETS(FCommand, "it is a console command for testing, not part of the game", Command)
 UNREAL_FORGETS(UVoiceLineSubsystem, "it is the sound playing right now and what fa.Look says about it", Current, StopTimer, Result)
 NOT_SAVED_OTHER(VoiceReadout, "it adds the voice's line to what fa.Look shows, again each time the game loads")
+UNREAL_FORGETS(URoomSoundBook, "it comes from the data tables and the recordings on this computer, read again each time the game starts", Hands, RulesTable, Set, RecordingsFolder, Recordings, Samples)
+UNREAL_FORGETS(URoomSoundBook, "which creak comes next and which take was last is only heard, and the next evening may sound different", Scape, Random, LastTake)
 
 UNREAL_FORGETS(USaveGameSubsystem, "it is the save itself while it is open", Storage, Store, LoadReport, OpenFolder, bLoadAttempted,
 	bReportedOpenedElsewhere, ActionDepth, PendingChanges, WriteFrame, WritesThisFrame, bSaidManyWrites)
 UNREAL_FORGETS(FSaveActionScope, "it lasts for one action", Save)
+
+// The settings are the player's and not the run's: they have a small file of their own (PlayerSettings.h).
+UNREAL_SAVES(USettingsSave, Values, HintsSeen)
+UNREAL_SAVES(UPlayerSettings, Values, HintsSeen)
+UNREAL_FORGETS(UPlayerSettings, "it comes from the data tables", Setup, Words, OptionWords)
+UNREAL_FORGETS(UPlayerSettings, "it only matters while the game is open: a window nobody said yes to goes back when the game closes", Trial, Slot, Pc, OnChanged)
+UNREAL_FORGETS(UPlayerSettings, "closing the game writes what still waits, and the next start asks the window itself", Writing, HandedToPc)
 UNREAL_FORGETS(USaveGameSubsystem, "it counts the Delete Saves of this session, so what began play before one can't save over the new run; the next start counts from nothing again", RunNumber, OldRunWritesRefused)

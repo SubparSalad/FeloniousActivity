@@ -16,6 +16,11 @@
 			"Name": "FeloniousSim",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "FeloniousSimTests",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
 		}
 	]
 }

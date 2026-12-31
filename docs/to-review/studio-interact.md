@@ -1,6 +1,6 @@
 # To review: jumping and using things in the studio (26 December 2026)
 
-Each pick is easy to change. The code is in `Source/FeloniousActivity`; the level's wiring is `wire()` in `Tools/build-studio-level.py`.
+Each pick is easy to change. The code is in `Source/FeloniousActivity`; the level's wiring is `wire()` in the files of `Tools/studio`.
 
 | Choice | Picked | Why | The other option |
 | --- | --- | --- | --- |

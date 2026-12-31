@@ -95,6 +95,7 @@ namespace SimTest
 			Sound.FadeSeconds = Number("FadeSeconds");
 			Sound.Volume = Number("Volume");
 			Sound.bNeedsPower = Text("bNeedsPower") == "True";
+			Sound.bUpClose = Text("bUpClose") == "True";
 			Setup.Sounds.push_back(Sound);
 		}
 

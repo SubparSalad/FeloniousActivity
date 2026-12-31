@@ -1153,6 +1153,31 @@ SIM_TEST("a light bag gets a grumble, a heavy one a thank-you, and a bag that lo
 	EXPECT_TRUE(Sell(1e30f, Line) == EOfferResult::BagTooLight, "a bag heavier than the building is a broken number, not a bag: refused, so the day's grams stay a number the save can hold");
 }
 
+SIM_TEST("economy: an offer holds for the bag it was made for, and for no other")
+{
+	CraftSim::FBag Offered;
+	Offered.TrueGrams = 7.1f;
+	Offered.ShownGrams = 7.f;
+	Offered.Quality.Overall = 70.f;
+	const auto StillHolds = [&Offered](const CraftSim::FBag& Now) { return SameBag(BagForSale(Offered), BagForSale(Now)); };
+	EXPECT_TRUE(StillHolds(Offered), "untouched");
+	CraftSim::FBag Now = Offered;
+	Now.TrueGrams = 6.6f;
+	EXPECT_TRUE(!StillHolds(Now), "a pinch taken out");
+	Now = Offered;
+	Now.ShownGrams = 6.9f;
+	EXPECT_TRUE(!StillHolds(Now), "weighed again");
+	Now = Offered;
+	Now.Quality.Overall = 69.f;
+	EXPECT_TRUE(!StillHolds(Now), "another score");
+	Now = Offered;
+	Now.Quality.Safety = Offered.Quality.Safety - 1.f;
+	EXPECT_TRUE(!StillHolds(Now), "gone moldy");
+	Now = Offered;
+	Now.Quality.Grade = Offered.Quality.Grade == PlantSim::EGrade::Good ? PlantSim::EGrade::Loud : PlantSim::EGrade::Good;
+	EXPECT_TRUE(!StillHolds(Now), "another grade");
+}
+
 SIM_TEST("a sealed bag is sold by what is really in it and the grade it was sealed with, never by what the scale showed")
 {
 	const int Kai = Customer("Kai");
@@ -1389,6 +1414,27 @@ SIM_TEST("rent due on day 2 is still reminded about: the run starts at the very 
 		const auto Reminders = OfType(Events, EEventType::RentReminder);
 		EXPECT_TRUE(Reminders.size() == 1 && Reminders[0].Bill == Rent && Reminders[0].Minute == std::max(Start, WakeUp),
 			"one reminder on day 1, starting at minute " + std::to_string(Start) + ": " + std::to_string(Reminders.size()));
+	}
+}
+
+SIM_TEST("a run that starts late owes no rent its first night: the first rent is at least a day ahead, on one of rent's own days")
+{
+	const int Rent = Data().BillIndex("Rent");
+	const FBill& Bill = Setup().Bills[static_cast<size_t>(Rent)];
+	for (int Day = 1; Day <= 3 * Bill.IntervalDays; ++Day)
+	{
+		const std::string On = "started on day " + std::to_string(Day);
+		FEvents Events;
+		FEconomy Economy = NewEconomy(Setup(), At(Day, 12), 1, Events);
+		const int Due = Day + DaysUntilDue(Economy, Rent);
+		EXPECT_TRUE(Due > Day && (Due - Bill.FirstDueDay) % Bill.IntervalDays == 0 && Due - Day <= std::max(Bill.IntervalDays, Bill.FirstDueDay),
+			On + ", rent is due on day " + std::to_string(Due));
+		Economy.Cash = 0;
+		AdvanceTo(Economy, Setup(), At(Day + 1, 12), Events);
+		EXPECT_TRUE(!Economy.bEvicted && OfType(Events, EEventType::BillMissed).empty(), On + ", the first night takes no rent");
+		AdvanceTo(Economy, Setup(), At(Due + 1, 12), Events);
+		EXPECT_TRUE(OfType(Events, EEventType::RentReminder).size() == 1, On + ", rent is reminded about once");
+		EXPECT_TRUE(Economy.bEvicted, On + ", an empty jar on rent day still ends the run");
 	}
 }
 

@@ -16,6 +16,12 @@
 
 #include "../Saving/SaveLimits.h"
 
+namespace
+{
+	// Of a full lamp's 1: any light at all breaks a night, and this adds nothing to a day's growing.
+	constexpr float FlickedLampIntensity = 0.001f;
+}
+
 UPlantGrowthComponent::UPlantGrowthComponent()
 {
 	// The plant changes once per in-game hour, never per frame.
@@ -42,7 +48,8 @@ void UPlantGrowthComponent::BeginPlay()
 
 	LoadRows();
 	bSaveRead = true;
-	if (bSaveAndLoad && RestoreFromSave())
+	bRestored = bSaveAndLoad && RestoreFromSave();
+	if (bRestored)
 	{
 		// The pot is back as it was when the game was last played.
 	}
@@ -131,6 +138,7 @@ void UPlantGrowthComponent::PlantSeed()
 	Model = PlantSim::NewPlant(ModelRules);
 	bHasPlant = true;
 	bRoomLightThisHour = false;
+	bLampCameOn = false;
 	PublishLook();
 }
 
@@ -149,10 +157,17 @@ void UPlantGrowthComponent::AdvanceGameHours(int32 Hours)
 		// before. A skip of many hours then comes out as that many single hours would.
 		const PlantSim::FLamp ModelLamp{ Lamp.LightOutput, Lamp.BestDistanceCm, Lamp.BurnDistanceCm };
 		const float DistanceCm = LampHeightAboveSoilCm - PlantSim::HeightCm(Model, ModelStrain, ModelRules);
-		const PlantSim::FLight Light = PlantSim::LightAtCanopy(ModelLamp, bLampOn, DistanceCm);
+		PlantSim::FLight Light = PlantSim::LightAtCanopy(ModelLamp, bLampOn, DistanceCm);
 		PlantSim::FSurroundings Surroundings;
 		Surroundings.bRoomLight = bRoomLightThisHour;
+		// A lamp switched on and off again within the hour still lit up the night: too little to
+		// grow on, and enough to break it.
+		if (bLampCameOn && !(Light.Intensity > 0.f) && !bRoomLightThisHour)
+		{
+			Light.Intensity = FlickedLampIntensity;
+		}
 		bRoomLightThisHour = false; // the next hour is dark until somebody says otherwise
+		bLampCameOn = false;
 		const uint32 Events = PlantSim::AdvanceGameHour(Model, ModelStrain, ModelRules, Light, Surroundings);
 		// A listener may ask Get Look, so the look is brought up to date before the news is told.
 		// Players are sent it, and On Look Changed fires, once the whole skip is done.
@@ -176,8 +191,26 @@ void UPlantGrowthComponent::AdvanceGameHours(int32 Hours)
 		}
 		BroadcastNightEvents(Events);
 		OnSmell.Broadcast(PlantSim::SmellOf(Model, ModelStrain, ModelRules));
+		OnHourPassed.Broadcast();
 	}
 	PublishLook();
+}
+
+bool UPlantGrowthComponent::ChangeStrain(const FDataTableRowHandle& Row)
+{
+	if (!HasServerAuthority() || (bHasPlant && Look.Stage != EPlantStage::Dead))
+	{
+		return false;
+	}
+	const FDataTableRowHandle Before = Strain;
+	Strain = Row;
+	if (!LoadRows())
+	{
+		Strain = Before;
+		LoadRows();
+		return false;
+	}
+	return true;
 }
 
 #if !UE_BUILD_SHIPPING
@@ -259,6 +292,8 @@ void UPlantGrowthComponent::SetLamp(const FGrowLampLight& InLamp, float InLampHe
 		ReportProblem(TEXT("Set Lamp was given a number that isn't a real number, or is too big for a save to hold, so the lamp was left as it was."));
 		return;
 	}
+	// Only a switch thrown during play: the first word about the lamp is how the room started.
+	bLampCameOn |= bInLampOn && !bLampOn && bToldAboutLamp;
 	Lamp = InLamp;
 	LampHeightAboveSoilCm = InLampHeightAboveSoilCm;
 	bLampOn = bInLampOn;
@@ -293,6 +328,23 @@ int32 UPlantGrowthComponent::GetLampStartNotch(const FEquipmentRow& LampRow) con
 	}
 	const PlantSim::FLampChain Chain{ LampRow.HangStartCm, LampRow.HangMinCm, LampRow.HangMaxCm, LampRow.HangStepCm };
 	return PlantSim::LampStartNotch(Chain, Saved.LampHeightAboveSoilCm);
+}
+
+float UPlantGrowthComponent::GetLampHeightAfter(const FEquipmentRow& LampRow, float HangsAtCm, int32 Notches)
+{
+	const PlantSim::FLampChain Chain{ LampRow.HangStartCm, LampRow.HangMinCm, LampRow.HangMaxCm, LampRow.HangStepCm };
+	return PlantSim::LampHeightAfter(Chain, HangsAtCm, Notches);
+}
+
+bool UPlantGrowthComponent::WaitsForLongNights() const
+{
+	return bRowsLoaded && ModelStrain.FloweringType == PlantSim::EFloweringType::Photoperiod;
+}
+
+int32 UPlantGrowthComponent::GetGameHoursSinceSown() const
+{
+	// The plant's age is in biological hours, of which BiologySpeed pass in each in-game hour.
+	return bHasPlant && ModelRules.BiologySpeed > 0.f ? FMath::RoundToInt32(Model.AgeHours / ModelRules.BiologySpeed) : 0;
 }
 
 FString UPlantGrowthComponent::DebugDescribeLamp() const
@@ -343,7 +395,7 @@ bool UPlantGrowthComponent::HarvestInto(UProductBatchComponent* Batch, float Tri
 	Model = PlantSim::FPlant();
 	bHasPlant = false;
 	Look = FPlantLook();
-	if (!Batch->ReceiveHarvest(Cut, Rules))
+	if (!Batch->ReceiveHarvest(Cut, Rules, Strain.RowName))
 	{
 		Model = Standing;
 		bHasPlant = true;

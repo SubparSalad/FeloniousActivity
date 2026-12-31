@@ -31,6 +31,10 @@
 #include <string_view>
 #include <vector>
 
+#ifndef FELONIOUSSIM_API
+#define FELONIOUSSIM_API
+#endif
+
 namespace StorySim
 {
 	using EconomySim::ETrustLevel;
@@ -102,7 +106,7 @@ namespace StorySim
 	};
 
 	// Every token of a line, in order, including one that comes up twice.
-	std::vector<FSlot> SlotsOf(std::string_view Line);
+	FELONIOUSSIM_API std::vector<FSlot> SlotsOf(std::string_view Line);
 
 	// The capital letter rule (docs/translation/README.md): a value that starts a sentence gets a
 	// capital, unless a sentence in the line starts with a small letter, or the line's own words
@@ -137,7 +141,7 @@ namespace StorySim
 		// Picks one and remembers it, so the same moment's next line is another one, where
 		// there is another. Roll is one number from 0 up to (not including) 1. Ask for a moment the
 		// same way each time, with its channel or without: the two are remembered apart.
-		FSaid Say(const FMoment& Moment, double Roll);
+		FELONIOUSSIM_API FSaid Say(const FMoment& Moment, double Roll);
 
 		// The next thing they tell about themselves, after a sale at the door. Writes it down in
 		// Story, so it is said once a run, and one a day over everybody. Null when they keep quiet.

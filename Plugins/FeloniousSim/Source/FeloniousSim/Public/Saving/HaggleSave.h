@@ -53,4 +53,11 @@ namespace SaveSim
 	bool ReadOrderHaggle(const FFieldReader& In, const EconomySim::FSetup& Setup, EconomySim::EOrderStatus Status, EconomySim::FOrder& InOut,
 		std::vector<std::string>& OutNotes);
 	bool ReadCustomerHaggle(const FFieldReader& In, HaggleSim::FCustomerHaggle& InOut);
+
+	// For a game where the bag stays in the room until it is sold, as in the Unreal room: the same economy, with
+	// whoever is haggling at your door back at the moment before they were offered a bag. Save this one, or the bag
+	// would be on the order and in the room, and could be sold twice. Their dice and your price stay as they are, so
+	// the same bag gets the same offer after a load, and the same answer. The browser game numbers its bags and saves
+	// which one was offered, so it saves the haggle as it is.
+	EconomySim::FEconomy BeforeTheOffer(EconomySim::FEconomy Economy);
 }

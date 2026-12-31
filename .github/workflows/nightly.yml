@@ -1,0 +1,51 @@
+name: Nightly check of main
+
+# Once a day, runs the checks that a pull request or a merge may have skipped, on everything in main: the
+# simulation, balance, Unreal code and browser checks. Skipped on a day when nothing was merged.
+# To run it now: the Actions tab, "Nightly check of main", "Run workflow".
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changed:
+    name: Did main change?
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      run: ${{ steps.look.outputs.run }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A day and a half, because GitHub can start a scheduled run hours late.
+        run: |
+          last="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .commit.committer.date)"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || (($(date +%s) - $(date -d "$last" +%s) < 129600)); then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  simulation:
+    needs: changed
+    if: needs.changed.outputs.run
+    uses: ./.github/workflows/sim-tests.yml
+
+  balance:
+    needs: changed
+    if: needs.changed.outputs.run
+    uses: ./.github/workflows/balance-sweep.yml
+
+  unreal:
+    needs: changed
+    if: needs.changed.outputs.run
+    uses: ./.github/workflows/unreal-check.yml
+
+  browser:
+    needs: changed
+    if: needs.changed.outputs.run
+    uses: ./.github/workflows/prototype-tests.yml

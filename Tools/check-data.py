@@ -369,6 +369,7 @@ TABLES = {
         "DeputyRules": row_of("DT_DeputyRules"),
         "InvestigatorRules": row_of("DT_InvestigatorRules"),
         "RealMinutesPerGameDay": ("num", 0.5, 240),
+        "NewRunClockMinute": ("int", 0, 1439),
         "StartDayOfWeek": ("enum", WEEKDAYS),
         "WakeUpHour": ("int", 0, 23),
         "NightStartHour": ("int", 0, 23),
@@ -2623,6 +2624,7 @@ TABLES[SOUNDSCAPE] = {
     "FadeSeconds": ("num", 0, 60),
     "Volume": SHARE,
     "bNeedsPower": ("bool",),
+    "bUpClose": ("bool",),
     "Notes": MAY_BE_BLANK,
 }
 # The sound numbers that aren't one row of the soundscape (Audio/SoundscapeModel.h).
@@ -2636,6 +2638,23 @@ TABLES["Audio/DT_SoundRules.csv"] = {
     "KnockLastSeconds": ("num", 1, 300),
     "CaptionSeconds": ("num", 0.5, 30),
     "CaptionLines": ("int", 1, 6),
+    "DuckTo": SHARE,
+    "DuckInSeconds": ("num", 0, 2),
+    "DuckOutSeconds": ("num", 0, 10),
+    "BackgroundNearCm": ("num", 0, 2000),
+    "BackgroundFadeCm": ("num", 1, 5000),
+    "HandNearCm": ("num", 0, 2000),
+    "HandFadeCm": ("num", 1, 5000),
+    "Notes": MAY_BE_BLANK,
+}
+# The sounds of your own hands and the things you use (Audio/RoomSoundsComponent.h).
+HAND_SOUNDS = "Audio/DT_HandSounds.csv"
+TABLES[HAND_SOUNDS] = {
+    "Version": VERSION,
+    "SoundGroup": ("enum", SOUND_GROUPS),
+    "Sound": ("asset", "SW", "MS"),
+    "Takes": ("int", 1, 9),
+    "Volume": SHARE,
     "Notes": MAY_BE_BLANK,
 }
 
@@ -2691,6 +2710,7 @@ TABLES.update({
         "GoodNightFade": ("num", 0, 5),
         "MaleFlowersOpenGameDays": ("num", 0, 30),
         "FullNightTroubleBudGrowth": SHARE,
+        "OpenMaleFlowersBudGrowth": SHARE,
         "RoomLightLevel": ("num", 0, 0.01),
         "StressThreshold": ("num", 0.01, 1),
         "DamageThreshold": SHARE,
@@ -4648,6 +4668,28 @@ def check_soundscape(rows):
             problem(f"{spot}, Volume", "is 0, so nobody would hear it.")
     for unused in sorted(files - used):
         problem(where, f"SourceArt/Audio has {unused}.wav, but no row plays it.")
+
+
+def check_hand_sounds(rows, captions):
+    """Links for DT_HandSounds: every take of every sound is a file in the folder the row names."""
+    where = f"Data/{HAND_SOUNDS}"
+    # The game shows a caption by the row's name, so a captioned sound has the same name in both tables.
+    for name, row in rows.items():
+        spot = f"{where}, row {name}"
+        path, _, asset = row.get("Sound", "").rpartition(".")
+        captioned = [caption for caption, words in captions.items() if words["Sound"] == asset]
+        if captioned and name not in captioned:
+            problem(f"{spot}, Name", f"has to be {captioned[0]}, the name of its caption in Data/UI/DT_SoundCaptions.csv.")
+        takes = int(num(row, "Takes") or 1)
+        if not asset.startswith("MS_" if takes > 1 else "SW_"):
+            problem(f"{spot}, Sound", f"with Takes {takes}, its name has to start with {'MS_' if takes > 1 else 'SW_'}.")
+            continue
+        folder = ART.joinpath(*path.split("/")[3:-1])
+        wanted = [f"SW_{asset[3:]}_{take:02d}" for take in range(1, takes + 1)] if takes > 1 else [asset]
+        for missing in (file for file in wanted if not (folder / f"{file}.wav").is_file()):
+            problem(f"{spot}, Sound", f"there is no {missing}.wav in {folder.relative_to(ROOT).as_posix()}.")
+        if num(row, "Volume") == 0:
+            problem(f"{spot}, Volume", "is 0, so nobody would hear it.")
 
 
 def check_crafting(equipment, items, recipes, steps):
@@ -7864,6 +7906,9 @@ def check_rules(tables):
     soundscape = rows_of(SOUNDSCAPE)
     if soundscape:
         check_soundscape(soundscape)
+    hand_sounds = rows_of(HAND_SOUNDS)
+    if hand_sounds:
+        check_hand_sounds(hand_sounds, rows_of("UI/DT_SoundCaptions.csv") or {})
     check_progression(rows_of)
     check_achievements(rows_of)
 

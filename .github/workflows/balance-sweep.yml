@@ -7,20 +7,38 @@ name: Balance sweep
 # It checks the long game (Tools/long-game.sh) the same way: every what-if loads,
 # every dollar is accounted for, and the same playthrough gives the same answer twice.
 
-# A pull request runs this only when it changes a file on the list below, and then checks out nothing but those
-# files. So a file the check needs and the list lacks makes it fail here, instead of being skipped by mistake
-# later: add it to both copies of the list. On main it always runs, with every file there.
+# A pull request or a merge runs this only when it changes a file on the list below. A pull request then checks
+# out nothing but those files. So a file the check needs and the list lacks makes it fail here, instead of being
+# skipped by mistake later: add it to all three copies of the list. nightly.yml runs it with every file there.
 on:
   push:
     branches: [main]
-  pull_request:
     paths:
       - Plugins/FeloniousSim/**
       - Data/**
       - Tools/balance-sweep.sh
       - Tools/long-game.sh
       - Tools/balance/**
-      - Tools/*.py
+      - Tools/balance-sweep.py
+      - Tools/long-game.py
+      - Tools/sidebyside.py
+      - Tools/*/__init__.py
+      - .github/actions/compiled-files/**
+      - .github/workflows/balance-sweep.yml
+      - "**/.gitattributes"
+  # Called by nightly.yml, which runs it on everything.
+  workflow_call:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - Plugins/FeloniousSim/**
+      - Data/**
+      - Tools/balance-sweep.sh
+      - Tools/long-game.sh
+      - Tools/balance/**
+      - Tools/balance-sweep.py
+      - Tools/long-game.py
+      - Tools/sidebyside.py
       - Tools/*/__init__.py
       - .github/actions/compiled-files/**
       - .github/workflows/balance-sweep.yml
@@ -29,10 +47,10 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same pull request replaces this run, so the old one stops and gives its
-# place in GitHub's queue to the new one. Runs on main are never stopped: every merge is checked.
+# A newer push to the same pull request replaces this run, so the old one stops. On main a run that has started
+# is never stopped, but of the ones still waiting only the newest is kept: it holds every merge before it.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  group: balance-sweep-${{ github.event_name }}-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -42,7 +60,9 @@ env:
     Tools/balance-sweep.sh
     Tools/long-game.sh
     Tools/balance/**
-    Tools/*.py
+    Tools/balance-sweep.py
+    Tools/long-game.py
+    Tools/sidebyside.py
     Tools/*/__init__.py
     .github/actions/compiled-files/**
     .github/workflows/balance-sweep.yml
@@ -51,6 +71,7 @@ env:
 jobs:
   sweep:
     name: Balance sweep (quick)
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -7,6 +7,14 @@ public class FeloniousActivity : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "FeloniousSim" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "FeloniousSim",
+			"GameplayAbilities", "GameplayTags", "GameplayTasks" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "AudioMixer", "Slate", "SlateCore" });
+
+		// Unreal's helper that makes a small world for a test. Editor builds only, so it is never packaged.
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.Add("CQTest");
+		}
 	}
 }

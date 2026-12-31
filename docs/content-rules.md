@@ -2,7 +2,7 @@
 
 Realism goes into the systems, never into real-world instructions. These eleven rules keep Felonious Activity on Steam in as many countries as possible and on course for an R 18+ rating in Australia, the strictest big market. Expected ratings: R 18+ in Australia, PEGI 18 in Europe and ESRB Mature 17+ in the US, which is what the three closest games hold. Russia can't be counted on: Schedule I left Steam there in 2025. The evidence, country by country, is in [age ratings and store rules](research/age-ratings-and-stores.md).
 
-Check every feature, asset, line of dialogue and data entry against this list before it's committed. The background and sources for each rule are in the [design doc's realism line](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y).
+Check every feature, asset, line of dialogue and data entry against this list before it's committed. The background and sources for each rule are in the design doc's realism line.
 
 ## The rules
 

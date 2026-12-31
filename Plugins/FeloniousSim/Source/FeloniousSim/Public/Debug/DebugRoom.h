@@ -21,8 +21,8 @@ namespace FeloniousDebug
 	using FCommandFunction = void (*)(const TArray<FString>& Args, UWorld& World, FOutputDevice& Out);
 	/** Adds a system's own lines to "fa.Look". */
 	using FReadoutFunction = void (*)(UWorld& World, TArray<FString>& Lines);
-	/** Moves the game's time on by whole in-game hours. */
-	using FTimeSkipper = void (*)(UWorld& World, int32 Hours);
+	/** Moves the game's time on by whole in-game hours. False when this world has no clock to move. */
+	using FTimeSkipper = bool (*)(UWorld& World, int32 Hours);
 
 	/**
 	 * A debug command, in one line in the system's own .cpp file:

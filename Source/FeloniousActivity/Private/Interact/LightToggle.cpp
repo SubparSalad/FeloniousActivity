@@ -1,8 +1,8 @@
 #include "Interact/LightToggle.h"
 
+#include "Audio/RoomSoundsComponent.h"
 #include "Components/LightComponent.h"
 #include "Engine/Light.h"
-#include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
 
 ALightToggle::ALightToggle()
@@ -28,6 +28,14 @@ void ALightToggle::Use(const FVector& HitAt)
 	OnThrown.Broadcast();
 }
 
+void ALightToggle::SetOn(bool bNewOn)
+{
+	if (HasAuthority() && bNewOn != bOn)
+	{
+		Use(FVector::ZeroVector);
+	}
+}
+
 void ALightToggle::OnRep_On()
 {
 	for (ALight* Light : Lights)
@@ -39,6 +47,6 @@ void ALightToggle::OnRep_On()
 	}
 	if (USoundBase* Sound = bOn ? OnSound : OffSound)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, Sound, GetActorLocation());
+		RoomSounds::PlayWave(this, Sound, GetActorLocation());
 	}
 }

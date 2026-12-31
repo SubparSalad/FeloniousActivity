@@ -1722,7 +1722,12 @@ namespace
 		HasTexted.assign(Setup.Customers.size(), false);
 		for (const FBill& Bill : Setup.Bills)
 		{
-			Bills.push_back({ Bill.FirstDueDay, 0 });
+			int DueDay = Bill.FirstDueDay;
+			while (DayOf(Start) > 1 && DueDay <= DayOf(Start)) // a run that starts late owes nothing on its first night
+			{
+				DueDay += std::max(1, Bill.IntervalDays);
+			}
+			Bills.push_back({ DueDay, 0 });
 		}
 		BillHandledTonight.assign(Setup.Bills.size(), false);
 		BillReminded.assign(Setup.Bills.size(), false);

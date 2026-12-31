@@ -337,13 +337,37 @@ SIM_TEST("rows are matched by name: a regular dropped from the tables is left ou
 	{
 		EXPECT_TRUE(Order.Customer >= 0 && Order.Customer < 2, "every order kept belongs to a regular still in the tables");
 	}
-	EXPECT_TRUE(Loaded.Bills.size() == 2 && Loaded.Bills[1].NextDueDay >= DayOf(Loaded.Minute), "a bill added since falls due from today, not in the past");
+	EXPECT_TRUE(Loaded.Bills.size() == 2 && Loaded.Bills[1].NextDueDay > DayOf(Loaded.Minute), "a bill added since falls due after today, not tonight or in the past");
 	EXPECT_TRUE(Loaded.Cash == Played.Cash && Loaded.Minute == Played.Minute, "cash and time come back");
 
 	// And the patched run keeps playing without breaking.
 	FEvents After;
 	AdvanceTo(Loaded, Patched, Loaded.Minute + 10 * MinutesPerDay, After);
 	EXPECT_TRUE(Loaded.Cash >= 0, "the jar never goes negative after the patch");
+}
+
+SIM_TEST("a save from before there was rent isn't evicted its first night, whatever day it was saved on")
+{
+	const FSetup& S = Setup();
+	FSetup NoBills = S;
+	NoBills.Bills.clear();
+	for (int Day = 1; Day <= 15; ++Day)
+	{
+		const std::string On = "saved on day " + std::to_string(Day);
+		FEconomy Before = Fresh(NoBills);
+		FEvents Ignored;
+		AdvanceTo(Before, NoBills, StartOfDay(Day) + 23 * MinutesPerHour, Ignored);
+		Before.Cash = 0;
+		const SaveSim::FEconomySave Saved = SaveSim::WriteEconomy(Before, NoBills);
+		FEconomy Loaded = Fresh(S, 999);
+		std::vector<std::string> Notes;
+		std::string Problem;
+		EXPECT_TRUE(SaveSim::ReadEconomy(&Saved.Money, &Saved.Orders, &Saved.Bills, S, Loaded, Notes, Problem), On + ", it loads: " + Problem);
+		EXPECT_TRUE(DaysUntilDue(Loaded, 0) >= 1, On + ", the first rent is at least a day ahead");
+		FEvents Night;
+		AdvanceTo(Loaded, S, StartOfDay(Day + 1) + 7 * MinutesPerHour, Night);
+		EXPECT_TRUE(!Loaded.bEvicted && Loaded.Bills[0].DaysLate == 0, On + ", nobody is evicted overnight");
+	}
 }
 
 SIM_TEST("a save fits even when Unreal spells the row names with other capitals")

@@ -1,38 +1,47 @@
 """Builds L_Studio, the one-room demo's gray-box room, from the measured floor plan.
 
+The room is split into levels so that two jobs don't save the same file: L_Studio itself has the walls,
+the lights and the kitchen, and each file in Tools/studio names what goes in a level of its own
+(L_Studio_Grow, L_Studio_Table and so on). Say which to build, by file name, or "room" for L_Studio
+itself, or "all". Build only the ones you changed: saving a level again changes its file even when
+nothing in it moved.
+
 Run it with the editor closed and no window (importing models in a window on screen has frozen the
 whole desktop). One line, from the repository, works in fish too:
 
-    ~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor-Cmd $PWD/FeloniousActivity.uproject -ExecutePythonScript=$PWD/Tools/build-studio-level.py -nullrhi -unattended
+    ~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor-Cmd $PWD/FeloniousActivity.uproject -ExecutePythonScript="$PWD/Tools/build-studio-level.py grow" -nullrhi -unattended
 
-docs/level/studio-layout.csv is the one place positions live. Running this again replaces every
-actor it made before (they carry the tag FromStudioLayout), so a change you made to one of those
-in the editor is lost: change its row in the CSV instead. Actors you added yourself are left alone.
+docs/level/studio-layout.csv is the one place positions live. Building a level again replaces every
+actor this script made in it (they carry the tag FromStudioLayout), so a change you made to one of
+those in the editor is lost: change its row in the CSV instead. Actors you added yourself are left alone.
 It imports any model the level needs that isn't in Content yet, then saves the level.
 
-Where there's real art for a gray box (Content/FeloniousActivity/Art), DRESSED and COVERED below
-put it on. The CSV still says where each thing is and how much room it takes.
+Where there's real art for a gray box (Content/FeloniousActivity/Art), DRESSED and COVERED, here and
+in Tools/studio, put it on. The CSV still says where each thing is and how much room it takes.
 """
 
 import csv
 import pathlib
 import re
+import runpy
+import sys
+import types
 
 import unreal
 
 ROOT = pathlib.Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
 LAYOUT = ROOT / "docs/level/studio-layout.csv"
-LEVEL = "/Game/FeloniousActivity/Maps/L_Studio"
+FOLDER = "/Game/FeloniousActivity/Maps"
+LEVEL = FOLDER + "/L_Studio"
 TAG = "FromStudioLayout"
-CLOCK = (4, 20)  # The time the wall clock shows.
 # Samples of things that only exist once the plant and the watering are in the game.
 # The plant is drawn by the pot itself.
 NOT_YET = {"Plant", "Puddle", "WaterStream"}
 # The street's own level (Tools/build-city-block.py) has the real buildings across the road.
 NOT_YET |= {"Building_Across"}
-# Rows that do something when the player uses them, and the C++ class that does it.
-USABLE = {"Closet_Door": "StudioDoor", "FrontDoor": "PeepholeDoor", "LightSwitch": "LightToggle",
-          "GrowLamp": "LightToggle", "Pot": "PottedPlant"}
+# Rows of L_Studio itself that do something when the player uses them, and the C++ class that does it.
+# A level of its own lists its rows' classes in its file in Tools/studio.
+USABLE = {"LightSwitch": "LightToggle"}
 
 ART = "/Game/FeloniousActivity/Art"
 # Row: the real model that takes its place, its turn, and how it's sized.
@@ -41,12 +50,7 @@ ART = "/Game/FeloniousActivity/Art"
 # The last number is a nudge in x, in cm: the bed is narrower than the mattress was, so it
 # moves to the wall.
 DRESSED = {
-    "Mattress": ("vintage_day_bed", 90, "real", -27),
-    "Table": ("wooden_table_02", 0, "stretch", 0),
     "Radio": ("boombox", 0, "inside", 0),
-    "WateringCan": ("watering_can_metal_01", -90, "real", 0),
-    "SoilBag": ("compost_bag_02", 0, "stretch", 0),
-    "StarterKit_Box": ("cardboard_box_01", 0, "inside", 0),
 }
 # Rows that keep their shape and get a real surface.
 COVERED = {"Floor": "Floor_Planks/MI_Floor_Planks", "Ceiling": "Wall_Plaster/MI_Ceiling_Plaster"}
@@ -60,15 +64,21 @@ levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 assets = unreal.EditorAssetLibrary
 
 
+# Rows the plan draws as size checks, which the game draws itself: the trim tray lays out its own.
+DRAWN_BY_THE_GAME = {"Bud", "TrimPile", "Baggie_Filled", "StashJar_Fill", "CashJar_Fill"}
+
+
 def open_level():
+    """Opens L_Studio, with every level already hung on it. True if it had to be made, empty."""
     if assets.does_asset_exist(LEVEL):
         assert levels.load_level(LEVEL), "could not open " + LEVEL
-        return
+        return False
     assert levels.new_level_from_template(LEVEL, "/Engine/Maps/Templates/Template_Default"), "could not make " + LEVEL
     # Unreal's Basic level brings a floor and a player start of its own. The plan has both.
     for actor in actors.get_all_level_actors():
         if isinstance(actor, (unreal.StaticMeshActor, unreal.PlayerStart)):
             actors.destroy_actor(actor)
+    return True
 
 
 def flat_import():
@@ -133,6 +143,26 @@ def table(csv_path, row_type, row_name):
     return handle
 
 
+def curve(name):
+    """The float curve for a .csv of times and values in SourceArt, imported the first time."""
+    sources = sorted((ROOT / "SourceArt").rglob(name + ".csv"))
+    assert len(sources) == 1, f"{name}: expected one .csv in SourceArt, found {len(sources)}"
+    folder = "/Game/FeloniousActivity/" + sources[0].parent.relative_to(ROOT / "SourceArt").as_posix()
+    path = f"{folder}/{name}"
+    if not assets.does_asset_exist(path):
+        factory = unreal.CSVImportFactory()
+        settings = factory.get_editor_property("automated_import_settings")
+        settings.set_editor_property("import_type", unreal.CSVImportType.ECSV_CURVE_FLOAT)
+        factory.set_editor_property("automated_import_settings", settings)
+        task = unreal.AssetImportTask()
+        task.set_editor_properties({"filename": str(sources[0]), "destination_path": folder, "factory": factory,
+                                    "automated": True, "save": True})
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    loaded = assets.load_asset(path)
+    assert isinstance(loaded, unreal.CurveFloat), f"{name}: no curve at {path} after import"
+    return loaded
+
+
 def note_number(row, label):
     found = re.search(label + r" (-?\d+(?:\.\d+)?)", row["Note"])
     return float(found.group(1)) if found else None
@@ -164,7 +194,7 @@ def set_light(component, row):
         component.set_editor_property("source_radius", note_number(row, "Source Radius"))
 
 
-def spawn(row):
+def spawn(row, usable=None):
     kind, name = row["Kind"], row["Name"]
     where = unreal.Vector(*(float(row[a]) for a in "XYZ"))
     turn = unreal.Rotator(roll=0, pitch=float(row["Pitch"]), yaw=float(row["Yaw"]))
@@ -182,8 +212,8 @@ def spawn(row):
            "BlockingVolume": unreal.BlockingVolume, "PointLight": unreal.PointLight,
            "RectLight": unreal.RectLight, "PostProcessVolume": unreal.PostProcessVolume,
            "PlayerStart": unreal.PlayerStart, "TargetPoint": unreal.TargetPoint}[kind]
-    if name in USABLE:
-        cls = getattr(unreal, USABLE[name])
+    if usable:
+        cls = getattr(unreal, usable)
     actor = actors.spawn_actor_from_class(cls, where, turn)
     assert actor, "could not place " + name
     actor.set_actor_label(name)
@@ -217,40 +247,10 @@ def spawn(row):
     return actor
 
 
-def wire(placed):
-    """Gives the things the player can use their lights, sounds, words and meshes."""
-    click_on, click_off = sound("SW_LightSwitch_On"), sound("SW_LightSwitch_Off")
-    placed["Closet_Door"].set_editor_properties({
-        "shut_yaw": -90, "open_yaw": -165, "open_prompt": "Open the closet", "shut_prompt": "Close the closet",
-        "open_sound": sound("SW_Spot_Creak_01"), "shut_sound": sound("SW_Spot_Creak_02")})
-    # 8 degrees is a 14 cm gap: as far as the chain lets it go.
-    placed["FrontDoor"].set_editor_properties({
-        "shut_yaw": 0, "open_yaw": 8, "swing_speed": 40,
-        "open_prompt": "Open the door on the chain", "shut_prompt": "Shut the door",
-        "open_sound": sound("SW_FrontDoor_Open"), "shut_sound": sound("SW_FrontDoor_Close")})
-    for switch, light, what in (("LightSwitch", "Bulb_Light", "the ceiling light"),
-                                ("GrowLamp", "Closet_GrowLight", "the grow lamp")):
-        placed[switch].set_editor_properties({
-            "lights": [placed[light]], "turn_on_prompt": "Turn on " + what, "turn_off_prompt": "Turn off " + what,
-            "on_sound": click_on, "off_sound": click_off})
-    pot = placed["Pot"]
-    pot.static_mesh_component.set_static_mesh(model("SM_Pot_Fabric11L_Empty"))
-    # Only the meshes are set: each stage's size limits come from the pot's C++.
-    stages = {}
-    for stage in ("Seedling", "Vegetative", "Flowering", "Ripe"):
-        meshes = pot.get_editor_property(stage.lower())
-        meshes.set_editor_properties({"well": model("SM_Plant_" + stage),
-                                      **{trouble.lower(): model(f"SM_Plant_{stage}_{trouble}")
-                                         for trouble in ("Thirsty", "Hungry", "Burnt")}})
-        stages[stage.lower()] = meshes
-    pot.set_editor_properties({
-        "empty_pot": model("SM_Pot_Fabric11L_Empty"), "filled_pot": model("SM_Pot_Fabric11L"),
-        "dead_plant": model("SM_Plant_Dead"), "overripe_plant": model("SM_Plant_Overripe"),
-        "stream_mesh": model("SM_WaterStream"), "puddle_mesh": model("SM_Puddle"), "pour_sound": sound("SW_PourWater_Start"), "lamp": placed["GrowLamp"],
-        "lamp_row": table("Data/Growing/DT_Equipment.csv", unreal.EquipmentRow, "Lamp_GC75"), **stages})
-    growth = pot.get_component_by_class(unreal.PlantGrowthComponent)
-    growth.set_editor_property("strain", table("Data/Growing/DT_PlantStrains.csv", unreal.PlantStrainRow, "ShortNotice"))
-    growth.set_editor_property("rules", table("Data/Growing/DT_PlantRules.csv", unreal.PlantRulesRow, "VersionOne"))
+def switch(switch_actor, light, what):
+    switch_actor.set_editor_properties({
+        "lights": [light], "turn_on_prompt": "Turn on " + what, "turn_off_prompt": "Turn off " + what,
+        "on_sound": sound("SW_LightSwitch_On"), "off_sound": sound("SW_LightSwitch_Off")})
 
 
 def art(name):
@@ -274,9 +274,9 @@ def art(name):
     return mesh
 
 
-def dress(actor, name):
+def dress(actor, how):
     """Puts the real model where the gray one stands: same middle, same floor or shelf under it."""
-    model_name, yaw, sizing, nudge = DRESSED[name]
+    model_name, yaw, sizing, nudge = how
     middle, half = actor.get_actor_bounds(False)
     component = actor.static_mesh_component
     component.set_static_mesh(art(model_name))
@@ -294,71 +294,136 @@ def dress(actor, name):
                                            at.z + (middle.z - half.z) - (now.z - size.z)), False, False)
 
 
-def set_clock(placed):
-    """Turns the two hands, about the axis out of the clock's face, to CLOCK."""
-    math = unreal.MathLibrary
-    hours, minutes = CLOCK
-    for name, degrees in (("WallClock_HourHand", (hours % 12) * 30 + minutes * 0.5),
-                          ("WallClock_MinuteHand", minutes * 6)):
-        hand = placed[name]
-        # In the mesh a hand points to 12 along its long axis and floats in front of the pivot,
-        # out of the face. Read both directions from the mesh, so the import's axes don't matter.
-        box = hand.static_mesh_component.static_mesh.get_bounding_box()
-        center = [(box.max.x + box.min.x) / 2, (box.max.y + box.min.y) / 2, (box.max.z + box.min.z) / 2]
-        size = [box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z]
-        long_axis = size.index(max(size))
-        face_axis = max((i for i in range(3) if i != long_axis), key=lambda i: abs(center[i]))
-        turn = hand.get_actor_rotation()
-        axes = []
-        for axis in (long_axis, face_axis):
-            local = [0.0, 0.0, 0.0]
-            local[axis] = 1.0 if center[axis] > 0 else -1.0
-            axes.append(math.greater_greater_vector_rotator(unreal.Vector(*local), turn))
-        twelve, out = axes
-        # The viewer looks against `out`; their right hand side is up x forward.
-        right = math.cross_vector_vector(twelve, unreal.Vector(-out.x, -out.y, -out.z))
-        angle = math.deg_cos(degrees), math.deg_sin(degrees)
-        want = unreal.Vector(twelve.x * angle[0] + right.x * angle[1],
-                             twelve.y * angle[0] + right.y * angle[1],
-                             twelve.z * angle[0] + right.z * angle[1])
-        for signed in (degrees, -degrees):
-            spin = math.rotator_from_axis_and_angle(out, signed)
-            got = math.greater_greater_vector_rotator(twelve, spin)
-            if math.dot_vector_vector(got, want) > 0.999:
-                hand.set_actor_rotation(math.compose_rotators(turn, spin), False)
-                break
-        else:
-            raise AssertionError(name + ": could not turn the hand to the time")
+def parts():
+    """What each file in Tools/studio puts in a level of its own, by the level's name."""
+    found = {}
+    for path in sorted((ROOT / "Tools/studio").glob("*.py")):
+        part = runpy.run_path(str(path))
+        found["L_Studio_" + path.stem.capitalize()] = types.SimpleNamespace(
+            rows=part["ROWS"], folders=tuple(part.get("FOLDERS", ())), dressed=part.get("DRESSED", {}),
+            usable=part.get("USABLE", {}), wire=part.get("wire"))
+    return found
 
 
-def build():
+def wanted(levels_of_their_own):
+    """The levels named after the script, by file name in Tools/studio, "room" or "all"."""
+    names = {name.rsplit("_", 1)[1].lower(): name for name in levels_of_their_own}
+    names["room"] = "L_Studio"
+    asked = sys.argv[1:]
+    assert asked and all(a == "all" or a in names for a in asked), \
+        f"say which level to build: all, {', '.join(sorted(names))}. Got {asked}"
+    return set(names.values()) if "all" in asked else {names[a] for a in asked}
+
+
+def level_of(actor):
+    """The name of the level an actor is saved in."""
+    return actor.get_outer().get_outer().get_name()
+
+
+def hang(name):
+    """Makes the level's file if it isn't there yet and hangs it on L_Studio, then loads it for good."""
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    if unreal.GameplayStatics.get_streaming_level(world, name):
+        return False
+    path = f"{FOLDER}/{name}"
+    utils, always = unreal.EditorLevelUtils, unreal.LevelStreamingAlwaysLoaded
+    if assets.does_asset_exist(path):
+        assert utils.add_level_to_world(world, path, always), "could not hang " + name
+    else:
+        assert utils.create_new_streaming_level(always, path, False), "could not make " + name
+    return True
+
+
+def make_current(name):
+    assert levels.set_current_level_by_name(name), "could not switch to " + name
+
+
+def read_rows():
     with open(LAYOUT, newline="", encoding="utf-8") as file:
-        rows = [r for r in csv.DictReader(file) if r["Version"] == "1" and r["Name"] not in NOT_YET]
+        rows = [r for r in csv.DictReader(file) if r["Version"] == "1" and r["Name"] not in NOT_YET and r["Name"] not in DRAWN_BY_THE_GAME]
     previous = None
     for row in rows:
         # A light whose note says "Same settings" takes them from the light above it.
         if "Same settings" in row["Note"]:
             row["Note"] = previous["Note"]
         previous = row
-    open_level()
-    for actor in actors.get_all_level_actors():
-        if actor.actor_has_tag(TAG):
+    return rows
+
+
+def build():
+    others = parts()
+    building = wanted(others)
+    rows = read_rows()
+    home = {}  # which level each row goes in
+    for row in rows:
+        claims = [name for name, part in others.items()
+                  if row["Name"] in part.rows or row["Folder"].startswith(part.folders or ("\0",))]
+        assert len(claims) <= 1, f"{row['Name']}: claimed by {claims}"
+        home[row["Name"]] = claims[0] if claims else "L_Studio"
+    for name, part in others.items():
+        missing = [r for r in part.rows if r not in home]
+        assert not missing, f"{name}: no row in studio-layout.csv for {missing}"
+
+    changed = set()
+    if open_level():
+        # A new L_Studio is empty, so all of it is built, and the street goes back on it.
+        building = {"L_Studio", *others}
+        if assets.does_asset_exist(f"{FOLDER}/L_TallowStreet") and hang("L_TallowStreet"):
+            changed.add("L_Studio")
+
+    def hang_parts():
+        """Hangs each level that has a file or is about to be built. Its own file is saved only if it's built."""
+        for name in sorted(others):
+            if (name in building or assets.does_asset_exist(f"{FOLDER}/{name}")) and hang(name):
+                changed.add("L_Studio")
+
+    hang_parts()
+    made = [actor for actor in actors.get_all_level_actors() if actor.actor_has_tag(TAG)]
+    # One saved where its row no longer belongs (the row moved, or this L_Studio is from before the
+    # split): both levels are built, or it would end up twice or nowhere.
+    for actor in made:
+        belongs, where = home.get(str(actor.tags[1])), level_of(actor)
+        if belongs and belongs != where and not {belongs, where} <= building:
+            print(f"also building {belongs} and {where}: {actor.tags[1]} has moved")
+            building |= {belongs, where}
+    hang_parts()
+    for actor in made:
+        if level_of(actor) in building:
+            changed.add(level_of(actor))
             actors.destroy_actor(actor)
-    placed = {row["Name"]: spawn(row) for row in rows}
-    for name, actor in placed.items():
-        if name in DRESSED:
-            dress(actor, name)
-        if name in COVERED:
-            surface = COVERED[name]
-            material = assets.load_asset(f"{ART}/Surfaces/{surface}")
-            assert material, surface + ": not in Content/FeloniousActivity/Art"
-            actor.static_mesh_component.set_material(0, material)
-    rule = unreal.AttachmentRule.KEEP_WORLD
-    placed["Closet_GrowLight"].attach_to_actor(placed["GrowLamp"], "", rule, rule, rule, False)
-    set_clock(placed)
-    wire(placed)
-    assert levels.save_current_level(), "could not save the level"
-    return f"L_Studio: placed {len(placed)} rows and saved"
+
+    count = 0
+    for level in sorted(building):
+        part = others.get(level)  # None for L_Studio, and for a level whose file in Tools/studio is gone
+        here = level == "L_Studio"
+        usable = part.usable if part else USABLE if here else {}
+        dressed = part.dressed if part else DRESSED if here else {}
+        make_current(level)
+        placed = {}
+        for row in rows:
+            name = row["Name"]
+            if home[name] != level:
+                continue
+            placed[name] = spawn(row, usable.get(name))
+            if name in dressed:
+                dress(placed[name], dressed[name])
+            if name in COVERED:
+                surface = COVERED[name]
+                material = assets.load_asset(f"{ART}/Surfaces/{surface}")
+                assert material, surface + ": not in Content/FeloniousActivity/Art"
+                placed[name].static_mesh_component.set_material(0, material)
+        kit = types.SimpleNamespace(model=model, sound=sound, curve=curve, table=table, switch=switch)
+        if here:
+            switch(placed["LightSwitch"], placed["Bulb_Light"], "the ceiling light")
+        elif part and part.wire:
+            part.wire(placed, kit)
+        count += len(placed)
+        changed.add(level)
+
+    for level in sorted(changed):
+        make_current(level)
+        assert levels.save_current_level(), "could not save " + level
+    return f"placed {count} rows and saved {', '.join(sorted(changed))}"
 
 
 result = build()

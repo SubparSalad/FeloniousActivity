@@ -24,6 +24,7 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEconomyViewChanged, const FEconomyView&, View);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEconomyEvent, const FEconomyEvent&, Event);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnEconomyModelEvents, const EconomySim::FEvents&);
 
 UCLASS(ClassGroup = (FeloniousActivity), meta = (BlueprintSpawnableComponent))
 class FELONIOUSSIM_API UEconomyComponent : public UActorComponent
@@ -109,7 +110,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy|Test Clock")
 	float RealSecondsPerGameHour = 0.f;
 
-	/** Starts a fresh run at wake-up time on day 1: starting cash, starting price, no orders yet. With Save And Load on, it replaces the saved money side. Server only. */
+	/** Starts a fresh run at wake-up time on day 1: starting cash, starting price, no orders yet. With Save And Load on, it replaces the saved money side, and starts at the saved clock's time if that is later. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Economy")
 	void StartNewRun();
 
@@ -253,11 +254,26 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Economy")
 	FOnEconomyEvent OnEconomyEvent;
 
+	/**
+	 * For other C++ systems, such as the phone. Server only. Fires with every change of the model,
+	 * and every game minute, with what happened (often nothing). It is inside the change's save
+	 * action, so what a listener writes down is saved with it.
+	 */
+	FOnEconomyModelEvents OnModelEvents;
+
 	/** The model's whole state, for other C++ systems. Server only. */
 	const EconomySim::FEconomy& GetModel() const { return Model; }
 
 	/** The setup built from the data tables, for other C++ systems. */
 	const EconomySim::FSetup& GetSetup() const { return Setup; }
+
+	/**
+	 * Whether this run is the one in the save. False with Save And Load off, and when the save holds a
+	 * money side that couldn't be read: then a stand-in run plays, and the save is left alone. What
+	 * belongs to the same run, such as the phone's texts, must then leave its own part alone too.
+	 * Known from the first On Model Events. Server only.
+	 */
+	bool IsSaving() const { return bSaveAndLoad && !bKeepSaveUntouched; }
 
 protected:
 	virtual void BeginPlay() override;
@@ -279,7 +295,7 @@ private:
 	bool HasServerAuthority() const;
 	EEconomyOfferResult OfferModelBag(int32 OrderId, const EconomySim::FBag& Bag, bool bByWeight);
 	bool LoadRows();
-	void Publish(const EconomySim::FEvents& Events);
+	void Publish(const EconomySim::FEvents& Events, bool bSave = true);
 	FEconomyEvent ToBlueprintEvent(const EconomySim::FEvent& Event) const;
 	FName CustomerName(int Index) const;
 	FName PackageName(int Index) const;

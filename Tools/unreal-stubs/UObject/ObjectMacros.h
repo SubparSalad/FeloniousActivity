@@ -114,6 +114,13 @@ To* Cast(From* Src);
 template <class T>
 T* NewObject(UObject* Outer = nullptr);
 
+// The class's own first object, whose values are the defaults.
+template <class T>
+const T* GetDefault();
+
+template <typename T>
+T* LoadObject(UObject* Outer, const TCHAR* Name);
+
 // How classes and tables hold on to other objects. In a UPROPERTY use this, not a bare pointer.
 template <typename T>
 struct TObjectPtr
@@ -165,11 +172,14 @@ struct TSoftObjectPtr
 		void Clear(); \
 		template <typename UserClass> \
 		void __Internal_AddDynamic(UserClass* InUserObject, void (UserClass::*InMethodPtr)(__VA_ARGS__), FName InFunctionName); \
+		template <typename UserClass> \
+		void __Internal_RemoveDynamic(UserClass* InUserObject, void (UserClass::*InMethodPtr)(__VA_ARGS__), FName InFunctionName); \
 	};
 
 // How C++ listens to one, as a Blueprint's red event node does. The function has to be a UFUNCTION
 // that takes exactly what the delegate sends.
 #define AddDynamic(UserObject, FuncName) __Internal_AddDynamic(UserObject, FuncName, FName(TEXT(#FuncName)))
+#define RemoveDynamic(UserObject, FuncName) __Internal_RemoveDynamic(UserObject, FuncName, FName(TEXT(#FuncName)))
 
 #define DECLARE_DYNAMIC_MULTICAST_DELEGATE(DelegateName) UNREAL_STAND_IN_MULTICAST(DelegateName)
 #define DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(DelegateName, Param1Type, Param1Name) \

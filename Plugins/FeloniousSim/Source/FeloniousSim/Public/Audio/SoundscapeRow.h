@@ -1,5 +1,5 @@
-// The row types of DT_Soundscape (what music and background sound plays when) and
-// DT_SoundRules. The rules behind the columns are in docs/audio/README.md.
+// The row types of DT_Soundscape (what music and background sound plays when), DT_HandSounds
+// (the sounds of your own hands) and DT_SoundRules. The rules behind the columns are in docs/audio/README.md.
 //
 // The CSV source is Data/Audio/DT_Soundscape.csv at the top of the repository. Import it
 // in the Content Browser (Import, pick the CSV, choose Soundscape Row) into
@@ -118,6 +118,45 @@ struct FELONIOUSSIM_API FSoundscapeRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "When")
 	bool bNeedsPower = false;
 
+	/** It fades as you walk away from it, like a sound of your hands: the lamp, the fridge, the radio. False is heard from anywhere in the room, as the walls are. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mix")
+	bool bUpClose = false;
+
+	/** Designer notes. Not shown to players. */
+	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
+	FString Notes;
+};
+
+/**
+ * One row of DT_HandSounds: a sound of somebody's own hands, or of a thing they use. The CSV is Data/Audio/DT_HandSounds.csv.
+ * The code that does the thing asks for the row by name (Audio/RoomSoundsComponent.h). PickUp_ and PutDown_ rows carry the
+ * tag of the thing, and the row without one is for everything that has no row of its own.
+ */
+USTRUCT(BlueprintType)
+struct FELONIOUSSIM_API FHandSoundRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	/** Demo version that adds this sound. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Version")
+	int32 Version = 1;
+
+	/** The volume slider this sound listens to. Music and background drop while one of the Cues plays. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
+	EVolumeSlider SoundGroup = EVolumeSlider::Effects;
+
+	/** The sound wave. With takes it starts with MS_ and names the set: MS_Snip is SW_Snip_01 and up. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
+	TSoftObjectPtr<USoundBase> Sound;
+
+	/** How many takes there are to pick from. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sound")
+	int32 Takes = 1;
+
+	/** Loudness, 0 to 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mix")
+	float Volume = 1.f;
+
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))
 	FString Notes;
@@ -164,6 +203,34 @@ struct FELONIOUSSIM_API FSoundRulesRow : public FTableRowBase
 	/** Most sound captions on screen at once. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Captions")
 	float CaptionLines = 2.f;
+
+	/** How loud music and background are while a phone buzzes or somebody knocks, against how loud they were. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mix")
+	float DuckTo = 0.4f;
+
+	/** Real seconds they take to drop. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mix")
+	float DuckInSeconds = 0.1f;
+
+	/** Real seconds they take to come back. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mix")
+	float DuckOutSeconds = 1.5f;
+
+	/** Within this many centimeters a sound of the building is at its full volume. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Distance")
+	float BackgroundNearCm = 400.f;
+
+	/** Over this many centimeters more it fades to nothing. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Distance")
+	float BackgroundFadeCm = 600.f;
+
+	/** Within this many centimeters a sound of somebody's hands is at its full volume. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Distance")
+	float HandNearCm = 100.f;
+
+	/** Over this many centimeters more it fades to nothing. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Distance")
+	float HandFadeCm = 500.f;
 
 	/** Designer notes. Not shown to players. */
 	UPROPERTY(EditAnywhere, Category = "Notes", meta = (MultiLine = true))

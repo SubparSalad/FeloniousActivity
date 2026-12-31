@@ -1,6 +1,6 @@
 # Long-term progression
 
-How the player grows across the whole game, from a broke start in one room to the way out: skills that improve by doing, what unlocks when, how getting caught feeds back into the climb, and how many real hours it all takes. Numbers like #206 are idea numbers in the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y); E, G and L numbers are decisions in the economy, growing and law designs.
+How the player grows across the whole game, from a broke start in one room to the way out: skills that improve by doing, what unlocks when, how getting caught feeds back into the climb, and how many real hours it all takes. Numbers like #206 are idea numbers in the design doc; E, G and L numbers are decisions in the economy, growing and law designs.
 
 **Status: design, with the skills code built ahead and switched off.** Stage 1 uses none of this. Version one only switches skill growth off (`SkillXpScale` 0 in `DT_SkillRules`), so the fun check measures the game and not a number going up, and a test plays whole weeks to prove it changes nothing. Skills by doing arrive with demo version 4 and stage 3 ([how the code works](../../Plugins/FeloniousSim/README.md#how-skills-work-in-short)); the rest arrives with the release named on each row. Every number lives in the tables in [`Data/Progression/`](../../Data/Progression/), and `Tools/pacing.py` checks the climb on every push.
 

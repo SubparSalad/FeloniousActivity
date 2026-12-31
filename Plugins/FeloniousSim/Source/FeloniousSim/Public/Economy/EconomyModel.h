@@ -45,6 +45,10 @@
 #include <string>
 #include <vector>
 
+#ifndef FELONIOUSSIM_API
+#define FELONIOUSSIM_API
+#endif
+
 namespace EconomySim
 {
 	using FCents = std::int64_t;
@@ -514,7 +518,7 @@ namespace EconomySim
 
 	// The price being argued over for this order: what you agreed, or that for what the bag on it holds
 	// when you're asking by weight.
-	FCents PriceAsked(const FSetup& Setup, const FOrder& Order);
+	FELONIOUSSIM_API FCents PriceAsked(const FSetup& Setup, const FOrder& Order);
 
 	// What this regular pays for the size they ordered without a word, for bud worth what's in this
 	// bag. Ask it before the bag changes hands, which moves their trust. 0 for no such order.
@@ -579,7 +583,10 @@ namespace EconomySim
 	// The bag to offer for a sealed bag the server holds: what is really in it, and the grade
 	// score and safety it was sealed with, never what the scale showed or what a player's game says.
 	// The handover always goes through this, so a client can't sell a gram as an eighth.
-	FBag BagForSale(const CraftSim::FBag& Sealed);
+	FELONIOUSSIM_API FBag BagForSale(const CraftSim::FBag& Sealed);
+
+	// Whether an offer made for one of these bags still holds for the other: the same in everything a price goes by.
+	FELONIOUSSIM_API bool SameBag(const FBag& One, const FBag& Other);
 
 	// What the smallest bag anybody orders here should weigh, and the lightest bag they'd still take
 	// for it. Buds that don't fill the first, and a bag under the second, are leftovers. 0 without customers.
@@ -600,7 +607,7 @@ namespace EconomySim
 	bool DollarsToCents(double Dollars, FCents& OutCents);
 
 	// The open order with this id, or null.
-	const FOrder* FindOrder(const FEconomy& Economy, int OrderId);
+	FELONIOUSSIM_API const FOrder* FindOrder(const FEconomy& Economy, int OrderId);
 
 	// Who is at the door right now, knocking or haggling, first come first: for each of them the
 	// VisitorArrived event of their knock, the same in every field as when it was sent. The event
@@ -612,7 +619,7 @@ namespace EconomySim
 	// And if their trust hit 0 or 100 while they stood there (only a story or a debug command can do
 	// that), they may seem in a better or worse mood than when they knocked.
 	// Somebody you brought an order to is at their own door, so they aren't in it.
-	FEvents VisitorsAtDoor(const FEconomy& Economy, const FSetup& Setup);
+	FELONIOUSSIM_API FEvents VisitorsAtDoor(const FEconomy& Economy, const FSetup& Setup);
 
 	// Version 3: tells a regular about something another system saw. Does nothing while
 	// memory is off. Returns the trust change. (A bag that isn't safe needs no help: whoever
@@ -635,6 +642,11 @@ namespace EconomySim
 	// you've already heard about goes on. Returns false, changing nothing, while memory is
 	// off, for anyone who isn't a customer, or when that is how it was already.
 	bool SetElsewhere(FEconomy& Economy, const FSetup& Setup, int Customer, bool bElsewhere);
+
+	// The day a bill is first due for somebody who starts on Today with that bill not on the books yet: its
+	// FirstDueDay, or once that is today or past, the next of its days after today. So nobody loses their home on
+	// their first night over a bill they never heard of.
+	int FirstDueDayAfter(const FBill& Bill, int Today);
 
 	// Days until a bill is due: 0 on the day itself. -1 for no such bill.
 	int DaysUntilDue(const FEconomy& Economy, int Bill);

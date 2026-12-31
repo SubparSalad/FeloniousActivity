@@ -378,6 +378,13 @@ namespace UE::Core
 
 // ---- Text ----
 
+// Whether a search tells upper case from lower case.
+enum class ESearchCase : uint8
+{
+	CaseSensitive,
+	IgnoreCase,
+};
+
 class FString;
 class FName;
 
@@ -417,7 +424,13 @@ public:
 	bool Contains(const FString& SubStr) const;
 	// Unlike ==, this one tells upper case from lower case.
 	bool Equals(const FString& Other) const;
+	// The same, with a choice of whether upper and lower case count as different.
+	bool Equals(const TCHAR* Other, ESearchCase SearchCase) const;
 	bool StartsWith(const TCHAR* Prefix) const;
+	bool Split(const FString& InS, FString* LeftS, FString* RightS) const;
+	bool RemoveFromEnd(const TCHAR* InSuffix);
+	template <class RangeType>
+	[[nodiscard]] static FString Join(const RangeType& Range, const TCHAR* Separator);
 	bool EndsWith(const TCHAR* Suffix) const;
 	FString ToLower() const&;
 	FString ToUpper() const&;
@@ -442,6 +455,7 @@ FString operator+(const FString& Lhs, const TCHAR* Rhs);
 FString operator+(const TCHAR* Lhs, const FString& Rhs);
 // Joins two parts of a path, with a / between them.
 FString operator/(const FString& Lhs, const TCHAR* Rhs);
+FString operator/(const FString& Lhs, const FString& Rhs);
 
 enum class EName : uint32 { None = 0 };
 inline constexpr EName NAME_None = EName::None;
@@ -494,6 +508,10 @@ public:
 	bool IsEmpty() const;
 };
 
+// Text with a key of its own, for translating.
+FText UnrealStandInLocText(const TCHAR* Namespace, const TCHAR* Key, const TCHAR* Text);
+#define NSLOCTEXT(InNamespace, InKey, InTextLiteral) ::UnrealStandInLocText(TEXT(InNamespace), TEXT(InKey), TEXT(InTextLiteral))
+
 // Turning text from one encoding into another. Each macro makes a helper that only
 // lives until the end of the statement, so use the result at once (pass it to a
 // function, or build a std::string or FString from it) and never keep the pointer.
@@ -541,6 +559,7 @@ public:
 
 	TArray();
 	TArray(std::initializer_list<ElementType> InitList);
+	TArray(const ElementType* Ptr, int32 Count);
 	TArray(const TArray&);
 	TArray(TArray&&) noexcept;
 	TArray& operator=(const TArray&);
@@ -571,6 +590,7 @@ public:
 	ElementType& Emplace_GetRef(ArgsType&&... Args) UE_LIFETIMEBOUND;
 	void Append(const TArray& Source);
 	void Append(TArray&& Source);
+	void Append(const ElementType* Ptr, SizeType Count);
 
 	void Reserve(SizeType Number);
 	void Reset(SizeType NewSize = 0);
@@ -591,6 +611,9 @@ public:
 	template <typename Predicate>
 		requires std::is_invocable_r_v<bool, Predicate, const ElementType&>
 	bool ContainsByPredicate(Predicate Pred) const { (void)Pred; return false; }
+	template <typename Predicate>
+		requires std::is_invocable_r_v<bool, Predicate, const ElementType&>
+	TArray FilterByPredicate(Predicate Pred) const { (void)Pred; return TArray(); }
 
 	ElementType* begin();
 	const ElementType* begin() const;
@@ -647,6 +670,31 @@ public:
 	TIteratorStandIn<const ElementType> end() const;
 };
 
+// Shared by count. The object goes when the last of them does.
+template <typename T>
+class TSharedRef
+{
+public:
+	T* operator->() const;
+	T& operator*() const;
+};
+
+template <typename T>
+class TSharedPtr
+{
+public:
+	TSharedPtr();
+	TSharedPtr(std::nullptr_t);
+	TSharedPtr(const TSharedRef<T>& InRef);
+	T* operator->() const;
+	T& operator*() const;
+	TSharedRef<T> ToSharedRef() const;
+	explicit operator bool() const;
+};
+
+template <typename T, typename... TArguments>
+TSharedRef<T> MakeShared(TArguments&&... Arguments);
+
 template <typename T>
 class TUniquePtr
 {
@@ -684,6 +732,7 @@ TUniquePtr<T> MakeUnique(ArgTypes&&... Args);
 // A pointer to a UObject that becomes null by itself when the object is destroyed.
 class UObject;
 
+
 template <typename T = UObject>
 struct TWeakObjectPtr
 {
@@ -707,10 +756,18 @@ struct TWeakObjectPtr
 // ---- Math and time ----
 
 // Misc/CString.h. Only the calls the plugin makes.
+struct FPlatformTime
+{
+	static uint64 Cycles64();
+	static double Seconds();
+};
+
 struct FCString
 {
+	static const TCHAR* Stristr(const TCHAR* Str, const TCHAR* Find);
 	static int32 Atoi(const TCHAR* String);
 	static float Atof(const TCHAR* String);
+	static double Atod(const TCHAR* String);
 };
 
 // Misc/OutputDevice.h, which CoreMinimal only declares.
@@ -729,11 +786,32 @@ struct FColor
 	static const FColor Orange;
 };
 
+// Two whole numbers, such as a screen's width and height.
+struct FIntPoint
+{
+	int32 X;
+	int32 Y;
+	FIntPoint();
+	FIntPoint(int32 InX, int32 InY);
+	bool operator==(const FIntPoint& Other) const;
+	bool operator!=(const FIntPoint& Other) const;
+};
+
+struct FVector2D
+{
+	double X;
+	double Y;
+	FVector2D(double InX, double InY);
+};
+
+extern bool GIsEditor;
+
 struct FMath
 {
 	// Both arguments must be the same type (float and double may be mixed). Unreal
 	// also lets some whole-number sizes mix; the stand-in does not, so say which type
 	// you mean: FMath::Max<int64>(0, Cash).
+	[[nodiscard]] static bool IsNearlyEqual(float A, float B, float ErrorTolerance = 1.e-8f);
 	template <typename T>
 	[[nodiscard]] static constexpr T Max(const T A, const T B);
 	template <typename T>
@@ -756,6 +834,7 @@ struct FMath
 	[[nodiscard]] static int32 RoundToInt32(double F);
 	[[nodiscard]] static int64 RoundToInt64(double F);
 	[[nodiscard]] static int32 RoundToInt(float F);
+		[[nodiscard]] static float RoundToFloat(float F);
 	[[nodiscard]] static int64 RoundToInt(double F);
 	[[nodiscard]] static int32 FloorToInt32(float F);
 	[[nodiscard]] static int32 FloorToInt32(double F);
@@ -805,6 +884,34 @@ namespace UnrealStandIn
 
 #define UE_CLOG(Condition, CategoryName, Verbosity, Format, ...) \
 	do { if (Condition) { ::UnrealStandIn::Log(CategoryName, ::ELogVerbosity::Verbosity, Format __VA_OPT__(,) __VA_ARGS__); } } while (false)
+
+// ---- Ready-made delegates ----
+
+// The engine's multicast delegate with no arguments, from Delegates/Delegate.h, which CoreMinimal brings in.
+class FSimpleMulticastDelegate
+{
+public:
+	void Broadcast() const;
+	template <typename UserClass>
+	void AddUObject(UserClass* InUserObject, void (UserClass::*InMethodPtr)());
+	template <typename FunctorType>
+	void AddLambda(FunctorType&& InFunctor) { (void)InFunctor; }
+};
+
+// The engine's multicast delegate that hands one value on, such as DECLARE_MULTICAST_DELEGATE_OneParam makes.
+template <typename Signature>
+class TMulticastDelegate;
+
+template <typename ParamType>
+class TMulticastDelegate<void(ParamType)>
+{
+public:
+	void Broadcast(ParamType InParam) const;
+	template <typename UserClass>
+	void AddUObject(UserClass* InUserObject, void (UserClass::*InMethodPtr)(ParamType));
+};
+
+#define DECLARE_MULTICAST_DELEGATE_OneParam(DelegateName, ParamType) using DelegateName = TMulticastDelegate<void(ParamType)>;
 
 // ---- Globals ----
 

@@ -236,6 +236,10 @@ struct FELONIOUSSIM_API FPlantRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float FullNightTroubleBudGrowth = 1.f;
 
+	/** How fast buds fill once male flowers have opened and seeded the plant, on a row whose plants have no genes. Leave at 1 where genetics are on: there the seeds take their share. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
+	float OpenMaleFlowersBudGrowth = 1.f;
+
 	/** What an hour of room light on a plant in the dark goes on its record as: enough to break its night, too little to grow on. 0 means the room's light never reaches a plant. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Light")
 	float RoomLightLevel = 0.f;
@@ -617,13 +621,21 @@ struct FELONIOUSSIM_API FProductBatchView
 	UPROPERTY(BlueprintReadOnly, Category = "Batch")
 	EProductBatchStage Stage = EProductBatchStage::Empty;
 
-	/** Current weight, water included. */
+	/** Current weight, water included, to a tenth of a gram. Get True Grams has the exact one, on the server. */
 	UPROPERTY(BlueprintReadOnly, Category = "Batch")
 	float WeightGrams = 0.f;
 
 	/** 0 to 1: share of the weight that is water. Fresh buds are wet; dry ones crisp. */
 	UPROPERTY(BlueprintReadOnly, Category = "Batch")
 	float Moisture = 0.f;
+
+	/** What the buds are: their strain's row in DT_PlantStrains, or a name of their own such as the stash jar's. None if nobody said. */
+	UPROPERTY(BlueprintReadOnly, Category = "Batch")
+	FName Product;
+
+	/** Too wet to weigh out and sell. Fresh-cut buds weigh four times what they do dry, and nobody pays for the water. */
+	UPROPERTY(BlueprintReadOnly, Category = "Batch")
+	bool bTooDamp = false;
 
 	/** True when the save isn't keeping up with these buds (or couldn't load them), so none can be taken: a red message says why. Ask Can Take Product before offering it. */
 	UPROPERTY(BlueprintReadOnly, Category = "Batch")

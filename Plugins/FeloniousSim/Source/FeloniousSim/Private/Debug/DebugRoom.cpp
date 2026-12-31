@@ -11,6 +11,7 @@
 #include "Growing/PlantGrowthComponent.h"
 #include "Growing/ProductBatchComponent.h"
 #include "Misc/OutputDevice.h"
+#include "Phone/PhoneComponent.h"
 #include "Saving/SaveGameSubsystem.h"
 #include "UObject/UObjectIterator.h"
 
@@ -59,9 +60,8 @@ namespace
 	/** Without a clock, every plant, jar and phone is pushed on an hour at a time. */
 	void SkipHours(UWorld& World, int32 Hours)
 	{
-		if (TimeSkipper)
+		if (TimeSkipper && TimeSkipper(World, Hours))
 		{
-			TimeSkipper(World, Hours);
 			return;
 		}
 		for (int32 Hour = 0; Hour < Hours; ++Hour)
@@ -195,6 +195,13 @@ namespace
 			for (const FEconomyRegularView& Regular : Seen.Regulars)
 			{
 				Lines.Add(Economy->DebugDescribeRegular(Regular.Customer));
+			}
+		}
+		for (const UPhoneComponent* Phone : FindAll<UPhoneComponent>(World))
+		{
+			for (const std::string& Line : PhoneSim::LookLines(Phone->GetLog()))
+			{
+				Lines.Add(FString(UTF8_TO_TCHAR(Line.c_str())));
 			}
 		}
 		for (const FeloniousDebug::FReadoutFunction Readout : Readouts())
@@ -422,15 +429,21 @@ namespace
 		{
 			return;
 		}
+		// With a name, only that customer's orders are taken.
+		const FName Wanted = Args.Num() > 0 ? FName(*Args[0]) : FName();
+		const auto bSomebodyThere = [Economy, Wanted]
+		{
+			return Economy->GetVisitorsAtDoor().ContainsByPredicate([Wanted](const FEconomyEvent& Knock) { return Wanted.IsNone() || Knock.Customer == Wanted; });
+		};
 		int32 Hours = 0;
-		while (Economy->GetVisitorsAtDoor().Num() == 0 && Hours < MostHoursWaitingForAVisitor)
+		while (!bSomebodyThere() && Hours < MostHoursWaitingForAVisitor)
 		{
 			const FEconomyView Seen = Economy->GetView();
 			for (const FEconomyOrderView& Order : Seen.Orders)
 			{
 				if (Order.Status == EEconomyOrderStatus::Texted)
 				{
-					Economy->AnswerOrder(Order.OrderId, true);
+					Economy->AnswerOrder(Order.OrderId, Wanted.IsNone() || Order.Customer == Wanted);
 				}
 			}
 			SkipHours(World, 1); // they wait an hour or more (Door Wait Minutes), so nobody comes and goes in between
@@ -491,7 +504,7 @@ namespace
 	const FeloniousDebug::FCommand NextOrderCommand(TEXT("fa.NextOrder"),
 		TEXT("Skips ahead until there is an order. If one is already open, says which."), &NextOrder);
 	const FeloniousDebug::FCommand NextVisitorCommand(TEXT("fa.NextVisitor"),
-		TEXT("Says yes to every order and skips ahead until somebody is at the door. If somebody already is, says who."), &NextVisitor);
+		TEXT("Says yes to every order and skips ahead until somebody is at the door. If somebody already is, says who. With a name, only that customer's orders: fa.NextVisitor Kai"), &NextVisitor);
 }
 
 namespace FeloniousDebug

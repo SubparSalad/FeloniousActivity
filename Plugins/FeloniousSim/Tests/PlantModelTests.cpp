@@ -700,6 +700,53 @@ SIM_TEST("a lamp hung too low burns the leaves within a game day, and raising it
 	EXPECT_TRUE(bNeverGrew, "tip burn stops growing once the lamp is raised");
 }
 
+SIM_TEST("a lamp moves a notch at a time and stops at the ends of its chain")
+{
+	const FLampChain Chain{ 80.f, 25.f, 140.f, 5.f }; // the starter lamp's
+	EXPECT_NEAR(LampHeightAfter(Chain, 80.f, 1), 85.f, 1e-4, "one notch up");
+	EXPECT_NEAR(LampHeightAfter(Chain, 80.f, -1), 75.f, 1e-4, "one notch down");
+	EXPECT_NEAR(LampHeightAfter(Chain, 140.f, 1), 140.f, 1e-4, "no higher than the top notch");
+	EXPECT_NEAR(LampHeightAfter(Chain, 25.f, -1), 25.f, 1e-4, "no lower than the lowest");
+	EXPECT_NEAR(LampHeightAfter(Chain, 130.f, 4), 140.f, 1e-4, "a long pull ends at the top notch");
+	EXPECT_NEAR(LampHeightAfter(FLampChain{ 60.f, 40.f, 98.f, 10.f }, 90.f, 1), 90.f, 1e-4, "a chain that isn't a whole number of notches");
+	EXPECT_NEAR(LampHeightAfter(FLampChain{}, 80.f, 1), 80.f, 1e-4, "gear that doesn't hang");
+}
+
+SIM_TEST("the starter lamp on its lowest notch burns a plant within a game day, and notches up stop it spreading")
+{
+	const FRules& Rules = RulesRow("VersionOne");
+	const FStrain& Strain = StrainRow("ShortNotice"); // the demo room's quick seed
+	const FLampChain Chain{ 80.f, 25.f, 140.f, 5.f };
+	FGrower Grower;
+	Grower.Lamp = StarterLamp;
+	Grower.LightHours = 24; // its lamp has no timer
+	Grower.bLampAtBestDistance = false;
+	Grower.LampHeightAboveSoilCm = Chain.StartCm;
+	FRun Run = Grow(Strain, Rules, Grower, Days(30), [&](const FPlant& Plant) { return HeightCm(Plant, Strain, Rules) >= 15.f; });
+	EXPECT_NEAR(Run.Plant.TipBurn, 0.f, 1e-6, "no burn at the height it starts at");
+	Grower.LampHeightAboveSoilCm = LampHeightAfter(Chain, Chain.StartCm, -100);
+	int Hour = 0;
+	for (; Hour < HoursPerDay; ++Hour)
+	{
+		TendOneHour(Run.Plant, Strain, Rules, Grower, Hour);
+	}
+	EXPECT_GT(Run.Plant.TipBurn, 0.25f, "burnt enough for the pot to draw it (ShownTipBurn in PottedPlant.cpp)");
+	float Previous = Run.Plant.TipBurn;
+	bool bNeverGrew = true;
+	for (int Step = 0; Step < Days(1); ++Step)
+	{
+		// It keeps growing, so the lamp goes up a notch whenever the top nears it again.
+		for (int Notch = 0; Notch < 23 && Grower.LampHeightAboveSoilCm < HeightCm(Run.Plant, Strain, Rules) + Grower.Lamp.BestDistanceCm; ++Notch)
+		{
+			Grower.LampHeightAboveSoilCm = LampHeightAfter(Chain, Grower.LampHeightAboveSoilCm, 1);
+		}
+		TendOneHour(Run.Plant, Strain, Rules, Grower, Hour++);
+		bNeverGrew = bNeverGrew && Run.Plant.TipBurn <= Previous + 1e-6f;
+		Previous = Run.Plant.TipBurn;
+	}
+	EXPECT_TRUE(bNeverGrew, "tip burn stops growing once the lamp is up again");
+}
+
 SIM_TEST("a lamp hung too high slows the plant and makes it stretch")
 {
 	const FRules& Rules = RulesRow("Demo");
@@ -2171,7 +2218,7 @@ SIM_TEST("broken nights: autoflowers, males, plants not in flower and version on
 
 	const FNightRun Off = FlowerUnder(StablePhotoperiod(), RoundRules(), Days(10), NeverDark);
 	EXPECT_TRUE(Off.BrokenNights == 0 && !Off.Plant.bMaleFlowers, "with BrokenNightsToMaleFlowers at 0 the rule is off");
-	EXPECT_NEAR(RulesRow("VersionOne").BrokenNightsToMaleFlowers, 0.0, 0.0, "which is how version one's row has it");
+	EXPECT_NEAR(RulesRow("VersionOne").BrokenNightsToMaleFlowers, 2.0, 0.0, "version one's row has it on, for the PC room's second packet (DarkNightsTests.cpp)");
 
 }
 

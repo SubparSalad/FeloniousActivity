@@ -21,6 +21,7 @@ public:
 	template <class T>
 	T* FindComponentByClass() const;
 
+	bool Destroy(bool bNetForce = false, bool bShouldModifyLevel = true);
 	bool HasActorBegunPlay() const;
 	void DispatchBeginPlay(bool bFromLevelStreaming = false);
 

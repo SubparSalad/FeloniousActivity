@@ -33,6 +33,11 @@
 #include <string>
 #include <vector>
 
+// Set where Unreal's linker needs a function by name; the plain C++ tests have no need of it.
+#ifndef FELONIOUSSIM_API
+#define FELONIOUSSIM_API
+#endif
+
 namespace DaySim
 {
 	using FMinute = EconomySim::FMinute;
@@ -133,19 +138,19 @@ namespace DaySim
 		int PassOutHour = 0;
 	};
 
-	FHours HoursOf(const EconomySim::FRules& Selling, int PassOutHour);
+	FELONIOUSSIM_API FHours HoursOf(const EconomySim::FRules& Selling, int PassOutHour);
 
 	// Dark outside the door: from NightStartHour until the wake-up hour. The mattress
 	// offers "sleep" at night and "sleep until morning" by day.
-	bool IsNight(FMinute Now, const FHours& Hours);
+	FELONIOUSSIM_API bool IsNight(FMinute Now, const FHours& Hours);
 
 	// The minute a player who woke on WokeDay falls asleep where they stand: PassOutHour
 	// of the night that follows that day.
-	FMinute PassOutMinute(int WokeDay, const FHours& Hours);
-	bool PassesOut(FMinute Now, int WokeDay, const FHours& Hours);
+	FELONIOUSSIM_API FMinute PassOutMinute(int WokeDay, const FHours& Hours);
+	FELONIOUSSIM_API bool PassesOut(FMinute Now, int WokeDay, const FHours& Hours);
 
 	// The morning a sleep that starts now ends in: today's wake-up hour before it, tomorrow's after.
-	FMinute NextMorning(FMinute Now, const FHours& Hours);
+	FELONIOUSSIM_API FMinute NextMorning(FMinute Now, const FHours& Hours);
 
 	// Plays the night from Now to Morning, a whole hour at a time and then the rest.
 	// AdvanceTo(Minute) moves the selling side, the texts and the door to that minute, and
@@ -262,7 +267,7 @@ namespace DaySim
 
 	// The notes a run starts with, and the ones for a save from before they were kept:
 	// awake since the day it is, and nothing has happened yet.
-	FDay FirstDay(FMinute Now);
+	FELONIOUSSIM_API FDay FirstDay(FMinute Now);
 
 	// The pot as the summary looks at it. Plant is whatever is, or last was, in it.
 	struct FPot
@@ -274,13 +279,13 @@ namespace DaySim
 	};
 
 	// The roots sit in more water than the plant likes.
-	bool RootsSoaked(const FPot& Pot, const PlantSim::FRules& Rules);
+	FELONIOUSSIM_API bool RootsSoaked(const FPot& Pot, const PlantSim::FRules& Rules);
 
 	// Notes for the day, to call when these happen.
-	void SeedPlanted(FDay& Today);                           // a new plant has nothing to compare with
-	void Watered(FDay& Today);
-	void PlantHourPassed(FDay& Today, std::uint32_t Events); // what AdvanceGameHour returned
-	void Heard(FDay& Today, const EconomySim::FEvent& Event); // every event of the selling side
+	FELONIOUSSIM_API void SeedPlanted(FDay& Today);                           // a new plant has nothing to compare with
+	FELONIOUSSIM_API void Watered(FDay& Today);
+	FELONIOUSSIM_API void PlantHourPassed(FDay& Today, std::uint32_t Events); // what AdvanceGameHour returned
+	FELONIOUSSIM_API void Heard(FDay& Today, const EconomySim::FEvent& Event); // every event of the selling side
 
 	// ---- The summary's two lines
 
@@ -317,15 +322,15 @@ namespace DaySim
 	inline constexpr const char* SummarySpeaker = "Narrator";
 
 	// DT_Barks' Situation for a line, such as Summary_Thirsty. Empty for None.
-	const char* Situation(EPlantLine Line);
-	const char* Situation(EMoneyLine Line);
+	FELONIOUSSIM_API const char* Situation(EPlantLine Line);
+	FELONIOUSSIM_API const char* Situation(EMoneyLine Line);
 
 	// The one row a line has to be, or nullptr when any row of its Situation will do. An
 	// empty pot has its own words on day one and others from day two on.
-	const char* FixedRow(EPlantLine Line, int WokeDay);
+	FELONIOUSSIM_API const char* FixedRow(EPlantLine Line, int WokeDay);
 
 	// True when the plant's line is about no plant at all: an empty pot or a dead one.
-	bool NoPlant(const FPot& Pot);
+	FELONIOUSSIM_API bool NoPlant(const FPot& Pot);
 
 	// The plant's line right now. Changes nothing, so a debug line can show it at any time.
 	// bFeedBurnLine says DT_Barks' Summary_Trouble_FeedBurn row is in play under the preset
@@ -337,7 +342,7 @@ namespace DaySim
 
 	// The same, for the summary: from here on, whatever happens to the plant belongs to
 	// the next summary. A death is told once, and burn and stretch are measured from now.
-	EPlantLine TakePlantLine(FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
+	FELONIOUSSIM_API EPlantLine TakePlantLine(FDay& Today, const FPot& Pot, const PlantSim::FStrain& Strain, const PlantSim::FRules& Rules,
 		const PlantSim::FLamp& Lamp, bool bFeedBurnLine = false);
 
 	// TakePlantLine for a closet of several pots (docs/proposals/lamps-and-gear.md). There is one
@@ -350,12 +355,12 @@ namespace DaySim
 
 	// The money's line, in the morning: Economy.Yesterday is the day the player slept
 	// through the end of. bNoPlant is NoPlant as it was at bedtime.
-	EMoneyLine MoneyLine(const FDay& Today, bool bPassedOut, bool bNoPlant, const EconomySim::FEconomy& Economy,
+	FELONIOUSSIM_API EMoneyLine MoneyLine(const FDay& Today, bool bPassedOut, bool bNoPlant, const EconomySim::FEconomy& Economy,
 		const EconomySim::FSetup& Setup);
 
 	// The notes for the day that starts now. What the plant's line compares with carries
 	// over, and so does a death in the night that no summary has told yet.
-	FDay NextDay(const FDay& Today, int WokeDay, bool bRootsSoaked);
+	FELONIOUSSIM_API FDay NextDay(const FDay& Today, int WokeDay, bool bRootsSoaked);
 
 	// ---- For the debug room
 

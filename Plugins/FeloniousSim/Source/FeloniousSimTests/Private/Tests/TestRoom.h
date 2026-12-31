@@ -15,9 +15,12 @@
 class AActor;
 class FAutomationTestBase;
 class UEconomyComponent;
+class UGameClockComponent;
+class UPhoneComponent;
 class UPlantGrowthComponent;
 class UProductBatchComponent;
 class UTestHallway;
+class UWeighingComponent;
 struct FEquipmentRow;
 
 namespace SimTests
@@ -51,6 +54,21 @@ namespace SimTests
 		bool Read(FAutomationTestBase& Test);
 	};
 
+	// What is truly in a tray or a jar. Its view says it to a tenth of a gram.
+	float TrueGrams(const UProductBatchComponent& Buds);
+
+	// The tables the scale needs.
+	struct FScaleTables
+	{
+		TStrongObjectPtr<UDataTable> GameRules;    // DT_GameRules
+		TStrongObjectPtr<UDataTable> PackageSizes; // DT_PackageSizes
+		TStrongObjectPtr<UDataTable> CraftRules;   // DT_CraftRules
+		TStrongObjectPtr<UDataTable> RecipeSteps;  // DT_RecipeSteps
+		TStrongObjectPtr<UDataTable> Equipment;    // DT_Equipment
+
+		bool Read(FAutomationTestBase& Test);
+	};
+
 	// A room with a pot and a tray, on the server as in a solo game.
 	class FRoom
 	{
@@ -68,9 +86,22 @@ namespace SimTests
 		// Another tray, or null (and a failed test) if it couldn't start.
 		UProductBatchComponent* AddTray(FAutomationTestBase& Test, const FPlantTables& Tables, bool bSave);
 
+		// The pocket scale and its pack of baggies. Always the same grabs. Null (and a failed test) if it couldn't start.
+		UWeighingComponent* AddScale(FAutomationTestBase& Test, const FScaleTables& Tables, bool bSave);
+
+		// Fills an empty tray the way a new run fills the stash jar.
+		static bool FillJar(UProductBatchComponent& Jar, const FPlantTables& Plants, const FScaleTables& Tables, float Grams);
+
 		// The money side: the jar, the regulars and their orders, on day 1 of version one. Always the
 		// same week of texts. Null (and a failed test) if it couldn't start.
 		UEconomyComponent* AddMoney(FAutomationTestBase& Test, const FMoneyTables& Tables, bool bSave);
+
+		// The money side with the phone beside it, on one actor as they are on the game state. Lines is
+		// DT_Barks. Null (and a failed test) if either couldn't start.
+		UPhoneComponent* AddMoneyAndPhone(FAutomationTestBase& Test, const FMoneyTables& Tables, UDataTable* Lines, bool bSave);
+
+		/** The two as the game has them: no table set by hand, so the phone hands the money side the built ones. */
+		UPhoneComponent* AddPhoneAsTheGameDoes(FAutomationTestBase& Test);
 
 		// The money side and the hallway outside the front door (TestHallway.h). With bHallwayFirst
 		// the hallway starts before the money side, as it can in a level, where actors start in no
@@ -95,6 +126,9 @@ namespace SimTests
 		// which never goes off, only an autoflower such as Northern Lights Auto gets there.
 		static void GrowUntilRipe(UPlantGrowthComponent& Plant);
 
+		// The game's clock, running a day as the table says. Null (and a failed test) if it couldn't start.
+		UGameClockComponent* AddClock(FAutomationTestBase& Test, UDataTable* GameRules);
+
 		UPlantGrowthComponent* Pot = nullptr;
 		UProductBatchComponent* Tray = nullptr;
 
@@ -103,4 +137,8 @@ namespace SimTests
 
 		FActorTestSpawner Spawner;
 	};
+
+	// Deletes the tests' own save, so nothing is left from the last test. False if the save
+	// subsystem isn't there or isn't using the tests' folder. Add what should save after this.
+	bool ClearTestSave(FAutomationTestBase& Test, const FRoom& Room);
 }

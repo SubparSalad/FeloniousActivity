@@ -98,7 +98,7 @@ These are the numbers for [the price at the door](../docs/mechanics/16-the-price
 
 ## Crafting rows: in the FeloniousSim plugin
 
-The row types of the crafting tables (recipes, their hands-on steps, the things they use and make, the crafting rules, the room things take up in a hiding spot, cash bricks and pre-rolls) live in the simulation plugin, next to the tested rules that read them: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Crafting/CraftingRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Crafting/CraftingRows.h). Don't create them under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. The design is in the [crafting system design](https://claude.ai/artifact/9wghPWbD3Lj5Phyxz3LZoy). Stations and tools are rows of `DT_Equipment`, and hazards are rows of `DT_HeatEvents`, so crafting has no tables of its own for them. Version one imports these tables from build week 10.
+The row types of the crafting tables (recipes, their hands-on steps, the things they use and make, the crafting rules, the room things take up in a hiding spot, cash bricks and pre-rolls) live in the simulation plugin, next to the tested rules that read them: [`Plugins/FeloniousSim/Source/FeloniousSim/Public/Crafting/CraftingRows.h`](../Plugins/FeloniousSim/Source/FeloniousSim/Public/Crafting/CraftingRows.h). Don't create them under `Source/FeloniousActivity/` as well: two structs with the same name stop the project from building. The design is in the crafting system design. Stations and tools are rows of `DT_Equipment`, and hazards are rows of `DT_HeatEvents`, so crafting has no tables of its own for them. Version one imports these tables from build week 10.
 
 ## Nerve/NerveRows.h
 

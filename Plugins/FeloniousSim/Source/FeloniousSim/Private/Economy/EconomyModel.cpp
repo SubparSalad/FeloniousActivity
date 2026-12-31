@@ -1351,7 +1351,10 @@ namespace EconomySim
 		Economy.Bills.resize(Setup.Bills.size());
 		for (size_t Index = 0; Index < Setup.Bills.size(); ++Index)
 		{
-			Economy.Bills[Index].NextDueDay = Setup.Bills[Index].FirstDueDay;
+			// A run that starts late, from a save with a clock and no money, may be past a bill's first day. Only a
+			// run that starts on day 1 can owe a bill the same night, because then the table says so.
+			const int Today = DayOf(Economy.Minute);
+			Economy.Bills[Index].NextDueDay = Today > 1 ? FirstDueDayAfter(Setup.Bills[Index], Today) : Setup.Bills[Index].FirstDueDay;
 			// A bill due tomorrow, in a run that starts at or after the reminder's time:
 			// the clock never passes that minute, so the reminder comes now.
 			if (Economy.Bills[Index].NextDueDay == DayOf(Economy.Minute) + 1 && ReminderMinute(Setup, Economy.Bills[Index]) <= Economy.Minute)
@@ -1942,6 +1945,12 @@ namespace EconomySim
 		return Bag;
 	}
 
+	bool SameBag(const FBag& One, const FBag& Other)
+	{
+		return One.Grams == Other.Grams && One.Grade == Other.Grade && One.Safety == Other.Safety
+			&& One.Score == Other.Score && One.ShownGrams == Other.ShownGrams;
+	}
+
 	float QualityPriceScale(const FSetup& Setup, const FBag& Bag)
 	{
 		if (!Setup.Rules.bPriceFollowsScore || !(Bag.Score >= 0.f))
@@ -2112,6 +2121,12 @@ namespace EconomySim
 		// The orders are in the order they were made. Two in the same minute knocked in that order too.
 		std::stable_sort(Knocks.begin(), Knocks.end(), [](const FEvent& A, const FEvent& B) { return A.Minute < B.Minute; });
 		return Knocks;
+	}
+
+	int FirstDueDayAfter(const FBill& Bill, int Today)
+	{
+		const int Interval = std::max(1, Bill.IntervalDays);
+		return Bill.FirstDueDay > Today ? Bill.FirstDueDay : Bill.FirstDueDay + ((Today - Bill.FirstDueDay) / Interval + 1) * Interval;
 	}
 
 	int DaysUntilDue(const FEconomy& Economy, int Bill)

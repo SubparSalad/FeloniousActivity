@@ -1,5 +1,6 @@
 Model,PlayedBy,WhyNot
 Audio/SoundscapeModel,,"A look over the few dozen sound rows of one PC, once a second, never on the server"
+Audio/SoundTakes,,"Picks which take of a room sound plays each time it plays on this PC: one random pick that skips the last take, and a few name lookups"
 Away/AwayModel,,"Runs when somebody comes or goes and once for each hour away, only on an always-on server (Update 4)"
 Case/CaseModel,Police PoliceQuiet,
 Crafting/CraftModel,,"Runs once, when a player finishes something by hand"
@@ -12,6 +13,7 @@ Custody/CustodyModel,,"One arrested player at a time, a few steps a day"
 Custody/CustodyPast,,Runs once for each arrest
 Day/BudStory,,"A few sums when a harvest is looked at or sold. The best harvest it is held against is grown once, when the rules are read"
 Day/DayModel,,"A few sums when a text arrives, once a game minute for the phone, and at bedtime and in the morning. The jar is grown once, when a run starts"
+Day/GameClock,,"A few sums once a frame, on the server only, and once a game minute or hour for what it moves"
 Deputy/DeputyModel,,A one-hour playtest for after stage 2 and switched off everywhere. It moves only when the player does something; nothing runs every hour
 Economy/BiggerBags,,"A few sums for each bag sold, each order planned and each payday. No preset has BagsToStepUp on"
 Economy/BulkBuyers,,"Nothing calls it yet. A few comparisons each time the clock moves"
@@ -30,6 +32,7 @@ Growing/GrowProblems,Warehouse WarehouseCrowd,
 Growing/GrowRoom,Warehouse WarehouseCrowd,
 Growing/PlantModel,Warehouse WarehouseCrowd,
 Growing/StrainGenetics,Warehouse WarehouseCrowd,
+Hallway/DoorLine,Hallway,
 Hallway/HallwayEconomy,Hallway,
 Hallway/HallwayModel,Hallway,
 Heat/HeatModel,Heat,
@@ -37,6 +40,7 @@ Investigator/InvestigatorModel,,"New in stage 3 and switched off until then. It 
 Laundering/LaunderingModel,Fronts,
 Naming/ProductName,,"Runs once, when a player names their first harvest"
 Nerve/NerveModel,,One number for each player
+Phone/PhoneFeed,,"Turns what just happened to the orders into texts: a few lines picked when an order comes, is answered or ends, never every frame"
 Phone/PhoneLog,,"A few dozen texts at most, looked through when one arrives, when a player opens a thread and when an order comes or ends"
 Playtest/SessionLog,,"Writes a line for each thing a player does, in a playtest only"
 Progression/Carryover,,Runs once for each arrest

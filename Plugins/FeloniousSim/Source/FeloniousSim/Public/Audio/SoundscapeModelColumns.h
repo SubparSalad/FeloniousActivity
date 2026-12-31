@@ -26,6 +26,13 @@ namespace AudioSim
 		{ "KnockLastSeconds", &FRules::KnockLastSeconds, 1.f, 300.f },
 		{ "CaptionSeconds", &FRules::CaptionSeconds, 0.5f, 30.f },
 		{ "CaptionLines", &FRules::CaptionLines, 1.f, 6.f },
+		{ "DuckTo", &FRules::DuckTo, 0.f, 1.f },
+		{ "DuckInSeconds", &FRules::DuckInSeconds, 0.f, 2.f },
+		{ "DuckOutSeconds", &FRules::DuckOutSeconds, 0.f, 10.f },
+		{ "BackgroundNearCm", &FRules::BackgroundNearCm, 0.f, 2000.f },
+		{ "BackgroundFadeCm", &FRules::BackgroundFadeCm, 1.f, 5000.f },
+		{ "HandNearCm", &FRules::HandNearCm, 0.f, 2000.f },
+		{ "HandFadeCm", &FRules::HandFadeCm, 1.f, 5000.f },
 	};
 
 	inline constexpr const char* RulesTextColumns[] = { "Version", "Notes" };

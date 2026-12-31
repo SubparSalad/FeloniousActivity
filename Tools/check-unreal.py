@@ -84,11 +84,11 @@ UNREAL_TYPES = {
     "FName", "FString", "FText", "FVector", "FVector2D", "FRotator", "FTransform", "FColor", "FLinearColor", "FGuid",
     "FDateTime", "FTimespan", "FDataTableRowHandle", "FTableRowBase", "FTimerHandle", "FGameplayTag", "FGameplayTagContainer",
     "FHitResult", "FSoftObjectPath", "FKey", "ETextGender",
-    "UInstancedStaticMeshComponent", "UTextRenderComponent", "UMaterialInstanceDynamic",
-    "UObject", "UDataTable", "UPrimaryDataAsset", "UTexture2D", "UStaticMesh", "USkeletalMesh", "USoundBase", "UAudioComponent", "UMaterialInterface", "UCurveFloat",
+    "UGameUserSettings", "USoundMix", "UBoxComponent", "UInstancedStaticMeshComponent", "UTextRenderComponent", "UMaterialInstanceDynamic",
+    "UObject", "UDataTable", "UDataAsset", "UPrimaryDataAsset", "UTexture2D", "UStaticMesh", "USkeletalMesh", "USoundAttenuation", "USoundBase", "USoundClass", "UAudioComponent", "UMaterialInterface", "UCurveFloat",
     "UActorComponent", "USceneComponent", "UStaticMeshComponent", "UUserWidget", "UWorld", "UGameInstance",
-    "UGameInstanceSubsystem", "AActor", "APawn", "ACharacter", "APlayerController",
-    "UCameraComponent", "UInputAction", "UInputMappingContext", "ALight", "FVector_NetQuantize", "ADirectionalLight", "ARectLight",
+    "UGameInstanceSubsystem", "AActor", "APawn", "ACharacter", "APlayerController", "APlayerState",
+    "UCameraComponent", "UAbilitySystemComponent", "UInputAction", "UInputMappingContext", "ALight", "FVector_NetQuantize", "ADirectionalLight", "ARectLight",
     "ASkyLight",
 }
 
@@ -773,7 +773,8 @@ def owner_of(symbol):
             symbol = symbol[:at]
             break
         depth += (char in "<(") - (char in ">)")
-        if char == " " and depth == 0:
+        # "TObjectPtr<T>::operator T*" has a space in its own name.
+        if char == " " and depth == 0 and not symbol[:at].endswith("::operator"):
             start = at + 1
     return re.match(r"[*&]*(\w*)", symbol[start:]).group(1)
 

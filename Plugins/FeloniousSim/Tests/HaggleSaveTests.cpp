@@ -277,6 +277,89 @@ SIM_TEST("haggle save: every kind of open offer comes back, and every answer aft
 	EXPECT_TRUE(Outcomes.size() == 2, "holding your price sometimes sold and sometimes didn't");
 }
 
+SIM_TEST("haggle save: in the room a haggle is saved as before the offer, and the same bag gets the same offer and the same answer after a load")
+{
+	// By the new rules, and by the ones the room plays by, where holding your price rolls the run's own dice.
+	struct FTry
+	{
+		const FSetup* Setup;
+		FOpenCase Case;
+	};
+	std::vector<FTry> Tries;
+	for (FOpenCase Case : OpenCases())
+	{
+		if (Case.What == "final") // with a reason they gave by text, which isn't part of this offer
+		{
+			Case.Economy.Orders[0].Haggle.Text = ETextPush::Settled;
+			Case.Economy.Orders[0].Haggle.Reason = 1;
+			Case.Economy.Orders[0].Haggle.bReasonTrue = true;
+		}
+		Tries.push_back({ &Haggling(), Case });
+	}
+	static const FSetup Room = SimTest::LoadEconomyData(RepoRoot() + "/Data", "VersionOne", 1).Setup;
+	const FCustomer& Who = Room.Customers[0];
+	const float Grams = Room.PackageSizes[static_cast<size_t>(Who.UsualOrder)].Grams;
+	for (std::uint64_t Seed = 1; Seed <= 40; ++Seed)
+	{
+		FEconomy Economy = AtDoor(Room, 0, static_cast<FCents>(static_cast<float>(Who.HaggleLimitPerGram) * Grams), 0);
+		Economy.RandomState = Seed * 0x9E3779B97F4A7C15ull;
+		FBag Bag;
+		Bag.Grams = Grams;
+		FEvents Events;
+		EXPECT_TRUE(OfferBag(Economy, Room, 1, Bag, Events) == EOfferResult::Haggling, "the room's own rules haggle at their limit");
+		Tries.push_back({ &Room, { "the room's rules", Economy } });
+	}
+
+	std::set<std::string> RoomHolds;
+	for (const FTry& Try : Tries)
+	{
+		const FSetup& Setup = *Try.Setup;
+		const FEconomy& Before = Try.Case.Economy;
+		const FOrder& Was = Before.Orders[0];
+		FEconomy Loaded = Reload(SaveSim::BeforeTheOffer(Before), Setup);
+		EXPECT_TRUE(Loaded.Orders.size() == 1, Try.Case.What + ": the order is still there");
+		const FOrder Now = Loaded.Orders.empty() ? FOrder() : Loaded.Orders[0];
+		EXPECT_TRUE(Now.Status == EOrderStatus::AtDoor && Now.Haggle.Open == EOpenOffer::None && Now.OfferPrice == 0 && Now.MiddlePrice == 0,
+			Try.Case.What + ": they stand at the door with no offer made");
+		EXPECT_TRUE(Now.Bag.Grams == 0.f && Now.Bag.ShownGrams == 0.f, Try.Case.What + ": and no bag, which is still in the room");
+		EXPECT_TRUE(Now.Haggle.Dice == Was.Haggle.Dice && Loaded.RandomState == Before.RandomState && Now.AskPrice == Was.AskPrice
+			&& Now.LeaveMinute == Was.LeaveMinute, Try.Case.What + ": with their dice, your price and their patience as they were");
+		FEconomy NoBag = Loaded;
+		FEvents Events;
+		EXPECT_TRUE(AnswerHaggle(NoBag, Setup, 1, EHaggleAnswer::MeetInMiddle, Events) == EOfferResult::NotAtDoor && NoBag.Cash == Before.Cash,
+			Try.Case.What + ": nothing is sold until they are handed a bag again");
+
+		if (!Setup.Trust.bEnabled)
+		{
+			Loaded.RegularsRandomState = Before.RegularsRandomState; // trust's own dice: not saved and never rolled without it
+		}
+		EXPECT_TRUE(OfferBag(Loaded, Setup, 1, Was.Bag, Events) == EOfferResult::Haggling, Try.Case.What + ": the same bag starts the haggle again");
+		const std::string Different = SimTest::Difference(Before, Loaded);
+		EXPECT_TRUE(Different.empty(), Try.Case.What + ": over the same offer, but " + Different);
+		for (const EAnswer What : Answers)
+		{
+			FEconomy Straight = Before;
+			FEconomy After = Loaded;
+			const std::string Without = Answer(Straight, Setup, What);
+			const std::string With = Answer(After, Setup, What);
+			EXPECT_TRUE(Without == With && SimTest::Difference(Straight, After).empty(),
+				Try.Case.What + ", answer " + std::to_string(static_cast<int>(What)) + ": " + With + " after a load, " + Without + " without");
+			if (What == EAnswer::Hold && &Setup == &Room)
+			{
+				RoomHolds.insert(Without.substr(0, Without.find(' ')));
+			}
+		}
+	}
+	EXPECT_TRUE(RoomHolds.size() == 2, "holding your price by the room's rules sometimes sold and sometimes didn't");
+
+	// Nobody else is touched: not somebody you haven't offered anything, nor a haggle at their own door, where you have the bag with you.
+	FEconomy Others = AtDoor(Haggling(), 0, 4000, 5);
+	EXPECT_TRUE(SimTest::Difference(Others, SaveSim::BeforeTheOffer(Others)).empty(), "a customer at the door stays as they are");
+	Others = OpenCases().front().Economy;
+	Others.Orders[0].bBringIt = true;
+	EXPECT_TRUE(SimTest::Difference(Others, SaveSim::BeforeTheOffer(Others)).empty(), "and so does a haggle at their own door");
+}
+
 SIM_TEST("haggle save: an order saved while its text push waits comes back waiting, and a customer's urge may be -1")
 {
 	const FSetup& Setup = Haggling();

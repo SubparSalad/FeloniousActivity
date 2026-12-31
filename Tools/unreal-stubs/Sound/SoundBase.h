@@ -6,9 +6,21 @@
 #include "CoreMinimal.h"
 #include "UObject/ObjectMacros.h"
 
+class USoundClass;
+
+enum class EVirtualizationMode : uint8
+{
+	Disabled,
+	PlayWhenSilent,
+	Restart
+};
+
 class USoundBase : public UObject
 {
 public:
+	TObjectPtr<USoundClass> SoundClassObject;
+	EVirtualizationMode VirtualizationMode;
+
 	float Duration;
 
 	virtual float GetDuration() const;

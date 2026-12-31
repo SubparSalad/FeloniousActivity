@@ -110,9 +110,9 @@ The full list is in [When it doesn't work](when-it-doesnt-work.md#data-tables).
 
 ### Part 5: The first automated test in the editor
 
-The plant, selling and save code already has its own tests (`bash Tools/test-sim.sh`). This part switches on the first tests that need Unreal. They're already written: one checks that every table you just imported matches its CSV, two grow and harvest a plant through the real component, and two save it and load it back. [Tests inside Unreal](../tests-in-unreal.md) has every click.
+The plant, selling and save code already has its own tests (`bash Tools/test-sim.sh`). This part is where you first run tests that need Unreal. They're already written: one checks that every table you just imported matches its CSV, two grow and harvest a plant through the real component, and two save it and load it back. [Tests inside Unreal](../tests-in-unreal.md) has every click.
 
-1. Do its [Part 1](../tests-in-unreal.md#part-1-switch-the-tests-on): Claude switches the tests on and builds, then you turn on the plugin for the test window.
+1. Its [Part 1](../tests-in-unreal.md#part-1-switch-the-tests-on) is done: the tests and the plugin for the test window are already on.
 2. Do its [Part 2](../tests-in-unreal.md#part-2-run-them-with-clicks): run them in **Tools → Test Automation**. Green means passed.
 3. Do its [Part 4](../tests-in-unreal.md#part-4-see-one-go-red): change one number on purpose and watch a test notice.
 4. In a terminal, run `bash Tools/test-sim.sh` too. It should end with every test passed.

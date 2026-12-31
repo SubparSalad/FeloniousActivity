@@ -591,8 +591,13 @@ def on_the_radio(song):
 
 
 def through_the_wall(rng) -> np.ndarray:
-    """4C's record from this side of the wall: the bass and the kick, the shape of the tune, and none of the words."""
-    song = even(mono(slow_soul(rng)))
+    """4C's record from this side of the wall."""
+    return behind_the_wall(even(mono(slow_soul(rng))), rng)
+
+
+def behind_the_wall(song: np.ndarray, rng) -> np.ndarray:
+    """Any looping song through the wall: the bass and the kick, the shape of the tune, and none of the words.
+    Tools/wall-song.py puts recorded songs through it too."""
     heard = filtered(song, shaped(band(None, 210, 1), band(None, 620, 2), band(42, None, 1)), circular=True)
     rattle = 0.05 * filtered(np.tanh(3 * even(heard)), band(240, 620, 2), circular=True)       # something on their shelf buzzes along
     return in_space(even(heard) + rattle, tail_response(rng, 0.5, 60, 1200, 0.01), 0.4, loop=True)

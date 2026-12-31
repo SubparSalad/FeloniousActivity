@@ -72,6 +72,7 @@ namespace AudioSim
 		float FadeSeconds = 0.f;
 		float Volume = 1.f;
 		bool bNeedsPower = false;
+		bool bUpClose = false; // fades as you walk away, like a thing in your hands. The rest is heard from anywhere in the room
 	};
 
 	// DT_SoundRules, and KnockHideSeconds from DT_HeatRules.
@@ -85,6 +86,13 @@ namespace AudioSim
 		float KnockLastSeconds = 0.f;        // the last stretch, when they pound
 		float CaptionSeconds = 0.f;          // how long a sound's caption stays at normal caption time
 		float CaptionLines = 0.f;            // how many captions at once, a whole number
+		float DuckTo = 0.f;                    // how loud music and background are while a phone buzzes or somebody knocks, against how loud they were
+		float DuckInSeconds = 0.f;             // real seconds they take to drop
+		float DuckOutSeconds = 0.f;            // real seconds they take to come back
+		float BackgroundNearCm = 0.f;          // within this many centimeters a sound of the building is at its full volume
+		float BackgroundFadeCm = 0.f;          // over this many centimeters more it fades to nothing
+		float HandNearCm = 0.f;                // within this many centimeters a sound of somebody's hands is at its full volume
+		float HandFadeCm = 0.f;                // over this many centimeters more it fades to nothing
 		float KnockHideSeconds = 0.f;        // from DT_HeatRules
 	};
 

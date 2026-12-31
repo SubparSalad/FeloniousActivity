@@ -120,6 +120,7 @@ namespace PlantSim
 		float GoodNightFade = 0.f;             // how much of one broken night a good night undoes
 		float MaleFlowersOpenGameDays = 0.f;   // in-game days from male flowers showing to opening, the time to pick them off
 		float FullNightTroubleBudGrowth = 1.f; // how fast buds fill while night trouble is full, picked or not; 1 is no slower
+		float OpenMaleFlowersBudGrowth = 1.f;  // how fast buds fill once male flowers have opened, for plants without genes; 1 is no slower
 		float RoomLightLevel = 0.f;            // what an hour of room light on a plant in the dark is recorded as; 0 means it never reaches the record
 
 		// Stress and health, on in-game time, so the time to react doesn't shrink at high biology speed
@@ -430,6 +431,10 @@ namespace PlantSim
 	// never told about a lamp says 0 cm, which is a lamp lying on the soil, so 0 counts as never.
 	// Always a notch the chain has, also when the chain in the data got shorter since.
 	int LampStartNotch(const FLampChain& Chain, float LeftAtCm);
+
+	// How high a lamp hangs after moving this many notches up, or down when negative. It stops
+	// at the ends of its chain. Gear that doesn't hang stays where it is.
+	float LampHeightAfter(const FLampChain& Chain, float HangsAtCm, int Notches);
 
 	// A seed, just planted.
 	FPlant NewPlant(const FRules& Rules);

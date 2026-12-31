@@ -9,7 +9,7 @@
 
 namespace
 {
-	constexpr int64 WallClockMinute = 4 * 60 + 20; // what the room's clock says
+	constexpr int64 WallClockMinute = 4 * 60 + 20; // what a clock reads when a new run starts
 }
 
 bool USkyOverStudio::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -28,8 +28,8 @@ void USkyOverStudio::OnWorldBeginPlay(UWorld& World)
 		return;
 	}
 
-	// A different night each time, but one clear enough to see it. The game's clock and seed take
-	// this over later.
+	// The sky follows the game's clock. Until that is there, and in a level without one: a
+	// different night each time, but one clear enough to see it.
 	uint64 Seed = FPlatformTime::Cycles64();
 	for (int32 Try = 0; Try < 200; ++Try, ++Seed)
 	{
@@ -41,6 +41,6 @@ void USkyOverStudio::OnWorldBeginPlay(UWorld& World)
 	}
 	if (ANightSky* Sky = World.SpawnActor<ANightSky>())
 	{
-		Sky->Hold(WallClockMinute, static_cast<int64>(Seed));
+		Sky->ShowUntilClock(WallClockMinute, static_cast<int64>(Seed));
 	}
 }

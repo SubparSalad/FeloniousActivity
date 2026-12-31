@@ -2,7 +2,7 @@
 
 A test is a small program that checks one thing in your game and says pass or fail. Unreal can run them for you with one click or one command. This page says what's worth testing that way, how to run the tests that are already written, what to do when one goes red, and how to build one yourself.
 
-> **Written ahead, not yet tried in Unreal.** The tests on this page are real code, but nobody has run them in Unreal. They compile against [stand-ins for Unreal's headers](../../Tools/unreal-stubs/README.md) that we wrote by hand, and they passed in a small pretend Unreal, where eight mistakes put in on purpose each made one fail, and five of the save tests failed until the fix each one guards was written. The first real build may still complain about something in them. That's why they stay switched off until [Part 1](#part-1-switch-the-tests-on), and why a problem in them can't stop the game itself from building. If something looks different from this page, tell Claude what you see and fix the page together.
+> **Switched on and passing since 30 December 2026.** `bash Tools/test-unreal.sh` ran all 21 of them on the developer's PC. Two parts of this page were still written ahead and nobody has tried them: running the tests with clicks, and building your own.
 
 **Once it's set up, this is all you need day to day:**
 
@@ -31,6 +31,12 @@ They live in `Plugins/FeloniousSim/Source/FeloniousSimTests/`, and Claude keeps 
 | **Pot: Harvest fills the tray and empties the pot** | Cuts a ripe plant into a tray, then tries to cut a second one into the same tray | Product that disappears, is made twice, or is written over |
 | **Door: Whoever is at the door when you quit stands there once when you play again** | Quits with a customer at the door, knocking, seeing it open or haggling, opens the game again (once with the hallway starting first, once with the money), and sells to them | A customer whose order is still open while nobody stands in the hallway, or who says hello twice |
 | **Door: In weeks of quitting and playing again nobody at the door is missed or there twice** | Plays three weeks of customers in versions 1 and 3, quits every day or two with somebody at the door, and compares the hallway with the open orders after every step | A figure that is missing, there twice, or left behind after a sale, a goodbye or a night's sleep |
+| **Phone: An order takes one answer and its card shows it** | Waits for three orders by text and answers them yes, no, and yes from outside the phone | A card that still shows its two buttons after the answer |
+| **Phone: The texts are there as soon as the game is loaded** | Closes with an order nobody has answered, looks at the phone before a minute has passed, then does it again with a save from before the phone | An empty phone after loading, so the order can't be answered |
+| **Phone: With nothing set by hand an order still arrives** | Puts the phone beside a money side that has no tables, as the game does, and waits for an order | A table the phone forgets to hand over, so no text ever comes |
+| **Phone: A save from before the money carries on from its clock** | Loads a save that has a clock on day 20 and no money | Twenty days played at once, with every order missed |
+| **Phone: A deleted run's texts stay out of the next run** | Deletes the save, lets the old level play on for two days, then starts the new run | Old texts on a new run's phone, or a **Continue** with no run behind it |
+| **Phone: When the money can't be read the saved texts are left as they are** | Damages the cash in the save, then plays on over it | Texts lost because something else in the save was damaged |
 | **Save: The lamp hangs where it was left** | Raises the lamp, closes, opens it again (once with the pot starting first, once with the lamp), and compares the plant with one whose lamp was raised once and then left alone | A lamp that drops back to its day-1 height on every load and burns a tall plant |
 | **Save: The pot and the tray come back** | Grows half a plant, closes, opens it again (once with the lamp starting before the pot), ripens and harvests it, closes and opens once more | Anything that isn't saved, or comes back different |
 | **Save: A renamed strain does not lose the plant** | Loads a save whose strain is missing from the table, then puts the name back | A save that gets overwritten because it couldn't be read |
@@ -47,6 +53,10 @@ They live in `Plugins/FeloniousSim/Source/FeloniousSimTests/`, and Claude keeps 
 | **Save: A pot and a tray that can't be read are left as they are** | Puts a plant and buds that no version can read in the save, plays on over them, then closes and opens the game | A new seed or an empty tray saved over something that could still be rescued |
 | **Save: An order and its text are saved together** | Waits for the first customer to text, with a stand-in for the phone that saves the text when it hears of the order | A crash that keeps an order and loses its text |
 | **Save: A harvest before the tray has started is refused** | Sends a harvest to a tray whose Begin Play hasn't run yet, with buds already saved in it | A harvest lost because the level was still starting: the new buds, or the ones saved in the tray |
+| **Scale: An exact bag, a light one and a heavy one** | Weighs three bags by handfuls, pinches and crumbs, as a player would, and seals them | A scale that shows a light bag as light, buds that vanish between the pan and the bag, or a baggie used twice |
+| **Scale: No bag without a baggie, and none of wet buds** | Tries to seal with the pan empty, with no baggies left and with buds that are still damp | A bag made from nothing |
+| **Scale: Dust too light to weigh does not block the tray** | Tries to seal one crumb the scale can't show, then seals all but a trace of a small harvest | A tray that says it's full with nothing on it, so the next plant can't be cut |
+| **Scale: Bags, baggies and the jar come back after a restart** | Seals bags from a jar, closes and opens the game, and weighs on | A restart that brings back sold buds, or loses a bag |
 
 **They never touch the game you're playing.** While Unreal runs tests, the save goes to its own folder, `Saved/SaveGames/FeloniousTests`. Your run is in `Saved/SaveGames/Felonious`. The save tests check that first, and stop without writing anything if it isn't so.
 
@@ -54,31 +64,13 @@ They live in `Plugins/FeloniousSim/Source/FeloniousSimTests/`, and Claude keeps 
 
 ## Part 1: Switch the tests on
 
-Do this once, in [build week 1, part 5](build-weeks/weeks-01-04.md#part-5-the-first-automated-test-in-the-editor), when the plugin is on and the data tables are imported.
-
-1. In Unreal, press **Ctrl+Shift+S** to save everything, then close the editor.
-2. Open a terminal: press the **Meta** key (the Windows key), type `Konsole`, press **Enter**. Then type these, with **Enter** after each:
-
-   ```fish
-   cd ~/Dev/FeloniousActivity
-   claude
-   ```
-
-3. Paste this (**Ctrl+Shift+V**) and press **Enter**:
-
-   > Switch on the tests from docs/guides/tests-in-unreal.md, on the branch I'm on. Commit what works first. Then add the module `FeloniousSimTests` to `Plugins/FeloniousSim/FeloniousSim.uplugin`, with type `Editor` and loading phase `Default`, regenerate the project files and build. In Config/DefaultEngine.ini, under `[/Script/AutomationController.AutomationControllerSettings]`, set `bElevateLogWarningsToErrors=false`, so a warning is shown but doesn't fail a test. If the build complains about the tests, fix the tests, not the game's code, and also fix the stand-in in Tools/unreal-stubs that let the mistake through.
-
-4. When Claude says it built, open the editor: `bash Tools/open-editor.sh`
-5. In the menu at the top, click **Edit → Plugins**. A window opens.
-6. Click its search box and type `Functional Testing Editor`. Tick the box next to it. Click **Restart Now** when Unreal offers it, and wait for the editor to come back. This adds the test window.
-
-If the build won't work and you want your evening back, tell Claude: *"Take FeloniousSimTests out of the .uplugin again and build."* The game doesn't need the tests to run.
+Nothing to do: this is done. The tests are in the project, and so is the **Functional Testing Editor** plugin, which adds the test window. If the editor was open while the change arrived, close it, run `bash Tools/build-editor.sh`, and open it again.
 
 ## Part 2: Run them with clicks
 
 1. Click **Tools → Test Automation**. A window opens. If it has several tabs along the top, click **Automation**.
 2. Wait until a list appears on the left. If it says it's looking for sessions, click the line with your PC's name.
-3. Click the search box above the list and type `FeloniousActivity`. The list shrinks to our tests, under **FeloniousActivity**, with **Data**, **Door**, **Pot** and **Save** below it. Click the small arrows to open them.
+3. Click the search box above the list and type `FeloniousActivity`. The list shrinks to our tests, under **FeloniousActivity**, with **Data**, **Door**, **Phone**, **Pot** and **Save** below it. Click the small arrows to open them.
 4. Tick the box next to **FeloniousActivity**. That ticks everything below it.
 5. Click **Start Tests** at the top.
 6. Watch the bars beside the names fill in. **Green** is a pass. **Red** is a fail. **Yellow** or orange usually means it passed with a warning.
@@ -104,6 +96,12 @@ This starts Unreal without a window, runs the tests, and says how they went. It'
      ✓ FeloniousActivity.Data.Imported tables match their CSV files
      ✓ FeloniousActivity.Door.In weeks of quitting and playing again nobody at the door is missed or there twice
      ✓ FeloniousActivity.Door.Whoever is at the door when you quit stands there once when you play again
+     ✓ FeloniousActivity.Phone.A save from before the money carries on from its clock
+   ✓ FeloniousActivity.Phone.A deleted run's texts stay out of the next run
+     ✓ FeloniousActivity.Phone.An order takes one answer and its card shows it
+     ✓ FeloniousActivity.Phone.The texts are there as soon as the game is loaded
+     ✓ FeloniousActivity.Phone.When the money can't be read the saved texts are left as they are
+   ✓ FeloniousActivity.Phone.With nothing set by hand an order still arrives
      ✓ FeloniousActivity.Pot.Grows for 100 in-game days
      ✓ FeloniousActivity.Pot.Harvest fills the tray and empties the pot
      ✓ FeloniousActivity.Save.A deleted save is not brought back by what plays on
@@ -123,7 +121,7 @@ This starts Unreal without a window, runs the tests, and says how they went. It'
      ✓ FeloniousActivity.Save.The lamp hangs where it was left
      ✓ FeloniousActivity.Save.The pot and the tray come back
 
-   All 21 tests passed.
+   All 25 tests passed.
    ```
 
 It only says that when every test in the code really ran. A test that was skipped, didn't finish, or passed while something logged an error gets a ✗ too.
@@ -195,7 +193,8 @@ A tick box that got unticked is the most common thing that breaks in a Blueprint
 
 - **How it feels.** Whether pouring is satisfying, the room is cozy, the knock makes you jump.
 - **How it looks,** past "is the right model showing".
-- **Two players.** Unreal can test this automatically, but the tests are hard to write and slow to run. Until stage 3, use [two windows side by side](testing-your-work.md#testing-with-two-players).
+- **Two players.** A script of its own does that: `bash Tools/two-player-test.sh` hosts the studio with no window, joins it with a second game and checks that the whole room came along. The second player also carries the watering can, and the script checks that both games agree who holds it and where it stands. Then they carry the stash jar to the table, weigh 3.5 g and seal it, and the test checks that their game never hears what the bag truly weighs. Last, they sell that bag to Kai through the front door. All the while the host has the pause menu open, which must not stop the room, and each player keeps their own settings. To see it with your own eyes, use [two windows side by side](testing-your-work.md#testing-with-two-players).
+- **A real window.** The other tests leave the window alone. `bash Tools/window-test.sh` changes its size and mode, drags its edge and starts the game again, on a screen that doesn't exist, so nothing opens on yours. It needs KDE.
 - **Anything you'll throw away next week.** Test it when it stays.
 
 ## Part 5: Build one yourself
@@ -246,7 +245,7 @@ From now on, if someone changes `DrawPlant` and the plant stops changing its mod
 
 | You see | Try |
 | --- | --- |
-| **Test Automation** isn't in the **Tools** menu | The **Functional Testing Editor** plugin isn't on, or the editor wasn't restarted ([Part 1](#part-1-switch-the-tests-on), step 5) |
+| **Test Automation** isn't in the **Tools** menu | The **Functional Testing Editor** plugin isn't on, or the editor wasn't restarted ([Part 1](#part-1-switch-the-tests-on)) |
 | The list is empty | Click **Refresh Tests** and wait a few seconds. If it lists sessions, click the one with your PC's name |
 | No `FeloniousActivity` in the list, or *Unreal found no test whose name starts with…* | The test module isn't on or isn't built. Ask Claude: *"Is FeloniousSimTests in FeloniousSim.uplugin, and did the last build include it?"* |
 | *Can't find Unreal Engine at…* | [Unreal isn't found](first-build.md#unreal-isnt-found-or-permission-denied) |

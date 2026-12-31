@@ -26,6 +26,11 @@
 #include <cstdint>
 #include <string>
 
+// Set where Unreal's linker needs a function by name; the plain C++ tests have no need of it.
+#ifndef FELONIOUSSIM_API
+#define FELONIOUSSIM_API
+#endif
+
 namespace SaveSim
 {
 	inline constexpr std::uint16_t DayVersion = 1;
@@ -37,18 +42,18 @@ namespace SaveSim
 		DaySim::FCloset Closet{};
 	};
 
-	FSection WriteDay(const FDaySave& Day);
+	FELONIOUSSIM_API FSection WriteDay(const FDaySave& Day);
 
 	// False, with a message for the player in OutProblem, if the section is damaged or was
 	// saved by a newer version of the game; Out is left as it was.
-	bool ReadDay(const FSection& Section, FDaySave& Out, std::string& OutProblem);
+	FELONIOUSSIM_API bool ReadDay(const FSection& Section, FDaySave& Out, std::string& OutProblem);
 
 	// What a save without section 3 holds: awake since the day its clock says, nothing has
 	// happened yet, a dark phone, and a shut closet with its lamp always on.
-	FDaySave DayWhenMissing(DaySim::FMinute Now);
+	FELONIOUSSIM_API FDaySave DayWhenMissing(DaySim::FMinute Now);
 
 	// Whether the day the player woke on can be right for the clock: not after today, and not
 	// so long ago that they would have passed out already. ReadDay can't know the clock, so
 	// whoever loads a save asks this once both are read, and treats a no as a damaged save.
-	bool DayFitsClock(const FDaySave& Day, DaySim::FMinute Now, const DaySim::FHours& Hours);
+	FELONIOUSSIM_API bool DayFitsClock(const FDaySave& Day, DaySim::FMinute Now, const DaySim::FHours& Hours);
 }

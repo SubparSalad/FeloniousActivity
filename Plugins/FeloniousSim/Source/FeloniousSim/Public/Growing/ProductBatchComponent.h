@@ -36,6 +36,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Batch|Test Clock")
 	float RealSecondsPerGameHour = 0.f;
 
+	/** Whether the game's clock ages these buds. Off for a tray that nothing can empty yet. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Batch")
+	bool bFollowsGameClock = true;
+
 	/** Saves the buds whenever they change, and puts them back when the game starts again. Turn on for the end-of-day save (build week 20). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Batch|Save")
 	bool bSaveAndLoad = false;
@@ -96,8 +100,28 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Batch")
 	FOnBatchViewChanged OnViewChanged;
 
-	/** Takes the buds from a harvest. Called by UPlantGrowthComponent::HarvestInto. Server only. */
-	bool ReceiveHarvest(const PlantSim::FBatch& Cut, const FDataTableRowHandle& RulesRow);
+	/** Takes the buds from a harvest, and what they are. Called by UPlantGrowthComponent::HarvestInto. Server only. */
+	bool ReceiveHarvest(const PlantSim::FBatch& Cut, const FDataTableRowHandle& RulesRow, FName Product = NAME_None);
+
+	/**
+	 * Fills an empty container with dry, jarred buds of a strain, as a careful grower would have made them: the stash
+	 * jar a new run starts with. Ask Was Restored first, or a run already begun gets its jar again. Server only.
+	 */
+	bool FillStartingJar(const FDataTableRowHandle& Strain, const FDataTableRowHandle& RulesRow, const FDataTableRowHandle& LampRow,
+		float Grams, FName Product);
+
+	/** Whether Begin Play put this container back from the save, empty or not. */
+	bool WasRestored() const { return bRestored; }
+
+	/** The exact weight, water included. 0 on every PC but the server's: what players are sent is rounded. */
+	float GetTrueGrams() const;
+
+	/** The buds and the rules they came with, or null when it's empty. For the scale. Server only: players are told no more than the view. */
+	const PlantSim::FBatch* GetBuds() const { return bHasBatch ? &Model : nullptr; }
+	const PlantSim::FRules& GetBudRules() const { return ModelRules; }
+
+	/** What is left of the buds after the scale took a bag's worth out. Empty again once the last is gone. Server only. */
+	bool KeepWhatIsLeft(const PlantSim::FBatch& Left);
 
 protected:
 	virtual void BeginPlay() override;
@@ -118,6 +142,7 @@ private:
 	void ReportProblem(const FString& Message) const;
 	void PublishView();
 	void StopSaving();
+	void EmptyOut();
 	void TickTestClock();
 	FString GetSaveKey() const;
 	bool RestoreFromSave();
@@ -127,7 +152,9 @@ private:
 	PlantSim::FBatch Model;
 	PlantSim::FRules ModelRules;
 	FName ModelRulesRow;
+	FName ModelProduct;
 	bool bHasBatch = false;
+	bool bRestored = false;
 
 	// Set when the save holds this container but it couldn't be used, so it isn't overwritten.
 	bool bKeepSaveUntouched = false;

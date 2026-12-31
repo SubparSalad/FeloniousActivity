@@ -126,6 +126,10 @@ struct FELONIOUSSIM_API FGameRulesRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
 	float RealMinutesPerGameDay = 15.f;
 
+	/** What the PC game's clock reads when a new game starts, as minutes after midnight on day 1: 260 is 4:20. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
+	int32 NewRunClockMinute = 0;
+
 	/** Day of the week on day 1. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Time")
 	EGameWeekday StartDayOfWeek = EGameWeekday::Monday;

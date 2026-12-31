@@ -17,6 +17,7 @@
 		{ "Name": "GameplayStateTree", "Enabled": true },
 		{ "Name": "ModelContextProtocol", "Enabled": true, "TargetAllowList": [ "Editor" ] },
 		{ "Name": "AllToolsets", "Enabled": true, "TargetAllowList": [ "Editor" ] },
-		{ "Name": "ModelingToolsEditorMode", "Enabled": true, "TargetAllowList": [ "Editor" ] }
+		{ "Name": "ModelingToolsEditorMode", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "FunctionalTestingEditor", "Enabled": true, "TargetAllowList": [ "Editor" ] }
 	]
 }

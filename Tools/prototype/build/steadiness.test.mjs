@@ -243,7 +243,7 @@ console.log('The steadiest hosts:');
 }
 {
   const w = world();
-  const handovers = (seed) => cutsEvery(seed, 15 * SECOND, 100, 200); // Starlink's short ones
+  const handovers = (seed) => cutsEvery(seed, 15 * SECOND, 100, 200); // short dropouts
   w.seat('A', { delay: jittery(11, 20, 90), cuts: handovers(12) });
   w.seat('B', { delay: jittery(13, 20, 90), cuts: handovers(14) });
   w.run(60 * MINUTE);

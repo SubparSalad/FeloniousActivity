@@ -1,7 +1,7 @@
 // The line picker (Story/LinePicker.h): made-up lines for each rule, then the shipped
 // DT_Barks.csv, to see that version one never has to show a brace or say a line twice running.
 
-#include "PlantData.h"
+#include "StoryLines.h"
 #include "TestFramework.h"
 
 #include "Story/LinePicker.h"
@@ -15,6 +15,7 @@
 #include <tuple>
 #include <vector>
 
+using SimTest::ShippedLines;
 using StorySim::ETrustLevel;
 using StorySim::EValueKind;
 using StorySim::FFacts;
@@ -49,34 +50,6 @@ namespace
 			Rows.insert(Book.Say(Moment, Step / 100.0).Row);
 		}
 		return Rows;
-	}
-
-	std::vector<FLine> ShippedLines()
-	{
-		const char* Root = std::getenv("SIM_REPO_ROOT");
-		const SimTest::FCsvTable Table = SimTest::ReadCsv(std::string(Root ? Root : ".") + "/Data/Story/DT_Barks.csv");
-		std::vector<FLine> Lines;
-		const int Name = SimTest::ColumnIndex(Table, "Name");
-		const int Speaker = SimTest::ColumnIndex(Table, "Speaker");
-		const int Situation = SimTest::ColumnIndex(Table, "Situation");
-		const int Channel = SimTest::ColumnIndex(Table, "Channel");
-		const int Text = SimTest::ColumnIndex(Table, "Line");
-		const int Version = SimTest::ColumnIndex(Table, "Version");
-		const int Slice = SimTest::ColumnIndex(Table, "Slice");
-		if (std::min({ Name, Speaker, Situation, Channel, Text, Version, Slice }) < 0)
-		{
-			return Lines;
-		}
-		const auto Cell = [](const std::vector<std::string>& Cells, int Index)
-		{
-			return static_cast<std::size_t>(Index) < Cells.size() ? Cells[static_cast<std::size_t>(Index)] : std::string();
-		};
-		for (const std::vector<std::string>& Cells : Table.Rows)
-		{
-			Lines.push_back({ Cell(Cells, Name), Cell(Cells, Speaker), Cell(Cells, Situation), Cell(Cells, Channel), Cell(Cells, Text),
-				std::atoi(Cell(Cells, Version).c_str()), Cell(Cells, Slice) });
-		}
-		return Lines;
 	}
 
 	// Every fact the picker knows how to hand on.

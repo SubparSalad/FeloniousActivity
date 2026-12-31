@@ -1,8 +1,8 @@
 # One-room demo: version one and build order
 
-The one-room demo holds 109 kept ideas from the [design doc](https://claude.ai/artifact/Ptj1GLUosdvbepAJHhhn6y), far more than a first playable needs. This file orders them into six versions. **Version one** is stage 1 of the [roadmap](../roadmap.md): 17 small features that make one loop, grow a plant, harvest and trim it, weigh and bag it, name it, sell it at the door to a regular who texted, pay the rent and sleep. Nothing is cut; the other ideas wait for versions 2 to 6.
+The one-room demo holds 109 kept ideas from the design doc, far more than a first playable needs. This file orders them into six versions. **Version one** is stage 1 of the [roadmap](../roadmap.md): 17 small features that make one loop, grow a plant, harvest and trim it, weigh and bag it, name it, sell it at the door to a regular who texted, pay the rent and sleep. Nothing is cut; the other ideas wait for versions 2 to 6.
 
-The readable version with the reasoning, a picture of the build order and every idea's version is the [one-room demo plan](https://claude.ai/artifact/QtYfhRUJ9hmutfghk7j1SW) (private to the project's owner). When the two disagree, the design docs win and this file is updated to match.
+The readable version with the reasoning, a picture of the build order and every idea's version is the one-room demo plan (private to the project's owner). When the two disagree, the design docs win and this file is updated to match.
 
 The demo's room, `L_Studio`, is also the [debug room](../guides/debug-room.md): the place to jump to a situation and try it by hand.
 
@@ -174,6 +174,7 @@ About 44 build weeks in all. Recommended: fold each into the roadmap stage it ma
 
 ## Asked for, not started
 
-Wishes written down for later, in the developer's words.
+Wishes written down for later.
 
-- **26 December 2026:** "You should be able to also walk out of the apartment through the building and unlock your chain lock. Buy a door stopper that'll seal the door as well."
+- Walk out of the apartment through the building, unlocking the chain lock on the way.
+- Buy a door stopper that seals the door as well.

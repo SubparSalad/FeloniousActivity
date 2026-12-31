@@ -76,6 +76,7 @@ namespace PlantSim
 		{ "GoodNightFade", &FRules::GoodNightFade, 0.f, 5.f },
 		{ "MaleFlowersOpenGameDays", &FRules::MaleFlowersOpenGameDays, 0.f, 30.f },
 		{ "FullNightTroubleBudGrowth", &FRules::FullNightTroubleBudGrowth, 0.f, 1.f },
+		{ "OpenMaleFlowersBudGrowth", &FRules::OpenMaleFlowersBudGrowth, 0.f, 1.f },
 		{ "RoomLightLevel", &FRules::RoomLightLevel, 0.f, 0.01f },
 		{ "StressThreshold", &FRules::StressThreshold, 0.01f, 1.f },
 		{ "DamageThreshold", &FRules::DamageThreshold, 0.f, 1.f },

@@ -1,0 +1,35 @@
+Name,Version,SoundGroup,Sound,Takes,Volume,Notes
+LightSwitch_On,1,Effects,/Game/FeloniousActivity/Environment/Studio/SW_LightSwitch_On.SW_LightSwitch_On,1,0.7,The light switch by the door.
+LightSwitch_Off,1,Effects,/Game/FeloniousActivity/Environment/Studio/SW_LightSwitch_Off.SW_LightSwitch_Off,1,0.7,
+FrontDoor_Open,1,Effects,/Game/FeloniousActivity/Environment/Studio/SW_FrontDoor_Open.SW_FrontDoor_Open,1,0.9,The front door.
+FrontDoor_Close,1,Effects,/Game/FeloniousActivity/Environment/Studio/SW_FrontDoor_Close.SW_FrontDoor_Close,1,0.9,
+DoorChain_Clank,1,Effects,/Game/FeloniousActivity/Environment/Studio/SW_DoorChain_Clank.SW_DoorChain_Clank,1,0.8,The chain going on or off.
+Peephole_Cover,1,Effects,/Game/FeloniousActivity/Environment/Studio/SW_Peephole_Cover.SW_Peephole_Cover,1,0.5,Putting your eye to the peephole.
+ClosetCreak_Long,1,Effects,/Game/FeloniousActivity/Environment/Studio/SW_ClosetCreak_Long.SW_ClosetCreak_Long,1,0.7,The closet door opening.
+ClosetCreak_Short,1,Effects,/Game/FeloniousActivity/Environment/Studio/SW_ClosetCreak_Short.SW_ClosetCreak_Short,1,0.7,The closet door closing.
+PourWater_Start,1,Effects,/Game/FeloniousActivity/Growing/SW_PourWater_Start.SW_PourWater_Start,1,0.9,Watering a pot.
+PourWater_Stop,1,Effects,/Game/FeloniousActivity/Growing/SW_PourWater_Stop.SW_PourWater_Stop,1,0.8,"The last of the water, after PourWater_Start."
+PotDrips,1,Effects,/Game/FeloniousActivity/Growing/SW_OverflowDrip.SW_OverflowDrip,1,0.6,Water running out under a pot that was full already.
+SeedPacketRattle,1,Effects,/Game/FeloniousActivity/Growing/SW_SeedPacketRattle.SW_SeedPacketRattle,1,0.8,Picking which seeds to sow.
+SeedPat,1,Effects,/Game/FeloniousActivity/Growing/MS_SeedPat.MS_SeedPat,2,0.8,Patting the soil down over a seed.
+LampChain_Notch,1,Effects,/Game/FeloniousActivity/Growing/MS_LampChain_Notch.MS_LampChain_Notch,2,0.8,The lamp going up or down one notch.
+Stem_Snap,1,Effects,/Game/FeloniousActivity/Growing/MS_Stem_Snap.MS_Stem_Snap,2,0.9,Cutting the plant down.
+Snip,1,Effects,/Game/FeloniousActivity/Growing/MS_Snip.MS_Snip,4,1.0,One snip at the tray.
+Scale_Tap,1,Effects,/Game/FeloniousActivity/Products/MS_Scale_Tap.MS_Scale_Tap,3,0.8,Buds landing on the scale's pan.
+ScaleBeep,1,Effects,/Game/FeloniousActivity/Products/SW_Scale_Beep.SW_Scale_Beep,1,0.6,The scale reads what the bag should hold.
+BagSeal,1,Effects,/Game/FeloniousActivity/Products/MS_BagSeal.MS_BagSeal,3,1.0,The zip of a bag.
+PickUp,1,Effects,/Game/FeloniousActivity/Environment/Studio/MS_Stash_PutIn.MS_Stash_PutIn,2,0.4,"Picking up a thing that has no row of its own, such as a bag."
+PutDown,1,Effects,/Game/FeloniousActivity/Environment/Studio/MS_Stash_PutIn.MS_Stash_PutIn,2,0.6,Putting one down.
+PickUp_WateringCan,1,Effects,/Game/FeloniousActivity/Growing/SW_CanDrip.SW_CanDrip,1,0.7,The water moves in the can.
+PutDown_WateringCan,1,Effects,/Game/FeloniousActivity/Environment/Hallway/SW_Hall_ToolboxDown.SW_Hall_ToolboxDown,1,0.4,Metal on wood. Made for the plumber's toolbox.
+PickUp_StashJar,1,Effects,/Game/FeloniousActivity/Environment/Studio/SW_Glass_SetDown.SW_Glass_SetDown,1,0.3,Glass leaving a shelf.
+PutDown_StashJar,1,Effects,/Game/FeloniousActivity/Environment/Studio/SW_Glass_SetDown.SW_Glass_SetDown,1,0.7,Glass on wood.
+CashCount,1,Effects,/Game/FeloniousActivity/Economy/MS_CashCount.MS_CashCount,3,0.9,Counting the money after a sale.
+CashTake,1,Effects,/Game/FeloniousActivity/Economy/MS_CashTake.MS_CashTake,2,0.8,Money changing hands.
+Mattress_Shift,1,Effects,/Game/FeloniousActivity/Environment/Studio/SW_Mattress_Shift.SW_Mattress_Shift,1,0.7,Lying down or getting up.
+Yawn,1,Effects,/Game/FeloniousActivity/Characters/Player/MS_Yawn.MS_Yawn,2,0.6,Up too long.
+PhoneBuzz,1,Cues,/Game/FeloniousActivity/UI/MS_PhoneBuzz.MS_PhoneBuzz,3,0.9,A text.
+Knock_Generic,1,Cues,/Game/FeloniousActivity/Environment/Studio/MS_Knock_Generic.MS_Knock_Generic,2,1.0,Somebody at the door without a knock of their own.
+Knock_Lenny,1,Cues,/Game/FeloniousActivity/Environment/Studio/MS_Knock_Lenny.MS_Knock_Lenny,2,1.0,
+Knock_Kai,1,Cues,/Game/FeloniousActivity/Environment/Studio/MS_Knock_Kai.MS_Knock_Kai,2,1.0,
+Knock_Nadia,1,Cues,/Game/FeloniousActivity/Environment/Studio/MS_Knock_Nadia.MS_Knock_Nadia,2,1.0,

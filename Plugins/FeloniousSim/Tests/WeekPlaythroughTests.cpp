@@ -4441,6 +4441,37 @@ SIM_TEST("run card: over 14 days a careful run gets three stars, a casual one at
 	EXPECT_GE(Bad.Stars[0] + Bad.Stars[1], Runs * 95 / 100, "careless runs with at most one star");
 }
 
+// The design's two money targets (docs/proposals/perfect-weed-simulator.md, "The price follows the bud"),
+// kept here so a changed number can't quietly make care pay less than cutting corners again.
+SIM_TEST("week playthrough: on the grower's cut, careful growing earns clearly more than cutting corners, and careless still pays the first rent")
+{
+	const SimTest::FEconomyData Cut = SimTest::LoadEconomyData(Root() + "/Data", "GrowersCut");
+	EXPECT_TRUE(Cut.Problems.empty(), "the GrowersCut preset's selling tables load: " + (Cut.Problems.empty() ? std::string() : Cut.Problems[0]));
+	const FWorld Preset = WorldOf("GrowersCut", Plants(), Crafts(), Cut.Setup);
+
+	FRunOptions Options;
+	Options.LastDay = 14;
+	Options.bDryBudsKeepDrying = true;
+
+	constexpr int Runs = 20;
+	std::map<std::string, FCents> Taken;
+	int CarelessPaid = 0;
+	for (const FStyle& Style : CutPlayers())
+	{
+		for (std::uint64_t Seed = 1; Seed <= Runs; ++Seed)
+		{
+			const FWeekResult Week = PlayWeek(Style, Seed, Options, Preset);
+			Taken[Style.Name] += Week.MoneyIn;
+			CarelessPaid += std::string(Style.Name) == "careless" && Week.bPaidFirstRent ? 1 : 0;
+		}
+	}
+	for (const char* Corners : { "careless", "shortcut" })
+	{
+		EXPECT_TRUE(Taken["careful"] * 4 >= Taken[Corners] * 5, std::string("the careful player takes at least 25% more than the ") + Corners + " one");
+	}
+	EXPECT_TRUE(CarelessPaid >= Runs * 19 / 20, "nineteen careless first weeks in twenty still pay the rent");
+}
+
 SIM_TEST("week playthrough: the grower's cut's players keep the books straight over two weeks, cut dry or wet")
 {
 	// The preset's rows with buds cut dry, and the preset as it stands (cut wet) with food running low too

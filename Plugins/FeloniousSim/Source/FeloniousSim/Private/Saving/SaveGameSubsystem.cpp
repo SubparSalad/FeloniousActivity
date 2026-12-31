@@ -11,6 +11,7 @@
 #include "Growing/PlantDataRows.h"
 #include "HAL/PlatformFileManager.h"
 #include "Misc/App.h"
+#include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -137,8 +138,12 @@ USaveGameSubsystem* USaveGameSubsystem::Get(const UObject* WorldContextObject)
 
 FString USaveGameSubsystem::GetSaveFolder()
 {
-	// Unreal should set this for as long as it runs an automated test.
-	const FString Name = GIsAutomationTesting ? TEXT("FeloniousTests") : TEXT("Felonious");
+	// Unreal sets the flag only once a test has started. A game started to run one has opened its
+	// level, and read the save, before that: what it was started with says so from the beginning.
+	// -TestSaves is for a game a test runs beside the one doing the testing, such as the two-player host.
+	const bool bForTests = GIsAutomationTesting || FCString::Stristr(FCommandLine::Get(), TEXT("Automation RunTest")) != nullptr
+		|| FCString::Stristr(FCommandLine::Get(), TEXT("-TestSaves")) != nullptr;
+	const FString Name = bForTests ? TEXT("FeloniousTests") : TEXT("Felonious");
 	return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("SaveGames"), Name);
 }
 

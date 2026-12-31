@@ -2,7 +2,7 @@
 
 When each piece of music and each background sound plays, how it follows the clock, the weather and the heat, and how to put version one's part into Unreal.
 
-**Status:** designed and made as placeholders, not in the game. The rules for what plays when are written and tested in plain C++ ([`SoundscapeModel.h`](../../Plugins/FeloniousSim/Source/FeloniousSim/Public/Audio/SoundscapeModel.h)); the part that makes the noise in Unreal isn't built yet. The 54 files are in `SourceArt/Audio/`, made from code for $0. The table that runs them is [`DT_Soundscape`](../../Data/Audio/DT_Soundscape.csv). The browser game already plays a few: the hall, the street by day, the small sounds of the building and [four pieces of music](../../Tools/prototype/web/music/CREDITS.md). The sounds of your hands (snips, pours, knocks, cash) are a separate set, listed in [SourceArt/README.md](../../SourceArt/README.md).
+**Status:** built for the PC game and waiting for its first run in Unreal. The rules for what plays when are plain C++ ([`SoundscapeModel.h`](../../Plugins/FeloniousSim/Source/FeloniousSim/Public/Audio/SoundscapeModel.h)), and [`RoomSoundsComponent`](../../Source/FeloniousActivity/Public/Audio/RoomSoundsComponent.h) plays them. Nobody has listened to it yet. The 54 background files are in `SourceArt/Audio/`, made from code for $0, and the table that runs them is [`DT_Soundscape`](../../Data/Audio/DT_Soundscape.csv). The browser game already plays a few: the hall, the street by day, the small sounds of the building and [four pieces of music](../../Tools/prototype/web/music/CREDITS.md).
 
 ## Hear it now, without Unreal
 
@@ -106,32 +106,45 @@ What they say, how the news picks its stories and what it never says is in [the 
 - **Files are all equally loud** (loops and music average -23 LUFS, one-shots peak at -20). The balance is only in the table's `Volume` column, from 0 to 1.
 - **Hands first.** With version one's volumes, everything in the background together averages about -35 LUFS, some 15 dB under a snip or a knock.
 - **Groups.** Every row belongs to one of the five volume sliders. Here that's Background and Music, plus one Cue: the patrol car.
+- **Distance.** Walls, windows and ceilings are heard from anywhere in the room. A row with `bUpClose` fades as you walk away, so the lamp leads you to the closet. So do the sounds of your hands, but a buzz or a knock carries through the whole room.
 - **Cues duck the rest.** While a phone buzz or a knock plays, music and background drop to about 40% and come back over a second and a half.
 - **The score and the radio never play together.** The radio wins, except at step 3, when the score does.
 
-## Build version one's part in Unreal
+## The sounds of your hands
 
-*Optional for version one, except the lamp hum, which [the first ten minutes](../demo/first-ten-minutes.md) needs. About an evening, after [week 22](../guides/build-weeks/weeks-19-22.md#week-22-satisfying-sounds). Branch `mcp/soundscape`.*
+[`DT_HandSounds`](../../Data/Audio/DT_HandSounds.csv) has a row for everything you do that makes a sound: the switch, the doors, the can, the seeds, the scissors, the scale, the bags, the jar and the phone. A row that has a caption has the caption's name, so [the captions](../demo/settings-and-accessibility.md) find it.
 
-1. **Import** 22 files into `Content/FeloniousActivity/Audio/` by dragging them in. From `SourceArt/Audio/Ambience/`: RoomTone, LampHum, Hallway, the three Building loops and the two Street loops. From `SourceArt/Audio/Music/`: `SW_Music_Neighbor4C_Loop`. From `SourceArt/Audio/Spots/`: every take of Pipes, StepsOverhead, DoorDownHall, Creak and DogFar.
-2. **Loop.** Open each file ending in `_Loop` and tick **Looping**.
-3. **Five MetaSounds** for the takes, the same way as week 22: `MS_Spot_Pipes`, `MS_Spot_StepsOverhead`, `MS_Spot_DoorDownHall`, `MS_Spot_Creak`, `MS_Spot_DogFar`.
-4. **Groups.** Set the Sound Class to `SC_Music` on the neighbor's song and `SC_Background` on the rest.
-5. **Distance.** Right-click → **Audio → Sound Attenuation**, `ATT_Background`, inner radius 400 cm and falloff 600 cm, so the walls sound like walls from anywhere in the room. Set it on everything except `SW_Amb_RoomTone_Loop` (none: it's everywhere) and `SW_Amb_LampHum_Loop` (`ATT_Room`, so you can walk toward it).
-6. **Places.** Select each actor below in the Outliner and, in **Details → Actor → Tags**, add one tag with the same word: `GrowLamp`, `FrontDoor`, `Wall_West`, `Wall_East`, `Window_Blocker`, `Sink`, `Ceiling`, `Hall_Wall_North_East` (the hallway wall where 4C is; it comes with [the hallway session](../level/studio-blockout.md#bonus-session-the-hallway)). The game can't read Outliner names once it's packaged, but it can read tags.
-7. **Duck.** Right-click → **Audio → Mixes → Sound Mix**, `MIX_Duck`. Under **Sound Class Effects** add `SC_Music` and `SC_Background`, each with a **Volume Adjuster** of 0.4, a fade in of 0.1 s and a fade out of 1.5 s. Then open `SC_Cues` and add `MIX_Duck` under **Passive Sound Mix Modifiers**.
-8. **Ask Claude for the player:**
+- **A new sound for an action is one row and one line.** Where the change shows on every PC, such as in an `OnRep_` function: `RoomSounds::Play(this, TEXT("Snip"), GetActorLocation());`
+- **Picking up and putting down** look for the thing's own row first, such as `PickUp_WateringCan`, and use `PickUp` or `PutDown` for the rest.
+- **Several takes** never play the same one twice in a row.
 
-   > Build the soundscape player from docs/audio/README.md. The rules for which rows play are already in the plugin's Audio/SoundscapeModel.h, so use them and don't write them again. Use the row structs in Audio/SoundscapeRow.h, and add a world subsystem that runs on every PC with a screen, never on a dedicated server. Once a second, not every frame, it reads the replicated game clock and works out which DT_Soundscape rows should be playing, using only rows at or below the preset's DemoVersion. Loops fade in from a random start point and fade out over FadeSeconds. Spots play at a random gap between MinGapSeconds and MaxGapSeconds, in real seconds. Cues play when their StartsOn event arrives, and a row goes silent for HushSeconds when its HushedBy event does. A row plays at the actor whose tag matches Place, or in both ears for Room. Give Blueprints a node to scale one row's volume, and use it for the lamp hum: double while the closet is open, and a short swell for the closet nudge. Then tell me how to import the table and what to press.
+## Recordings
 
-9. **Import the table** into `Content/FeloniousActivity/Data/` as usual, with the row type `SoundscapeRow`.
+Recordings stay out of the repository. On a computer that has them, they go in `LocalAudio/Room/`, and each one plays in place of the code-made sound of the same name. `SW_Snip_01.wav` to `SW_Snip_04.wav` replace the scissors, with as many takes as there are files. Take a file out and the game's own sound is back.
+
+- Quiet before a short sound is skipped, so your hands never feel late.
+- `python3 Tools/wall-song.py` makes 4C's record from recorded songs, through the same wall as the code-made one.
+- A file in `LocalAudio/Room/set-aside/` isn't played.
+
+## How it gets into Unreal
+
+A script does all of it, with the editor closed and the C++ built:
+
+```bash
+bash -c '~/UnrealEngine/5.9/Engine/Binaries/Linux/UnrealEditor-Cmd $PWD/FeloniousActivity.uproject -ExecutePythonScript=$PWD/Tools/build-sounds.py -nullrhi -unattended'
+```
+
+It imports version one's sounds, sets the loops, makes the five volume groups in `Content/FeloniousActivity/Audio/Classes/`, puts every sound in its group, and imports `DT_Soundscape`, `DT_HandSounds` and `DT_SoundRules`. Run it again after changing a sound or a table.
+
+The places in the `Place` column are the names of things in [the room's layout](../level/studio-layout.csv), which the level script puts on each thing as a tag.
 
 **Try it:**
 
-1. Set `RealMinutesPerGameDay` to 3, reimport `DT_GameRules`, press **Play** and stand still for a day. Say the time out loud when you think it's evening, then look at the clock.
-2. Set it back to 15. Play one real day with the hands-on sounds. If you ever think "that's loud" about the background, halve that row's `Volume` and reimport.
-3. Walk to the closet with your eyes shut. The hum should lead you there.
-4. **Two players** (Number of Players 2, Play As Listen Server): both windows change to evening at the same moment. The creaks and pipes come at different times in each window, and that's fine: nobody has to agree on a creak.
+1. Press the `` ` `` key in the demo room and type `fa.Sounds`. It lists what plays now, what you heard last, and anything that is silent and why. `fa.Sounds Snip` plays one row.
+2. Set `RealMinutesPerGameDay` to 3, reimport `DT_GameRules`, press **Play** and stand still for a day. Say the time out loud when you think it's evening, then look at the clock.
+3. Set it back to 15. Play one real day with the hands-on sounds. If you ever think "that's loud" about the background, halve that row's `Volume` and reimport.
+4. Walk to the closet with your eyes shut. The hum should lead you there.
+5. **Two players** (Number of Players 2, Play As Listen Server): both windows change to evening at the same moment. The creaks and pipes come at different times in each window, and that's fine: nobody has to agree on a creak.
 
 **Done when:**
 
@@ -144,6 +157,8 @@ What they say, how the news picks its stories and what it never says is in [the 
 ## Two players and the server
 
 Sound is only a look, so each PC plays its own from things it already has: the clock, the weather, the power, the tension step and events every player gets. The server never picks a creak. The tension step is the one new thing it sends, and since it only follows signs already shown, a cheat that reads it learns nothing.
+
+Somebody who joins, or loads a save, is told of every change there ever was in one go. So for the first two seconds in the room no sound of hands is heard, only the room itself.
 
 ## Events this page adds
 
@@ -161,7 +176,7 @@ Nobody has listened to these files yet. They were checked by measurement: loudne
 
 | You want | Do this |
 | --- | --- |
-| A different volume, hour or gap | Edit `DT_Soundscape`, then reimport |
+| A different volume, hour or gap | Edit `DT_Soundscape`, or `DT_HandSounds` for your hands, then run `Tools/build-sounds.py` |
 | A different recipe | Ask Claude to change it in `Tools/make-ambience.py` or `Tools/make-music.py`, then run it with part of the name: `python Tools/make-music.py CalmDay` |
 | A new sound | Ask Claude for a recipe and a row. `python3 Tools/check-data.py` complains if a file has no row or a row has no file |
 | Something better than code can make | [Music and ambience prompts](../../SourceArt/prompts/music-and-ambience.md), once paid generation is approved |

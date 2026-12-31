@@ -1,4 +1,6 @@
 #include "World/NightSky.h"
+
+#include "Day/GameClockComponent.h"
 #include "World/DayLight.h"
 
 #include "Sky/SkyModel.h"
@@ -300,8 +302,35 @@ void ANightSky::ShowSight(FName Sight)
 	Update();
 }
 
+void ANightSky::ShowUntilClock(int64 Minute, int64 RunSeed)
+{
+	GameMinutes = static_cast<double>(FMath::Max<int64>(Minute, 0));
+	Seed = static_cast<uint64>(RunSeed);
+	bStill = true;
+	Update();
+}
+
+void ANightSky::FollowClock()
+{
+	const UGameClockComponent* Clock = bFollowsClock ? UGameClockComponent::Get(this) : nullptr;
+	if (Clock == nullptr || Clock->GetSeed() == 0)
+	{
+		return;
+	}
+	const double Minute = static_cast<double>(Clock->GetMinute());
+	const uint64 RunSeed = static_cast<uint64>(Clock->GetSeed());
+	if (!bClockDriven || Minute != GameMinutes || RunSeed != Seed)
+	{
+		GameMinutes = Minute;
+		Seed = RunSeed;
+		bClockDriven = true;
+		Update();
+	}
+}
+
 void ANightSky::SetMoment(int64 Minute, int64 RunSeed)
 {
+	bFollowsClock = false;
 	GameMinutes = static_cast<double>(FMath::Max<int64>(Minute, 0));
 	Seed = static_cast<uint64>(RunSeed);
 	bClockDriven = true;
@@ -310,6 +339,7 @@ void ANightSky::SetMoment(int64 Minute, int64 RunSeed)
 
 void ANightSky::Hold(int64 Minute, int64 RunSeed)
 {
+	bFollowsClock = false;
 	GameMinutes = static_cast<double>(FMath::Max<int64>(Minute, 0));
 	Seed = static_cast<uint64>(RunSeed);
 	bStill = true;
@@ -324,6 +354,7 @@ void ANightSky::SetClock(float Hours)
 void ANightSky::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	FollowClock();
 	if (!bClockDriven && !bStill && Settings.TurnSpeed > 0.f)
 	{
 		GameMinutes += DeltaSeconds * Settings.TurnSpeed / 60.f;

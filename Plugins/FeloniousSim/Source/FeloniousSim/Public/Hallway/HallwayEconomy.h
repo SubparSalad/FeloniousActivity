@@ -7,11 +7,15 @@
 #include "Economy/EconomyModel.h"
 #include "Hallway/HallwayModel.h"
 
+#ifndef FELONIOUSSIM_API
+#define FELONIOUSSIM_API
+#endif
+
 namespace HallwaySim
 {
 	// Every customer on their way or at the door: accepted orders due within
 	// LookAheadMinutes (long enough for the slowest walk down the hallway), and
 	// everyone already knocking or haggling.
-	std::vector<FCaller> CallersFromOrders(const FSetup& Setup, const EconomySim::FEconomy& Economy,
+	FELONIOUSSIM_API std::vector<FCaller> CallersFromOrders(const FSetup& Setup, const EconomySim::FEconomy& Economy,
 		const EconomySim::FSetup& Selling, FMinute LookAheadMinutes);
 }

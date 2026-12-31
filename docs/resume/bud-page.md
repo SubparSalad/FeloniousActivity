@@ -8,5 +8,5 @@
 **Done:** `Day/BudStory`, `core/BudTalk.cpp`, `core/Lessons.cpp`, `web/bud.js`, `web/receipt.js`, `web/goals.js`, `build/bud.test.mjs`, an old save with a harvest, `interface.md`.
 **Not built:** everything from slice 2 on ([the table](../browser/mobile-game.md#the-strip-in-the-growers-cut)).
 **Review (Opus, 23 December):** saves clean, five findings fixed with tests.
-**Next 3:** publish the page after the merge (artifact KLX8QZreUabJNdqifxfs9Z, `git lfs pull` first); ask d to sell one rough and one careful harvest; watch whether a first-timer follows the two lessons.
+**Next 3:** publish the page after the merge (artifact KLX8QZreUabJNdqifxfs9Z, `git lfs pull` first); ask the developer to sell one rough and one careful harvest; watch whether a first-timer follows the two lessons.
 **Risks:** drying, feeding and shorter days add causes and presets: extend `EBudCause` and `Presets`, and give `KINDS` in `receipt.js` the words.

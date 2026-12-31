@@ -1,14 +1,14 @@
 #include "Audio/VoiceLineSubsystem.h"
 
 #include "Audio/VoiceLines.h"
-#include "Audio.h"
+#include "Audio/RoomSoundBook.h"
+#include "Audio/WaveFile.h"
 #include "Components/AudioComponent.h"
 #include "CoreGlobals.h"
 #include "Debug/DebugRoom.h"
 #include "Engine/World.h"
 #include "HAL/FileManager.h"
 #include "Kismet/GameplayStatics.h"
-#include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Sound/SoundWaveProcedural.h"
 #include "TimerManager.h"
@@ -28,44 +28,18 @@ bool UVoiceLineSubsystem::PlayLine(const FString& Speaker, const FString& Line, 
 		return false;
 	}
 
-	const FString Path = Folder() / UTF8_TO_TCHAR(Relative.c_str());
-	TArray<uint8> Bytes;
-	if (!FPaths::FileExists(Path) || !FFileHelper::LoadFileToArray(Bytes, *Path))
+	FString Problem;
+	const TSharedPtr<WaveFile::FSamples> Samples = WaveFile::Read(Folder() / UTF8_TO_TCHAR(Relative.c_str()), Problem);
+	if (!Samples)
 	{
-		Result = FString::Printf(TEXT("%s: silent, no file at %s"), *Line, *Path);
+		Result = FString::Printf(TEXT("%s: silent, %s"), *Line, *Problem);
 		return false;
 	}
-
-	FWaveModInfo Info;
-	FString Error;
-	if (Bytes.Num() < 44 || !Info.ReadWaveInfo(Bytes.GetData(), Bytes.Num(), &Error) || *Info.pFormatTag != 1
-		|| *Info.pBitsPerSample != 16 || *Info.pChannels < 1 || *Info.pChannels > 2 || *Info.pSamplesPerSec == 0)
-	{
-		Result = FString::Printf(TEXT("%s: %s is not a 16-bit WAV. %s"), *Line, *Path, *Error);
-		UE_LOG(LogTemp, Warning, TEXT("Voice: %s"), *Result);
-		return false;
-	}
-
-	const uint32 Rate = *Info.pSamplesPerSec;
-	const int32 Channels = *Info.pChannels;
-	const int32 SampleBytes = Channels * static_cast<int32>(sizeof(int16));
-	// Whole samples only: a cut-off file's last half sample would have the wave take none of it.
-	const int32 Size = static_cast<int32>(Info.SampleDataSize) / SampleBytes * SampleBytes;
-	if (Size <= 0)
-	{
-		Result = FString::Printf(TEXT("%s: %s has no sound in it"), *Line, *Path);
-		return false;
-	}
-	const float Seconds = static_cast<float>(Size) / static_cast<float>(Rate * Channels * sizeof(int16));
-
-	// A procedural wave takes the samples as they are, so the file needs no import.
-	USoundWaveProcedural* Wave = NewObject<USoundWaveProcedural>(this);
-	Wave->SetSampleRate(Rate, false);
-	Wave->NumChannels = Channels;
-	Wave->Duration = Seconds;
+	const float Seconds = Samples->Seconds;
+	USoundWaveProcedural* Wave = WaveFile::Once(this, Samples.ToSharedRef());
 	Wave->SoundGroup = SOUNDGROUP_Voice;
-	Wave->bLooping = false;
-	Wave->QueueAudio(Info.SampleDataStart, Size);
+	const URoomSoundSet* Set = URoomSoundSet::Load();
+	Wave->SoundClassObject = Set ? Set->ClassOf(EVolumeSlider::Voices) : nullptr;
 
 	StopLine();
 	Current = UGameplayStatics::SpawnSound2D(World, Wave, Volume);

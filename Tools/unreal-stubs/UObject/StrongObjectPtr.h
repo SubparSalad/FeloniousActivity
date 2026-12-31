@@ -20,6 +20,7 @@ public:
 	TStrongObjectPtr& operator=(TStrongObjectPtr&&) noexcept;
 	~TStrongObjectPtr();
 
+	void Reset(ObjectType* InNewObject = nullptr);
 	ObjectType* Get() const;
 	bool IsValid() const;
 	explicit operator bool() const;

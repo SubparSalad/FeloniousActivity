@@ -53,6 +53,10 @@ namespace SaveSim
 	bool ReadEconomy(const FSection* Money, const FSection* Orders, const FSection* Bills, const EconomySim::FSetup& Setup,
 		EconomySim::FEconomy& InOut, std::vector<std::string>& OutNotes, std::string& OutProblem);
 
+	// Just the minute the money side had reached, for a save with no clock to go by. False if
+	// section 30 is damaged or from a newer game.
+	bool ReadEconomyMinute(const FSection& Money, std::int64_t& OutMinute);
+
 	// The same, with section 33 as well. Regulars may be null: a save from before
 	// version 3 has none, and the regulars then keep their fresh state. A damaged
 	// regulars section refuses the whole load, like the other three.

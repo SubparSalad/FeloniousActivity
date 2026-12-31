@@ -26,6 +26,10 @@
 
 #include <cstdint>
 #include <string>
+// Set where Unreal's linker needs a function by name; the plain C++ tests have no need of it.
+#ifndef FELONIOUSSIM_API
+#define FELONIOUSSIM_API
+#endif
 
 namespace SaveSim
 {
@@ -125,8 +129,8 @@ namespace SaveSim
 	struct FClockSave
 	{
 		// In-game minutes since midnight at the start of day 1. A new run starts at
-		// WakeUpHour * 60 (from DT_GameRules). Counting from midnight means saved times
-		// keep their meaning even if WakeUpHour is retuned.
+		// NewRunClockMinute (from DT_GameRules). Counting from midnight means saved times
+		// keep their meaning even if that is retuned.
 		std::int64_t GameMinutes = 0;
 
 		std::int64_t Day() const { return 1 + GameMinutes / MinutesPerDay; }          // 1 on the first day
@@ -134,8 +138,8 @@ namespace SaveSim
 		int MinuteOfHour() const { return static_cast<int>(GameMinutes % 60); }     // 0 to 59
 	};
 
-	FSection WriteClock(const FClockSave& Clock);
-	bool ReadClock(const FSection& Section, FClockSave& Out, std::string& OutProblem);
+	FELONIOUSSIM_API FSection WriteClock(const FClockSave& Clock);
+	FELONIOUSSIM_API bool ReadClock(const FSection& Section, FClockSave& Out, std::string& OutProblem);
 
 	// ---- Plant: section 10, one per pot ----
 
@@ -179,7 +183,7 @@ namespace SaveSim
 		bool bHasBatch = false;  // false: an empty container
 		std::string RulesRow;    // DT_PlantRules row of the plant it came from
 		PlantSim::FBatch Batch;  // the batch model's whole state
-		std::string ProductKey{}; // the cross it is of (PlantSim::ProductOf), or the row of a bought strain that isn't the starter's. Empty: the run's own product, and then nothing is written
+		std::string ProductKey{}; // the cross it is of (PlantSim::ProductOf), or the row of a bought strain, or the stash jar's own name. Empty: the run's own product, and then nothing is written. The PC game always says which strain
 	};
 
 	FSection WriteBatch(const FBatchSave& Container);

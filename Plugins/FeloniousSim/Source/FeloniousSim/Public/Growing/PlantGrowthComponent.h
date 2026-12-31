@@ -71,6 +71,9 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
 	void PlantSeed();
 
+	/** Puts another strain's seeds by for the next sowing. Refused over a living plant, or for a row that doesn't read. Server only. */
+	bool ChangeStrain(const FDataTableRowHandle& Row);
+
 	/** Runs the plant forward. Call once per in-game hour from the game clock, or with 8 for a night's sleep. Server only. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Plant")
 	void AdvanceGameHours(int32 Hours = 1);
@@ -112,6 +115,20 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Plant")
 	int32 GetLampStartNotch(const FEquipmentRow& LampRow) const;
 
+	/** How high a lamp hangs after moving this many notches up, or down when negative, kept within its row's Hang Min and Hang Max. */
+	static float GetLampHeightAfter(const FEquipmentRow& LampRow, float HangsAtCm, int32 Notches);
+
+	/** Whether Begin Play put a saved pot back. Server only. */
+	bool WasRestored() const { return bRestored; }
+	/** The lamp this pot was last told about. Only the server knows. */
+	bool IsLampOn() const { return bLampOn; }
+	float GetLampHeightAboveSoilCm() const { return LampHeightAboveSoilCm; }
+
+	/** Whether this strain flowers only once its nights are long, so its lamp needs a timer. Server only. */
+	bool WaitsForLongNights() const;
+	/** Whole in-game hours this plant has lived, by its own age, which the save keeps. Server only. */
+	int32 GetGameHoursSinceSown() const;
+
 	/** For the debug room's "fa.Look": how high the lamp this pot was last told about hangs. Only the server knows. */
 	FString DebugDescribeLamp() const;
 
@@ -126,6 +143,12 @@ public:
 	/** Whether there is anything worth cutting. Always no once this pot's saving has stopped, because Harvest Into is refused then. Works for every player. */
 	UFUNCTION(BlueprintPure, Category = "Plant")
 	bool CanHarvest() const;
+
+	/** The plant itself and the numbers it grows by, for the end of the day's summary. Null for an empty pot. Server only. */
+	const PlantSim::FPlant* GetPlant() const { return bRowsLoaded && bHasPlant ? &Model : nullptr; }
+	const PlantSim::FStrain& GetModelStrain() const { return ModelStrain; }
+	const PlantSim::FRules& GetModelRules() const { return ModelRules; }
+	PlantSim::FLamp GetModelLamp() const { return { Lamp.LightOutput, Lamp.BestDistanceCm, Lamp.BurnDistanceCm }; }
 
 	/** What every player sees of the plant. */
 	UFUNCTION(BlueprintPure, Category = "Plant")
@@ -175,6 +198,9 @@ public:
 	/** Fires on the server when the plant dies. */
 	UPROPERTY(BlueprintAssignable, Category = "Plant")
 	FOnPlantSignal OnPlantDied;
+
+	/** Fires on the server after each in-game hour the plant lives through, for whatever runs by the clock: a lamp timer. */
+	FSimpleMulticastDelegate OnHourPassed;
 
 	/** Fires on the server when the pot water drops below the comfortable level. */
 	UPROPERTY(BlueprintAssignable, Category = "Plant")
@@ -243,6 +269,8 @@ private:
 	float LampHeightAboveSoilCm = 0.f;
 	bool bLampOn = false;
 	bool bRoomLightThisHour = false; // Let Room Light In was called since the last in-game hour passed. Not saved
+	bool bLampCameOn = false;        // the lamp was switched on since the last in-game hour passed. Not saved
+	bool bRestored = false;          // Begin Play put a saved pot back
 
 	// Actors in a level start in no fixed order, so the lamp can speak before this pot has
 	// started. What it said then wins over the lamp in the save, as it does the other way round.

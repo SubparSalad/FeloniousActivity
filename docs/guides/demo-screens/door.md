@@ -21,7 +21,7 @@ Open `WBP_DoorChoices`, or [make it](widget-editor-basics.md#make-a-widget) in `
 | # | Drag this | Onto | Name it | Then set |
 | --- | --- | --- | --- | --- |
 | 1 | Canvas Panel | the empty **Hierarchy** | `Root` | Nothing |
-| 2 | Border | `Root` | `Panel` | **Anchors** bottom center<br>**Alignment** X 0.5, Y 1<br>**Position** X 0, Y -300<br>tick **Size To Content**<br>rounded box: color `#101215`, **A** 0.88, corners 16<br>content **Padding** Left 32, Top 24, Right 32, Bottom 28 |
+| 2 | Border | `Root` | `Panel` | **Anchors** bottom center<br>**Alignment** X 0.5, Y 1<br>**Position** X 0, Y -320<br>tick **Size To Content**<br>rounded box: color `#101215`, **A** 0.88, corners 16<br>content **Padding** Left 32, Top 24, Right 32, Bottom 28 |
 | 3 | Size Box | `Panel` | `PanelWidth` | tick **Width Override**, 800 |
 | 4 | Vertical Box | `PanelWidth` | `Rows` | Nothing |
 | 5 | WBP_Text | `Rows` | `OfferLine` ★ | **Padding** Bottom 16<br>**Line** `Lenny offers $62 for the quarter.`<br>**Color** Quiet<br>tick **Wrap** |
@@ -43,7 +43,7 @@ The panel stands a little higher than in the picture. That's room for the custom
 
 | You see | Try |
 | --- | --- |
-| The panel covers the caption | **Position** Y must be -300, with **Alignment** Y 1 |
+| The panel covers the caption | **Position** Y must be -320, with **Alignment** Y 1 |
 | One button is much wider | **Size** Fill is missing on the other |
 | Press 1 and nothing happens | The focus isn't on this screen. Tell Claude it should open through **Open Screen** |
 

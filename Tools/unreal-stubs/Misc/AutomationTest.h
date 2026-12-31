@@ -25,6 +25,15 @@ constexpr EAutomationTestFlags operator|(EAutomationTestFlags A, EAutomationTest
 	return static_cast<EAutomationTestFlags>(static_cast<uint32>(A) | static_cast<uint32>(B));
 }
 
+namespace EAutomationExpectedMessageFlags
+{
+	enum MatchType
+	{
+		Exact,
+		Contains,
+	};
+}
+
 namespace EAutomationExpectedErrorFlags
 {
 	enum MatchType { Exact, Contains };
@@ -40,6 +49,9 @@ public:
 	// pattern (a "regular expression"), and 0 means any number of times, but at least once.
 	void AddExpectedError(FString ExpectedErrorPattern, EAutomationExpectedErrorFlags::MatchType InCompareType = EAutomationExpectedErrorFlags::Contains, int32 Occurrences = 1);
 
+	void AddExpectedMessage(FString ExpectedPatternString, ELogVerbosity::Type ExpectedVerbosity,
+		EAutomationExpectedMessageFlags::MatchType CompareType = EAutomationExpectedMessageFlags::Contains, int32 Occurrences = 1);
+
 	void AddError(const FString& InError, int32 StackOffset = 0);
 	void AddInfo(const FString& InLogItem, int32 StackOffset = 0);
 
@@ -47,6 +59,11 @@ public:
 	bool TestTrue(const FString& What, bool Value);
 	bool TestFalse(const TCHAR* What, bool Value);
 	bool TestFalse(const FString& What, bool Value);
+	bool TestEqual(const TCHAR* What, int32 Actual, int32 Expected);
+	bool TestEqual(const TCHAR* What, float Actual, float Expected, float Tolerance = 1.e-4f);
+	bool TestEqual(const TCHAR* What, double Actual, double Expected, double Tolerance = 1.e-4);
+	bool TestEqual(const TCHAR* What, const FString& Actual, const FString& Expected);
+	bool TestEqual(const FString& What, const FString& Actual, const FString& Expected);
 
 protected:
 	virtual bool RunTest(const FString& Parameters) = 0;
